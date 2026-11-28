@@ -5,7 +5,28 @@ photos from the native quad sensor mode, our own remosaic and burst merge in fro
 
 > **Continuing in a new chat?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
-## Current build: P349 (2026-11-27)
+
+## Current track: X96_076 on LMC 9.6 (2026-11-28)
+
+`rebuild/X96_076/build_x96_076.py` on top of `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo; needs `rebuild/P352`
+and `tools/dex`). Unsigned output, sign it yourself.
+
+```
+cd rebuild/X96_076
+python3 build_x96_076.py LMC9_6_Release_1_Fix2_Snapcam.apk X96_076_UNSIGNED.apk
+```
+
+- 12 MP / 50 MP switch in settings, camera restarts itself on change
+- 50 MP RAW16 frames remosaiced (ER Detail, port of Ed's RawR `CfaRemosaic`, GPL-3.0, `LICENSE-RAWR`, used with
+  permission) and fed into GCam's own HDR+ merge
+- HDR+ enhanced: frames shot at GCam's planned exposure, up to 25 frames
+- ZSL: 18 + 2 frames, GCam's PSL plan exposure in bright scenes (viewfinder exposure in dark ones) with matching
+  frame metadata
+- `tools/hdrp_decode.py IMG.jpg [--full]` decodes the HDR+ makernote
+
+Details per build: [`rebuild/HANDOFF.md`](rebuild/HANDOFF.md).
+
+## Previous track: P349 on Xenius 8.3 (2026-11-27)
 
 `rebuild/P349/build_p349.py` on top of `XENIUS_P174B_UNSIGNED.apk` (not in the repo). Details and all options:
 [`rebuild/P349/README.md`](rebuild/P349/README.md).

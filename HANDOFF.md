@@ -186,9 +186,89 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
   Pushed towel: moving areas ~1/3 less detail, vertical streaks. P349A = P347 + cell motion weights on the frequency
   merge (MG_FQW 1, MG_FQK 2.0, the 7x7 window test MG_FQB off); P349B = A + MG_FQC 16 (frequency merge keeps the
   reference above ~4 sigma instead of ~8). Flags in P349x/BUILD_SO.txt; L = log builds.
+- P350 (on P349): merge.c includes pm_hl.h, applied per row pair in pm_fin before the output scale: (1) green
+  balance `PM_GEQ` (Gr/Gb ratio over +-6 cells from noise-level cells only, |eps| <= 0.1) against the 2-px green /
+  magenta maze in UW lamp flare (owner's headlight shot: period-2 chroma peak in the glow); (2) highlight roll-off
+  `PM_HLR` (second-brightest colour of a cell above 900 -> unclipped colours smoothstepped to white) against cyan,
+  ragged rims around LED headlights; one clipped colour alone (red lights) untouched. Host unit test: 5 % Gr/Gb offset
+  -> 0 in flat and textured areas, G sum unchanged. Log: `geq=` / `hlr=` cells. Rainbow rain streaks (thin-line
+  false colour) not addressed.
+- P350 on the phone: main headlight rim neutral (no cyan) but speckled edge; red traffic light (tele): the R+G-clipped
+  halo turned into a big pink plateau with a hard edge (hlr=97933 cells). P350B: roll-off only for near-neutral light
+  (darkest colour > `PM_HLLO` 250, ramp `PM_HLLW` 200), t smoothed over 5 cells and two row pairs, `PM_HLR0` 880.
+- P350B on the phone: green ring around a warm wall spot on white marble (roll-off band). Pushing near-clip raw
+  toward white before GCam fights GCam's own clipped-highlight handling (cell scale k, clipped G unscaled) ->
+  P350C: `PM_HLR` 0, green balance only. A highlight roll-off would have to happen after GCam (YUV), not in raw.
+- Green / yellow-green ring around a warm wall spot on white marble (kitchen): present on P349B, not on P330. Bisect
+  (P351A per-pixel knee, P351B P347 merge, P351C HLEV 0, P351D BLFIX 0): only P351C clean -> the P346 highlight EV
+  (shot EV lowered when the viewfinder raw clips; GCam then lifts the darker capture and the warm highlight's
+  colours run out of room unevenly). P352 = P350C (green balance) + HLEV default 0; P352H = HLEV 0.5 test.
+  rebuild/P352 is the working copy (P350 renamed).
+- 2026-11-28 owner: P330 ALSO shows green in hard-clipped highlights (sunbeam on a dark blanket, white car, window
+  sill through a window; clipped areas G ~250, R/B ~110-190). So the green is older than P346 HLEV - P351C fixed only
+  the kitchen ring case. Cause is in the shared path (merge / remosaic clip, white level GCam sees) or GCam 8.3 itself.
 - `lib_ISO_key*` = LMC lib patch "Max ISO" (hex float, "0" = default); `pref_nm_iso_max_value*` = night mode only.
 - Next: highlight reconstruction into the new room (clipped LED / lamp cores: rebuild the clipped channel from nearby
   unclipped colour ratios, fully clipped stays white), test on a synthetic lamp scene first.
+
+## 9.x port (started 2026-11-27): LMC 9.6 base
+- Why: GCam 9.x has native highlight handling (AE "Preserving highlights" short-TET cut, clipped-highlight mask,
+  highlight_scale_override, hdr_ratio_factor) that 8.3 lacks; LMC 9.6 test shot of the kitchen: no ring, lamps held.
+  BSG 9.7 rejected as base (control-flow scrambled, hashed names). LMC 9.6 stops at 12 MP -> rebuild the 50 MP path.
+- Base APK: `LMC9_6_Release_1_Fix2_Snapcam.apk` (owner's upload, not in the repo). Builds `X96_<nnn>_UNSIGNED.apk`.
+- 9.6 anchors: LMC request hook `LMC/c2a.getC2apiPref(Lpic;I)Lpic` (classes4; `Lpic.q(Key,Object)` = set), custom
+  keys `LMC/c2a.ApplyCustomKeyValue`, RAW ImageReader factory `Lpox;->a(Lpry;)Lpsb;`, burst `Lpmw;->g` (captureBurst),
+  capture callback `Lpmv;->onCaptureCompleted`, frame metadata `Ltbt;->w`, payload frames `Lila;->n`, shot params
+  `Lila;->M`, shot metadata `Lkug;->a`. pairip: 20 VM methods (none of ours), `SignatureCheck.verifyIntegrity` only
+  accepts LMC's cert -> patched to return (X96_001).
+- key40 (8.3 `LMC/c2a.getC2apiPref`): `android.hardware.vivocamera.VivoCameraManager.getInstance().setValue(40, 1)`,
+  `getInfo(40)` reads back; 0 = released.
+- Tooling: `rebuild/X96_001/dexpatch.py` (relocate handles unaligned class_data), cross-dex helper via
+  `Class.forName(<string already in classes4>)` -> Runnable.
+- X96_001: probe only (key40 state / set / restore, RAW sizes of every camera before and after) -> Download/x96.txt.
+- X96_001 result: only logical ids 0 (back, physical 3/4/5) and 1 (front); RAW_SENSOR 4080x3064 only, no
+  maximum-resolution map, with or without key40 = 1 (setValue works; read back right after a set can be stale).
+  pairip signature bypass works (app starts with K13).
+- X96_002: session hook `Lpmz.d` (SessionConfiguration) + `Lpmz.g` (both branches) -> helper adds a RAW16 8192x6144
+  reader (as the 8.3 K13 code did in `Llel.c`) for camera "0" after key40 = 1; frames only logged.
+  X96_002: black viewfinder, no log -> helper class failed verification (run() outs 2 with a 3-arg call) ->
+  Class.forName threw inside session creation. X96_002B: fixed; every generated method now checked (outs / regs).
+- X96_002B log: LMC 9.6 opens the PHYSICAL cameras directly (session dev=3 main, dev=5 tele), 2 outputs per session.
+  pixmax (SENSOR_INFO_PIXEL_ARRAY_SIZE_MAXIMUM_RESOLUTION): 3 = 16320x12256, 5 = 16320x12288, 4 (UW) = 8192x6144,
+  1 (front) = 8192x6144; RAW lists stay binned (4080x3064 / 4080x3072 / 4096x3072). X96_003: reader on dev "3".
+- X96_003: main (3) with the extra RAW16 8192x6144 output -> black viewfinder (UW / tele fine, no reader there).
+  key40 was set only at session creation, after openCamera (8.3 lesson P148D: key40 must be set before open).
+  X96_004: key40 = 1 once per process at the first openCamera (entry of Lpee.b, Lrbh.z, Lffw.handleMessage).
+  X96_004 result: key40 = 1 before open, main still black (LMC 9.6 restarts the process on every lens switch).
+  The 8.3 base (K13 code in `Laue.a`, GCam's createCaptureRequest wrapper) put vivo keys on EVERY request:
+  ai_highresolution 1, ultra_highresolution 0, is_ProRaw_on 2, echo.mode 2, scenery.subfunction 5,
+  session.uiSwitch_state 2. X96_005: same keys on every main-camera request via `Lpmz.i(template)` (9.6's
+  createCaptureRequest -> `Lpic` wrapper -> getC2apiPref), helper calls `Lpic.q(Key, Object)`.
+  X96_005 result: keys applied (first main request before the session), main still black.
+  X96_006: diagnostics - session request toString (`Lprr`), `Lpne.onConfigured` / `onConfigureFailed` (rewritten with
+  2 more registers) and `Lpmv.onCaptureFailed` (reason / captured / frame, first 30) logged.
+  X96_006 result: main session configures, then EVERY frame fails (reason 0) -> sensor-mode clash. RawR profile H35:
+  50 MP route = viewfinder raw RAW16 4080x3064 + photo RAW16 8192x6144 (+ vivoFullSize gate, vendor keys
+  ai_highresolution 1, is_ProRaw_on 2, is_pro_mode 1, scenery.subfunction 5 on session + requests,
+  com.vivo.current_ui_module 74 on stills). Owner set LMC 9.6 "RAW Format" = RAW16 on main -> viewfinder runs, 12 MP
+  shots save; tele / UW crash with RAW16 (per-lens setting, keep RAW10 there for now).
+  X96_007: main session stored at onConfigured; on a main request with capture intent STILL (2) the helper fires
+  its own request (TEMPLATE_STILL, vivo keys + is_pro_mode 1 + current_ui_module 74, target = RAW16 8192x6144 reader
+  only) on that session -> frame logged.
+  X96_007 RESULT (2026-11-27 21:36): shutter on main -> intent 2 seen twice -> two own requests -> two RAW16
+  8192x6144 frames arrived (~0.6 s after the request). 50 MP capture path works on LMC 9.6 (main, RAW16 viewfinder
+  raw). Next: frames into GCam 9.6 HDR+ (payload frames + 50 MP static metadata), then libtbin (ER, merge).
+  Owner: 12 MP shots save; RAW Format RAW16 + "fix raw sensor" set on ALL lenses -> all lenses work and save
+  (required LMC setting for the 9.6 build). 9.6 map: image wrapper `Lpng(Image)` (8.3 `Llet`), payload feeder
+  `Lila.n` (v34 = raw Lprw -> `Ltbs.b` RawWriteView; 8.3 `Ldvm.p`), static metadata `Ltbt.x` (no pixel-array fields).
+  X96_008: reader on its own HandlerThread; 50 MP frames wrapped in `Lpng` and queued (props X96Q); shutter fires 6
+  RAW50 captures once (X96T = time); `Lila.n` entry: raw frame = queued 50 MP frame if a burst was fired < 8 s ago
+  (waits up to 4 s after the fire), original closed; else original.
+  X96_008 result: only ONE capture went out (bug: loop branch used if-lez 0x3d instead of if-gtz 0x3c), 1 frame,
+  1 Lila.n call substituted (4080x3064 -> 8192x6144), photo still a normal 12 MP. Dalvik branch opcodes:
+  32 eq 33 ne 34 lt 35 ge 36 gt 37 le / 38 eqz 39 nez 3a ltz 3b gez 3c gtz 3d lez.
+  X96_009: 6 captures paced like 8.3 (first at the shutter, next one per arriving frame, X96REQ / X96N), and
+  `Ltbs.b(Lprw)` entry logs every raw frame GCam turns into a RawWriteView (count / size per shot).
 
 ## Owner's XML files (made in chat, not in the repo)
 - `Test_multi_xml_curve_soft.xml`: soft curve on all lenses / modes. `..._detail` / `..._detail_plus`: + 50/25 MP
@@ -210,3 +290,129 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
 - Migration to a newer GCam: big job (all hooks re-found); only if a newer port is clearly better on this phone.
 - Motion scenes with the frequency merge (people, pets, leaves): check for ghosts.
 - Ideas: cross-fade back to live view, light luma sharpen for 25 MP, fewer frames in bright light.
+
+### X96_010 – X96_015: first 50 MP photo through GCam 9.6 HDR+ (2026-11-27)
+- HDR+ payload frames = `Lila.n` (via `leo.a` <- `leo.c`, plus 2 late ones via `leo.e`; ~9 per shot). v34 is the frame
+  converted at pc 374 and closed at pc 551. Swap at entry: helper waits up to 3 s for a queued 50 MP Lpng and closes
+  the original. `Lila.d` (via `Lila.B`) = 1 metering/BurstSpec frame, still 12 MP. `Lhwy.t` (createHdrPlusFrame) is not used here.
+- Burst: fired from the first payload call or the intent=2 request (1.5 s / 6 s guards); 6 captures in flight + 5
+  paced = 11 frames, ~40 ms apart. Shutter feels instant.
+- StaticMetadata (`Ltbt.x`, classes2): the engine (`Likd.a` -> Gcam_Create) runs libgcam's StaticMetadata check:
+  frame_raw_max must equal the active area or pixel array size, active area must fit the pixel array, black regions
+  must be inside the array and outside the active area. Patching by size (X96_013/014) broke the engine
+  ("Gcam_Create returned null" -> NPE in ijq.a). X96_015: entry hook records the camera id (`Lpnu.j()` -> Lpnx toString);
+  after frame_raw_max is set, for camera "3" only the helper sets pixel array, active area and frame_raw_max to
+  8192x6144 and clears the black regions. Result: 50 MP photo, fast.
+- GCam 9.6 also has a built-in quad-Bayer full-res mode (`Likd.a` variants: StandardToQuadBayerPattern +
+  PIXEL_ARRAY_SIZE_MAXIMUM_RESOLUTION, behind Lhnl flags). Unexplored.
+
+### X96_017 – X96_026: 8.3 pipeline on 9.6 (2026-11-28)
+- X96_017/018: libtbin in the APK (built from P352 sources), `TemporalBinning$N` natives + `$W` worker in classes5;
+  50 MP frames registered with N.p, first HDR+ frame call waits for the burst, N.q -> 8 threads N.w -> N.f; GCam gets
+  `X96F` (implements Lprw, wraps the Lpng, plane = merged pool buffer via `X96P`, no HardwareBuffer). Frame-call
+  trigger guard 20 s (a 6 s guard re-fired mid-merge and broke shots). Merge 5-7 s.
+- X96_019: noise model x0.08 / x0.04 (P352 NZS/NZO) in Ltbt.w after NoiseMODELer.BuildNoisePairs while X96MB exists.
+  VerifyError lesson: never write wide values into registers the method's catch handler reads (v11 sb in apply).
+- X96_020/022: 16 captures, reader maxImages 32; frames past our captures get a spare merged copy (X96F k > 0:
+  timestamp + k, close no-op) -> any GCam frame count works, no 12 MP frames.
+- X96_021: ER = vivo.control.forceSensorMode {3} on the burst request (same 8192x6144 RAW16 stream, quad frames
+  8160x6128 valid) + N.q w = 8160 | mode 0 (Ed's remosaic), h 6128; 6 frames merged. HAL honours it mid-preview.
+- X96_023/024: X96C CaptureCallback logs the delivered exposure (VerifyError first: outs 2 for a 3-arg call);
+  hdr frame calls without a burst in the last 8 s return the original at once (no 3 s waits).
+- Quad mode caps the sensor at ISO 1600 (requested 4551 -> 1600). X96_025/026: Ltbt.w after Ltbt.R (float[]
+  analog / digital) scaled by delivered / requested ISO (requested frozen at fire, X96RISO) -> GCam brightens itself.
+- GCam's ZSL still request is ae=1 with the preview exposure: no night plan to copy. Sabre on/off: no difference.
+- Status X96_026 (owner, 2026-11-28): fabric at ISO ~2500 comparable to 8.3 ER (9.6 brighter); night now brighter
+  than 8.3 with detail, more grain. Not ported: tele / UW, 8.3 night exposure (NIGHTEXP / ISOCAP / VHS / VHG),
+  per-burst noise fit, 10-frame merge (needs speed), UI (RES / ER-SR / profiles / XML).
+- X96_035 (on X96_034): (1) per-ISO sharpening: LMC's Main Sharpness Coefficient (`adr_SharpCoeff`, an fmov that
+  replaces GCam's per-ISO tuned load) is re-patched per shot in `dg()` from the requested ISO (X96RISO): < 800 x1.0,
+  800-1599 x0.85, 1600-3199 x0.7, >= 3200 x0.55 (rebuild/X96_035/sharp_table.py, nearest fmov immediate, same
+  register), written with RamPatcher.setBytes (reflection, Unsafe-allocated instance), read back with readRegion.
+  Default pref -> untouched. Log `X96_035 sharp iso= band= pref= set= mem=`. (2) libpatch diag also logs Exposure -,
+  Global Shadow / Lighting Brightness, DenoiseParams Level Chroma.
+- LMC 9.6 lib-patch stock values (read from libgcastartup.so): Exposure - 0.5 (0.75 = darker, more contrast, owner
+  likes 0.75), Average LDR->TET 1.0, Brightness Intensity 1.0, Shadow Brightness 1.67 (float data), Chroma level 6.0,
+  Smoothness 0.5. Noise Reduction Adjust A/B/C and Lut Noise Fix replace an fmul/fmov with a constant ("1.0" != stock).
+- X96_035 noise (x0.16 / x0.08, from X96_034) looked noisier on the phone than X96_033 -> X96_036 = X96_035 with the
+  X96_033 noise model (S x0.08, O x0.04); keeps per-ISO sharpening and the longer libpatch diag.
+- Owner's best setup so far: X96_033 + every LMC lib option on Default + J0qZ's 9.6 lib (J0qZ96.so, imported in LMC;
+  same layout as LMC's lib with tuning baked in: GID14 sharpening / luma / chroma denoise tables, clarity off, Bento on,
+  discard-lowest-score off, stray light fix off ...). Third-party lib: not bundled, not in the repo.
+- LMC custom library is chosen PER LENS (`pref_custom_lib_selection_key` + lens suffix): J0qZ selected on main only
+  -> tele ran the stock lib. X96_038 logs `libid@49d256` (stock '695519190' / 'J0qZ96xxx') and GID14 T5 L1.
+- With J0qZ, Exposure - does nothing useful (lower = overexposed, max = same). 9.6 vs 8.3 (overcast street):
+  9.6 detail better, colour equal, but midtones +50 % and sky near white. X96_039A/B: merge output x205/256 (0.80)
+  / x166/256 (0.65) via the existing P314 knee path (`pm_night`, JNI n(11, 25 + sc * 1000)), clip stays white.
+- X96_039 result: night=205 / 166 applied in the merge, output identical -> GCam 9.6 re-normalises the merged image
+  (unlike 8.3 P313). X96_040A/B (on X96_038): "scaler" hook (Ltbt.w frame gains {analog, digital}) multiplies the
+  digital gain told to GCam by 1.4 / 2.0 for merged 50 MP frames -> GCam should lift less. Log `X96_040 tone:`.
+- X96_040 result: x2.0 darker but the owner saw artifacts; x1.4 milder. X96_041 = tone x1.6 (Ed remosaic + merge).
+- X96_041G: GCam remosaic test with LMC "Sensor bayer pattern: Auto -> Quad": mg() passes every raw quad 50 MP frame
+  to GCam (no Ed remosaic, no merge, GCam's own noise model); once per shot the first frame's data is copied into a pool
+  buffer (X96MB) + a queued frame as template (X96SP) for HDR+ frames past our captures. Tone x1.6 stays.
+- X96_041G on the phone: tele OK; main failed on 2 of 4 shots (GCam had already taken every queued frame when mg()
+  polled the spare template -> 12 MP frame kept in the 50 MP burst). X96_042G: the first frame itself is kept as the
+  template (X96SP), GCam gets a wrapper of its copied pixels (k = 1), spares from k = 2.
+- 2026-11-28 owner: X96_041 + J0qZ96nb2 (Bento off, stock downsample, GID14 Sharp L1 3.6 -> 2.4; made from J0qZ96.so,
+  personal test lib, not in the repo) ~ matches 8.3 on detail (park scene: 9.6 crisper stone / sign texture, edge
+  contrast ~2x incl. brightness). Left: 9.6 ~25-35 % brighter, fine grain in flat areas, purple / white fringes in
+  sky gaps between dark branches (8.3 clean). X96_042G (GCam quad remosaic): sharper but zipper on thin edges + grain.
+- X96_043 (on X96_041): tone x1.8 (was 1.6); merge.c MG_SHP 0.4 -> 0.25; new PM_FLAT 0.35: the P269 joint
+  edge-preserving 3x3 (pm_lowdn) also on well-merged pixels (W >= T), 35 % toward the local mean -> finer grain.
+  libtbin.so rebuilt with the P352 BUILD_SO command (unchanged build reproduces X96_041's lib byte for byte).
+- X96_043 on the phone (box + gold ring, nb2): grain = 8.3 relative to brightness; gold ring pale because 9.6 captured
+  ~2/3 stop brighter (8.3 shot at -1 EV) -> 3x the clipped reflection pixels. Owner: -1 EV on 9.6 "better".
+- X96_044 (on X96_043): focus lock for the 50 MP burst: AF OFF + LENS_FOCUS_DISTANCE = X96FD (latest ZSL result).
+  The 8.3 build forced a centre AF region / AF mode in Lkxc.p; 9.6 has none of that yet (LMC / GCam AF as is).
+- X96_044 on the phone: focus lock works (log "focus locked at 0.94"). Gold ring at -1 EV: real capture about equal to
+  8.3 (9.6 1/33 s ISO 1809 vs 8.3 1/25 s ISO 1467; EXIF ISO 2930 = our x1.8 told gain), yet 9.6 is ~1.9x brighter
+  (median 92 vs 47), saturation 77 vs 102, shadows lifted (mirror inside the ring shows a bright reflection).
+  X96_045A: told gain x2.4. X96_045B: x1.8 + HDR ratio cap 1.0 (was 1.5).
+- Owner 14:25: regular grid on flat areas in 9.6 tele (X96_044). FFT of a flat patch: strong peaks at 0.5 cyc/px in x
+  (169x median) and y -> period-2 pattern = quad sub-pixel sensitivity differences (QSC table exists only for UW).
+  X96_045A/B (tone x2.4 / HDR cap 1.0) built but not sent (owner interrupted) and deleted.
+- X96_046 (on X96_044): quad.c `q_autoqsc`: per-frame self-calibrated QSC for main / tele (mode 0, no UW table):
+  flat unclipped 2x2 blocks, each sub-pixel / block mean per 32x24 region, normalised, 3x3 smoothed, inverse clamped
+  0.9..1.1, applied through the existing UW QSC pass (q_corr copy). Host test: 3 % / 2 % / 1 % gains recovered within
+  0.06 %; no gain error + fine texture -> max deviation 0.19 %. Log `aqsc=` (max |inv - 1| x 10000).
+- X96_046 broke every shot (owner: "not taking pictures"; log f=0, noise newburst, fit=0x0): the pre-merge schedules
+  its P_QSC pass only for UW (wbits bit 18), so with auto QSC the remosaic read an unfilled q_corr. X96_047: P_QSC also
+  for mode 0 when Q_AUTOQSC; table = 1.0 if too few flat samples. Host test (HOST_TEST build of tbin.c, 4 synthetic
+  quad frames with 3 / -2 / -1 % sub-pixel gains, mg_begin / pm_begin / pm_register / quad_start / workers / finish):
+  aqsc=300, output mean normal, Gr/Gb rms 3.23 -> 2.56. Always host-test native changes through the pm path.
+- Grid cause found 2026-11-28: GCam got our merged frame in every HDR+ slot (15 main / 20 tele, LMC "Number of
+  frames"); GCam 9's Sabre super-res merge on pixel-identical copies (zero shift) leaves a 2-px grid. Merged raw dump
+  (X96_047D) was clean; stock lib also showed it; nb2 least. LMC Number of frames = 1 -> grid gone. TODO (UI step):
+  set GCam's frame count to 1 automatically for 50 / 25 MP, keep the user's value for 12 MP.
+- X96_048 (on X96_047): our merge takes 15 frames (UW 8): registration limit 10 -> 15, wait 2.5 -> 4 s after fire.
+  Captures stay 6 + 10 paced = 16. Host test (15 synthetic frames through the pm path): 193 phases (PM_MAXPH 256),
+  merge OK. Owner runs LMC Number of frames = 1.
+- X96_048 + 1 GCam frame (owner 15:34, tele): better, still behind 8.3 (softer / ghosted letters, coarser grain).
+  Our 10-15 frame merge is the same code family as 8.3's; the difference is GCam's single-frame processing. The
+  037L/H noise-model test was done while GCam merged 15-20 copies; with 1 frame GCam's denoise follows our noise model
+  directly -> X96_049A (S x0.16 O x0.08) / X96_049B (x0.32 / x0.16) on X96_048.
+- X96_050R (on X96_048): GCam merges different frames itself. No pre-merge (N.n not called, pm not armed); mg() runs
+  Ed's ER remosaic (+ auto / UW QSC) per frame into a pool buffer and returns an X96F wrapper; X96F.close() now also
+  releases the pool buffer (N.r). Busy native (rc 22) -> retry 20 ms up to 5 s; failure path no longer calls N.f
+  (could finish another frame's job). Noise model: GCam's own (no X96MB). Tone gain x1.8 now keyed on X96T. Owner
+  sets LMC Number of frames = 10. Host test: 3 frames through the plain quad path, pool buffers reused, aqsc 301.
+- X96_050R on the phone: shot fails / crashes: GCam asked for 17 HDR+ frames (LMC Number of frames 8 / 10 did not
+  limit it), we captured 16, no spare in per-frame mode -> a 12 MP frame kept in the 50 MP burst. X96_050S: 6 in
+  flight + 18 paced = 24 captures.
+
+## X96_050T (per-frame mode, memory fix)
+- X96_050S log: GCam took 21 different 50 MP frames (not 17), then the app went silent for 30 s and restarted
+  (no exception logged) -> killed for memory. Each frame held its own 100 MB pool buffer (pool slots are mmapped
+  and never unmapped), so 21 frames = ~2.1 GB on top of the 21 camera buffers.
+- Fix: after the remosaic, copy the pool buffer back into the frame's own plane (stride 16384 only), release the
+  pool slot at once, and wrap the plane in X96F (N.r ignores non-pool buffers). Log "in-place, pool slots in use=".
+
+## X96_050U
+- X96_050T without the focus lock (AF_MODE / LENS_FOCUS_DISTANCE no longer set): user saw all frames soft on main.
+
+## X96_051A / 051B (gold-ring comparison, zip 8)
+- 050U vs 8.3: wall 155/142/119 vs 115/94/74 (9.6 brighter, cooler: R/B 1.31 vs 1.57); relative noise equal, so the
+  brighter render shows more grain. 051A: tone x1.8 -> x2.4. 051B: + warm WB bias in N.f on the remosaiced RGGB
+  frame (R x1.12, B x0.90, clipped stays white; -DWB_R/-DWB_B). If 051B looks like 051A, GCam AWB cancels raw bias.
+- Fire log no longer says "on main" for every lens (it was a fixed string; tele shots ran the same path).
