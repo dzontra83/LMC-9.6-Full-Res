@@ -416,3 +416,33 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
   brighter render shows more grain. 051A: tone x1.8 -> x2.4. 051B: + warm WB bias in N.f on the remosaiced RGGB
   frame (R x1.12, B x0.90, clipped stays white; -DWB_R/-DWB_B). If 051B looks like 051A, GCam AWB cancels raw bias.
 - Fire log no longer says "on main" for every lens (it was a fixed string; tele shots ran the same path).
+
+## 2026-11-29 afternoon: back to 8.3 (P353-P358, local, not pushed; base = P330 sources from commit 011e90a)
+- Owner's tasks: (1) HDR+E at 50 MP like 9.6, (2) ZSL stability, (3) shutter / UI free while a shot processes
+  (next shot, settings, thumbnail, leave app), (4) green rainbow under lights.
+- "Crashes" are not crashes: ApplicationExitInfo = EXIT_SELF. LMC 8.3 restarts the app on every lens tap
+  (AuxButtonsLayout -> LMC/main.onRestart -> System.exit); it waits only while LMC/main.sHdr_process != 0, which
+  GCam sets when ProcessingService starts (after our burst + settle). P354 shot guard (LTBHp): sHdr_process = 1 at
+  burst start, released on a lost burst or after 90 s -> lens taps during a shot wait. Works (log "P354 shot guard on").
+- Diagnostics (log builds): P353 L.x() logs ApplicationExitInfo at start; P356 logs the stack of every
+  LMC restart ("P356 app restart from:"); P357 dumps this process's logcat into merge.txt 9 s after each 50 MP shutter.
+- P355: HDR+E (pref_camera_hdr_plus_key == "on", confirmed) -> no pre-merge (GCam would merge per-frame ER frames),
+  no virtual headroom / merge scale, stock noise model. Never reached: GCam drops the HDR+E shot before payload frames.
+- Root cause of HDR+E (logcat via P357): at the shutter GCam sends its own PSL capture requests to its 12 MP raw /
+  PRIVATE / YUV outputs; when our first full-size (forceSensorMode quad) capture goes out, the HAL fails those pending
+  requests (onCaptureFailed frames, buffers lost on all streams, "Aborting frame processing: Image or HardwareBuffer
+  isn't available") and GCam abandons the shot. P358 (stopRepeating + 250 ms) and P358B (800 ms) did not help - GCam's
+  requests stay pending until our switch. Android verifies sensor pixel mode vs output targets (AOSP quad-bayer change).
+  ZSL mostly works because it needs no new GCam frames. Working full-res GCam setups run the WHOLE session in full-res
+  mode (OnePlus 9 fullres unlocker; our 9.6 build; vivo camera).
+- Next (owner chose "option 1"): HDR+E 50 MP on 8.3 needs a whole-session full-size approach (no per-shot sensor mode
+  switch while GCam's own requests are pending), or let GCam's 12 MP PSL burst complete first, then our 50 MP burst
+  and swap at Ldvm.p. Then ZSL stability, shutter queue, green rainbow.
+- P359T/P359TB (NO200=0: old 200 MP "whole session" path on the Leica button): viewfinder normal, but GCam's own
+  12 MP stream (RAW_SENSORw4080 + PRIVATE + YUV) is still in the session, and at the shutter frames 25-29 still fail
+  ("Aborting frame processing"); no photo saved. So that path also switches the sensor mode per shot.
+- Conclusion / plan for the next chat: port the 9.6 architecture to 8.3 for HDR+E: GCam's own requests go out
+  untouched (12 MP streams), our 50 MP captures are SEPARATE requests whose only target is our full-size reader
+  (forceSensorMode quad, key40 set before open), frames ER-remosaiced per frame and swapped in at Ldvm.p (8.3's
+  equivalent of 9.6 Lila.n), GCam merges. In 9.6 this mix ran without GCam request failures (25-frame HDR+e merges).
+  P359 dexgen: logcat dump without -t (-b main,system,crash) works on later shots too.
