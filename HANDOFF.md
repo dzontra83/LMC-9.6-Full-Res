@@ -729,3 +729,21 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
 - P381B log 29a304d0 + photos 225312 (ZSL) / 225330 (HDR+E): no errors, ZSL ramp sends the burst at once, HDR+E
   15 frames in 2.2 s (P380: 3.8 s), mid-burst gaps gone (only frame 0 -> 1 = 200 ms). HDR+E SNR 48.7 vs ZSL 16.8.
   Owner: Push (P380 + P381B).
+
+## P382 (2026-11-29; rebuild/P382 = P381B + ZSL exposure to GCam's target, local)
+- ZSL photo 225312 makernote: "Base frame was overexposed in LDR scene by 8%": frames TET 172 (20 ms x 8.6),
+  GCam AE(short) ideal 159 after the night key's shot EV (-0.21). Since P373 GCam merges ZSL and the old merge scale
+  (AEx -> nightS) is off, so the night key only moved GCam's target, not our 50 MP burst.
+- P382: night key (ZSL path) stores 'TBSEC' = 256 x 2^off; the 50 MP burst request (gm() && !he()) gets ISO x k/256
+  (>= 50, else exposure x k/256), k 64..249 (no change for > -0.03 EV). Log ' zslEC k256='. ZSLEC=0 disables.
+- HDR+E 225330 makernote: "Invalid condition: applied_digital_gain (0.996094) < 1" = P375 lever k 255 (frame TET
+  0.4 % under the plan). P382: k >= 250 -> 256 (lever only when > 2 % short).
+- P382 log e78fab2b: zslEC works (k 227: ISO 542 -> 479), but at night it stacked on the ISO cap / headroom
+  (k 128: ISO 2400 -> cap -> 400 = 2.6 EV under the request). P382B: target = request TET (builder, viewfinder) x k/256;
+  only the part of our request above it is cut (k' = target x 256 / current, 64..249); nothing when already below
+  (log ' zslEC none (at or below GCam target)').
+- P382B log bbddb3f6: night shots "zslEC none" (correct), but a room-light shot got k 64 (ISO 502 -> 125, -2 EV)
+  with off -0.41 (k 192): `a.c4(1, 8)` before shl-long -> const/4 = -8 (same class of bug as P381). P382C: c16, and
+  dexgen A.c4 now asserts -8..7 at build time.
+- P382C logs 09d590fd / 441b58a6: zslEC k 199 for off -0.36 (ISO 523 -> 405); headroom-cut shot "none"; no errors.
+  Owner: Push.
