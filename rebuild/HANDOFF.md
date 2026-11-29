@@ -297,3 +297,10 @@ kept _4 identity keys (lens name 200mm, manual camera id 9, visible button, prof
 ### Pending
 - 085T result -> real 085. 086D log -> zoom fix (086). Push only when the user says "Push" (rules in the summary
   at the top: unsigned builds, credit Ed/RawR, no vivo/J0qZ files in repo, English replies).
+
+### UPDATE 10:00 — X96_085 code FAILS TO VERIFY
+- 086D (= 085 + diag) crashes: VerifyError acquire.apply [0x263] "type Conflict unexpected as arg to if-eqz/if-nez".
+  Same offset with and without the diag branch -> the bug is in the X96_085 top-up block (createHdrPlusFrame wait
+  loop, helper_gen.py ~lines 435-453: v8 flag / v9 / v10 reuse in the 'hw'/'hs'/'hs2' loop). 085T_TEST likely crashes too.
+  TODO: find the if-eqz/nez at apply 0x263 (disassemble classes5 'acquire.apply'), fix register types, then redo 085.
+- X96_086E_TEST = X96_084 + diag log only (rebuild/X96_086E). Use this for the zoom log.
