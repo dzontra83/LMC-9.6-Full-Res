@@ -511,8 +511,7 @@ def build():
     # X96_086D: zoom diagnosis - what the HAL applied on this viewfinder frame: crop, AE metering regions, AE state
     a.raw(0x62 | 7 << 8, cCROP); a.inv(0x72, proa, [14, 7]); a.mro(7); app(a, 10, 0, ' crop='); a.inv(0x6e, sbo, [10, 7])
     a.raw(0x62 | 7 << 8, cAER); a.inv(0x72, proa, [14, 7]); a.mro(7); app(a, 10, 0, ' aeReg=')
-    a.b21(0x38, 7, 'dnr'); a.t21(0x1f, 7, tOA); a.inv(0x71, ats, [7]); a.mro(7)
-    a.L('dnr'); a.inv(0x6e, sbo, [10, 7])
+    a.t21(0x1f, 7, tOA); a.inv(0x71, ats, [7]); a.mro(7); a.inv(0x6e, sbs, [10, 7])   # Arrays.toString(null) = "null", no branch
     a.raw(0x62 | 7 << 8, cAES); a.inv(0x72, proa, [14, 7]); a.mro(7); app(a, 10, 0, ' aeState='); a.inv(0x6e, sbo, [10, 7])
     a.inv(0x6e, sbt, [10]); a.mro(0); a.inv(0x71, lg, [0])
     a.L('iret'); a.raw(0x11 | 14 << 8)
