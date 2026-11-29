@@ -256,3 +256,44 @@ Vivo photo keys back as in 081.
 ## X96_084 (2026-11-29)
 12 MP mode: camera 9 GCam requests get only extLensInfo {1,200,2} (so the session parameters carry it); nothing else.
 084 confirmed working by owner (12 MP teleconverter stable). Pushed.
+
+9.6_RawR_B_wb_id9.xml (2026-11-29): all lens slot _3 (85 mm tele, ID 5) settings copied to _4 (200 mm, ID 9);
+kept _4 identity keys (lens name 200mm, manual camera id 9, visible button, profile name/icon).
+
+## Session 2026-11-29 — state for the next account (NOT pushed; last push d8f8d9b = X96_084)
+
+### Builds (local only, in rebuild/)
+- X96_085 (rebuild/X96_085, APK not built yet): HDR+e frame top-up. In the createHdrPlusFrame wait loop, if no
+  50 MP frame arrives within 1 s, one extra 50 MP capture is fired (X96S session + X96REQ request), wait raised 3 s -> 4 s.
+  Logs: 'X96_085 hdr+ frame: no 50 MP frame after 1 s -> top-up 50 MP capture' / '... no 50 MP frame in 4 s (after top-up), kept'.
+- X96_085T_TEST (sent, dir deleted): same but 11 paced (12+11=23 < 25) to force top-ups. RESULT NOT YET REPORTED.
+  Pass = every photo saved, log has "top-up" lines and no "kept" lines -> build real X96_085 and send.
+- X96_086D_TEST (rebuild/X96_086D, APK /home/claude/work/X96_086D_TEST.apk, sent): 085 + diagnostic only.
+  The ZSL frame result hook ('ISO', Lpro) log line now reads
+  'X96 zsl exposure ns=.. iso=.. crop=<SCALER_CROP_REGION> aeReg=<CONTROL_AE_REGIONS> aeState=<CONTROL_AE_STATE>'.
+  Build: cd rebuild/X96_086D; python3 build_x96_086D.py <LMC9_6 apk> <out.apk>   (must run inside rebuild/)
+
+### Open problem: digital zoom overexposes in 50 MP (12 MP is fine — user confirmed)
+- 4 zoomed ZSL shots (2x-3.6x): viewfinder TET 285-746 ms vs ~24-27 ms unzoomed in the same daylight.
+  GCam meters the clipped viewfinder frame -> scene 8-14x too dark (e.g. 180 lux vs ~1500) -> plan 235-490 ms ->
+  "Base frame overexposed by 365-770%". GCam's 2nd AE ideal_tet was sane (31-97 ms) but too late.
+- Same mechanism as the earlier 200 mm-through-glass HDR+e shot (viewfinder 151.7 ms, metered 463 lux vs 1827,
+  burst 238 ms, overexposed 738%). The 200 mm without glass and 85 mm were normal -> not the lib/config.
+- Hypothesis: in the 50 MP session (vivo hi-res keys + forceSensorMode on every request) the HAL reads GCam's
+  crop / AE regions in the wrong coordinate scale (12 MP 4096x3072 vs max-res 8192x6144), so vivo AE meters
+  the wrong spot (dark window frame / outside the image) and brightens. Note: our StaticMetadata 8192x6144 patch
+  is GCam-native only (HDR+), not the Java camera2 characteristics.
+- NEXT: user runs 086D: 1x shot, zoom 2x, wait 2 s, 2x shot, send log (+JPG). Compare crop/aeReg at 1x vs 2x.
+  If off-centre / wrong scale -> in the dev path (r50 branch, where VKEYS are put on the Lpic request) rescale
+  SCALER_CROP_REGION / CONTROL_AE_REGIONS / CONTROL_AF_REGIONS to the max-res array (or strip AE regions).
+  Backstop idea: ZSL plan capped at ~2x the viewfinder TET.
+
+### Answered this session
+- ZSL is 0.5 stop under GCam's plan (x0.7) since 080, not -1 EV (079's -1 EV gave 1.8x digital gain). User OK.
+- Config: 9.6_RawR_B_wb_id9.xml = slot _3 (85 mm tele) settings copied to _4 (200 mm, camera 9), identity keys kept.
+- 200 mm without glass "a bit overdone": exposure correct (1.3% clipped); flatness = haze + HDR. Optional:
+  more contrast / less HDR strength in slot _4 only.
+
+### Pending
+- 085T result -> real 085. 086D log -> zoom fix (086). Push only when the user says "Push" (rules in the summary
+  at the top: unsigned builds, credit Ed/RawR, no vivo/J0qZ files in repo, English replies).
