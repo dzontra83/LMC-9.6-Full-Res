@@ -715,3 +715,17 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
   viewfinder poke; the HAL holds the last full-size request). P380: poke after max(HEPOKE x 20 ms = 120 ms,
   2 x burst exposure 'TBHEX') without an arrival (max 4 pokes, as before). Log "P380 HDR+E: no 50 MP frame ...".
 - Build: OISB=off SETTLE=200 SETTLEN=500 [TBLOG=1] python3 build_p380.py ...
+
+## P381 (2026-11-29; rebuild/P381 = P380 + PACE 12, local)
+- Owner low-light pair (log 1855fe84, P380): HDR+E 224502 (15 fr, 100 ms ISO 5431 EXIF, plan 143 ms ISO 310 ->
+  ours 100 ms ISO 442, k256=255) SNR 1.40, mean 31 vs ZSL 224521 (10 fr, 1/16 s ISO 6400, HDR cap 1.5) SNR 0.70,
+  mean 23.5 -> HDR+E 2x SNR and brighter. But HDR+E frame gaps 808 / 762 ms after frames 5 and 11: PACE 6 in
+  flight, the next capture goes out only on an arrival (~0.6 s request->result latency) -> the sensor ran dry every
+  6 frames. Also P380's 4 pokes were all spent before the FIRST frame (warm-up latency ~470 ms).
+- P381: PACE 6 -> 12 (as X96_076 on 9.6); pokes only after the first 50 MP frame has arrived.
+- P381 log 4df1a743: HDR+E slower (one capture per arrival, ~0.6 s apart) and ZSL crashed: `a.c4(4, PACE)` - const/4
+  holds -8..7, so PACE 12 became -4 (frames sent now) and the warm-up ramp PACE-1 = -5. P381B: const/16 for both.
+  (MemAvailable fell to 0.43 GB in the ZSL burst with the broken pacing.)
+- P381B log 29a304d0 + photos 225312 (ZSL) / 225330 (HDR+E): no errors, ZSL ramp sends the burst at once, HDR+E
+  15 frames in 2.2 s (P380: 3.8 s), mid-burst gaps gone (only frame 0 -> 1 = 200 ms). HDR+E SNR 48.7 vs ZSL 16.8.
+  Owner: Push (P380 + P381B).
