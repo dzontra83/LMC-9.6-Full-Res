@@ -220,3 +220,39 @@ plan: ISO / 2, or ET / 2 when ISO < 200. Metadata gains follow (X96ZET/X96ZISO).
 079 test (IMG_20261129_071637677, morning + lamps): overexposure warning gone, but plan 568 ms, base-frame AE wanted 516 ms,
 we shot ~284 -> 1.82x digital gain + shadow matching gain -> noisy, soft orange texture vs 8.3. Wanted/plan varies per
 scene (0.48 night lamps, 0.91 morning). 080: ZSL x0.7 of the plan (ISO*7/10, or ET*7/10 when ISO < 143).
+
+## LMC 9.6 config tone (owner's XML, not in the build) - 2026-11-29
+Owner approved "9.6_RawR_B_noCT.xml": RawR NTRL curve in 9.6's 17-point tone curve (lib_curve_key=1,
+pref_tone_curve_mode_key=2 = "Points (manual)", pref_tonecurve_point_0..16, written plain and with _1.._5 suffixes):
+0.01, .022, .047, .1048, .1737, .2581, .3477, .4307, .5055, .5744, .635, .69, .74, .785, .825, .86, .89.
+Lens slot _3 = 85 mm TELE (not main; _1/base = 35 mm main, _2 = 14 mm UW, _4 = 200 mm, _5 = 5x): pref_satcct_key_3
+0.97 -> 0.9, lib_contrast_tonemap_key_3 08008052 -> 0 (Contrast Tonemap off). All tuning shots so far were on the 85 mm.
+Measured vs 8.3 (same scene): saturation 0.15 / 0.18, darkest 5% 0.021 / 0.012, local contrast 0.067 / 0.059
+(was +50-65% before). 9.6 stays ~1.6x brighter overall; owner says that matches the scene.
+
+9.6_RawR_B_wb.xml (APPROVED, current config): main-camera colour matrix R row x1.03, G row x0.97 (rr..rb, gr..gb) against a green cast
+on neutrals in HDR+e window light (9.6 R/G 0.94 B/G 0.86 vs 8.3 1.07 / 0.89). Google AWB rejected by owner.
+
+## X96_081 (2026-11-29)
+Camera 9 (repeated 22.48 mm tele, used by the teleconverter / 200 mm button) added to rear(): 50 MP session (RAW16 +
+key40), vivo high-res request keys + burst, static metadata 8192x6144. X96ID "9" is stored as "5" so forceSensorMode,
+ER size 8160x6144 and tele QSC follow the tele path.
+
+(WRONG LEAD, not the cause - see 083) Teleconverter (Button 4 = camera 9, lens slot _4): 8.3 config pref_ois_key=0 (OIS OFF), 9.6 had -1 (AUTO; values -1 AUTO / 0 OFF / 1 ON).
+With the TC mounted the HAL wants the viewfinder unstabilised (8.3: shaky bare, stable with TC). Test XMLs: _TC (pref_ois_key_4=0 only), _OISoff (global 0).
+
+## X96_082 (2026-11-29, test)
+Teleconverter viewfinder: 8.3 shaky bare / stable with TC, 9.6 the reverse (owner: not OIS, session/request).
+9.6 camera 9 session parameters carry the vivo photo keys (scenery.subfunction 5, uiSwitch_state 2, ai_highres 1 ...)
+because the dev path puts them on every GCam request. 082: camera 9 GCam requests stay stock; burst keeps the keys.
+082 result: no change (session params without vivo keys, 12 MP session identical for the preview keys). 082 dropped.
+
+## X96_083 (2026-11-29)
+Owner: teleconverter needs vivo.control.extLensInfo Int32[] {1, 200, 2} (session key) on session and requests.
+Camera 9: added on every GCam request in the 50 MP path (so in the session parameters too) and on the 50 MP burst.
+Vivo photo keys back as in 081.
+083 confirmed working by owner (teleconverter viewfinder stable).
+
+## X96_084 (2026-11-29)
+12 MP mode: camera 9 GCam requests get only extLensInfo {1,200,2} (so the session parameters carry it); nothing else.
+084 confirmed working by owner (12 MP teleconverter stable). Pushed.

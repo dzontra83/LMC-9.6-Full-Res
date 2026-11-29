@@ -6,14 +6,14 @@ photos from the native quad sensor mode, our own remosaic and burst merge in fro
 > **Continuing in a new chat?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
 
-## Current track: X96_080 on LMC 9.6 (2026-11-29)
+## Current track: X96_084 on LMC 9.6 (2026-11-29)
 
-`rebuild/X96_080/build_x96_080.py` on top of `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo; needs `rebuild/P352`
+`rebuild/X96_084/build_x96_084.py` on top of `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo; needs `rebuild/P352`
 and `tools/dex`). Unsigned output, sign it yourself.
 
 ```
-cd rebuild/X96_080
-python3 build_x96_080.py LMC9_6_Release_1_Fix2_Snapcam.apk X96_080_UNSIGNED.apk
+cd rebuild/X96_084
+python3 build_x96_084.py LMC9_6_Release_1_Fix2_Snapcam.apk X96_084_UNSIGNED.apk
 ```
 
 - 12 MP / 50 MP switch in settings, camera restarts itself on change; 12 MP mode opens no 50 MP stream at all
@@ -22,6 +22,8 @@ python3 build_x96_080.py LMC9_6_Release_1_Fix2_Snapcam.apk X96_080_UNSIGNED.apk
 - HDR+ enhanced: frames shot at GCam's planned exposure, up to 25 frames
 - ZSL: 18 + 2 frames, 0.5 stop under GCam's PSL plan exposure in bright scenes (protects highlights the 12 MP stats miss; viewfinder exposure in dark ones) with matching
   frame metadata
+- Teleconverter (camera 9): 50 MP like the tele, plus `vivo.control.extLensInfo` {1, 200, 2} on its session and
+  requests in 50 MP and 12 MP (teleconverter-mode viewfinder)
 - `tools/hdrp_decode.py IMG.jpg [--full]` decodes the HDR+ makernote
 
 Details per build: [`rebuild/HANDOFF.md`](rebuild/HANDOFF.md).

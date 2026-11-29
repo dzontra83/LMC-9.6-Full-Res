@@ -136,7 +136,7 @@ def build():
     RC = [0]
     def rear(a, idr, tmp, fail):
         RC[0] += 1; ok = 'rok%d' % RC[0]
-        for cid in ('3', '4', '5'):
+        for cid in ('3', '4', '5', '9'):   # X96_081: 9 = repeated tele (teleconverter button)
             a.cs(tmp, S(cid)); a.inv(0x6e, oeq, [tmp, idr]); a.mr(tmp); a.b21(0x39, tmp, ok)
         a.go(fail); a.L(ok)
 
@@ -282,7 +282,7 @@ def build():
     a.cs(1, S('x96p')); a.inv(0x72, mget, [0, 1]); a.mro(2); a.b21(0x39, 2, 'ret')
     a.inv(0x72, mput, [0, 1, 1])
     a.t21(0x22, 14, tSB); a.inv(0x70, sbi, [14]); app(a, 14, 1, 'X96_076 probe')
-    for cid in ('3', '4', '5'):
+    for cid in ('3', '4', '5', '9'):
         a.cs(1, S(cid)); a.inv(0x71, sz, [14, 1])
     a.inv(0x6e, sbt, [14]); a.mro(0); a.inv(0x71, lg, [0])
     a.L('ret')
@@ -576,6 +576,9 @@ def build():
     a.cs(1, S('onConfigured')); a.inv(0x6e, oeq, [1, 13]); a.mr(1); a.b21(0x38, 1, 'nses')
     a.t21(0x1f, 14, tSES); a.inv(0x6e, sesdev, [14]); a.mro(1); a.inv(0x6e, devid, [1]); a.mro(1)
     rear(a, 1, 2, 'nses')
+    # X96_081: camera 9 is the same 22.48 mm tele sensor as 5 (teleconverter / 200 mm button) -> stored as '5' so the
+    #   tele paths (forceSensorMode, 8160x6144 ER size, tele QSC) apply to it too
+    a.cs(2, S('9')); a.inv(0x6e, oeq, [2, 1]); a.mr(2); a.b21(0x38, 2, 'n9'); a.cs(1, S('5')); a.L('n9')
     a.inv(0x71, getp, []); a.mro(5); a.cs(6, S('X96S')); a.inv(0x72, mput, [5, 6, 14]); a.cs(6, S('X96ID')); a.inv(0x72, mput, [5, 6, 1])
     a.L('nses')
     a.t21(0x22, 10, tSB); a.inv(0x70, sbi, [10]); app(a, 10, 2, 'X96 '); a.inv(0x6e, sbo, [10, 13]); app(a, 10, 2, ' | ')
@@ -603,11 +606,26 @@ def build():
     # scenery.subfunction 5, session.uiSwitch_state 2
     a.iof(1, 14, tPIC); a.b21(0x38, 1, 'lst')
     rear(a, 0, 1, 'rx')
-    a.inv(0x71, g.M(ME, 'on', '()Z'), []); a.mr(1); a.b21(0x38, 1, 'rx')   # X96_077: 12 MP -> stock request, no vivo keys
+    a.inv(0x71, g.M(ME, 'on', '()Z'), []); a.mr(1); a.b21(0x39, 1, 'r50')   # X96_077: 12 MP -> stock request, no vivo keys
+    # X96_084: 12 MP: camera 9 (teleconverter) still gets extLensInfo {1, 200, 2} (-> session parameters), nothing else
+    a.cs(1, S('9')); a.inv(0x6e, oeq, [1, 0]); a.mr(1); a.b21(0x38, 1, 'rx'); a.t21(0x1f, 14, tPIC)
+    a.t21(0x22, 2, tKEY); a.cs(3, S('vivo.control.extLensInfo')); a.t21(0x1c, 4, tIARR); a.inv(0x70, kinit, [2, 3, 4])
+    a.c4(4, 3); a.raw(0x23 | 3 << 8 | 4 << 12, tIARR)
+    for i, v in enumerate((1, 200, 2)): a.c16(5, v); a.c4(4, i); a.raw(0x4b | 5 << 8, 3 | 4 << 8)
+    a.inv(0x6e, picq, [14, 2, 3]); a.go('rx')
+    a.L('r50')
     a.t21(0x1f, 14, tPIC)
     for k, v in VKEYS:
         a.t21(0x22, 2, tKEY); a.cs(3, S(k)); a.t21(0x1c, 4, tINTc); a.inv(0x70, kinit, [2, 3, 4])
         a.c4(3, v); a.inv(0x71, ivo, [3]); a.mro(3); a.inv(0x6e, picq, [14, 2, 3])
+    # X96_083: camera 9 = teleconverter: vivo.control.extLensInfo int[]{1, 200, 2} on every GCam request (so also the
+    #   session parameters) -> the HAL runs camera 9 in teleconverter (external lens) mode, as vivo's camera does
+    a.cs(1, S('9')); a.inv(0x6e, oeq, [1, 0]); a.mr(1); a.b21(0x38, 1, 'ne9')
+    a.t21(0x22, 2, tKEY); a.cs(3, S('vivo.control.extLensInfo')); a.t21(0x1c, 4, tIARR); a.inv(0x70, kinit, [2, 3, 4])
+    a.c4(4, 3); a.raw(0x23 | 3 << 8 | 4 << 12, tIARR)
+    for i, v in enumerate((1, 200, 2)): a.c16(5, v); a.c4(4, i); a.raw(0x4b | 5 << 8, 3 | 4 << 8)
+    a.inv(0x6e, picq, [14, 2, 3])
+    a.L('ne9')
     a.inv(0x71, fi, [13, 14])
     a.inv(0x71, getp, []); a.mro(5); a.cs(6, S('x96k')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.b21(0x39, 7, 'rx')
     a.inv(0x72, mput, [5, 6, 6]); app(a, 11, 2, ' first request with vivo high-res keys')
@@ -773,6 +791,12 @@ def build():
     for k, v in VKEYS + [('vivo.control.is_pro_mode', 1), ('com.vivo.current_ui_module', 74)]:
         a.t21(0x22, 2, tKEY); a.cs(3, S(k)); a.t21(0x1c, 4, tINTc); a.inv(0x70, kinit, [2, 3, 4])
         a.c16(3, v); a.inv(0x71, ivo, [3]); a.mro(3); a.inv(0x6e, bset, [12, 2, 3])
+    a.inv(0x6e, devid, [14]); a.mro(2); a.cs(3, S('9')); a.inv(0x6e, oeq, [3, 2]); a.mr(3); a.b21(0x38, 3, 'fe9')   # X96_083: burst too
+    a.t21(0x22, 2, tKEY); a.cs(3, S('vivo.control.extLensInfo')); a.t21(0x1c, 4, tIARR); a.inv(0x70, kinit, [2, 3, 4])
+    a.c4(4, 3); a.raw(0x23 | 3 << 8 | 4 << 12, tIARR)
+    for i, v in enumerate((1, 200, 2)): a.c16(5, v); a.c4(4, i); a.raw(0x4b | 5 << 8, 3 | 4 << 8)
+    a.inv(0x6e, bset, [12, 2, 3])
+    a.L('fe9')
     # X96_076: HDR+e = GCam planned a payload burst (>= 3 frames, < 1.5 s ago) -> our 50 MP burst uses GCam's planned
     #   exposure / ISO (incl. the shot EV). ZSL (2 PSL frames or none) keeps the viewfinder (ZSL frame) exposure.
     # X96_076: GCam can start a ZSL shot from its buffer (createHdrPlusFrame -> fire) a few ms BEFORE it builds the PSL
@@ -864,7 +888,7 @@ def build():
     a.t21(0x22, 2, tAL); a.inv(0x70, g.M(AL, '<init>', '()V'), [2])
     a.L('cl'); a.inv(0x6e, aladd, [2, 13]); a.raw(0xd8 | 1 << 8, 1 | 0xff << 8); a.b21(0x3c, 1, 'cl')
     a.inv(0x6e, g.M(SES, 'captureBurst', '(' + LST + CB + HND + ')I'), [10, 2, 0, 5])
-    a.cs(0, S('X96_080 fire RAW50 x12 in flight as one captureBurst, ZSL 0.5 stop under plan (+16 paced, X96_076: GCam asks up to 21 frames), exposure = ZSL frame (AE off), forceSensorMode 3 (quad), real gain, ZSL + HDR+e at GCam plan exposure, stock EV / HDR ratio, noise x0.5 in ZSL, 12/50 toggle, black-level fix, auto QSC main / tele, per-frame ER, GCam merges (set Number of frames 10)')); a.inv(0x71, lg, [0]); a.inv(0x71, g.M(ME, 'dg', '()V'), []); a.go('ret')
+    a.cs(0, S('X96_084 fire RAW50 x12 in flight as one captureBurst, ZSL 0.5 stop under plan (+16 paced, X96_076: GCam asks up to 21 frames), exposure = ZSL frame (AE off), forceSensorMode 3 (quad), real gain, ZSL + HDR+e at GCam plan exposure, stock EV / HDR ratio, noise x0.5 in ZSL, 12/50 toggle, black-level fix, auto QSC main / tele, per-frame ER, GCam merges (set Number of frames 10)')); a.inv(0x71, lg, [0]); a.inv(0x71, g.M(ME, 'dg', '()V'), []); a.go('ret')
     a.L('nos'); a.cs(0, S('X96 fire: no main session / reader')); a.inv(0x71, lg, [0])
     a.L('t1')
     a.L('ret'); a.raw(0x000e)
