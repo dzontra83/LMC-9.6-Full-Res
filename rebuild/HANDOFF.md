@@ -313,3 +313,10 @@ kept _4 identity keys (lens name 200mm, manual camera id 9, visible button, prof
   lines right before the shutter (viewfinder TET jump) - it may be viewfinder AE not settled after zooming / glass.
 - Small files when zoomed = GCam crops the 50 MP raw (2x -> 12.6 MP, 4.4x -> 2.6 MP). The user will turn on LMC's
   resampling (upscale) option; no code change.
+
+### UPDATE 10:16 — zoomed shots stay small
+- LMC per-lens "Upscale / Downscale" (lib_finishshot_resample_force, here x1.1) + "Resampling Method" (Raisr) did NOT
+  bring zoomed 50 MP shots back to full size: it is a fixed factor, it doesn't follow the zoom ratio.
+- TODO (code): make GCam's final resample target the full 50 MP size (8192x6144) when digitally zoomed, e.g. hook
+  the finishshot resample factor and set it = digital zoom ratio (log line "Digital zoom: 2.00x (50.33MP to 12.58MP)"),
+  only in 50 MP mode, capped (e.g. 2x) to keep memory/time sane. Check how stock GCam sets "Desired final" size.
