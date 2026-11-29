@@ -446,3 +446,272 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
   (forceSensorMode quad, key40 set before open), frames ER-remosaiced per frame and swapped in at Ldvm.p (8.3's
   equivalent of 9.6 Lila.n), GCam merges. In 9.6 this mix ran without GCam request failures (25-frame HDR+e merges).
   P359 dexgen: logcat dump without -t (-b main,system,crash) works on later shots too.
+
+## P360 (2026-11-29 evening): 9.6 split for HDR+E on 8.3 (rebuild/P360, local, not pushed)
+- Re-read of the K13 RES burst trigger (`Llei.onCaptureCompleted`, 7th viewfinder result after the shutter): it calls
+  `session.abortCaptures()` and then builds the 50 MP still request with TWO targets: our RAW50_REQ 8192x6144 reader
+  AND GCam's 12 MP RAW reader (props 'rejected'). abortCaptures discards every pending request -> exactly the P357
+  logcat (onCaptureFailed, buffers lost on all streams, "Aborting frame processing") for GCam's HDR+E PSL requests.
+  P358's stopRepeating ran before it, so it could not help. 9.6 never aborted and its burst targeted only our reader.
+- P360 (only in HDR+E, `LTBHe.he()`; ZSL / 12 MP unchanged):
+  1. abortCaptures -> helper decision (classes.dex block calls the helper with Object[2] {session, props}; non-null =
+     skip, null / exception = the original abort). Log `P360 HDR+E: abortCaptures skipped`.
+  2. Burst request (QB, request builder): 'rejected' surface removed -> target = our 50 MP reader only (QREMREJ=1 =
+     always; the old QREMREJ code clobbered v0 = the 'quadTo' id, fixed). Log `P360 HDR+E burst request: ...`.
+  3. Burst start time props 'TBHET'. Ldvm.o (payload) in HDR+E + RES session: once per shot, off the main thread,
+     waits (20 ms steps, max `HEWAIT` 8000 ms) until this shot's burst (TBHET >= first payload call - 4 s) has all
+     frames (TBREM gone), because the K13 Ldvm.p step swaps our 50 MP slot frames in at the FIRST payload call.
+     Logs `P360 HDR+E payload: 50 MP burst complete, waited x20ms=` / `NOT complete` / `on the main thread`.
+  4. `STOPMS` default 0 (viewfinder keeps running during the burst, as 9.6). P360B = STOPMS=60 (stopRepeating 60 ms
+     before the first 50 MP capture, fewer sensor-mode switches).
+- Builds: `XENIUS_P360_UNSIGNED.apk`, `P360L` (log), `P360BL` (log, STOPMS=60):
+  `cd rebuild/P360; PYTHONPATH=../P149A:../P149B:../P163:../../tools/dex OISB=off SETTLE=200 [TBLOG=1] [STOPMS=60] python3 build_p360.py P174B.apk out.apk`
+- Untested on the phone. Open questions for the first log: does GCam's HDR+E PSL burst now complete; which thread
+  runs Ldvm.o; GCam's planned HDR+E frame count vs our burst count (= LMC frame setting, 'pref_hdrnet_key'); our burst
+  still uses the viewfinder exposure (9.6 X96_066 copied GCam's HDR+E plan from Lldp.b - next step if it works).
+
+## P361 (2026-11-29, on P360; rebuild/P361, local)
+- P360 log befa042e (2 x 50 MP HDR+E, no photo): abort skipped, burst only to our reader, 9-10 50 MP frames arrived,
+  but GCam never reached the payload step (no `P355 HDR+E payload` line). Logcat: GCam sent ONE capture ~100 ms before
+  our trigger; its frames 40/41 came back empty ("Distributing null ... older than", then "Aborting frame processing:
+  Image or HardwareBuffer isn't available"). So the first full-size quad request still fails the 12 MP requests
+  in the pipeline even without abortCaptures (sensor-mode switch, as the P357 note said).
+- P361: in HDR+E the trigger is postponed `HEDELAY` ms (default 500, P361B 1000) after its first firing: helper returns
+  Integer(2) -> classes.dex block return-void, 'applied' re-armed to 6 (next viewfinder result triggers again);
+  after HEDELAY -> Integer(1) = burst, no abort. Logs `P361 HDR+E: 50 MP burst postponed` / `burst now`.
+- 12 MP HDR+E (owner: "not saving in 12 MP either"): not in that log; untested.
+
+## P362 (2026-11-29, on P361; rebuild/P362, local)
+- P361 log 8a6b2246: same failure with a 500 / 1000 ms delay. GCam sends its HDR+E capture asynchronously (one at the
+  shutter, a second ~600 ms later, at our burst start) -> its frames 50-52 empty -> "Aborting frame processing".
+- P362: event-based. Trigger helper now gets {session, request of this Llei result}. Result with
+  CONTROL_CAPTURE_INTENT != PREVIEW -> GCam capture done ('TBHEG', logged with intent and time since shutter). Burst
+  fires on the first PREVIEW result >= `HEQUIET` 150 ms after the last GCam capture result; `HETIMEOUT` 3000 ms after
+  the shutter as fallback. Logs `P362 HDR+E: ...`. Unknown intent (null) counts as a GCam capture (log shows it).
+- P362 log 6466a93c + LMC crash file 17:40:50: no capture result with intent != PREVIEW seen in 3 s (timeout fired);
+  "middle spinning" then crash: ClassCastException OutputConfiguration -> CaptureRequest in GCam's HDR+E
+  captureBurst (Llej.f -> Llfe.e). Llfe.e converts every Lljc list; the K13 RES code there appends a new 50 MP reader
+  OutputConfiguration (and clears 'quadTo') also to REQUEST lists. GCam's HDR+E PSL burst is a captureBurst ~3 s after
+  the shutter (ZSL never calls it, so this was never hit before).
+- P362b (XENIUS_P362BL): Llfe.e returns lists whose first element is not an OutputConfiguration unchanged; HETIMEOUT 6000.
+- P362B log 65003a28: FIRST 50 MP HDR+E PHOTO SAVED on 8.3 (shot 1): no intent != PREVIEW result seen, burst fired on
+  the 6 s timeout (= 6 s shutter lag), 10 per-frame ER frames went to GCam (bin ... t=-1 lines). Shots 2/3 (after an
+  LMC restart): "waits" logged, then NO further trigger call for 22 s / 15 s (viewfinder results stopped reaching the
+  trigger?), then APP CRASH (EXCEPTION) 17:49 - not in merge.txt (P357 dump only ran after a burst).
+- P362C (log): also dumps logcat 9 s after the shutter. Need the LMC crash file for 17:49.
+- Next ideas: detect GCam's HDR+E captureBurst (Llej.f) and its sequence end instead of intents / the 6 s timeout;
+  fire the burst from a Handler, not from viewfinder results.
+
+## P363 (2026-11-29, on P362C; rebuild/P363, local)
+- Log e9cc5eaa: after the shutter the trigger ran once, then no viewfinder result reached it for ~25-30 s (GCam stops
+  the viewfinder during its HDR+E capture), so P362's re-arm/timeout never ran; LMC crash files had no stack.
+- P363: the burst no longer depends on viewfinder results.
+  1. Trigger (HETIMEOUT 0) runs the normal burst setup; in HDR+E the helper returns Integer(0) -> new classes.dex
+     check before the capture loop returns (no capture), and a thread LTBHq gets {session, request, cb, handler}.
+  2. Llej.f (GCam's captureBurst) entry -> helper(List): 'TBHEB' = time, 'TBHEW' = n x max(33 ms, viewfinder
+     exposure) + 400 ms (cap 4 s). Log `P363 GCam HDR+E captureBurst n=`.
+  3. LTBHq waits for TBHEB (max 6 s), then TBHEW, arms the watchdog, sends the PACE captures (rest paced as usual),
+     refreshes TBHET, clears 'TBHEQ'. Logs `P363 HDR+E: GCam burst done ... 50 MP burst now` / `no GCam captureBurst seen`.
+  4. Ldvm.E entry (HDR+ shot creation, where the K13 code feeds our slot frames as payload) -> helper(this): in
+     HDR+E + RES, off the main thread, waits while TBHEQ or TBREM is set (max 10 s). Log `P363 HDR+E shot start: ...`.
+
+## P364 (2026-11-29; rebuild/P364, local) - HDR+E 50 MP WORKS on 8.3 (P363, owner 18:07: "Works", slow)
+- P363 log a0b3829f (4 shots, all saved): order is shutter -> GCam Ldvm.E (shot start, held by us) -> ... -> after
+  our burst completes Ldvm.E returns -> THEN GCam's own captureBurst (n=10, ~0.75 s). So GCam's PSL burst never
+  overlaps ours once Ldvm.E is held; P363's thread waited the full 6 s for a captureBurst that could not come yet.
+  Shutter -> photo ~8 s (6 s wasted + 1.5 s burst + GCam's 10 frames).
+- P364: LTBHq waits only HQWAIT1 = 200 ms, then sends. Expected shutter -> burst end ~2 s.
+- Still wasted: GCam's own 10 x 12 MP PSL frames after Ldvm.E (dropped by the K13 payload code). Next: cap GCam's
+  HDR+E burst (fewer PSL frames) or skip it.
+
+## P365 (2026-11-29; rebuild/P365, local)
+- P364 log aa6cbe30: burst 200 ms after the shutter -> GCam never reached Ldvm.E (no "shot start" line), "Aborting
+  frame processing" = GCam's own pre-shot frame broken by our first full-size capture. In P363 Ldvm.E came ~0.5 s
+  after the shutter, after that frame.
+- P365: Ldvm.E (HDR+E, RES, off main) sets 'TBHEB' = now, 'TBHEW' = 30 -> LTBHq sends our burst ~30 ms later;
+  Ldvm.E then waits for it (as P363). Thread fallback back to 6 s (HQWAIT1) if no shot start is seen.
+  Expected shutter -> burst end ~0.5 s + burst (~1.5-2.5 s).
+- P365 photos (zip 5, 6 shots 18:12-18:14): makernote = GCamera:hdrp_makernote on 8.3 (decoder updated). Every shot:
+  "Payload burst: 10 frames - SSSSSSSSSS", merge sabre, "Merged 10 frames" of 8192x6144, merge factor 0.89-0.999.
+  Gaps: frame 0->1 2-5 periods, several 66 ms (one skipped period), once ~0.65 s between frames 7 and 8 (paced
+  capture stall). Base frame "overexposed in LDR scene" 110-146% on 2 shots. max_hdr_ratio overridden to 1.5 (our cap).
+
+## P366 (2026-11-29; rebuild/P366, local)
+- Owner: HDR+E should be brighter / cleaner than ZSL but is noisier -> give our burst GCam's own HDR+E plan; 20 frames.
+- Our 50 MP HDR+E frames so far used the viewfinder exposure with our caps (e.g. "cap exp=96.8 ms iso=2400 ->
+  60 ms iso=800" = 1.85 EV under; GCam lifts digitally -> noise).
+- Order now: shutter -> trigger (setup, thread waits) -> Ldvm.E (no hold any more) -> GCam builds its plan and calls
+  Llej.f captureBurst -> helper(List): Llfe.e converts it, frame 0's SENSOR_EXPOSURE_TIME / SENSOR_SENSITIVITY ->
+  'TBPET' / 'TBPISO', n -> 'TBPN'; go signal; HOLD GCam's burst there until ours is in (max 12 s).
+  LTBHq: new TEMPLATE_STILL request = all keys of ours (incl. vendor keys) + 50 MP reader target + plan exposure /
+  ISO (exposure capped HEMAXEXP 100 ms, ISO raised to keep the product, <= 6400; quad mode delivers <= 1600),
+  written into a[1] (= the paced queue's request). Own try range: failure -> old request, logged.
+  Payload: K13 Ldvm.p loop feeds our slots at GCam's first payload call (after its burst).
+- Frames: burst count = LMC HDR+ frame setting (K13 clamp 2..20, and <= 2.5 s / exposure). Owner sets 20.
+  Logs: `P366 GCam HDR+E plan n= exp_ns= iso=`, `P366 HDR+E: 50 MP burst at GCam plan`, `P366 GCam HDR+E burst released`.
+
+## P367 (2026-11-29; rebuild/P367, local)
+- P366 log eaf93f3d: plan read OK (n=10 exp 47 ms ISO 800; n=20 exp 117 ms ISO 50; n=15/16 ...), our burst at the
+  plan (100 ms cap -> ISO raised). 10-frame shots processed; 15/16/20-frame shots did not: our burst stayed 10 frames.
+  The K13 trigger count = "pref_" + "zsl" + "_frames_key" = LMC's ZSL frame count (owner 10), clamp 2..20; GCam's
+  HDR+E plan count comes from the HDR+E frame setting -> GCam waited for the missing payload frames.
+- P367: LTBHq sets the burst size to the plan n (2..20): 'pref_hdrnet_key' (K13 payload loop count), TBREM, queue
+  a[4] = n - k, TBQ re-put. Log `P367 HDR+E: burst size = GCam plan n=`.
+- Memory risk at 20 frames: 20 camera RAW16 buffers (reader maxImages 25) + 20 ER pool buffers (quad.c QPOOL 40,
+  mmapped, never unmapped) = ~4 GB. If the app dies silently at 20: do the 9.6 X96_050T fix (copy the remosaic back
+  into the frame's own plane, release the pool slot at once).
+
+## P368 (2026-11-29; rebuild/P368, local)
+- P367 log 20f01f67 (85 mm): burst size follows the plan (16 / 20). 2 of 3 shots: frames n-1, n arrived only when the
+  12 s hold released GCam's burst (HAL keeps the last ~2 full-size requests until more requests come, as 9.6 X96_072).
+  Owner: still underexposed -> makernotes showed "exposure compensation enabled (-0.40/-0.50)" and max_hdr_ratio 1.5
+  = our night key / HDR cap, still active in HDR+E.
+- P368: (1) queue = n - k + HESPARE (2) spare captures (TBREM stays n); (2) HDR+E: night-key EV offset 0, HDR ratio cap
+  and short EC props removed (GCam stock plan / tone mapping).
+- P368B (HETRIM=1, test): after our burst, GCam's own captureBurst list is trimmed to 1 request (its 15-20 PSL frames
+  at the plan exposure, 2-3 s on the 85 mm, are only closed by the K13 payload code). May break GCam if it waits for
+  all its own frames - test only.
+
+## P369 (2026-11-29; rebuild/P369, local; P368B trim dropped)
+- P368 log 29fece14: shot 1 (n=17, 55 ms) all frames + spares arrived in 1.6 s, but the hold still ran 12 s: TBREM counts
+  capture-sequence completions (settle hook), which the HAL delays for the last requests. Shot 2 (n=20) OK, 3.3 s.
+  P368B (trim GCam's burst to 1 request): shot 1 odd, shot 2 not processed (InterruptedException later) -> dropped.
+- P369: hold ends on ARRIVALS: LTBHq sets 'TBHEN' = n, 'TBHEA' = 0 with the plan size; every 50 MP frame arrival
+  (helper String branch, Lleu) counts TBHEA; at n TBHEN is removed (log `P369 HDR+E: all 50 MP frames arrived n=`).
+  GCam's hold waits for TBHEQ / TBHEN.
+- Still open: GCam's own 15-20 PSL frames after ours (discarded, up to ~3 s on the 85 mm in low light).
+
+## P370 (2026-11-29; rebuild/P370, local)
+- P369 log 6c266a82: 8 HDR+E shots; 7 released right after our burst (n=10..20, held 1.1-2.6 s from the go signal).
+  Shot 1 (first after app start, warm-up): 12 of 15 frames, then nothing until the 12 s release.
+- P370: while GCam's burst is held and frames are missing, no new arrival for 500 ms -> one extra capture from the
+  stored burst array 'TBHEARR' (max 4 per shot). Log `P370 HDR+E: no 50 MP frame for 500 ms, top-up capture`.
+
+## P371 (2026-11-29; rebuild/P371, local)
+- P370 log e6918a9e + crash 19:00: first shot after app start (n=20): 9 frames, then stall; 4 x 50 MP top-ups did not
+  help (HAL resumed only when the 12 s hold released GCam's 12 MP burst); afterwards 20 + 2 spares + 4 top-ups = 26
+  captures overflowed the 50 MP reader -> IllegalStateException maxImages (25) in Lleu.onImageAvailable.
+- P371: top-up = one viewfinder request ('RAW50_REPEAT', 12 MP, no 50 MP target; max 4) instead of a 50 MP capture;
+  queue = min(n - k + 2, 23 - k) -> at most 23 50 MP captures per shot. Log `P371 HDR+E: ... viewfinder poke`.
+
+## P372 (2026-11-29; rebuild/P372, local)
+- P371 log a5c59d20: 5 shots, 4 fine (15-20 frames, GCam released 2.0-2.1 s after the shutter). Shot 1 stalled again;
+  after the 12 s release 6 frames came within 30 ms = they were captured, only not delivered.
+- Cause: the 50 MP reader listener (Lleu, K13) ran on the MAIN looper; GCam's main-thread result path
+  (Llei.onCaptureCompleted) monitor-enters Lldh, and GCam's request thread holds the Lldh monitor in Lldh.i while our
+  hold waits in Llej.f -> main blocked whenever a viewfinder result came during the hold.
+- P372: Llfe.e and Llel.c give the reader a HandlerThread looper (one per process, props 'Landroid/os/HandlerThread;'),
+  so arrivals / paced captures no longer depend on the main thread.
+
+## ZSL 8.3 vs 9.6 (summary for the next step)
+- 8.3 ZSL (HDR+ "auto"): K13 trigger -> abortCaptures (viewfinder + GCam requests dropped) -> our 50 MP burst
+  (count = LMC ZSL frames, exposure = viewfinder + our caps / night key / AE meter) -> OWN pre-merge (merge.c, 5-7 s)
+  -> GCam gets the merged frame in every payload slot. Viewfinder frozen during the burst (settle).
+- 9.6 ZSL: no abort; our 50 MP frames swapped in per frame, GCam's Sabre merges (12 frames), exposure = GCam's PSL
+  plan x0.7 if plan/viewfinder >= 0.2, noise model x0.5 (robustness), HDR+e path as now on 8.3.
+- Idea: run 8.3 ZSL through the HDR+E path (no abort, GCam plan, per-frame ER, GCam merges) - needs to know what GCam
+  8.3 sends in ZSL (captureBurst of 2 PSL frames?) -> a ZSL log with P372 first.
+
+## P373 (2026-11-29; rebuild/P373, local)
+- P372 log 91f177e5 (2 x 50 MP ZSL): shutter -> our burst (abort, 10 frames, 1.4-2.5 s) -> settle -> GCam ZSL shot
+  (Ldug b=10) ~2.1-3.2 s after the shutter -> OWN pre-merge: "premerge reg 10" / "reg 7" (3 frames lost), merge 3.9 s /
+  8.0 s -> ~7-11 s shutter to merged frame. ZSL keeps abortCaptures (works; GCam's ZSL needs no new PSL frames).
+- P373: LTBHe.gm() = HDR+E, or ZSL (ZSLGM=1) except 25 MP: no own pre-merge, no virtual headroom / merge scale, stock
+  noise model -> GCam (Sabre) merges our per-frame ER frames in ZSL too (as on 9.6). ZSL exposure / night key unchanged.
+  If ZSL ghosts (9.6 X96_060): noise model x0.5 for ZSL is the known fix (not built).
+
+## P374 (2026-11-29; rebuild/P374, local)
+- P373 log 7f1a9ffd (3 x 50 MP ZSL, owner: "slower"): every 50 MP frame was ER-remosaiced TWICE - at arrival (K13 Lleu
+  builds a test Llet per frame; the E hook only skipped the MAIN thread, and P372 moved arrivals to our HandlerThread)
+  and again as a payload frame. 0.2-0.5 s per frame during the burst, MemAvailable down to 0.75 GB. Also affected
+  HDR+E since P372.
+- P374: the E hook also skips frames built on the reader's HandlerThread (props 'Landroid/os/HandlerThread;').
+- Remaining ZSL costs: settle hold 1500 ms on the main thread at night (SETTLEN, OIS) before GCam's ZSL shot starts;
+  per-frame ER at payload is serial (~0.15-0.45 s x n). Idea: ER once at arrival (parallel to the burst), payload
+  reuses the result.
+
+## P375 (2026-11-29; rebuild/P375, local) — HDR+E brightness
+- Zip 6 / 99917f20: HDR+E was no brighter than ZSL (mean 24 vs 22 at 0.5 lux, 58 vs 58 at 2.5 lux). Makernote: "AE: Overriding
+  max_hdr_ratio (1.500)" was still active in HDR+E, because removing the prop in the night key made the ohv.k HC block fall back to
+  the fixed HDRCAP. GCam planned TET 6511 but frames had 2128 (quad ISO cap), so 1.6 EV short of GCam's predicted brightness.
+- P375: (1) night key in HDR+E puts max_hdr_ratio_override = Float(0) (no override) instead of removing it.
+  (2) LTBHq stores 'TBHEPT' = planned exp x ISO and 'TBHEX' = our final exposure. In compare(Lljm) under he(), frames with exposure
+  within +-1 % of TBHEX report the applied digital gain x k/256, k = 256 x frame exp x ISO / TBHEPT, clamped 64..256 (up to +2 EV),
+  so GCam lifts the merge to its plan. Log: "P375 HDR+E frame gain told x k256=".
+
+## P376L (2026-11-29; rebuild/P376, local) — probe: continuous 50 MP stream (PRB=1, log build only)
+- P375 + LTBSt(session) thread started from the settle step after every 50 MP shot: waits STRMDELAY 5000 ms, then
+  setRepeatingRequest(viewfinder request copy: keys, tag, targets + 50 MP reader) for STRMMS 4000 ms, then GCam's
+  viewfinder request again (also after an error). While 'TBSTRM' is set, the String branch takes every 50 MP arrival
+  (acquire, log ts / dt, close, return Boolean) and W1 returns from Lleu on a Boolean. No processing.
+- Log lines: "P376 stream: repeating 50 MP request ON", "P376 stream frame n= ts= dt_ns=", "P376 stream OFF ... frames",
+  "P376 stream ERR".
+- Build: PRB=1 OISB=off SETTLE=200 TBLOG=1 python3 build_p376.py ...
+- P376L result (log 157abbd6, 4 ZSL shots): the HAL accepted setRepeatingRequest (seq 24..26) but delivered 0 frames in
+  4 s; viewfinder results stopped ~0.4 s after ON (whole pipeline stalled), and restoring GCam's viewfinder request did
+  not revive it (frozen until a lens switch reopened the camera). => vivo HAL: no repeating full-size request, so no true
+  50 MP ZSL. Probe dropped (keep PRB=0). P375 brightness still untested (these shots were ZSL, pref=auto).
+
+## P377 (2026-11-29; rebuild/P377 = P375 + three speed changes, local)
+- ER at arrival (ERARR=1): every 50 MP arrival (RAW50_REQ thread, the Llet test of Lleu) is marked in 'TBERM'
+  (synchronized WeakHashMap Image -> 0 queued / 1 done) and posted as LTBEr(image) to our own 'TBER' HandlerThread
+  ('TBERH' handler, 'TBERT' thread). There the normal quad path remosaics it ('TBERI' = image) and copies the pool
+  result back into the frame's own plane (pool slot released at once), state 1. Payload frame: done -> Lles over its
+  own plane, no ER; queued -> wait up to ERWAIT 4000 ms; else ER as before. Logs: "P377 arrival ER done, copy-back ns=",
+  "P377 payload frame: ER done at arrival, waited x10ms=", "... not done in 4000 ms, ER now".
+- Night settle hold SETTLEN 1500 -> 500 ms (build env).
+- Pre-arm (PREARM=1): ShutterButton.performShutterButtonDown rewritten (regs 4) -> helper(ShutterButton): ZSL, 50 MP
+  session, no trigger pending -> 'applied' = 6 (K13 fires on the next viewfinder result; 'applied' counts up to 7) +
+  'TBPRE'. The K13 click block (BottomBarController$1.onShutterButtonClicked) asks helper(this) first: TBPRE < 2 s ->
+  Boolean -> return (no second trigger). Note the K13 click block never calls GCam's listeners in 50 MP mode, so the
+  shot now starts at touch-down. Logs "P377 pre-arm ...", "P377 click after pre-arm (ms=..)".
+- Build: OISB=off SETTLE=200 SETTLEN=500 [TBLOG=1] python3 build_p377.py ...
+- P377 log adb2020a: 2739x "IllegalAccessError: 'TemporalBinning' attempting to access BottomBarController$1"
+  (package-private, access 0x0): the dispatcher's instance-of threw for every call reaching the String branch ->
+  remosaic, arrival counting, paced queue all skipped. P377B: the click passes BottomBarController$1.class
+  (const-class inside its own class) and the dispatcher compares Class.getName(). ShutterButton is public (0x1).
+- P377B log a74d2503: arrival ER works (frames ER'd during the burst, ~0.13-0.3 s each; payload frames instant,
+  waited 0-16 x10 ms), pre-arm works (click 90-191 ms after touch-down, no second trigger). Then APP CRASH (NATIVE)
+  ~1-4 s after the payload: the payload Lles wrapped the frame's own camera plane (copy-back) - GCam closes the Image
+  while its native merge still reads it. P377C: no copy-back; map value = the pool buffer, payload Lles wraps the pool
+  slot (as before P377; Llet.close releases it). New burst ('rt0') releases slots of arrival-ER frames never fed.
+- Owner: SR (stock remosaic) does not work in HDR+E - needs a log (not in a74d2503).
+- P377C log 8b2d6b9c: arrival ER ran, but every payload frame "String cannot be cast to ByteBuffer": the payload
+  log line reused v6 (the pool buffer) before the cast -> payload frames got no Bayer data. SR works (owner). P377D:
+  pool buffer moved to v4 before the log.
+- P377D: owner "Now perfect, all 50mp works".
+
+## P378 (2026-11-29; rebuild/P378 = P377D + 25 MP arrival ER, local)
+- 25 MP (props 'TB25') keeps our own pre-merge + 50 -> 25 MP resample (planes registered at Ldxh, read in the first
+  payload frame's job). Arrival ER on the TBER thread now copies the remosaic back into the frame's own plane (safe
+  here: GCam only gets the merged pool buffer), releases the pool slot, state Integer 1. Payload frame with state 1:
+  waits until no frame of the shot is still queued (map.containsValue(0), max ERWAIT), sets 'TBER2' = this thread
+  and runs the quad path in copy mode 2 (quadimg after 'qmd': v10 = 2 << 16), so the merge skips the remosaic.
+- SR 25 MP (quadOn 2, already Bayer): no arrival ER. 50 MP path unchanged (pool buffer to the payload).
+- Logs: "P378 25 MP arrival ER done, copied back into the frame", "P378 25 MP payload frame: ER done at arrival,
+  merge in copy mode, waited x10ms=".
+- P378 log 34aa8e53: owner "zsl blazing fast" (50 / 25 MP). HDR+E 25 MP not working (GCam merges 50 MP frames
+  there; owner: not important).
+
+## P379 (2026-11-29; rebuild/P379 = P378 + 12 MP HDR+E fix, local)
+- Log 02107b59 (12 MP HDR+E, frame setting 20 / 15 / 10 / 5): only 5 frames worked. Our Llej.f hook (he() only) read
+  GCam's plan and held GCam's own captureBurst 200 ms in 12 MP too. P379: Llej.f branch only while our 50 MP burst
+  is pending ('TBHEQ'); otherwise stock + 'TBHEPT' / 'TBHEX' removed (P375 gain lever cannot match 12 MP frames).
+  Log "P379 GCam HDR+E burst without our 50 MP burst (12 MP): stock, no hold".
+- P379 log dbde3614: still only 5 frames. Every 12 MP HDR+E shot logged exactly 5 payload frames ('meta'). Cause:
+  the K13 payload loop in Ldvm.p ends after props 'pref_hdrnet_key' frames, default 5 when unset; only our 50 MP
+  HDR+E (P367) set it. P379C: the 12 MP branch of Llej.f puts 'pref_hdrnet_key' = GCam's captureBurst request count.
+  (P379B log build also dumps logcat 9 s after a 12 MP HDR+E shot.)
+
+## Side test (2026-11-29, not in the repo): MSL GCam 1.46 (Shimahiko R130, 9.6, OPPO Find X8 Ultra full res)
+- Its full-res path = RAW-only session (8192x6144) + repeating RAW warm-up stream + burst. On vivo: needs key40 +
+  the X96 vendor keys (then the session configures), but the repeating 50 MP stream / 25-frame burst stalls the HAL
+  ("Processing..." forever), as Xenius P376 showed. Porting would mean rewriting its acquisition (paced single
+  captures). Dropped by the owner; back to P380.
+- P379C: owner "12mp fixed" (12 MP HDR+E 10 / 15 / 20 frames finish).
+
+## P380 (2026-11-29; rebuild/P380 = P379C + earlier HDR+E poke, local)
+- Makernote of P379 HDR+E photo 212432: frame 14 of 15 arrived 680 ms late (= P371's 500 ms no-arrival wait + the
+  viewfinder poke; the HAL holds the last full-size request). P380: poke after max(HEPOKE x 20 ms = 120 ms,
+  2 x burst exposure 'TBHEX') without an arrival (max 4 pokes, as before). Log "P380 HDR+E: no 50 MP frame ...".
+- Build: OISB=off SETTLE=200 SETTLEN=500 [TBLOG=1] python3 build_p380.py ...

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Decode GCam's HdrPlusMakernote (extended XMP, GCamera:HdrPlusMakernote) from a JPEG and print the
-summary text (merge frame count, merge method, base frame, SNR, warnings).
+summary text (merge frame count, merge method, base frame, SNR, warnings). Key: GCamera:HdrPlusMakernote (9.x) or GCamera:hdrp_makernote (8.3).
 Format: base64 -> 'HDRP' + version byte -> 64-bit LE words XORed with an xorshift64* stream
 (state 0x2515606b4a7791cd; state = xorshift(state); t = state * 0x2545F4914F6CDD1D; state = t) -> gzip -> protobuf.
 Usage: hdrp_decode.py IMG.jpg [--full]"""
@@ -15,7 +15,7 @@ def ext_xmp(d):
         p += 2 + L
     return ext
 def decode(path):
-    d = open(path, 'rb').read(); m = re.search(rb'HdrPlusMakernote="([^"]+)"', ext_xmp(d))
+    d = open(path, 'rb').read(); m = re.search(rb'(?:HdrPlusMakernote|hdrp_makernote)="([^"]+)"', ext_xmp(d))
     if not m: return None
     raw = base64.b64decode(m.group(1)); data = raw[5:]; pad = data + b'\0' * ((-len(data)) % 8)
     key = 0x2515606b4a7791cd; out = bytearray()
