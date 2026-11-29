@@ -304,3 +304,12 @@ kept _4 identity keys (lens name 200mm, manual camera id 9, visible button, prof
   loop, helper_gen.py ~lines 435-453: v8 flag / v9 / v10 reuse in the 'hw'/'hs'/'hs2' loop). 085T_TEST likely crashes too.
   TODO: find the if-eqz/nez at apply 0x263 (disassemble classes5 'acquire.apply'), fix register types, then redo 085.
 - X96_086E_TEST = X96_084 + diag log only (rebuild/X96_086E). Use this for the zoom log.
+
+### UPDATE 10:06 — 086E results (log 0a8f0e8d, 5 zoomed ZSL shots 2x-5x)
+- 086E runs. Crop in results is centred and in 4080x3072 scale (e.g. 2x = Rect(1020,768-3060,2304)) -> the
+  coordinate-scale hypothesis is WRONG. AE regions are empty (weight 0) except a tap spot.
+- All 5 zoomed shots correctly exposed (no "overexposed" warnings; 3 are dark indoor scenes, high ISO is real).
+  The earlier zoom overexposure (shots 0949-0950) was not reproduced. If it comes back: compare the 'X96 zsl exposure'
+  lines right before the shutter (viewfinder TET jump) - it may be viewfinder AE not settled after zooming / glass.
+- Small files when zoomed = GCam crops the 50 MP raw (2x -> 12.6 MP, 4.4x -> 2.6 MP). The user will turn on LMC's
+  resampling (upscale) option; no code change.
