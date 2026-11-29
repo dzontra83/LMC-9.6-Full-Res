@@ -6,21 +6,21 @@ photos from the native quad sensor mode, our own remosaic and burst merge in fro
 > **Continuing in a new chat?** Read [`HANDOFF.md`](HANDOFF.md) first.
 
 
-## Current track: X96_076 on LMC 9.6 (2026-11-28)
+## Current track: X96_080 on LMC 9.6 (2026-11-29)
 
-`rebuild/X96_076/build_x96_076.py` on top of `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo; needs `rebuild/P352`
+`rebuild/X96_080/build_x96_080.py` on top of `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo; needs `rebuild/P352`
 and `tools/dex`). Unsigned output, sign it yourself.
 
 ```
-cd rebuild/X96_076
-python3 build_x96_076.py LMC9_6_Release_1_Fix2_Snapcam.apk X96_076_UNSIGNED.apk
+cd rebuild/X96_080
+python3 build_x96_080.py LMC9_6_Release_1_Fix2_Snapcam.apk X96_080_UNSIGNED.apk
 ```
 
-- 12 MP / 50 MP switch in settings, camera restarts itself on change
+- 12 MP / 50 MP switch in settings, camera restarts itself on change; 12 MP mode opens no 50 MP stream at all
 - 50 MP RAW16 frames remosaiced (ER Detail, port of Ed's RawR `CfaRemosaic`, GPL-3.0, `LICENSE-RAWR`, used with
   permission) and fed into GCam's own HDR+ merge
 - HDR+ enhanced: frames shot at GCam's planned exposure, up to 25 frames
-- ZSL: 18 + 2 frames, GCam's PSL plan exposure in bright scenes (viewfinder exposure in dark ones) with matching
+- ZSL: 18 + 2 frames, 0.5 stop under GCam's PSL plan exposure in bright scenes (protects highlights the 12 MP stats miss; viewfinder exposure in dark ones) with matching
   frame metadata
 - `tools/hdrp_decode.py IMG.jpg [--full]` decodes the HDR+ makernote
 

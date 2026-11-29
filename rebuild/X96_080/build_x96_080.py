@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""X96_076 — Resolution toggle follows the static metadata, restart on change. Base: LMC 9.6: 50 MP RAW16 reader in the back camera session (no capture yet). On the original LMC 9.6 APK.
+"""X96_080 — ZSL 0.5 stop under the PSL plan (x0.7; 079 one stop = 1.8x digital gain, soft texture). Previous: X96_079 — ZSL burst 1 stop under the PSL plan (blown highlights). Previous: X96_078 — gate0 fix (key40 0 in 12 MP). Previous: X96_077 — clean 12 MP mode (no RAW16 50 MP stream, no vivo keys, key40 0), 12 in-flight captures as one captureBurst. Previous: X96_076 — Resolution toggle follows the static metadata, restart on change. Base: LMC 9.6: 50 MP RAW16 reader in the back camera session (no capture yet). On the original LMC 9.6 APK.
 
 classes3.dex  pairip SignatureCheck.verifyIntegrity -> return (X96_001)
 classes4.dex  LMC/c2a.getC2apiPref: Class.forName("acquire").newInstance() -> Runnable.run() (probe, once)

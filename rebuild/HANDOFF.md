@@ -190,3 +190,33 @@ requires X96PET != null (still max 300 ms).
 plan TET 59/43/23 ms vs viewfinder ~3500 ms (gain x 0.016 / 0.011 / 0.022); after merge GCam wanted short TET ~3400 ms
 (= viewfinder) -> "55-67% darker than intended", 6 stops under -> noise. The ZSL PSL plan is not GCam's merge intent
 in dark scenes. 076: ZSL uses the plan only if plan TET / viewfinder TET >= 0.2, else viewfinder exposure (logged).
+
+## X96_077 (2026-11-28)
+User OK with 076. 077:
+- Clean 12 MP mode: when on() is false, no RAW16 8192x6144 reader is added to the back session, no vivo high-res keys on
+  GCam's main requests, and key40 is set to 0 at first open (gate0) instead of 1.
+- First-frame gap: the 12 in-flight 50 MP captures were 12 separate capture() calls; the HAL slotted a repeating request
+  between #1 and #2 (log 56b691e2: ts +66.3 ms = 2 frame periods, every shot). They now go as one captureBurst(list).
+  Paced captures stay single capture() calls.
+
+## X96_078 (2026-11-28)
+077 test (log e6eeb695): 12 MP clean (no RAW16 stream, no vivo keys in the session, stock static metadata), 50 MP fine.
+- gate0 threw "NoSuchMethodException: parameter type is null": v12 is both the key40 value and the param-array index 1,
+  so kv=0 left param type [1] null. 078: value in v2.
+- captureBurst did NOT remove the first-frame gap: 66.7 ms exposure shot, frame 1 -> 2 = 133.7 ms (2 periods), then
+  66.9 ms steady. Not preview interleaving; the HAL skips one frame after the first manual frame. Also 334 ms gap after
+  frame 9 and ~134 ms gaps among paced frames.
+
+## X96_079 (2026-11-29)
+078 test (log 19273e39): 12 MP key40=0 OK, toggle both ways OK, 50 MP 27/28 frames, 17 merged.
+Zip IMG_20261128_230953241 (50 MP ZSL, oranges in a black basket, hot highlights): makernote PSL plan short TET 798 ms /
+long 2396; base frame (our 50 MP) AE ideal short 383 ms -> "base frame overexposed 108%", "Desired short TET 383 ms
+clamped to 718 ms, 87% lighter, highlights blown". 079: ZSL burst (when the plan is used, ratio >= 0.2) 1 stop under the
+plan: ISO / 2, or ET / 2 when ISO < 200. Metadata gains follow (X96ZET/X96ZISO). HDR+e unchanged.
+
+079b: shr-long opcode fix (0x99 = shr-int -> VerifyError at fi 0x359, crash on start).
+
+## X96_080 (2026-11-29)
+079 test (IMG_20261129_071637677, morning + lamps): overexposure warning gone, but plan 568 ms, base-frame AE wanted 516 ms,
+we shot ~284 -> 1.82x digital gain + shadow matching gain -> noisy, soft orange texture vs 8.3. Wanted/plan varies per
+scene (0.48 night lamps, 0.91 morning). 080: ZSL x0.7 of the plan (ISO*7/10, or ET*7/10 when ISO < 143).

@@ -243,26 +243,28 @@ def build():
     a.L('h'); a.raw(0x0d | 6 << 8); app(a, 12, 9, ' EX '); a.inv(0x6e, sbo, [12, 6]); a.raw(0x000e)
     w = a.done(); code_sz = (14, 2, 3, w, [(a.lab['t0'], a.lab['t1'] - a.lab['t0'], a.lab['h'])])
 
-    # ---- gate(): key40 = 1 (VivoCameraManager setValue/getInfo), read back; returns getInfo(40) or the exception ----
-    a = A()
-    a.L('t0')
-    a.cs(1, S('android.hardware.vivocamera.VivoCameraManager')); a.inv(0x71, fn, [1]); a.mro(3)
-    a.c4(4, 0); a.raw(0x23 | 5 << 8 | 4 << 12, tCLSA); a.cs(1, S('getInstance')); a.inv(0x6e, gm, [3, 1, 5]); a.mro(6)
-    a.raw(0x23 | 5 << 8 | 4 << 12, tOA); a.c4(7, 0); a.inv(0x6e, inv, [6, 7, 5]); a.mro(6)
-    a.c4(10, 0); a.c4(12, 1); a.raw(0x62 | 9 << 8, tTYPE)
-    a.c4(4, 1); a.raw(0x23 | 5 << 8 | 4 << 12, tCLSA); a.raw(0x4d | 9 << 8, 5 | 10 << 8)
-    a.cs(1, S('getInfo')); a.inv(0x6e, gm, [3, 1, 5]); a.mro(8)
-    a.c4(4, 2); a.raw(0x23 | 5 << 8 | 4 << 12, tCLSA); a.raw(0x4d | 9 << 8, 5 | 10 << 8); a.raw(0x4d | 9 << 8, 5 | 12 << 8)
-    a.cs(1, S('setValue')); a.inv(0x6e, gm, [3, 1, 5]); a.mro(11)
-    a.c4(4, 2); a.raw(0x23 | 5 << 8 | 4 << 12, tOA); a.c16(7, 40); a.inv(0x71, ivo, [7]); a.mro(7)
-    a.raw(0x4d | 7 << 8, 5 | 10 << 8); a.inv(0x71, ivo, [12]); a.mro(7); a.raw(0x4d | 7 << 8, 5 | 12 << 8)
-    a.inv(0x6e, inv, [11, 6, 5])
-    a.c16(2, 200); a.raw(0x81 | 2 << 8 | 2 << 12); a.inv(0x71, sleep, [2, 3])
-    a.c4(4, 1); a.raw(0x23 | 5 << 8 | 4 << 12, tOA); a.c16(7, 40); a.inv(0x71, ivo, [7]); a.mro(7)
-    a.raw(0x4d | 7 << 8, 5 | 10 << 8); a.inv(0x6e, inv, [8, 6, 5]); a.mro(0)
-    a.L('t1'); a.raw(0x0011)
-    a.L('h'); a.raw(0x0d | 0 << 8); a.raw(0x0011)
-    w = a.done(); code_gate = (13, 0, 3, w, [(a.lab['t0'], a.lab['t1'] - a.lab['t0'], a.lab['h'])])
+    def mk_gate(kv):
+        # ---- gate(): key40 = 1 (VivoCameraManager setValue/getInfo), read back; returns getInfo(40) or the exception ----
+        a = A()
+        a.L('t0')
+        a.cs(1, S('android.hardware.vivocamera.VivoCameraManager')); a.inv(0x71, fn, [1]); a.mro(3)
+        a.c4(4, 0); a.raw(0x23 | 5 << 8 | 4 << 12, tCLSA); a.cs(1, S('getInstance')); a.inv(0x6e, gm, [3, 1, 5]); a.mro(6)
+        a.raw(0x23 | 5 << 8 | 4 << 12, tOA); a.c4(7, 0); a.inv(0x6e, inv, [6, 7, 5]); a.mro(6)
+        a.c4(10, 0); a.c4(12, 1); a.raw(0x62 | 9 << 8, tTYPE)
+        a.c4(4, 1); a.raw(0x23 | 5 << 8 | 4 << 12, tCLSA); a.raw(0x4d | 9 << 8, 5 | 10 << 8)
+        a.cs(1, S('getInfo')); a.inv(0x6e, gm, [3, 1, 5]); a.mro(8)
+        a.c4(4, 2); a.raw(0x23 | 5 << 8 | 4 << 12, tCLSA); a.raw(0x4d | 9 << 8, 5 | 10 << 8); a.raw(0x4d | 9 << 8, 5 | 12 << 8)
+        a.cs(1, S('setValue')); a.inv(0x6e, gm, [3, 1, 5]); a.mro(11)
+        a.c4(4, 2); a.raw(0x23 | 5 << 8 | 4 << 12, tOA); a.c16(7, 40); a.inv(0x71, ivo, [7]); a.mro(7)
+        a.raw(0x4d | 7 << 8, 5 | 10 << 8); a.c4(2, kv); a.inv(0x71, ivo, [2]); a.mro(7); a.raw(0x4d | 7 << 8, 5 | 12 << 8)   # X96_078: value in v2 (v12 is also array index 1)
+        a.inv(0x6e, inv, [11, 6, 5])
+        a.c16(2, 200); a.raw(0x81 | 2 << 8 | 2 << 12); a.inv(0x71, sleep, [2, 3])
+        a.c4(4, 1); a.raw(0x23 | 5 << 8 | 4 << 12, tOA); a.c16(7, 40); a.inv(0x71, ivo, [7]); a.mro(7)
+        a.raw(0x4d | 7 << 8, 5 | 10 << 8); a.inv(0x6e, inv, [8, 6, 5]); a.mro(0)
+        a.L('t1'); a.raw(0x0011)
+        a.L('h'); a.raw(0x0d | 0 << 8); a.raw(0x0011)
+        w = a.done(); return (13, 0, 3, w, [(a.lab['t0'], a.lab['t1'] - a.lab['t0'], a.lab['h'])])
+    code_gate = mk_gate(1); code_gate0 = mk_gate(0)   # X96_077: key40 0 in 12 MP mode
 
     # ---- run(): v15 = this. Called at camera open (Lpee.b / Lrbh.z / Lffw.handleMessage entry) and per request
     #      (getC2apiPref): once per process key40 = 1 BEFORE the first openCamera (8.3: the HAL takes the full-size
@@ -270,8 +272,11 @@ def build():
     a = A()
     a.inv(0x71, getp, []); a.mro(0); a.cs(1, S('x96g')); a.inv(0x72, mget, [0, 1]); a.mro(2); a.b21(0x39, 2, 'pr')
     a.inv(0x72, mput, [0, 1, 1])
-    a.inv(0x71, gate, []); a.mro(2)
-    a.t21(0x22, 14, tSB); a.inv(0x70, sbi, [14]); app(a, 14, 1, 'X96_076 gate at first open/request key40=')
+    a.inv(0x71, g.M(ME, 'on', '()Z'), []); a.mr(2); a.b21(0x38, 2, 'g12')
+    a.inv(0x71, gate, []); a.mro(2); a.go('g50')
+    a.L('g12'); a.inv(0x71, g.M(ME, 'gate0', '()' + OBJ), []); a.mro(2)   # X96_077: 12 MP -> key40 0 (stock sensor mode)
+    a.L('g50')
+    a.t21(0x22, 14, tSB); a.inv(0x70, sbi, [14]); app(a, 14, 1, 'X96_078 gate at first open/request key40=')
     a.inv(0x6e, sbo, [14, 2]); a.inv(0x6e, sbt, [14]); a.mro(2); a.inv(0x71, lg, [2])
     a.L('pr')
     a.cs(1, S('x96p')); a.inv(0x72, mget, [0, 1]); a.mro(2); a.b21(0x39, 2, 'ret')
@@ -598,6 +603,7 @@ def build():
     # scenery.subfunction 5, session.uiSwitch_state 2
     a.iof(1, 14, tPIC); a.b21(0x38, 1, 'lst')
     rear(a, 0, 1, 'rx')
+    a.inv(0x71, g.M(ME, 'on', '()Z'), []); a.mr(1); a.b21(0x38, 1, 'rx')   # X96_077: 12 MP -> stock request, no vivo keys
     a.t21(0x1f, 14, tPIC)
     for k, v in VKEYS:
         a.t21(0x22, 2, tKEY); a.cs(3, S(k)); a.t21(0x1c, 4, tINTc); a.inv(0x70, kinit, [2, 3, 4])
@@ -610,6 +616,8 @@ def build():
     a.L('lst')
     a.t21(0x1f, 14, tLST); a.inv(0x72, lsz, [14]); a.mr(1); app(a, 11, 2, ' outs='); a.inv(0x6e, sbI, [11, 1])
     rear(a, 0, 1, 'skip')
+    a.inv(0x71, g.M(ME, 'on', '()Z'), []); a.mr(1); a.b21(0x39, 1, 's50'); app(a, 11, 2, ' 12 MP mode: no RAW16 50 MP stream'); a.go('skip')   # X96_077
+    a.L('s50')
     a.inv(0x71, gate, []); a.mro(1); app(a, 11, 2, ' key40='); a.inv(0x6e, sbo, [11, 1])
     a.c16(1, 8192); a.c16(2, 6144); a.c16(3, 32); a.c16(4, 32); a.raw(0x18 | 5 << 8, 0, 0x100, 0, 0)    # const-wide v5, 1<<24
     a.raw(0x0677, irn, 1)                        # invoke-static/range {v1..v6} ImageReader.newInstance(IIIIJ)
@@ -804,6 +812,18 @@ def build():
     app(a, 13, 0, ' of the viewfinder exposure (< 0.2, dark scene) -> viewfinder exposure kept')
     a.inv(0x6e, sbt, [13]); a.mro(0); a.inv(0x71, lg, [0]); a.go('npl')
     a.L('pok')
+    # X96_079: ZSL at the PSL plan = 1 stop under it (ISO / 2, or ET / 2 below ISO 200). GCam's PSL plan comes from the
+    #   viewfinder stats; the merged 50 MP base frame sees small highlights the 12 MP stats miss (zip 230953241: plan
+    #   short 798 ms, base-frame AE wants 383 ms -> 'base frame overexposed 108%, 87% lighter, highlights blown').
+    #   GCam can add gain to a darker burst but cannot recover clipped highlights.
+    a.inv(0x71, g.M(ME, 'he', '()Z'), []); a.mr(6); a.b21(0x39, 6, 'zh0')
+    a.t21(0x1f, 3, tINTc); a.inv(0x6e, ivl, [3]); a.mr(6); a.c16(7, 143); a.b22(0x34, 6, 7, 'zhe')
+    a.raw(0xda | 6 << 8, 6 | 7 << 8); a.raw(0xdb | 6 << 8, 6 | 10 << 8); a.inv(0x71, ivo, [6]); a.mro(3); a.go('zh1')   # X96_080: ISO x0.7
+    a.L('zhe'); a.t21(0x1f, 2, tLNG); a.inv(0x6e, llv, [2]); a.mrw(6); a.raw(0x84 | 6 << 8 | 6 << 12); a.raw(0xdb | 6 << 8, 6 | 10 << 8); a.raw(0xda | 6 << 8, 6 | 7 << 8); a.raw(0x81 | 6 << 8 | 6 << 12)   # X96_080: ET x0.7 (ns fits int: /10 then x7)
+    a.inv(0x71, lvo, [6, 7]); a.mro(2)
+    a.L('zh1'); a.t21(0x22, 6, tSB); a.inv(0x70, sbi, [6]); app(a, 6, 7, 'X96_080 ZSL: 0.5 stop under the PSL plan (x0.7, base-frame highlights)')
+    a.inv(0x6e, sbt, [6]); a.mro(7); a.inv(0x71, lg, [7])
+    a.L('zh0')
     a.cs(0, S('X96ET')); a.inv(0x72, mput, [9, 0, 2]); a.cs(0, S('X96ISO')); a.inv(0x72, mput, [9, 0, 3])
     a.inv(0x71, g.M(ME, 'he', '()Z'), []); a.mr(6); a.b21(0x39, 6, 'pzm')
     a.cs(0, S('X96ZET')); a.inv(0x72, mput, [9, 0, 2]); a.cs(0, S('X96ZISO')); a.inv(0x72, mput, [9, 0, 3])
@@ -839,8 +859,12 @@ def build():
     a.cs(0, S('X96N')); a.inv(0x72, mput, [9, 0, 1])
     a.c16(1, 12)   # X96_076: 12 in flight (was 6): paced captures reach the sensor ~1-2 s late at long exposures -> gap / ghosts
     a.t21(0x22, 0, tCC); a.inv(0x70, ccinit, [0]); a.cs(5, S('X96H')); a.inv(0x72, mget, [9, 5]); a.mro(5); a.t21(0x1f, 5, tHND)
-    a.L('cl'); a.inv(0x6e, sescap, [10, 13, 0, 5]); a.raw(0xd8 | 1 << 8, 1 | 0xff << 8); a.b21(0x3c, 1, 'cl')
-    a.cs(0, S('X96_076 fire RAW50 x12 in flight (+16 paced, X96_076: GCam asks up to 21 frames), exposure = ZSL frame (AE off), forceSensorMode 3 (quad), real gain, ZSL + HDR+e at GCam plan exposure, stock EV / HDR ratio, noise x0.5 in ZSL, 12/50 toggle, black-level fix, auto QSC main / tele, per-frame ER, GCam merges (set Number of frames 10)')); a.inv(0x71, lg, [0]); a.inv(0x71, g.M(ME, 'dg', '()V'), []); a.go('ret')
+    # X96_077: the 12 in-flight captures go in ONE captureBurst: single capture() calls let the HAL slot a repeating
+    #   (preview) request between the 1st and 2nd -> 66.7 ms gap after the first frame (log 56b691e2, every shot)
+    a.t21(0x22, 2, tAL); a.inv(0x70, g.M(AL, '<init>', '()V'), [2])
+    a.L('cl'); a.inv(0x6e, aladd, [2, 13]); a.raw(0xd8 | 1 << 8, 1 | 0xff << 8); a.b21(0x3c, 1, 'cl')
+    a.inv(0x6e, g.M(SES, 'captureBurst', '(' + LST + CB + HND + ')I'), [10, 2, 0, 5])
+    a.cs(0, S('X96_080 fire RAW50 x12 in flight as one captureBurst, ZSL 0.5 stop under plan (+16 paced, X96_076: GCam asks up to 21 frames), exposure = ZSL frame (AE off), forceSensorMode 3 (quad), real gain, ZSL + HDR+e at GCam plan exposure, stock EV / HDR ratio, noise x0.5 in ZSL, 12/50 toggle, black-level fix, auto QSC main / tele, per-frame ER, GCam merges (set Number of frames 10)')); a.inv(0x71, lg, [0]); a.inv(0x71, g.M(ME, 'dg', '()V'), []); a.go('ret')
     a.L('nos'); a.cs(0, S('X96 fire: no main session / reader')); a.inv(0x71, lg, [0])
     a.L('t1')
     a.L('ret'); a.raw(0x000e)
@@ -1048,7 +1072,7 @@ def build():
 
     a = A(); a.inv(0x70, oinit, [0]); a.raw(0x000e); code_init = (1, 1, 1, a.done())
     g.cls(ME, OBJ, 0x1, [('<init>', '()V', 0x10001, code_init), ('lg', '(' + STR + ')V', 0x9, code_lg),
-                         ('sz', '(' + SB + STR + ')V', 0x9, code_sz), ('on', '()Z', 0x9, code_on), ('he', '()Z', 0x9, code_he), ('chk', '()V', 0x9, code_chk), ('reg', '()V', 0x9, code_reg), ('pf', '()Z', 0x9, code_pf), ('rst', '()V', 0x9, code_rst), ('gate', '()' + OBJ, 0x9, code_gate),
+                         ('sz', '(' + SB + STR + ')V', 0x9, code_sz), ('on', '()Z', 0x9, code_on), ('he', '()Z', 0x9, code_he), ('chk', '()V', 0x9, code_chk), ('reg', '()V', 0x9, code_reg), ('pf', '()Z', 0x9, code_pf), ('rst', '()V', 0x9, code_rst), ('gate', '()' + OBJ, 0x9, code_gate), ('gate0', '()' + OBJ, 0x9, code_gate0),
                          ('fi', '(' + OBJ + OBJ + ')V', 0x9, code_fi), ('mg', '(' + OBJ + ')' + OBJ, 0x9, code_mg),
                          ('dg', '()V', 0x9, code_dg)],
           [('run', '()V', 0x1, code_run), ('apply', '(' + OBJ + OBJ + ')' + OBJ, 0x1, code_apply),
