@@ -1,0 +1,131 @@
+# Hand-off — vivo X200 Ultra (X200U) port investigation (state 2026-11-30)
+
+Separate from the X300 Ultra work in [`HANDOFF.md`](HANDOFF.md). The project rules from that file apply here too:
+- Answer in English.
+- Builds are unsigned (the owner signs with K13).
+- Push only when the owner says "Push".
+- No vivo / SCAMERA files, no J0qZ files, no APKs, no third-party code in the repo.
+- Credit Ed (RawR) for anything that comes from his work.
+
+**Status: investigation done, no X200U Xenius build exists yet.** The full-size RAW recipe is known and confirmed on
+a tester's phone (he runs RawR at 50 MP). The next step is the session-switch test build (see the end of this file).
+
+## The phone
+- Model V2454A, device PD2454, build PD2454B_A_17.2.13.4.W10.
+- Snapdragon 8 Elite (SM8750), Qualcomm CamX HAL (`vendor_qti`). Android 17 (SDK 37), vendor partition Android 15.
+- Sensors (props):
+
+  | Sensor | Camera |
+  |---|---|
+  | imx06c (LYT-818) | main |
+  | imx06c_wide (LYT-818) | ultrawide |
+  | s5khp9sp (HP9) | tele |
+  | s5khp9sp_external | tele with teleconverter |
+  | s5kjn1 | front |
+  | nova327, gc1 | auxiliary sensors |
+
+- RAW is 10-bit: black 64, white 1023. Colour order:
+  - Main / ultrawide RAW: BGGR (ultrawide RGGB).
+  - 50 MP quad frames: BGGR block order.
+
+## Camera IDs (dumpsys + probe v1)
+
+| ID | What | Binned RAW16 | Full sensor | Notes |
+|---|---|---|---|---|
+| 0 | logical (4 + 3) | 4096x3072 | – | public, API1 |
+| 1 | front JN1 | 4080x3072 | 8160x6144 | public |
+| 2 | logical (4 + 3 + 5) | 4096x3072 | – | |
+| 3 | main 35 mm f/1.69 | 4096x3072 | 8192x6144 | |
+| 4 | ultrawide 14 mm f/2.0 | 4096x3072 | 8192x6144 | |
+| 5 | tele 85 mm HP9 f/2.27 | 4080x3072, 4048x3040 | 16320x12288 | |
+| 6 / 7 | mono / small aux | – | – | API1 public |
+| 8 | tele with converter | as 5 | 16320x12288 | |
+| 9 | logical (4 + 3 + 8) | 4096x3072 | – | |
+
+- `getCameraIdList()` returns only `[0, 1]`, but **any app can read and open 0–9 by ID** (probe v1, plain package
+  name).
+- Standard Camera2 offers no full-size stream at all:
+  - no `streamConfigurationMapMaximumResolution`;
+  - no ULTRA_HIGH_RESOLUTION capability;
+  - `getKeys()` shows no vendor keys.
+- **The package name does not matter.** Probe v1 ran as four package names: the `vendor.camera.fullsize.packagelist`
+  benchmark names `com.xsoftstudio.androtics` and `com.feisu.cpujkds`, `com.finalwire.aida64`, and a control name.
+  All four saw identical characteristics. The Meitu-name trick is not needed.
+
+## Full-size recipe (from Ed's RawR, profile `vivo_x200_ultra`, verified by him on V2454DA)
+Our tester runs RawR at 50 MP on his V2454A, so the recipe works there too.
+
+1. **Gate**: vivo key40 = 1 before `openCamera`, held until the device has closed.
+   - Same reflection as on the X300: `android.hardware.vivocamera.VivoCameraManager.getInstance()`,
+     `setValue(40, 1)`, then `getInfo(40)` to read it back.
+   - Restore the previous value afterwards.
+2. **Viewfinder**: binned 12 MP RAW16 / normal streams. Main 4080x3064, tele 4080x3072.
+3. **Still**: RAW16 full-size output with `vivo.control.forceSensorMode` (int32) **on the still request only**.
+   No session-level key is needed on the X200U.
+
+   | RawR lens | Camera | Still size | forceSensorMode | Data |
+   |---|---|---|---|---|
+   | H14 ultrawide 50 MP | 4 | 8192x6144 | 0 | Bayer |
+   | Q35 main 50 MP | 3 | 8192x6144 | 4 | 2x2 quad -> remosaic |
+   | Q85 tele 50 MP | 5 | 8160x6144 | 1 | 2x2 quad -> remosaic (levels dynamic) |
+   | F85 tele 200 MP | 5 | 16320x12288 | 0 | 4x4 cells (RawR reduces to 50 MP Bayer) |
+
+   These rows match the HAL sensor-mode table in dumpsys:
+   - main: modes 0 / 4 / 12 = 8192x6144;
+   - tele: mode 0 = 16320x12288, mode 1 = 8160x6144@24.
+4. **Separate photo session** (`separatePhotoSession`): the X200U HAL fails as soon as a full-size output is
+   configured beside the viewfinder.
+   - Stills get their own session, then the viewfinder session comes back (about 1 s per switch).
+   - On the X300 the full-size reader sits in the viewfinder session; that does NOT work here.
+5. **`keepTemplateEntries`**: never clear the request template's entries. Clearing them loses the camera on the first
+   viewfinder frame.
+6. **Main quad calibration**: the main's quad sub-pixels differ by up to ±11 % towards the corners, depending on
+   focus. Out of focus, the 2x2 phase-detect halves are also shifted (about 6 px on close focus).
+   - RawR handles this with `photoPhaseFit`: a gain field (quadratic plus 32x24 residual) and a disparity correction.
+   - It is used only on the X200U quad lenses; RawR's X300 profile gets HAL-remosaiced Bayer instead.
+   - Our auto QSC is the 32x24 grid only. Using Ed's gain field / disparity code needs his OK, as for the ER port.
+
+## Plan for a GCam (Xenius) port
+What carries over:
+- the key40 gate;
+- 12 MP viewfinder plus our own 50 MP burst handed to GCam (the X300 "ZSL" is already a burst after the shutter
+  touch);
+- ER remosaic, noise model hook, XML / profile system.
+
+What's new or different:
+- **The session switch at the shutter.**
+  - Close GCam's viewfinder session.
+  - Open a stills-only session (RAW16 full-size reader, forceSensorMode on each still) and take the burst.
+  - Rebuild GCam's viewfinder session with its own surfaces. We already intercept GCam's output list at session
+    build (X96 `Lpmz.d` / 8.3 equivalent).
+  - GCam must not treat the closed session as an error.
+  - Lock AE / AF from the viewfinder before the switch.
+  - Cost: about 2 s of frozen viewfinder per 50 MP shot.
+- **Per phone:**
+  - camera IDs and forceSensorMode rows;
+  - BGGR in ER (X300 = RGGB);
+  - keepTemplateEntries;
+  - drop all X300-only vendor keys and HAL workarounds;
+  - noise calibration and colour;
+  - burst pacing and in-flight limits must be re-found by testing.
+
+**First test build (next step):** on shutter, switch to a stills session, take ONE 50 MP main frame (camera 3,
+8192x6144, forceSensorMode 4) and save a raw crop. Then switch back to GCam's viewfinder. Pass = GCam keeps working
+over several shots. After that comes the normal build-and-test loop (burst, ER, merge, tuning).
+
+## Tools
+`tools/x200u_probe/`: probe v1 generator (`mkprobe.py`, `axmlw.py`, `GUIDE.md`). It is a hand-assembled ~3 KB APK
+(DexGen) that writes every camera's characteristics to `Download/x200probe_<package>.txt`. Build:
+`python3 mkprobe.py` (needs `tools/dex`) -> four unsigned APKs (different package names).
+
+Probe v2 (forced capture attempts) was started and dropped once RawR's recipe was known.
+
+## Data received (not in the repo)
+- The owner sent `dumpsys media.camera` (UTF-16), `getprop`, and the `/odm/etc/camera` + `/vendor/etc/camera`
+  listing.
+- Notable props:
+  - `vendor.camera.fullsize.packagelist` (benchmark apps);
+  - `vendor.camera.aux.packagelist` (vivo apps);
+  - `persist.vendor.camera.sensor0..6`.
+- RawR source (`rawr-debug.zip`, the owner's copy of Ed's repo): profiles in
+  `app/src/main/cpp/camera/profiles/vivo_x200_ultra.json`, details in `docs/vivo-fullres.md`.
