@@ -882,3 +882,11 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
 - ZSL burst at the PSL plan x1.0 (X96_080 had x0.7, 0.5 stop under; 8.3 burst sits at GCam's target).
 - 50 MP ZSL noise model S x0.30 O x0.10 (P387 calibration) instead of x0.5 / x0.5: stricter Sabre motion rejection.
   HDR+e keeps the stock model (unchanged). Risk: slightly grainier low light; X96_079/080 highlight issue may return.
+
+## X96_092 (2026-11-30; rebuild/X96_092 = X96_091 + upper cap on the ZSL plan)
+- Owner zip 15:09: one blown 9.6 shot (ISO 8684, 52 % clipped, 'overexposed 860 %'), next shot fine. x96.txt: tele
+  session opened 3.8 s before the shutter, viewfinder AE still converging (30 ms ISO 1950 -> 10 ms ISO 206, aeState 2
+  only on the last frame); GCam PSL plan 63 ms ISO 1526 = 47x the converged viewfinder TET. The next shot's plan was
+  5.7x the viewfinder ('overexposed 451 %', still 12 % clipped). The removed x0.7 (X96_091) could not have saved either.
+- ZSL plan / viewfinder TET > 1.0 -> viewfinder exposure kept (8.3 rule: burst at the viewfinder exposure, only cut
+  down to GCam's target). < 0.2 (dark scene) unchanged. Log 'X96_092 ZSL: GCam PSL plan is x.. (> 1.0)'.
