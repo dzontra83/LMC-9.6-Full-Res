@@ -832,3 +832,28 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
 ## P386 (2026-11-30; rebuild/P386 = P385 code, env BRM=1, ZSLGM default 1)
 - Release candidate: burst remosaic for 25 MP ER only (LTBHe.gm() false only for TB25); 50 MP ZSL and HDR+E keep
   arrival ER + GCam's merge as P384E. libtbin.so = P385's (BRM 1, PM_COPYONLY 0; cmp identical).
+- Pushed c131882 (cleanup + P384-P386).
+- Noise calibration, step 1: GCam's noise model = SENSOR_NOISE_PROFILE per frame (vivo's, likely for the binned
+  mode); quad captures on our own-merge path get S x0.13, O x0.065 (NZS / NZO), GCam-merge path (50 MP ZSL / HDR+E)
+  the stock profile. Dump build XENIUS_P386_NOISEDUMP (TBDUMP=1, -DTBDUMPQ): up to 8 bursts per app start (burst =
+  N.n), first 10 quad frames each, 1024 x 1024 centre crop -> Download/tb_<burst>_<frame>.raw; ISO / exposure / noise
+  profile from merge.txt. Release libtbin.so unchanged (cmp).
+- Noise dumps (owner 09:46, 6 bursts x frames 0-2, dark static scene, means 3-37 DN): frame 0 (warm-up frame) is
+  shifted vs 1 / 2 -> fit on pair (1, 2), flat regions only (lowest 20 % gradient per level). Raw quad var ~ linear:
+  S (DN per DN) 0.08 / 0.23 / 0.24 / 0.56 / 1.01 / 1.82, O ~0-3 DN^2 (read noise < 2 DN). Spatial 2x2-block method
+  unusable (texture). ER output variance = 0.67-0.93 x raw (lower at higher gain; ER also correlates the noise).
+  Needs merge.txt for ISO per burst and vivo's SENSOR_NOISE_PROFILE. Script: tools/analysis/noise/temporal_fit.py.
+- Noise calibration (merge.txt eabc197f: manual ISO ruler works for 50 MP: bursts 0-7 = ISO 50 ... 3200, 6400 = 3200
+  + post-raw boost 2x, 250 ms down to 19 ms). Raw S / vivo S (DN units, x959): 0.38 0.58 0.32 0.38 0.35 0.32 0.31 0.30;
+  ER output S / vivo 0.32 0.46 0.22 0.28 0.25 0.21 0.20 0.18; raw O 0.2-16 DN^2 vs vivo 0.35-308 (dark-scene fit; read
+  noise far below vivo's at high ISO). vivo's profile ~ the 200 MP pixel (4 sub-pixels summed per 50 MP pixel -> /4).
+  Synthetic: 25 MP burst-remosaic merge = ~0.2 x raw variance (+ resample ~0.5) -> ~0.035 x vivo vs 0.065 applied.
+
+## P387 (2026-11-30; rebuild/P387 = P386 + calibrated noise model, test)
+- GCam-merge path (50 MP ZSL / HDR+E, ER frames): noise profile S x NZS50 0.30, O x NZO50 0.10 (was stock).
+  Own merge (25 MP): NZS 0.13 -> 0.07 (O unchanged). Log: "P387 noise model (GCam merge, ER frames) S x0.3 O x0.1".
+  v11 (this, unused) holds gm() in the hook. 12 MP untouched (not quad).
+- P387 A/B (owner 09:53-09:59, P387 vs P386, 50 MP ZSL, ISO <= 800): milk-carton halftone print clearly crisper,
+  label text slightly sharper (+10 % detail, +8 % fine grain), smooth surfaces equal, no ghosts / artefacts.
+  P387 = current. Frame-rejection note: LMC's _SabreRelease* patches DISABLE GCam's frame rejection ("Merge all
+  frames"); GCam's default drops frames < 80 % of the base frame's sharpness. Owner keeps the default.

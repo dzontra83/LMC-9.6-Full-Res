@@ -123,12 +123,17 @@ void tbin_work(void) { if (tj.ok) { if (tj.quad) { if (pm.job) pm_work(); else {
 /* P385 dump build: the first TBDQ_N quad frames (mode 0, as the HAL delivered them, before QSC / ER) after the app
    starts -> Download/tb_q<k>.raw, a TBDQ_S x TBDQ_S crop at the frame centre (origin multiple of 4 = quad phase),
    u16 little endian, black 64, white 1023. Host prototype input for the burst remosaic. */
+/* P386 noise-calibration dump: up to TBDQ_B bursts per app start (a burst = N.n), the first TBDQ_N frames of each,
+   TBDQ_S x TBDQ_S centre crop -> Download/tb_<burst>_<frame>.raw (tb_0_0.raw .. tb_7_9.raw) */
 #define TBDQ_N 10
-#define TBDQ_S 2560
-static int tbdq_k;
+#define TBDQ_S 1024
+#define TBDQ_B 8
+static int tbdq_k, tbdq_b = -1;
+static void tbdq_burst(void) { if (tbdq_b < TBDQ_B) ++tbdq_b; tbdq_k = 0; }
 static void tbdq_write(const u16* src, int rs, int w, int h) {
-    if (tbdq_k >= TBDQ_N || w < TBDQ_S || h < TBDQ_S) return;
-    char path[] = "/storage/emulated/0/Download/tb_q0.raw"; path[sizeof(path) - 6] = (char)('0' + tbdq_k); ++tbdq_k;
+    if (tbdq_b < 0 || tbdq_b >= TBDQ_B || tbdq_k >= TBDQ_N || w < TBDQ_S || h < TBDQ_S) return;
+    char path[] = "/storage/emulated/0/Download/tb_0_0.raw";
+    path[sizeof(path) - 8] = (char)('0' + tbdq_b); path[sizeof(path) - 6] = (char)('0' + tbdq_k); ++tbdq_k;
     register long x0 __asm__("x0") = -100; register long x1 __asm__("x1") = (long)path;
     register long x2 __asm__("x2") = 01 | 0100 | 01000; register long x3 __asm__("x3") = 0644;
     register long x8 __asm__("x8") = 56;
@@ -151,7 +156,11 @@ static void tbdq_write(const u16* src, int rs, int w, int h) {
 #endif
 /* P384C: burst begin (N.n), applied at once or deferred until the running native job ends */
 static volatile int tb_pend, tb_pend_n, tb_pend_k;
-static void tb_begin(int n, int k) { pm_ds = k / 1000000; k %= 1000000; int k10 = k % 1000; pm_night = k / 1000; mg_begin(0, k10); pm_begin(n, k10); }
+static void tb_begin(int n, int k) {
+#ifdef TBDUMPQ
+    tbdq_burst();
+#endif
+    pm_ds = k / 1000000; k %= 1000000; int k10 = k % 1000; pm_night = k / 1000; mg_begin(0, k10); pm_begin(n, k10); }
 static void q_drop_pend(void) { if (__atomic_exchange_n(&tb_pend, 0, __ATOMIC_SEQ_CST)) tb_begin(tb_pend_n, tb_pend_k); q_drop(); }
 /* native quad 50 MP (main camera, sensor mode 3) -> Bayer, same w/f thread protocol */
 int quad_start(const u16* src, int rs, int w, int h, u16* dst) {

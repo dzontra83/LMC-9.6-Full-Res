@@ -6,16 +6,16 @@ photos from the native quad sensor mode through GCam's HDR+.
 > **Continuing in a new chat?** Read [`HANDOFF.md`](HANDOFF.md) first (current state). Per-build history:
 > [`history/CHANGELOG.md`](history/CHANGELOG.md).
 
-## Current build: P386 (Xenius 8.3)
+## Current build: P387 (Xenius 8.3)
 
-`rebuild/P386/build_p386.py` on top of `XENIUS_P174B_UNSIGNED.apk` (not in the repo). Output is unsigned.
+`rebuild/P387/build_p387.py` on top of `XENIUS_P174B_UNSIGNED.apk` (not in the repo). Output is unsigned.
 
 ```bash
-cd rebuild/P386
+cd rebuild/P387
 export PYTHONPATH=../../tools/dex
-BRM=1 OISB=off SETTLE=200 SETTLEN=500 python3 build_p386.py XENIUS_P174B_UNSIGNED.apk XENIUS_P386_UNSIGNED.apk
+BRM=1 OISB=off SETTLE=200 SETTLEN=500 python3 build_p387.py XENIUS_P174B_UNSIGNED.apk XENIUS_P387_UNSIGNED.apk
 ```
-Add `TBLOG=1` for the log build (`merge.txt`). File list: [`rebuild/P386/README.md`](rebuild/P386/README.md).
+Add `TBLOG=1` for the log build (`merge.txt`). File list: [`rebuild/P387/README.md`](rebuild/P387/README.md).
 
 | What | |
 |---|---|
@@ -41,7 +41,8 @@ Add `TBLOG=1` for the log build (`merge.txt`). File list: [`rebuild/P386/README.
 
 | Path | |
 |---|---|
-| `rebuild/P386` | current 8.3 build (libtbin: `-DBRM=1 -DPM_COPYONLY=0`) |
+| `rebuild/P387` | current 8.3 build (libtbin: `-DBRM=1 -DPM_COPYONLY=0`) |
+| `rebuild/P386` | P387 without the calibrated noise model |
 | `rebuild/P385` | burst remosaic experiment (50 MP variants) |
 | `rebuild/P384` | P384E (before the burst remosaic) |
 | `rebuild/P383` | cleanup baseline (= P382C) |
@@ -56,8 +57,8 @@ All older `rebuild/` folders (P148 … P382, X96_001 … X96_089) were removed o
 ## Credits
 
 - **Ed (RawR)** — with his permission:
-  - the **ER Detail remosaic**: a C port of RawR's `CfaRemosaic` (`rebuild/P386/quad.c`), GPL-3.0
-    (`rebuild/P386/LICENSE-RAWR`); because of it `libtbin` is GPL-3.0;
+  - the **ER Detail remosaic**: a C port of RawR's `CfaRemosaic` (`rebuild/P387/quad.c`), GPL-3.0
+    (`rebuild/P387/LICENSE-RAWR`); because of it `libtbin` is GPL-3.0;
   - the **tone**: the RAWR NTRL tone curve values used for the LMC Manual curve;
   - ideas: the shutter progress ring, darker exposure in dim scenes (night key), burst focus lock and noise handling.
 - **Ray** — the idea of capping handheld frames at 1/50 s while ISO stays low (implementation written here).

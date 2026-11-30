@@ -1,4 +1,4 @@
-# Hand-off — Xenius-FullRes (current state 2026-11-30, build P386)
+# Hand-off — Xenius-FullRes (current state 2026-11-30, build P387)
 
 Read this first when continuing in a new chat. This file is the **current state only**; the full per-build log
 (P148 … P382C, every bug and log finding) is in [`history/CHANGELOG.md`](history/CHANGELOG.md).
@@ -20,22 +20,22 @@ Patching is done **without apktool/smali**: Python edits the dex bytecode in pla
 - Never skip or disable the merge (no memory guard); fewer frames rather than no merge.
 - The owner tests on the phone (12 GB X300 Ultra) and sends `merge.txt`, photo zips, screenshots.
 
-## Build (current: rebuild/P386)
+## Build (current: rebuild/P387)
 Base **`XENIUS_P174B_UNSIGNED.apk`** is not in the repo — ask the owner to upload it.
 ```bash
-cd rebuild/P386
+cd rebuild/P387
 export PYTHONPATH=../../tools/dex
-BRM=1 OISB=off SETTLE=200 SETTLEN=500 python3 build_p386.py XENIUS_P174B_UNSIGNED.apk XENIUS_P386_UNSIGNED.apk
-BRM=1 OISB=off SETTLE=200 SETTLEN=500 TBLOG=1 python3 build_p386.py XENIUS_P174B_UNSIGNED.apk XENIUS_P386L_UNSIGNED.apk
+BRM=1 OISB=off SETTLE=200 SETTLEN=500 python3 build_p387.py XENIUS_P174B_UNSIGNED.apk XENIUS_P387_UNSIGNED.apk
+BRM=1 OISB=off SETTLE=200 SETTLEN=500 TBLOG=1 python3 build_p387.py XENIUS_P174B_UNSIGNED.apk XENIUS_P387L_UNSIGNED.apk
 ```
-- libtbin.so must be built with `-DBRM=1 -DPM_COPYONLY=0` (rebuild/P386/BUILD_SO.txt); the APK env `BRM=1`.
+- libtbin.so must be built with `-DBRM=1 -DPM_COPYONLY=0` (rebuild/P387/BUILD_SO.txt); the APK env `BRM=1`.
 - P384..P384E: auto QSC, 25 MP crash fixes (no pre-merge from arrival ER, deferred burst begin, no pre-arm while the
   merge runs), 25 MP anti-ringing, hue-preserving highlight knee. P385: burst remosaic (50 MP dropped: GCam must get
-  different frames). P386 = burst remosaic for 25 MP ER only. Dump build: env TBDUMP=1 + libtbin_dump.so (-DTBDUMPQ).
-- New build: copy `rebuild/P386` to `rebuild/P<next>`, rename the script (sed the version), change, build.
+  different frames). P386 = burst remosaic for 25 MP ER only. P387 = + calibrated noise model. Dump build: env TBDUMP=1 + libtbin_dump.so (-DTBDUMPQ).
+- New build: copy `rebuild/P387` to `rebuild/P<next>`, rename the script (sed the version), change, build.
 - P383 = P382C byte for byte (cleanup only). Older build folders were pruned 2026-11-29; they are in git history.
 - `libtbin.so` is prebuilt from `tbin.c` (freestanding: no libc/libm, no malloc on the phone); clang line in
-  `rebuild/P386/BUILD_SO.txt`. Host tests: `test_quad.c`, `tp288.c`, `test_merge/`, `tools/analysis/{bandsT,ghost}.py`.
+  `rebuild/P387/BUILD_SO.txt`. Host tests: `test_quad.c`, `tp288.c`, `test_merge/`, `tools/analysis/{bandsT,ghost}.py`.
 
 ## Tooling
 - `tools/dex/dex.py` (reader / disassembler), `dexpatch.py` (code-item editor, relocation), `xasm.py` (shared:
@@ -50,7 +50,7 @@ BRM=1 OISB=off SETTLE=200 SETTLEN=500 TBLOG=1 python3 build_p386.py XENIUS_P174B
   argument type (Integer codes, SimpleDateFormat, Float = night key, `Lljm` = gain lever, String, Image, Class objects
   for package-private callers — never `instance-of` a package-private class: IllegalAccessError).
 
-## Pipeline (what P386 does)
+## Pipeline (what P387 does)
 - **Modes**: RES button 12 / 50 / 25 MP (profile per mode in `/LMC8.3/XML/auto/`), remosaic button ER / SR.
 - **50 MP request**: key40 (`VivoCameraManager.getInstance().setValue(40,1)`, set **before** openCamera) + vendor keys
   on every request (ai_highresolution 1, ultra_highresolution 0, is_ProRaw_on 2, echo.mode 2, scenery.subfunction 5,
@@ -66,6 +66,9 @@ BRM=1 OISB=off SETTLE=200 SETTLEN=500 TBLOG=1 python3 build_p386.py XENIUS_P174B
   of all frames gathered onto the reference grid after LK + affine alignment, sigma 0.3, ER(ref) prior 0.3), then
   demosaic -> Lanczos-3 (anti-ringing) -> remosaic. 25 MP SR: copy mode. HDR+E at 25 MP does not work.
 - **Auto QSC**: main / tele quad sub-pixel gains estimated on the first 3 frames per process, reused.
+- **Noise model** (P387, calibrated ISO 50-6400, tools/analysis/noise): vivo's SENSOR_NOISE_PROFILE is ~3x the real
+  50 MP raw noise. GCam-merge path (50 MP ZSL / HDR+E) S x0.30, O x0.10 (NZS50 / NZO50); own merge (25 MP) S x0.07,
+  O x0.065 (NZS / NZO), times the night scale as before.
 - **HDR+E (50 MP)**: plan read at `Llej.f` (GCam captureBurst), held on `LTBHq` until our burst is ready (`'TBHEQ'` =
   pending). Frames at GCam's planned exposure within our caps; **P375 gain lever** in `compare(Lljm)` tells GCam
   gain x k/256 so it brightens to its plan (only when k < 250). Viewfinder poke when the HAL holds the last frame
