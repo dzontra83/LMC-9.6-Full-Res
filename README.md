@@ -1,65 +1,63 @@
 # Xenius-FullRes
 
 GCam port **Xenius** (LMC 8.3, package `com.meitu.xenius135a01`) patched for the **vivo X300 Ultra**: 50 MP and 25 MP
-photos from the native quad sensor mode, our own remosaic and burst merge in front of HDR+.
+photos from the native quad sensor mode through GCam's HDR+.
 
-> **Continuing in a new chat?** Read [`HANDOFF.md`](HANDOFF.md) first.
+> **Continuing in a new chat?** Read [`HANDOFF.md`](HANDOFF.md) first (current state). Per-build history:
+> [`history/CHANGELOG.md`](history/CHANGELOG.md).
 
+## Current build: P386 (Xenius 8.3)
 
-## Current track: X96_084 on LMC 9.6 (2026-11-29)
-
-`rebuild/X96_084/build_x96_084.py` on top of `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo; needs `rebuild/P352`
-and `tools/dex`). Unsigned output, sign it yourself.
-
-```
-cd rebuild/X96_084
-python3 build_x96_084.py LMC9_6_Release_1_Fix2_Snapcam.apk X96_084_UNSIGNED.apk
-```
-
-- 12 MP / 50 MP switch in settings, camera restarts itself on change; 12 MP mode opens no 50 MP stream at all
-- 50 MP RAW16 frames remosaiced (ER Detail, port of Ed's RawR `CfaRemosaic`, GPL-3.0, `LICENSE-RAWR`, used with
-  permission) and fed into GCam's own HDR+ merge
-- HDR+ enhanced: frames shot at GCam's planned exposure, up to 25 frames
-- ZSL: 18 + 2 frames, 0.5 stop under GCam's PSL plan exposure in bright scenes (protects highlights the 12 MP stats miss; viewfinder exposure in dark ones) with matching
-  frame metadata
-- Teleconverter (camera 9): 50 MP like the tele, plus `vivo.control.extLensInfo` {1, 200, 2} on its session and
-  requests in 50 MP and 12 MP (teleconverter-mode viewfinder)
-- `tools/hdrp_decode.py IMG.jpg [--full]` decodes the HDR+ makernote
-
-Details per build: [`rebuild/HANDOFF.md`](rebuild/HANDOFF.md).
-
-## Previous track: P349 on Xenius 8.3 (2026-11-27)
-
-`rebuild/P349/build_p349.py` on top of `XENIUS_P174B_UNSIGNED.apk` (not in the repo). Details and all options:
-[`rebuild/P349/README.md`](rebuild/P349/README.md).
+`rebuild/P386/build_p386.py` on top of `XENIUS_P174B_UNSIGNED.apk` (not in the repo). Output is unsigned.
 
 ```bash
-cd rebuild/P349
-export PYTHONPATH=../P149A:../P149B:../P163:../../tools/dex
-OISB=off SETTLE=200 python3 build_p349.py XENIUS_P174B_UNSIGNED.apk XENIUS_P349_UNSIGNED.apk
+cd rebuild/P386
+export PYTHONPATH=../../tools/dex
+BRM=1 OISB=off SETTLE=200 SETTLEN=500 python3 build_p386.py XENIUS_P174B_UNSIGNED.apk XENIUS_P386_UNSIGNED.apk
 ```
-Add `TBLOG=1` for the log build (`merge.txt`). Output is unsigned.
+Add `TBLOG=1` for the log build (`merge.txt`). File list: [`rebuild/P386/README.md`](rebuild/P386/README.md).
 
 | What | |
 |---|---|
-| RES button | **12 / 50 / 25 MP**; 25 MP = merged 50 MP frame, demosaic + Lanczos-3 + remosaic |
-| Remosaic button | **ER** (Ed's RawR Detail) <-> **SR** (vivo's own remosaic); tag in the file name (`IMG_<date>_ER_J83.jpg`). SR at 50 MP is stock; SR at 25 MP = vivo remosaic + our merge + resample |
-| Burst merge | sharpest frame as reference, tile alignment with sub-pixel resampling, **frequency-domain robust merge** with per-cell motion weights (P349); HDR+ receives identical frames |
-| Capture | 6 frames in flight; first burst after app start warms up with 1 frame; watchdog after 2 s; AF frozen during the burst; 10 ms exposure steps (no 50 Hz banding) |
-| Background | GCam's own background process reaper is off, so a merge finishes when the app is left |
-| Exposure | handheld 1/50 s while ISO <= 400, then up to 30 ms; steady up to 40 ms; night up to 60 ms with OIS; scene-dependent: -0.5 EV in bright light (EV100 >= 8) easing to 0 in dim scenes (EV100 <= 3) |
-| Own AE | meter on GCam's live binned raw stream: darkens lit dim rooms via a merge output scale (highlights kept white), lowers the shot EV (up to -1 EV) when highlights clip so lamp glow keeps its gradient |
-| Tone | GCam HDR ratio cap 1.5; highlight (short-exposure) compensation 0 .. -1.0 EV in dim scenes; RawR NTRL-based LMC Manual curve with a softer top (values in HANDOFF) |
-| Focus | viewfinder uses continuous **video** AF (no single-frame probe jumps); fixed centre AF region; optional focus hold (`AFHOLD=1`) |
-| Settings | Advanced > **Disable face detection**; one settings profile per mode (12 / 50 / 25) in `/LMC8.3/XML/auto/` |
-| XML loader | top-bar folder button (LMC's Aperture slot, setting "XML loader"): lists `/LMC8.3/XML` newest first, one tap loads + restarts; LMC's first-import bug fixed, "XML loaded" toast |
+| RES button | **12 / 50 / 25 MP**; 25 MP ER = burst remosaic of the 50 MP frames, demosaic + Lanczos-3 + remosaic |
+| Remosaic button | **ER** (Ed's RawR Detail) <-> **SR** (vivo's own remosaic); tag in the file name (`IMG_<date>_ER_J83.jpg`) |
+| ZSL 50 MP | starts at shutter touch-down, frames remosaiced as they arrive, GCam merges them; exposure matched to GCam's target |
+| HDR+ enhanced 50 MP | frames at GCam's planned exposure, reported gain lifts the merge to GCam's plan; 12 in flight, no gaps |
+| HDR+ enhanced 12 MP | stock, all requested frames (10 / 15 / 20) |
+| Background | GCam's background process reaper is off, so a shot finishes when the app is left |
+| Focus | continuous **video** AF, fixed centre AF region |
+| Settings | Advanced > **Disable face detection**; one settings profile per mode in `/LMC8.3/XML/auto/` |
+| XML loader | top-bar folder button (LMC's Aperture slot): lists `/LMC8.3/XML` newest first, one tap loads + restarts |
 | Shutter | GCam's progress ring sweeps during the 50 / 25 MP burst |
+
+`tools/hdrp_decode.py IMG.jpg [--full]` decodes the HDR+ makernote. Shared dex tooling: `tools/dex/`.
+
+## Paused track: X96_090 on LMC 9.6
+
+`rebuild/X96_090/build_x96_090.py` on top of `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo; uses `rebuild/P352`,
+`P149A`, `P149B`, `P163`, `tools/dex`). Notes: [`rebuild/HANDOFF.md`](rebuild/HANDOFF.md).
+
+## Repository layout
+
+| Path | |
+|---|---|
+| `rebuild/P386` | current 8.3 build (libtbin: `-DBRM=1 -DPM_COPYONLY=0`) |
+| `rebuild/P385` | burst remosaic experiment (50 MP variants) |
+| `rebuild/P384` | P384E (before the burst remosaic) |
+| `rebuild/P383` | cleanup baseline (= P382C) |
+| `rebuild/X96_090` | current 9.6 build (paused) |
+| `rebuild/P149A`, `P149B`, `P163`, `P352` | modules imported by X96_090 |
+| `rebuild/P151K13` | verified K2 -> K13 rebuild (see below) |
+| `tools/` | dex tooling, makernote decoder, analysis scripts |
+| `history/` | changelog, older build notes, checkpoint through P151K13 |
+
+All older `rebuild/` folders (P148 … P382, X96_001 … X96_089) were removed on 2026-11-29; they remain in git history.
 
 ## Credits
 
 - **Ed (RawR)** — with his permission:
-  - the **ER Detail remosaic**: a C port of RawR's `CfaRemosaic` (`rebuild/P349/quad.c`), GPL-3.0
-    (`rebuild/P349/LICENSE-RAWR`); because of it `libtbin` is GPL-3.0;
+  - the **ER Detail remosaic**: a C port of RawR's `CfaRemosaic` (`rebuild/P386/quad.c`), GPL-3.0
+    (`rebuild/P386/LICENSE-RAWR`); because of it `libtbin` is GPL-3.0;
   - the **tone**: the RAWR NTRL tone curve values used for the LMC Manual curve;
   - ideas: the shutter progress ring, darker exposure in dim scenes (night key), burst focus lock and noise handling.
 - **Ray** — the idea of capping handheld frames at 1/50 s while ISO stays low (implementation written here).
@@ -68,57 +66,6 @@ Add `TBLOG=1` for the log build (`merge.txt`). Output is unsigned.
 - **Written for this project** — everything else: the burst pre-merge, noise measurement, 25 MP downscale, UW quad
   correction, own AE meter, XML loader, exposure / AF / face-detection controls, and all the dex patching.
 - **Google GCam** and **LMC 8.3** (Xenius port) — the app this all runs in.
-
-## Previous checkpoint: P175F (2026-11-20) — P172 + crash fixes + 200 MP → 50 MP binned mode (Leica button) + per-mode ZSL frames
-
-Vivo X300 Ultra · LMC 8.3 / Xenius GCam · package `com.meitu.xenius135a01`.
-Chain: … → `rebuild/P172/build_p172.py` (classes.dex `6f2fb5da…6cc58`) → `rebuild/P173` (crash fixes) → `rebuild/P174`
-(EXIF wait 1 s) → `rebuild/P174B` (VerifyError fix, classes.dex `00043e10…f1d8`) → `rebuild/P175/build_p175.py`
-(classes.dex `3bc9dd7c…04ff`, classes2.dex `7249d30e…7cea`, new classes3.dex + lib/arm64-v8a/libtbin.so).
-Details: `rebuild/P175/README.md` (200 MP mode), `rebuild/P173/README.md` (crashes), `rebuild/P172/README.md`, `rebuild/P167/README.md`, `rebuild/P165/README.md`.
-
-| Feature | Status |
-|---|---|
-| RES viewfinder button | **OFF = original 12 MP GCam**, **ON = 50 MP FullRes**; tapping RES restarts the app (P149B) |
-| Lenses | 50 MP on 35 mm (ID3), 85 mm (ID5) and **ultra-wide (ID4, 4096-wide RAW) since P165** |
-| key40 (vivo full-size gate) | acquired before every camera open, held while Xenius is in the foreground (P148B/P148D); read back + retried (P155) |
-| 50 MP HDR+ | up to **20 real frames** (cap 20 since P164B: vivo drops frames above ~20), each with its own metadata |
-| Exposure | 50 MP burst copies the viewfinder exposure; ISO capped at 2400 with exposure compensation, max 125 ms (P152B) |
-| Burst length | long shutters cut the frame count to keep a burst <= ~2.5 s (1/7 s → 17 frames, min 3) (P167) |
-| Quiet | no toast, no Download/private log files, no fallback DNG dump (P154B) |
-| Shutter | preview queue flushed before the 50 MP burst (P156); OIS mode held from the preview during the burst (P158B/P160) |
-| Gyro | HDR+ gets gyro samples (normal sensor listener instead of the Pixel-only direct channel) (P162/P162B) |
-| Focal length | EXIF FocalLength = 35 mm-equivalent (14 / 35 / 85 mm in Google Photos) (P168) |
-| Frame count | gallery camera line shows `V2547A <merged>/<handed over> frames` for every HDR+ shot (P163D/P163E); EXIF wait max 1 s (P174) |
-| 200 MP mode | RES ON + Leica ON on 35 / 85 / 200 mm: 200 MP RAW binned to 50 MP natively before HDR+, 1–3 frames one by one (P175) |
-| ZSL frames | remembered per mode (12 / 50 / 200 MP) and per lens (P175F) |
-| Stability | burst camera-error, unmatched-image and saved-state crashes fixed (P173/P174B) |
-
-Known port limits (not FullRes bugs): GCam AWB model has no entry for this sensor, 10-bit data in 16-bit RAW warning.
-
-### Build
-```bash
-cd rebuild/P153
-XENIUS_MAXF=25 python3 build_p153.py /path/to/XENIUS_P151K13_MINIMAL_ID9_ONLY_V2_SIGNED.apk XENIUS_P153B_UNSIGNED.apk
-python3 build_p154.py XENIUS_P153B_UNSIGNED.apk XENIUS_P154B_QUIET_UNSIGNED.apk
-python3 build_p155.py XENIUS_P154B_QUIET_UNSIGNED.apk XENIUS_P155_KEY40_UNSIGNED.apk
-python3 build_p156.py XENIUS_P155_KEY40_UNSIGNED.apk XENIUS_P156_FLUSH_UNSIGNED.apk
-python3 build_p164.py XENIUS_P156_FLUSH_UNSIGNED.apk XENIUS_P164_UNSIGNED.apk
-python3 build_p164b.py XENIUS_P164_UNSIGNED.apk XENIUS_P164B_20F_UNSIGNED.apk
-python3 build_p165.py XENIUS_P164B_20F_UNSIGNED.apk XENIUS_P165_UW50_UNSIGNED.apk
-python3 build_p172.py XENIUS_P165_UW50_UNSIGNED.apk XENIUS_P172_UNSIGNED.apk
-python3 build_p173.py XENIUS_P172_UNSIGNED.apk XENIUS_P173_UNSIGNED.apk
-python3 build_p174.py XENIUS_P173_UNSIGNED.apk XENIUS_P174_UNSIGNED.apk
-python3 build_p174b.py XENIUS_P174_UNSIGNED.apk XENIUS_P174B_UNSIGNED.apk
-python3 build_p175.py XENIUS_P174B_UNSIGNED.apk XENIUS_P175F_UNSIGNED.apk   # needs dexgen.py + libtbin.so
-```
-Output is **unsigned**; sign with the same key as the installed build (e.g. MT Manager). The builders stack:
-P149A → P149B → P148A → P148B → P148C → P148D → P152A → P152B → P152C → P153 (P153B = P153 with `XENIUS_MAXF=25`) → P154B → P155 → P156 → P164 → P164B → P165 → P172 (P157–P163 are experiments, see rebuild/P164B/README.md); each `rebuild/<ver>/` has the script and a README
-with the root cause, the exact changes and the phone test. Builders import each other, so copy all `rebuild/*/build_*.py`
-plus `tools/dex/` into one folder (or set `PYTHONPATH`). `tools/dex/` holds the DEX reader/disassembler (`dex.py`),
-the code-item editor and DEX relocation (`dexpatch.py`) used by every build.
-
----
 
 ## Previous checkpoint: P151K13 (2026-11-19)
 
