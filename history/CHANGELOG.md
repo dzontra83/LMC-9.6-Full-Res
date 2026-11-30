@@ -857,3 +857,28 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
   label text slightly sharper (+10 % detail, +8 % fine grain), smooth surfaces equal, no ghosts / artefacts.
   P387 = current. Frame-rejection note: LMC's _SabreRelease* patches DISABLE GCam's frame rejection ("Merge all
   frames"); GCam's default drops frames < 80 % of the base frame's sharpness. Owner keeps the default.
+
+## P388 (2026-11-30; rebuild/P388 = P387 + burst-remosaic colour sparkle fix, test)
+- merge.c (BRM): the final value moved to a phase P_BRF (all rows), then P_BRC br_chroma: green sites unchanged; R / B
+  sites = own 4-green mean + colour difference averaged over the 3x3 same-colour sites ([1 2 1]^2, edge-aware weight
+  1 / (1 + (dG / tau)^2), tau 0.06 x level + 4), near clip unchanged; result in br_w, pm_fin reads br_w.
+- Host (real 2560 burst): chroma high-pass 8.42 / 6.21 -> 5.48 / 4.51 (-35 %), luma detail 7.35 -> 7.45;
+  synthetic texture error 5.23 -> 5.14, colour zone plate 31.4 -> 34.1 (extreme colour pattern smoothed).
+- Device A/B (3 + 3 shots, 25 MP): less colour speckle, but the owner judged P387 better overall (P388 looked softer
+  on textured detail). Not adopted; P387 stays current. Kept as an experiment.
+
+## P389 (2026-11-30; rebuild/P389 = P387 + per-frame auto QSC at 50 MP, like 9.6)
+- Owner A/B: 9.6 X96_090 vs 8.3 P387 on plaster walls: 8.3 has 3-6x more per-pixel colour speckle (green / magenta /
+  yellow dots), detail equal or higher. Only quad-path difference: X96 estimates auto QSC on every frame, P384B+ caches
+  the average of the first 3 frames of the process and reuses it -> a stale 2x2 gain table leaves the same residual
+  in every frame (merge can't average it).
+- quad.c: `q_pf` = per-frame auto QSC (fresh table; fallback cached average, else 1.0; still feeds the cache).
+  tbin.c quad_start (arrival ER, 50 MP ZSL / HDR+E) sets q_pf = !pm_ds; the 25 MP pre-merge keeps the cached table.
+- Host test (2 synthetic quad frames, different sub-pixel gains, Q_AQN=1): Gr-Gb |diff| frame 2: P387 7.32 -> P389 1.80
+  (frame 1 both 1.79). Cost ~ one q_autoqsc scan per 50 MP frame (as 9.6). classes*.dex logic unchanged.
+
+## X96_091 (2026-11-30; rebuild/X96_091 = X96_090 + 8.3 exposure scale + P387 noise model in 50 MP ZSL)
+- Owner: slight ghosting in 9.6 low light (tele); wants the same exposure as 8.3 for A/B.
+- ZSL burst at the PSL plan x1.0 (X96_080 had x0.7, 0.5 stop under; 8.3 burst sits at GCam's target).
+- 50 MP ZSL noise model S x0.30 O x0.10 (P387 calibration) instead of x0.5 / x0.5: stricter Sabre motion rejection.
+  HDR+e keeps the stock model (unchanged). Risk: slightly grainier low light; X96_079/080 highlight issue may return.

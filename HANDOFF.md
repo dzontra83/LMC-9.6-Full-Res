@@ -94,6 +94,18 @@ RawR NTRL curve as Manual curve, all five curves:
 `rebuild/X96_090` on `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo); needs `rebuild/P352`, `P149A`, `P149B`,
 `P163`, `tools/dex`. Notes: [`rebuild/HANDOFF.md`](rebuild/HANDOFF.md). The owner's 9.6 XMLs are in `rebuild/`.
 
+## 2026-11-30 findings (P388 / P389 / X96_091, all tests; P387 stays current)
+- 50 MP colour speckle (green / magenta dots on plaster, 3-6x 9.6) is made in GCam 8.3 after the merge:
+  - merged DNGs have Gr/Gb 0.999 and a quad residual < 1 %;
+  - SR (vivo HW remosaic) shows it too;
+  - per-frame auto QSC (P389) changed nothing.
+- Fix = XML chroma NR `lib_ChromaDenoise` 0.75: speckle at 9.6's level, detail kept.
+  - Encoding: `MOVZ x8` double, 0.75 = `08FDE7D2`.
+- P388 (BRM chroma pass): rejected by the owner (softer).
+- X96_091 (9.6): ZSL at the PSL plan (x1.0) and P387 noise model in 50 MP ZSL (ghosting).
+  - Raw exposure now matches 8.3; 9.6 JPEGs are darker by its tone mapping only.
+- X200 Ultra port: see [`X200U_HANDOFF.md`](X200U_HANDOFF.md).
+
 ## Open items
 - Shooting again while the 25 MP pre-merge runs (GCam ignores the shutter until it ends).
 - Occasional "Failed to load metadata for Camera 5" right after a RES switch (app recovers).
