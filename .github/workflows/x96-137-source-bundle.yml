@@ -1,0 +1,27 @@
+name: X96_137 source handoff bundle
+on:
+  push:
+    branches: [x96-137-zsl-frame-coherence-work]
+    paths: ['.github/workflows/x96-137-source-bundle.yml']
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble source code and original binaries (excluding third-party files)
+        run: |
+          set -euxo pipefail
+          mkdir -p bundle
+          cp -a rebuild/X96_136 rebuild/P352 rebuild/P149A rebuild/P149B rebuild/P163 tools/dex bundle/
+          cp history/CHANGELOG.md HANDOFF.md bundle/
+          cd bundle
+          tar czf ../x96-136-source.tar.gz .
+          ls -lah ../x96-136-source.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: x96-136-source-package
+          path: x96-136-source.tar.gz
+          if-no-files-found: error
