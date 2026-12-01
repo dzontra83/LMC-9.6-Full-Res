@@ -191,6 +191,7 @@ class A:
     def L(self, n): self.lab[n] = len(self.w)
     def pc(self): return len(self.w)
     def inv(self, op, m, regs):
+        assert len(regs) <= 5 and all(r < 16 for r in regs), ('35c invoke regs must be v0..v15', regs)   # P390
         g = regs[4] if len(regs) == 5 else 0; p = 0
         for i, r in enumerate(regs[:4]): p |= r << (4 * i)
         self.w += [op | len(regs) << 12 | g << 8, m, p]

@@ -890,3 +890,244 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
   5.7x the viewfinder ('overexposed 451 %', still 12 % clipped). The removed x0.7 (X96_091) could not have saved either.
 - ZSL plan / viewfinder TET > 1.0 -> viewfinder exposure kept (8.3 rule: burst at the viewfinder exposure, only cut
   down to GCam's target). < 0.2 (dark scene) unchanged. Log 'X96_092 ZSL: GCam PSL plan is x.. (> 1.0)'.
+
+## P390 / X96_093 (2026-11-30; defringe on GCam's final YUV, 8.3 + 9.6)
+- Owner: RawR's Defringe (strength 1-2) removes the purple / green fringes; wanted in both GCams. Our hooks so far
+  were RAW-only; purple fringing exists only after demosaic -> new hook on GCam's final YuvImage, before the
+  post-process step (bokeh / no-op) and the JPEG:
+  - 8.3: Lfqt.c / Lfsf.a entry -> TemporalBinning.a(yuv) -> LTBDfr.df(YuvWriteView): YuvWriteView.e -> SWIGUpcast ->
+    YuvReadView_luma_read_view / chroma_read_view -> InterleavedReadViewU8 data / width / height / strides.
+  - 9.6: Lkfz.c / Lkhc.a entry -> acquire.apply(yuv, yuv) -> acquire.df(YuvImage): YuvImage.a -> YuvImage_ref ->
+    YuvWriteView_cref -> YuvReadView_luma / chroma -> same plane getters.
+  - native N.x -> defringe.h df_run (own code): at chroma resolution, luma contrast (max - min over 7x7) next to a
+    highlight (local max luma 150..200 ramp) marks the band; purple (U, V > 0) / green (U, V < 0) chroma there is
+    pulled to grey. DFS 1 (default): purple x0.7, green x0.35; 2: both full; 3: as 2, wider band. Host tests:
+    synthetic purple / green fringe -> grey, flat purple object and its edge untouched; 50 MP ~0.7 s host single
+    thread incl. IO. Log 'P390 defringe ...' / 'X96_093 defringe ...' (n pixels, sizes, strides, ns).
+- xasm A.inv now asserts 35c invoke registers <= v15 (the first df draft passed v17..v20 and silently wrapped).
+
+## P391 / X96_094 (2026-11-30; analog ISO cap + longer frame, Ray-like)
+- X300 dumpsys (owner, LADB): maxAnalogSensitivity = sensitivityRange max: main 1600, tele 800, UW 3200, front 8000.
+  9.6 log db54409b: tele 50 MP frames delivered at ISO 1525, others up to 3200 -> the HAL applies digital gain per
+  frame above the analog max (clips highlights earlier; no SNR gain). Ray (OPPO X8U shot): ISO at the analog max,
+  shutter 30 -> 66.7 ms, rest after the merge; 8.3 already capped (ISOCAP 1600 / TELECAP 800 = the analog maxima)
+  but kept the exposure and underexposed (log: 'cap exp=30 ms iso=2400 isocap -> iso=800').
+- P391 (8.3): in the night 'cap' path, before underexposing: exposure = max(exposure, min(total / cap, NIGHTEXP
+  60 ms)), ISO = total / exposure (<= cap). Log ' isocap+long'.
+- X96_094 (9.6, had no cap): acquire.acap(props) at fire (fi 'npl'): X96ID 3 -> 1600, 5 / 9 -> 800, 4 -> 3200;
+  ISO above it -> frame up to ACAPEXP 60 ms, ISO = total / exposure (<= max, >= 50); X96ET / X96ISO (and X96ZET /
+  X96ZISO for the ZSL gain ratio) updated. Log 'X96_094 analog cap (max ..): ISO a -> b, exposure ns x -> y'.
+
+## P392 / X96_095 (2026-11-30; tele ISO cap raised)
+- Night tele pair (logs 3e226fbd / b29ec2d7): 9.6 X96_094 capped the tele at its 12 MP maxAnalog 800: viewfinder 80 ms
+  ISO 12800 -> frames 80 ms ISO 800 (16x under) -> near-black photo. 8.3 P391: GCam 125 ms ISO 2400 -> 60 ms ISO 525
+  (TELECAP 800 x headroom 168/256), ~3.3 stops under. The tele 50 MP mode delivered ISO 1525 when asked (blown shot
+  15:09), so 800 is not its limit.
+- X96_095: tele (5 / 9) analog cap 800 -> 3200 (main 1600, UW 3200 unchanged). P392: TELECAP 800 -> 1600.
+- Owner: ghosting is back on 9.6 with X96_094 / X96_095 (longer frames, up to 60-80 ms, from the analog cap) ->
+  reverted: 9.6 goes back to X96_093 (defringe, no analog cap). X96_094 / X96_095 kept as rejected experiments.
+
+## X96_096 (2026-11-30; UW auto QSC, 9.6)
+- Owner: fine 2x2 pattern on flat areas in 9.6 UW 50 MP shots (ZSL, ISO 352, close focus, 1200% crop).
+- UW used only the fixed two-point table (qsc_uw.h: sky / 40 cm, unit-specific, colour-independent), blended by
+  focus; main / tele already got the per-shot auto QSC (X96_046). quad_prepare: UW (qsc bit) now runs q_autoqsc
+  first, the measured table only when too few flat blocks (aqsc=-1 in the log then).
+- Fire log text updated (ZSL x1.0 capped at the viewfinder exposure, ZSL noise S x0.30 O x0.10, auto QSC UW).
+
+## X96_097 (2026-11-30; auto QSC per colour, 9.6)
+- Owner: X96_096 UW still shows the grid. JPEG analysis (40 flat 128 px blocks, high-pass, mean per 4x4 phase):
+  X93 (fixed UW table) Gr > Gb phase pattern ~2 levels p2p; X96_096 ~1 level p2p with the sign flipped -> the auto
+  QSC over-corrected green. Cause: q_autoqsc stepped 2 blocks in x and y = measured on RED blocks only and applied
+  the same sub-pixel gains to G and B.
+- Now every block, accumulated per colour (qch), q_qtab[3][4][GY][GX]; q_qscrow picks the table by block colour.
+  Region fallback: < 200 samples -> all colours' region -> colour frame mean -> all-colour frame mean.
+- Host test (synthetic flat quad with different sub-pixel gains per colour, UW path): X96_096 out Gr - Gb = 8.1 DN
+  and 4x4 phase errors up to 30 DN; X96_097 Gr - Gb = 0.00, phases exact. Applies to main / tele / UW.
+
+## X96_098 (2026-11-30; green equilibration per frame, 9.6)
+- X96_097 JPEG: grid unchanged (4x4 phase p2p 1.07, Gb > Gr). Owner's 9.6 UW merged DNG (IMG_20261130_225713643,
+  BL 1024, WL 16368): flat blocks G1 = 0.9994 * G2 - 3.31 -> an additive Gr - Gb offset (not a gain), varying over
+  the frame (left -4.5, right +1.9, bottom -6.2 codes of 16368 = ~0.2 of a 10-bit code per frame). 8.3 has green
+  equilibration in its pre-merge (pm geq); the 9.6 per-frame ER path had none.
+- quad.c q_geq at tbin_finish (mode 0, no pre-merge): per 32 x 24 region mean Gr - Gb over unclipped cells with
+  |d| <= m/16 + 6, 3x3 smoothed, |d| <= 4; Gr -= d/2, Gb += d/2 bilinear with dither. Log ' qgeq=' max |d| x 100.
+- Host test (synthetic, additive Gb offset +2 .. -1 left to right): X96_097 out Gr - Gb -0.31 / -0.29 / +0.12,
+  X96_098 -0.00 / -0.05 / 0.00.
+
+## X96_099 (2026-11-30; ZSL frame metadata when the viewfinder exposure is kept, 9.6)
+- Owner: heavy ghosting in 9.6 tele ZSL in the dark, HDR+e fine. Log 132af481: 'PSL plan x0.142 (< 0.2, dark scene)
+  -> viewfinder exposure kept' = 80 ms ISO 12800 requested, the 50 MP frames delivered 80 ms ISO 3200 (HAL clamp).
+  The FrameMetadata gain fix (X96ZM) ran only on the plan path, so GCam merged ISO-3200 data with the ZSL frames'
+  ISO 12800 metadata = noise model ~4x too high = merge too permissive = ghosts. HDR+e: plan ISO 1706 = delivered.
+- Dark (< 0.2) and above-plan (> 1.0) paths now also set X96ZM / X96ZET / X96ZISO -> metadata gain = our delivered
+  TET / ZSL frame TET (log 'X96_076 ZSL frame metadata: gain x 0.25'). Expect GCam to brighten such shots itself.
+
+## P393 (2026-11-30; tele ISO cap 3200, 8.3)
+- Owner: last 8.3 HDR+e shot almost black. Log 615dd5f0 (P392, tele 22.48 mm, viewfinder 70 ms ISO 9584): GCam plan
+  125 ms ISO 2400; P391/P392 night cap -> 60 ms ISO 1600 = 1/3.1 of the plan (-1.6 EV), 50 MP ae med 2, merged SNR 1.15.
+- TELECAP 1600 -> 3200 (tele 50 MP frames are delivered up to 3200 by the HAL, 9.6 logs): the same shot becomes
+  60 ms ISO 3200 = 0.64 of the plan. Main ISOCAP 1600 unchanged (= the main HAL clamp).
+
+## X96_100 (2026-11-30; HDR+e frame metadata at the delivered ISO, 9.6)
+- Owner (X96_099, main): ZSL now brighter than HDR+e (ZSL 1/20 ISO 3229 vs HDR+e 1/12.5 ISO 5100). Log 132af481:
+  HDR+e plan 66.7 ms ISO 5100 -> 50 MP delivered ISO 3200 (HAL limit); metadata correction (X96ZM) ran only for ZSL.
+- X96ZM / X96ZET / X96ZISO now set for HDR+e as well -> gain x delivered TET / replaced frame TET (x0.63 here); log
+  'X96_100 frame metadata: gain x ...'. Plans at or below ISO 3200 unchanged (|r - 1| < 3 %).
+- P393 (8.3 TELECAP 3200) was built from a misread: the owner's dark HDR+e report was about 9.6. Kept as an
+  optional test; 8.3 default stays P392 unless the owner wants it.
+
+## X96_101 (2026-12-01; HDR+e metadata = ISO clamp only, 9.6)
+- X96_100 regression (log c40ff229): the replaced HDR+e frames' own TET is no reference: gains x0.15 / 0.18 / 0.23 /
+  0.38 ... x1.97 -> GCam lifted plan frames (e.g. 9.9 ms ISO 269, EXIF 1/36 ISO 1137) = heavy noise.
+- HDR+e now marked X96ZH: metadata gain = delivered ISO / plan ISO only (the 50 MP 3200 clamp; 1.0 otherwise, as
+  X96_099). ZSL path unchanged (our TET vs the replaced ZSL frame).
+
+## X96_102 (2026-12-01; ZSL viewfinder-kept metadata = ISO clamp only, 9.6)
+- Log 916ace52 (X96_101): ZSL 'PSL plan x0.166 -> viewfinder exposure kept' at 30 ms ISO 911 (delivered 911), but the
+  X96_099 metadata step compared with the replaced ZSL frame's TET and told GCam x6.01 -> noisy ZSL.
+- The dark (< 0.2) and above-plan (> 1.0) paths now also set X96ZH: gain = delivered / requested ISO (x0.25 for the
+  dark tele 12800 -> 3200 case, x1.0 when the HAL delivers what was asked). ZSL at the PSL plan keeps the X96_076
+  frame-TET comparison.
+
+## X96_103 (2026-12-01; HDR+e exposure floor, real exposure told, 9.6)
+- Owner: ZSL fine with X96_102, HDR+e still off with both lib variants (J0qZ96x chroma level 6.0 -> 0.75 / 4.5:
+  fmov s0 at 0x54b8ddc; lib not in the repo). Log a3e25b0b 07:45: HDR+e plan 7.4 ms ISO 50 vs viewfinder 10 ms
+  ISO 163 (x0.23, -2.1 EV) -> darker than ZSL, blotchy lifted shadows; GCam 8.3 plans HDR+e near the viewfinder.
+- HDR+e: k = 0.5 x viewfinder TET / plan TET; k > 1 -> ISO x k (max 3200), exposure time kept. X96ZET / X96ZISO stay
+  at the plan, so the X96ZH metadata step tells GCam delivered / plan ISO (= k) = the real exposure.
+  Log 'X96_103 HDR+e floor ... ISO raised to N' and 'X96_103 frame metadata: gain x k'.
+
+## X96_104 (2026-12-01; MSL method test, 9.6)
+- MSL GCam 1.46 (OPPO Find X8 Ultra) gives the 8192x6144 quad RAW to GCam with the lens CFA declared QUAD; GCam
+  remosaics once after its merge. LMC 9.6 already has this: Ltbt.x (StaticMetadata) reads per lens
+  'pref_sensor_bayer_pattern_key' (5 = StandardToQuadBayerPattern of the sensor CFA, 6-9 = explicit QUAD_*),
+  'pref_sensor_quad_bayer_key' and 'lib_force_quad_bayer_key'.
+- X96_104 = X96_103 + QPASS=1: the acquire per-frame path logs 'X96_104 quad RAW to GCam unchanged (no per-frame
+  ER)' and returns the frame as is (no ER / QSC / green balance / noise bins). The owner sets the lens' bayer
+  pattern to Quad in LMC (also affects that lens in 12 MP: test in 50 MP only).
+
+## X96_105 (2026-12-01; 3-way ER / SR / GR, 9.6)
+- Owner: a switch like 8.3's: ER (Ed's remosaic per frame), SR (vivo's HAL remosaic), GR (Google remosaic, X96_104),
+  with GCam's quad CFA following automatically.
+- The switch is LMC's own per-lens 'Sensor bayer pattern' (pref_sensor_bayer_pattern_key, read with
+  Pref.MenuValueLens), which Ltbt.x already uses for GCam's StaticMetadata CFA: 0 default -> ER (quad sensor mode +
+  ER, as X96_103); 1..4 Bayer (use 1 = RGGB) -> SR: the 50 MP burst request gets no forceSensorMode, frames go to GCam
+  as delivered; 5..9 Quad -> GR: quad sensor mode, frames to GCam unchanged, GCam remosaics after the merge.
+- Logs: 'X96_105 SR: no forceSensorMode ...', per frame 'X96_105 SR: ...' / 'X96_105 GR: ...'. GR on a lens also
+  declares quad in 12 MP mode (wrong there).
+
+## X96_106 (2026-12-01; global ER / SR / GR on the swipe-down panel, 9.6)
+- Owner: the per-lens LMC menu is too complicated; wanted a global switch replacing the panel's 'Save' (config) button.
+- classes4 Lmod/custom/OptionsButton: createPopupContent pc 751 -> the Save button's label = new acquire().toString()
+  ('ER' / 'SR' / 'GR'); onClick tag 10 (was handleMenuAction(10) = save config) -> pref 'quick_save' (global, Pref.MenuValue
+  / setMenuValue) 0 -> 1 -> 2 -> 0, popup dismissed and rebuilt.
+- classes2 Ltbt.x pc 343: the bayer-pattern value from MenuValueLens is replaced by new acquire().hashCode() = 5 (GR:
+  StandardToQuadBayerPattern) or 0 (ER / SR: sensor CFA). Ltbt.x runs per capture result, so the switch applies at once.
+- helper: SR / GR decisions (forceSensorMode on the 50 MP burst, per-frame pass-through) read the global 'quick_save'
+  (0 ER, 1 SR, >= 2 GR) instead of the per-lens setting. Per-frame logs 'X96_106 SR: ...' / 'X96_106 GR: ...'.
+
+## X96_107 (2026-12-01; panel switch restarts the camera, 9.6)
+- Owner: X96_106 not taking pictures after switching. Log c945591a: HDR+e GR / ER / SR and ZSL GR all fired and handed
+  their frames (12 / 15) to GCam, but the shot after a switch never finished; GCam's HDR+ session keeps the
+  StaticMetadata (CFA) it built at camera open, so a mid-session switch fed Bayer frames to a quad session or quad
+  frames to a Bayer one.
+- onClick tag 10 now also sets Lmod/add.camera_fast_restart = 1 and calls Lmod/add.onRestart() (as LMC's own
+  panel switches do), then dismisses the panel: every switch reopens the camera in the new mode.
+- X96_107 (rebuilt, log 677e63ff: still no photo, ZSL GR frames handed): the real bug was X96_106's own build. Its CFA
+  patch rebuilt Ltbt.x from the original dex and overwrote the existing Ltbt.x patch (entry + pc 862 static-metadata
+  hook: 8192x6144 pixel array / active area / raw max, black regions), so GCam's HDR+ session described a 12 MP sensor
+  and every 50 MP shot in every mode failed. Now the CFA insert (pc 343) goes into the same Code object as the
+  static-metadata hook. Verified in the built classes2: entry hook, hashCode at the MenuValueLens result, pc 862 hook.
+
+## X96_108 (2026-12-01; panel switch saved with commit, 9.6)
+- Log 5f160295 (X96_107): three shots after three switch taps, camera reopened each time, but all three GR: the
+  switch wrote the pref with Pref.setMenuValue (editor apply(), asynchronous) and the immediate restart dropped it.
+  Now Pref.setKeyStringSync (commit()) before camera_fast_restart / onRestart.
+
+## X96_109 (2026-12-01; file name suffix _9.6-ER / SR / GR, 9.6)
+- Owner: tag the photos like 8.3. GCam's file names come from one SimpleDateFormat (Lpsu.a = Llxg.g = Llxc.e, set by
+  LMC Lmod/add.set_config_name_to_name_file from mod_time_format). acquire.tg(): strips an old "'_9.6-" suffix and,
+  in 50 MP mode (on()), appends "'_9.6-ER'" / SR / GR from the global switch; applyPattern on the shared formatter.
+  Called at camera open (gate) and at each 50 MP fire. e.g. IMG_20261201_094500123_9.6-SR.jpg.
+
+## X96_110 (2026-12-01; GR + our QSC, 9.6)
+- GR merged DNG (owner 105715, J0qZ96 lib): CFA 2x2 RGGB = GCam remosaics quad -> Bayer inside its merge; Gr / Gb
+  equal (G1 = 1.0003 G2 + 0.02); the stair-step / zipper maze on thin branches is already in the DNG (aligned crops,
+  orientation 6) = made by GCam's quad remosaic, not by later stages.
+- Test: GR frames get our per-colour auto QSC in place (native N.c: q_autoqsc + the q_qscrow gain interpolation on the
+  quad plane, 10-bit clip, no ER) before going to GCam as quad. Log 'X96_110 GR: quad RAW + our QSC ..., aqsc=N'
+  (-1 = too few flat blocks, frame unchanged).
+
+## X96_111 — frames to GCam as packed RAW10 (merge3 / Sabre)
+- merge3 (Sabre) failed in dim scenes with `Input buffer base_frame has type uint8 but type of the buffer passed in is uint16 ... SabreProcessor failed`.
+- New native `N.k(buf, rowStride, w, h)`: RAW16 (10-bit) -> MIPI RAW10 packed in place (rows 16384 -> 10240 bytes; lossless, host-tested).
+- New wrappers X96R (frame, format 37 = RAW10) and X96Q (plane, rowStride 10240, pixelStride 0).
+- ER (wrap), SR and GR all hand GCam RAW10; if packing fails the old RAW16 path is used.
+- Test build: unknown whether merge1 accepts RAW10.
+
+## X96_112 — dark ZSL: stock noise model under merge3
+- X96_111 samples (12:31:27 GR, 12:34:59 SR, both ZSL with the viewfinder exposure kept): blocky, mottled tiles in dark areas = merge3 rejecting tiles because the X96_091 noise model (S x0.30, O x0.10) says the frames are much cleaner than they are.
+- ZSL frames marked X96ZH (viewfinder exposure kept) now get the stock noise model; ZSL at the PSL plan keeps x0.30/x0.10; HDR+e was already stock.
+- RAW10 pack clips at 1023 instead of masking (no wrap in highlights if a value is above 10 bits).
+
+## X96_113 — GR switches to merge 3 by itself
+- merge 1 can't take RAW10 (X96_111/112 on merge 1: nothing saved).
+- Lmod/add.merge_method_set (classes4) patched: 50 MP + GR -> merge_method_override 3 (merge 3 / Sabre) for the shot; otherwise LMC's own pref_merge_key / auto as before. Log: 'X96_113 GR: merge_method_override 3'.
+- RAW10 only when the shot merges with merge 3 (GR, or pref_merge_key = 3); ER / SR on merge 1 get RAW16 again (X96_110 path).
+- Keeps X96_112 (dark ZSL stock noise model, RAW10 clip).
+
+## X96_114 — merge 3 (GR) gets the stock noise model
+- X96_113 log 84a8d135: modes are right (GR 13:05:07 'merge_method_override 3' + RAW10; SR 13:04:41 and ER 13:05:39 no override, RAW16 = merge 1).
+- GR / merge 3 shot still blocky on a moving person: merge 3 rejects tile by tile; the X96_091 noise model (S x0.30, O x0.10) makes that rejection hard and blocky. Merge 3 shots (m3()) now use the stock noise model, like dark ZSL (X96_112).
+- Log once per shot: 'X96_114 noise model: stock (merge 3 / GR or dark ZSL)'.
+
+## X96_115 — GR without our QSC (test)
+- X96_114 log 581da948: stock noise model was used on every GR shot, still blocks on motion (phone in hand).
+- GR now hands the quad RAW to GCam untouched (as RAW10), no N.c per-colour QSC, to see if QSC causes the motion blocks.
+
+## X96_116 — GR turns the Sabre MTK fix off
+- X96_115 test: the motion blocks in GR came from LMC's "Sabre MTK fix" (lib_merge3_sabre_fix_key), which merge 1 needs.
+- Lcom/RamPatcher.NoiseModelLock patched: GR on 50 MP (acquire.equals) -> fix value 0 (dpeasant3 bytes back to stock); ER / SR keep the user's pref. Same condition as the merge 3 override (X96_113), every lens.
+- Log per shot: 'X96_116 GR (50 MP): merge 3 + Sabre MTK fix off'.
+- Keeps X96_115 (GR without our QSC).
+
+## X96_117 — stronger defringe
+- Tester sample 13:26:58 (9.6-ER) vs RAY 13:26:30: pink / red-blue fringes on the bright slats behind the plant.
+- Defringe default strength 2 (purple + green full), hue ramp full from chroma 4 (was 10).
+- Strength >= 2: inside the edge band near highlights, chroma first pulled to its 5x5 median (red / blue false colour is not purple, the hue test alone missed it).
+- Keeps X96_116 (GR: merge 3 + Sabre MTK fix off, no QSC).
+
+## X96_118 — HDR+e floor only in dim light
+- Log 7cfd3879 14:13:31 (GR, HDR+e, daylight) vs RAY: no pixel above ~220, grey sky. The X96_103 floor raised ISO 50 -> 111 and told GCam x2.22, so GCam divided the frames by 2.22 and the clipped sky (1023) came out grey.
+- Floor now only when the viewfinder TET >= 10 ms at ISO 100 (1e9 ns*ISO); brighter -> GCam's plan kept (it underexposes on purpose to protect the highlights). Log: 'X96_118 HDR+e floor skipped: bright scene'.
+- Indoor cases from the floor's origin (log a3e25b0b: vf 10 ms ISO 163) still get it.
+
+## X96_119 — highlight stretch on 9.6's final image
+- X96_118 log 18221faf 14:23:17: floor skipped, still p99.9 226. All 9.6 samples (every mode) 203..230 vs 8.3 240..255 on the same raw: the 9.6 lib rolls highlights off (owner: settings at default, it's in the lib).
+- Native hs_run after defringe on GCam's final luma: p99.9 in 150..239 -> soft knee at 128 (48 wide), slope up to 1.35 so p99.9 lands at 245. Night / no-highlight scenes (p99.9 < 150) and already-bright ones untouched.
+- Log appended to the defringe line: 'X96_119 highlight stretch p99.9*1000+new=' (e.g. 224245).
+
+## X96_120 — defringe / highlight stretch actually hooked
+- No 'X96_093 defringe' line in any 9.6 log since X96_093 (checked all 26 logs): Lkfz.c / Lkhc.a are not on 9.6's photo path, so defringe (X96_093/117) and the X96_119 stretch never ran.
+- New hook: Liiw.a(Linb, YuvImage, ShotMetadata) ('YuvCallback', called from Limy.a), entry -> apply(yuv, yuv) -> df. Old hooks kept.
+- Diagnosis: 'X96_120 df entry (final YuvImage)' at each call, 'X96_120 df failed: <exception>' if it throws.
+
+## X96_121 — diagnosis: where 9.6's final image goes
+- X96_120 log dcda80fb: no 'X96_120 df entry' -> Liiw.a (YuvCallback) is not on the photo path either.
+- 9.6 delivers many final images as InterleavedImageU8 (RGB). Entry hooks on Lgbc.f, Liix.f, Liqj.f (f(Linb, InterleavedImageU8, ShotMetadata)) and Linl.<init> (InterleavedImageU8 + YuvImage + HardwareBuffer) call apply("image", img), which logs 'X96_121 final image hook: <class> | <stack>'. Nothing is changed in the image.
+
+## X96_122 — defringe + highlight stretch on 9.6's final RGB image; front fix
+- X96_121 log 8c5c9fa1: the photo's final image is an InterleavedImageU8 (RGB) passed to Linl.<init> (from Link.a); the YuvImage callbacks never run on 9.6.
+- New native rgb_run (native/rgbfix.h, own code) via N.y: X96_117 defringe rules (edge band near highlights, 5x5 chroma median pull, purple / green to grey) at half resolution + X96_119 highlight stretch (RGB scaled by Y'/Y). Host test on the 14:49:52 GR shot: p99.9 220 -> 243, pink antenna fringes gone, ~1.9 s per 50 MP on the host.
+- acquire.rg(InterleavedImageU8) from apply("image", img) (hooks Linl.<init>, Lgbc / Liix / Liqj .f); Linl.<init> also passes its YuvImage (if any) to the YUV df. Log: 'X96_122 final RGB: defringe s=2 cells=... | highlight stretch p99.9*1000+new=...'.
+- Front camera in GR: the merge 3 + Sabre MTK fix override (acquire.equals) now needs a rear session (X96S); the front keeps LMC's merge / fix (front shots in GR crashed).
+- X96_122 (rebuilt): acquire.equals failed to verify on the phone ('invalid argument count (2) exceeds outsSize (1)', crash at camera start from RamPatcher.NoiseModelLock): the added Map.get needs outs 2. Fixed; all helper methods and patched GCam methods now checked for outs vs. invoke argument counts.
+- X96_122 (rebuilt again): log 87e445f0 'rg failed: IllegalAccessError: Field InterleavedImageU8.b is inaccessible' -> the pointer now comes from the public static InterleavedImageU8.e(img) (SWIG getCPtr). Front shot at the end of that log opened without a crash.
+
+## X96_123 — X96_122 under a new name
+- Log 7e9ca64b (15:18, new install) still shows 'rg failed: ... InterleavedImageU8.b inaccessible', although the last X96_122 file reads the pointer through InterleavedImageU8.e: most likely an older X96_122 download was installed (three files with the same name). X96_123 = final X96_122; log lines renamed 'X96_123 final RGB' / 'X96_123 rg failed' so the installed version is visible.
+
+## X96_124 — front camera in GR
+- Log 04f52d69 / logcat 16f9dc7f: X96_123 final RGB works (p99.9 210 -> 230, defringe 917559 cells). Front Night Sight shot 15:26:12 (GR mode) never finished; the app was gone until 15:27:35 ('Failed shot ... marked failed'). The crash itself is not in the logcat (taken after the restart).
+- Likely cause: the GR CFA override (acquire.hashCode = 5, StandardToQuad in Ltbt.x) was not limited to the rear camera, so the front's plain Bayer was treated as quad.
+- 'open' stores the camera's key40 as X96K40 ('1' = rear in 50 MP mode). hashCode (CFA 5) and equals (merge 3 + MTK fix off) now need X96K40 == '1' (equals used X96S, which can lag behind a camera switch).
