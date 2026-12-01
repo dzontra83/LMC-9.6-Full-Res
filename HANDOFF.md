@@ -38,7 +38,8 @@ BRM=1 OISB=off SETTLE=200 SETTLEN=500 TBLOG=1 python3 build_p387.py XENIUS_P174B
   `rebuild/P387/BUILD_SO.txt`. Host tests: `test_quad.c`, `tp288.c`, `test_merge/`, `tools/analysis/{bandsT,ghost}.py`.
 
 ## Tooling
-- `tools/dex/dex.py` (reader / disassembler), `dexpatch.py` (code-item editor, relocation), `xasm.py` (shared:
+- `tools/dex/tyck.py` (register type-flow checker for generated / patched dex code: run it on classes5 before sending a
+  build; 0 problems on the device-proven X96_135 helper), `tools/dex/dex.py` (reader / disassembler), `dexpatch.py` (code-item editor, relocation), `xasm.py` (shared:
   `DexGen`/`A` generator for classes3, `S` in-place assembler, `mid`/`sid`/`fix_hdr`, `fix_outs`, `iter_insns`,
   `find`, `rebuild_apk`), `probe_scan.py`. `tools/hdrp_decode.py IMG.jpg [--full]` decodes GCam's HDR+ makernote.
 - **const/4 holds only −8..7.** Both assemblers assert it at build time now (it broke P381 PACE 12 and P382B shift 8).
@@ -90,9 +91,12 @@ BRM=1 OISB=off SETTLE=200 SETTLEN=500 TBLOG=1 python3 build_p387.py XENIUS_P174B
 RawR NTRL curve as Manual curve, all five curves:
 0, .015, .047, .1048, .1737, .2581, .3477, .4307, .5055, .5744, .635, .690, .740, .785, .825, .860, .890
 
-## 9.6 track — current build X96_135 (2026-12-01)
-- `rebuild/X96_135` on `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo, ask the owner):
-  `cd rebuild/X96_135; python3 build_x96_135.py <LMC9_6 apk> XENIUS_X96_135_UNSIGNED.apk` (needs rebuild/P352, P149A, P149B, P163, tools/dex).
+## 9.6 track — current build X96_136 (2026-12-01, sent for testing; X96_135 = last owner-confirmed)
+- `rebuild/X96_136` on `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo, ask the owner):
+  `cd rebuild/X96_136; python3 build_x96_136.py <LMC9_6 apk> XENIUS_X96_136_UNSIGNED.apk` (needs rebuild/P352, P149A, P149B, P163, tools/dex).
+  `HOLD=0` = X96_136D (diagnosis log only, requests untouched). Checks before sending: `python3 ../../tools/dex/tyck.py <classes5.dex>`
+  (0 problems) and `python3 sim_x96v.py <classes5.dex>` ("all checks passed").
+- X96_136 = X96_135 + dark-scene viewfinder AF / AE hold (`vf_gen.py`, class X96V); details in history/CHANGELOG.md.
 - Modes (LMC swipe-down panel, pref quick_save): ER / SR = CFA Auto, RAW16, merge 1. GR (rear, 50 MP) = CFA 5 "Auto -> Quad"
   (decided per camera in Ltbt.x via X96SM), RAW10, forced merge 3, Sabre MTK fix off (RamPatcher.NoiseModelLock runs at app
   start, before any camera is open: "no camera yet" counts as rear).
@@ -119,16 +123,24 @@ RawR NTRL curve as Manual curve, all five curves:
   - Raw exposure now matches 8.3; 9.6 JPEGs are darker by its tone mapping only.
 - X200 Ultra port: see [`X200U_HANDOFF.md`](X200U_HANDOFF.md).
 
-## Next: X96_136 — dark-scene AF / AE hold (planned 2026-12-01, not built)
-- Owner video (night, bright light source in frame): the viewfinder brightness pumps every 1-2 s while the phone barely
-  moves, and focus blurs / sharpens in step -> exposure jumps change the AF contrast and retrigger the AF scan.
-- Plan (viewfinder request hook):
-  1. Log per frame: CONTROL_AF_STATE, LENS_FOCUS_DISTANCE, CONTROL_AE_STATE, exposure time, ISO (diagnosis first).
-  2. Dark gate: viewfinder TET >= 33 ms and ISO >= ~1600.
-  3. Dark + AF focused -> CONTROL_AF_MODE_OFF at the reported focus distance and CONTROL_AE_LOCK (Ed's focus-lock idea);
-     release on tap, CONTROL_AF_SCENE_CHANGE_DETECTED or after a few seconds.
-  4. Dark: CONTINUOUS_VIDEO instead of CONTINUOUS_PICTURE; centre ~30% CONTROL_AF_REGIONS and CONTROL_AE_REGIONS.
-- Needed from the owner: an x96 log from a session showing the spike (+ video).
+## X96_136 — dark-scene AF / AE hold (built 2026-12-01, waiting for the owner's test)
+- Cause (owner video): viewfinder exposure pumps every 1-2 s at night with a bright light in frame; each jump changes the AF
+  contrast and continuous-picture AF rescans (focus blurs / sharpens in step).
+- Hooks (classes2): `Lplm.n` before `Lpic.p()` (every request built: preview builder -> originals + overrides), `Lpmw.h`
+  (setRepeatingRequest: remember session / builder / callback to re-send), `Lpmv.onCaptureCompleted` (every frame -> log +
+  state machine). All through acquire.apply -> class X96V (props 'X96V'), reset at every camera open.
+- States (rear only, intent PREVIEW / ZSL; video and front untouched): dark = viewfinder >= 30 ms and ISO >= 1600
+  (exit < 16 ms or ISO < 640) -> continuous-VIDEO AF + centre 30 % AF / AE regions (only where GCam's are weight 0);
+  dark + AF focused + AE not searching for 8 frames -> hold = AF_MODE AUTO without trigger (lens stays; no
+  LENS_FOCUS_DISTANCE round trip, cf. X96_076) + AE_LOCK 4 s; hold ends after 10 s (re-engages when focused). Tap focus
+  releases everything (GCam's own tap AF). Only GCam's continuous AF modes are overridden.
+- Log lines to look for: `X96_136 vf af=.. ae=.. fd=.. et=..us iso=.. afm=.. it=.. m=..`, `| dark on`, `| hold`,
+  `| AE lock released`, `| hold expired`, `X96_136 viewfinder repeating request #n`, `... re-sent`, `re-send failed`,
+  `override missing ... re-sent` (GCam re-sent its own request concurrently; max 1 / s).
+- If no `X96_136` lines at all in a dark scene: the intent filter / hooks missed (check for `EX` lines from apply).
+- Ask the owner for: same night scene as video 50759 (+ x96.txt): does the pumping / refocus stop? Tap focus still works?
+  Shots right after the AE lock correctly exposed? If the hold misbehaves: X96_136D (HOLD=0) gives the pure diagnosis.
+- Tunables (build env): AELMS (4000), HOLDMS (10000); thresholds in vf_gen.py (sm()).
 
 ## Open items
 - Shooting again while the 25 MP pre-merge runs (GCam ignores the shutter until it ends).

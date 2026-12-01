@@ -1202,3 +1202,20 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
 - Owner video 50759.mp4 (26 s, night viewfinder, bright light source): brightness pumps every 1-2 s, focus blurs / sharpens in
   step = viewfinder AE jumps retrigger the AF scan (PDAF has low confidence in low light; contrast AF falls back to scanning).
 - Plan in HANDOFF.md 'Next: X96_136'.
+
+## X96_136 — dark-scene viewfinder AF / AE hold (2026-12-01, built, not yet tested on the phone)
+- On X96_135 (classes / classes3 / classes4 identical; classes2 + 3 hooks; classes5 + class X96V from `vf_gen.py`).
+- Hooks: `Lplm.n` pc 291 apply(Lpic builder, Long tag) before `Lpic.p()`; `Lpmw.h` entry apply(Lpmw, Lprj) + apply(Lpll, Handler);
+  `Lpmv.onCaptureCompleted` entry apply(CaptureRequest, TotalCaptureResult). acquire.apply dispatches these first, inside its
+  catch-all (a failure logs `EX`, never crashes the camera thread). 'open' resets the X96V state.
+- GCam builds every request fresh in Lplm.n (new builder + new tag; the viewfinder parameters use intent PREVIEW, video 3);
+  Lpll holds an immutable tag -> listener map, so re-sending the same builder / tag through Lpmw.h with the same Lpll keeps
+  GCam's result routing intact.
+- Hold uses AF_MODE AUTO without a trigger (camera2: the lens does not move) instead of AF OFF + LENS_FOCUS_DISTANCE
+  (X96_076's distance lock was linked to soft frames on the main camera).
+- Host checks: new `tools/dex/tyck.py` (type-flow checker; X96_135 helper 0 problems after calibration, catches injected
+  register clobbers) and `rebuild/X96_136/sim_x96v.py` (runs the generated X96V bytecode in a small Dalvik interpreter with
+  mocked camera2 objects: dark entry / hold / AE release / exit / expiry / tap / still / front, centre region 1428,1071 -
+  2652,1989 on a 4080x3060 crop, re-send restores GCam's AF mode / AE lock / regions, log rate <= 10 / s). The sim found a
+  real bug before release: a failing re-send was retried (and logged) every frame -> the throttle time is now set before ri().
+- X96_136D (HOLD=0): same log and state machine, requests never changed.
