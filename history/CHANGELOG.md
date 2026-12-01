@@ -1131,3 +1131,69 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
 - Log 04f52d69 / logcat 16f9dc7f: X96_123 final RGB works (p99.9 210 -> 230, defringe 917559 cells). Front Night Sight shot 15:26:12 (GR mode) never finished; the app was gone until 15:27:35 ('Failed shot ... marked failed'). The crash itself is not in the logcat (taken after the restart).
 - Likely cause: the GR CFA override (acquire.hashCode = 5, StandardToQuad in Ltbt.x) was not limited to the rear camera, so the front's plain Bayer was treated as quad.
 - 'open' stores the camera's key40 as X96K40 ('1' = rear in 50 MP mode). hashCode (CFA 5) and equals (merge 3 + MTK fix off) now need X96K40 == '1' (equals used X96S, which can lag behind a camera switch).
+
+## X96_125 — front camera HDR+ (static metadata = real RAW size)
+- Logcat 533eda92 (X96_124, 15:45, 12 MP mode, front shot 15:45:30): no crash any more, but the shot failed: `CheckPayloadBaseFrameSize: Actual size of image (4096, 3072) does not match the size of the active area (4080, 3064)` -> 'Error ending the HDR+ shot', marked failed. Front RAW reader is 4096x3072; GCam's static metadata for camera 1 (left stock) had pixel array 4081x3065 / active area 4080x3064.
+- Ltbt.x static metadata hook (apply "sensor"): camera "1" -> pixel array, active area and frame_raw_max 4096x3072, black regions cleared, in every mode (12 and 50 MP). Log: 'X96_125 static metadata front -> 4096x3072 ...'.
+- Owner: the front never worked on the 9.6 track (from the first builds) -> this size mismatch is the likely cause from the start.
+- Keeps X96_124 (GR CFA / merge 3 override only on the rear 50 MP session).
+- X96_125 result (merge log 2ab6cfee, 16:0x): the front static metadata line is logged at every start, so the size fix runs. Front still fails, now differently: 4 front shots, each time the log stops 1-4 s after 'GCam HDR+ max payload frames' and the app restarts (new 'static metadata for camera 3') ~10-15 s later = process death during the front shot (X96_124 failed cleanly at CheckPayloadBaseFrameSize). Rear shot in the same log fine (X96_123 final RGB). Crash cause not in the merge log: needs `logcat -b crash`.
+- Logcat cc3dc190 (16:08, X96_125, one front shot): the shot fails exactly as on X96_124 (`CheckPayloadBaseFrameSize: (4096, 3072) vs active area (4080, 3064)`, 'Old burst?' still reports pixel array 4081x3065), the app stayed open. Our Ltbt.x values are set (the only StaticMetadata builder is Likd.a 'Gcam#provide' -> NativeMetadataConverter.x = Ltbt.x, nothing overwrites them after pc 862), yet GCam's shot uses the stock front sizes. Source not found; X96_125 dropped. (The 16:0x restarts in 2ab6cfee were not crashes during the shot.)
+
+## X96_126 — front camera: frames cropped to GCam's active area
+- Instead of the static metadata: 'open' stores the camera id (X96CAM); in createHdrPlusFrame a front frame (X96CAM "1", c() 4096 x b() 3072) is handed to GCam as X96K: a Lprw view of the same frame reporting 4080x3064 (c() width / b() height as in Lpng), crop rect 0,0-4080,3064, no HardwareBuffer (GCam reads the plane: same buffer, same row stride, top-left crop keeps the Bayer phase); close / timestamp / planes delegate.
+- Log per front frame: 'X96_126 front HDR+ frame 4096x3072 -> GCam 4080x3064 (crop view)'.
+- X96_125 static metadata change removed. First try reused the name LX96C (= our CaptureCallback class) -> renamed X96K before sending.
+- X96_126 result (merge log 494ecedb, 16:1x): front shots now finish (55 'crop view' frames, 5 'final RGB' lines), but every picture is purple / magenta with a maze texture in every remosaic setting = GCam's CFA phase is off by one column or one row against the crop at (0,0) (green read as red / blue).
+
+## X96_127H / X96_127V — front: GCam window shifted by one pixel (test pair)
+- X96K.g() now returns an X96L plane: the frame's plane buffer duplicate().position(off).slice() in native byte order, same row / pixel stride; off = DY * rowStride + DX * 2. Shift baked at build time (env X96SHIFT dx,dy).
+- 127H = x 1 (one column), 127V = y 1 (one row). The right one gives normal colours; the wrong axis swaps red / blue.
+- Log: 'X96_127 front HDR+ frame 4096x3072 -> GCam 4080x3064 from x=.. y=..'.
+- X96_127 result (merge log f8455f50): 127H (x=1) fixes the front colours (owner). Same log: GR shots have 'X96_115 ... RAW10' but no 'X96_113' / 'X96_116' lines = merge 3 override, MTK fix off and the GR quad CFA were not applied.
+
+## X96_128 — GR overrides back; front window x=1
+- Cause (since X96_124): hashCode (GR CFA 5) and equals (merge 3 + Sabre MTK fix off) required X96K40 == "1", but X96K40 holds gate()'s getInfo(40) result, an Integer -> '1'.equals never matched, GR silently ran as plain RAW10 to GCam without merge 3 / MTK fix off / quad CFA.
+- Both now need 50 MP (on()) and a rear camera opened: X96CAM (camera id stored at 'open', X96_126) in 3 / 4 / 5 / 9. Front ("1") never gets them (X96_122 / X96_124 crash cases).
+- Front: X96K window fixed at x=1, y=0 (127H); log 'X96_128 front HDR+ frame ... from x=1 y=0'.
+- X96_128 result (owner, screenshots 16:39): rear GR shots purple with a grid texture. Owner: the lens menu stays on Auto (shown 'Auto -> Quad' = LMC resolves Auto to quad itself); GR worked on X96_124-127 exactly because the broken gate left the CFA on Auto. Forcing 5 (StandardToQuad) on top = quad applied twice.
+
+## X96_129 — GR: CFA left on LMC Auto
+- hashCode returns 0 in every mode (LMC's own Auto CFA resolution); GR forces only merge 3 + Sabre MTK fix off (equals, rear camera via X96CAM) and RAW10 (m3).
+- Front window x=1 kept; log 'X96_129 front HDR+ frame ... from x=1 y=0'.
+- Owner: GR needs Auto -> Quad (5), ER / SR Auto (0) — X96_129 (CFA always 0) not sent for testing as final.
+- Real cause of the X96_128 purple: hashCode is read in Ltbt.x while GCam builds the static metadata at app start, BEFORE any camera is opened -> X96CAM was still empty -> 0 (Auto) for GR, i.e. quad RAW10 + merge 3 with a plain Bayer CFA.
+
+## X96_130 — GR CFA Auto -> Quad again
+- hashCode (Ltbt.x CFA): 50 MP + GR + X96SM (camera id stored at Ltbt.x entry, i.e. the camera being built) in 3 / 4 / 5 / 9 -> 5 (Auto -> Quad); else 0 (Auto). Front ("1") stays 0.
+- equals (merge 3 + MTK fix off, at shot time) keeps the X96CAM gate from X96_128. Front window x=1 kept.
+- X96_130 result (merge log c46aa359): GR colours OK (owner), 'X96_116 GR (50 MP): merge 3 + Sabre MTK fix off' logged. Still ghosting in merge 3 (handheld screen / text shots: blotchy tiles in the digits). Those ZSL shots ran at the viewfinder exposure (20-30 ms, ISO 355-557) with 'X96_114 noise model: stock'.
+
+## X96_131 — merge 3 noise model x0.5
+- Noise hook: merge 3 (m3(): GR, ZSL and HDR+e) and dark ZSL (X96ZH) -> S x0.5 O x0.5 (stock = vivo profile ~3x the real noise -> merge 3 accepts mismatched tiles = ghosts; x0.30 / x0.10 made it reject tile by tile = blocks, X96_112 / X96_114). The handoff's "noise model x0.5 for ZSL" fix.
+- Owner: HDR+e too -> HDR+e in every mode (ER / SR on merge 1 as well) x0.5. Only merge 1 ZSL keeps x0.30 / x0.10. Log once per shot: 'X96_131 noise model S x0.5 O x0.5 (merge 3 / GR, HDR+e or dark ZSL)'.
+- X96_131 result (owner): ghosting fixed ("now fine"). Owner: the front only works with the Resolution toggle on 12 MP.
+
+## X96_132 — front camera independent of the 50 MP toggle
+- on() returns false while the front is open (X96CAM "1"): every 50 MP path (burst fire, HDR+ frame swap, payload count, noise model, EV, gains) treats the front as 12 MP. chk() / restart use pf() (the raw toggle), so no restart loop; static metadata and the GR CFA decide per camera (X96SM) as before.
+- 'open' stores X96CAM before the rear / on() checks (else a front -> rear switch saw "1" and opened the rear with key40 0).
+- X96_132 result (owner, log a3dfc06f + logcat 1247d83e / crash b2aacecd): front in 50 MP mode still dies. Tombstone: SIGSEGV (SEGV_ACCERR) in libgcastartup GcamTasks; libgcam just before: 'CheckFrameDimensions: Raw image dimensions (4080x3064) diverge from both the pixel array size (8192x6144) and the sensor active area (8192x6144)' and 'MeasureSharpnessRaw: crop_region is out of bounds. Image size: 4080x3064, crop_region: {0..8192, 0..6144}'.
+- Root cause of all front problems: GCam picks the shot's static metadata with Gcam_FindFirstCamera(sensor id) in Lila.b(Lsyi); the sensor id comes from Ltbt.G, which ends in LMC's per-lens 'pref_sensorid_key' override -> the front gets the main camera's sensor id -> first match = main's static metadata. 12 MP: main's 4081x3065 / 4080x3064 + main CFA (hence the X96_126 crop and the x=1 shift; X96_125's front values were never used). 50 MP: main's 8192x6144 -> out-of-bounds read.
+
+## X96_133 — front gets its own static metadata
+- Ltbt.x 'sensor' hook: camera "3" -> X96MSY = its sensor id; camera "1" -> if its id equals the main one, StaticMetadata.r(Lsyi.q) (GCam's front id); X96FSY = front id; pixel array / active area / raw max 4096x3072, black regions cleared. Log 'X96_133 front static metadata: sensor id .. (main ..), 4096x3072 ...'.
+- New classes.dex hook Lila.b(Lsyi)I entry: v3 = (Lsyi) apply(v3, v3); helper: front open (X96CAM "1") and X96FSY set -> X96FSY, else unchanged.
+- X96K crop / x=1 shift only as a fallback when X96FSY is unset (log 'X96_133 fallback: front HDR+ frame ...').
+- Owner (17:27): GR still blocky with LMC's Sabre MTK Fix switch on; switching it off removes the blocks -> our override was not effective.
+- Cause: the Sabre fix bytes are written only by Lcom/RamPatcher.NoiseModelLock, called from RamPatcher.<init> via Lmod/add.patch_on_start (app start) and Lmod/update_data.UpdateData (Ltbt.<init>) — before any camera is opened. Since X96_128, equals needed X96CAM in 3/4/5/9 -> false at that moment -> the fix stayed as the pref set it (not in the per-shot libpatch list).
+
+## X96_134 — GR Sabre MTK fix off again
+- equals: X96CAM not set yet (app start) counts as rear; front open ("1") still excluded. Merge 3 override (per shot) unchanged.
+- Note: if the app starts directly on the front in GR + 50 MP, the process-wide fix bytes are off for that front too.
+
+## X96_135 — current: X96_131 + X96_134 MTK fix, front from the 12 MP mode only
+- Owner: front as in X96_131 (works from the 12 MP mode; no 50 MP front path). X96_132 (front ignores the 50 MP toggle) and X96_133 (front's own static metadata, Lila.b hook) are not in this build; X96_133 is kept in rebuild/X96_133 for reference only.
+- = X96_131 helper + X96_134 equals (no camera opened yet counts as rear -> GR Sabre MTK fix off at app start).
+- Front crop code cleaned: fixed window x 1, y 0 (X96L plane offset 2 bytes), no X96SHIFT build switch; log 'X96_135 front HDR+ frame 4096x3072 -> GCam 4080x3064 from x=1 y=0'.
+- classes.dex .. classes4.dex identical to X96_131; only classes5 (helper) differs.
+- Local test folders X96_125..X96_132 and X96_134 removed (never pushed; this changelog has their details).

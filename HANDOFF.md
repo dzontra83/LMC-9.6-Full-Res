@@ -90,7 +90,20 @@ BRM=1 OISB=off SETTLE=200 SETTLEN=500 TBLOG=1 python3 build_p387.py XENIUS_P174B
 RawR NTRL curve as Manual curve, all five curves:
 0, .015, .047, .1048, .1737, .2581, .3477, .4307, .5055, .5744, .635, .690, .740, .785, .825, .860, .890
 
-## 9.6 track (paused)
+## 9.6 track — current build X96_135 (2026-12-01)
+- `rebuild/X96_135` on `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo, ask the owner):
+  `cd rebuild/X96_135; python3 build_x96_135.py <LMC9_6 apk> XENIUS_X96_135_UNSIGNED.apk` (needs rebuild/P352, P149A, P149B, P163, tools/dex).
+- Modes (LMC swipe-down panel, pref quick_save): ER / SR = CFA Auto, RAW16, merge 1. GR (rear, 50 MP) = CFA 5 "Auto -> Quad"
+  (decided per camera in Ltbt.x via X96SM), RAW10, forced merge 3, Sabre MTK fix off (RamPatcher.NoiseModelLock runs at app
+  start, before any camera is open: "no camera yet" counts as rear).
+- Noise model: merge 3, HDR+e (every mode) and dark ZSL S x0.5 O x0.5; merge 1 ZSL x0.30 / x0.10.
+- Front: used from the 12 MP mode only (owner). LMC's per-lens sensor id gives the front the main camera's sensor id, so GCam
+  processes it with the main camera's static metadata (4080x3064, main CFA): front frames go to GCam as an X96K crop view
+  4080x3064 from x 1. In 50 MP mode that metadata is 8192x6144 -> GCam crash; the fix (front's own metadata + Lila.b hook)
+  is in rebuild/X96_133, not used.
+- Camera id being opened: System property X96CAM ("open" hook). X96K40 holds an Integer (never compare with "1").
+
+## 9.6 track (older notes)
 `rebuild/X96_090` on `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo); needs `rebuild/P352`, `P149A`, `P149B`,
 `P163`, `tools/dex`. Notes: [`rebuild/HANDOFF.md`](rebuild/HANDOFF.md). The owner's 9.6 XMLs are in `rebuild/`.
 
