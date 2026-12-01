@@ -119,6 +119,17 @@ RawR NTRL curve as Manual curve, all five curves:
   - Raw exposure now matches 8.3; 9.6 JPEGs are darker by its tone mapping only.
 - X200 Ultra port: see [`X200U_HANDOFF.md`](X200U_HANDOFF.md).
 
+## Next: X96_136 — dark-scene AF / AE hold (planned 2026-12-01, not built)
+- Owner video (night, bright light source in frame): the viewfinder brightness pumps every 1-2 s while the phone barely
+  moves, and focus blurs / sharpens in step -> exposure jumps change the AF contrast and retrigger the AF scan.
+- Plan (viewfinder request hook):
+  1. Log per frame: CONTROL_AF_STATE, LENS_FOCUS_DISTANCE, CONTROL_AE_STATE, exposure time, ISO (diagnosis first).
+  2. Dark gate: viewfinder TET >= 33 ms and ISO >= ~1600.
+  3. Dark + AF focused -> CONTROL_AF_MODE_OFF at the reported focus distance and CONTROL_AE_LOCK (Ed's focus-lock idea);
+     release on tap, CONTROL_AF_SCENE_CHANGE_DETECTED or after a few seconds.
+  4. Dark: CONTINUOUS_VIDEO instead of CONTINUOUS_PICTURE; centre ~30% CONTROL_AF_REGIONS and CONTROL_AE_REGIONS.
+- Needed from the owner: an x96 log from a session showing the spike (+ video).
+
 ## Open items
 - Shooting again while the 25 MP pre-merge runs (GCam ignores the shutter until it ends).
 - Occasional "Failed to load metadata for Camera 5" right after a RES switch (app recovers).

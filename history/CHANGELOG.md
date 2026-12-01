@@ -1197,3 +1197,8 @@ softer top since 2026-11-26 (spotlit subjects keep colour), all five curves:
 - Front crop code cleaned: fixed window x 1, y 0 (X96L plane offset 2 bytes), no X96SHIFT build switch; log 'X96_135 front HDR+ frame 4096x3072 -> GCam 4080x3064 from x=1 y=0'.
 - classes.dex .. classes4.dex identical to X96_131; only classes5 (helper) differs.
 - Local test folders X96_125..X96_132 and X96_134 removed (never pushed; this changelog has their details).
+
+## X96_136 plan — dark-scene AF / AE hold (not built)
+- Owner video 50759.mp4 (26 s, night viewfinder, bright light source): brightness pumps every 1-2 s, focus blurs / sharpens in
+  step = viewfinder AE jumps retrigger the AF scan (PDAF has low confidence in low light; contrast AF falls back to scanning).
+- Plan in HANDOFF.md 'Next: X96_136'.
