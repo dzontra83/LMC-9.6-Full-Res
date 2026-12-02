@@ -6,6 +6,10 @@ photos from the native quad sensor mode through GCam's HDR+.
 > **Continuing in a new chat?** Read [`HANDOFF.md`](HANDOFF.md) first (current state). Per-build history:
 > [`history/CHANGELOG.md`](history/CHANGELOG.md).
 
+## Active 9.6 track: X96_152
+
+Owner-confirmed preview AF baseline; X96_151 is last fully tested still-capture baseline. See [detailed 9.6 handoff](docs/X96_152_HANDOFF.md) and [rebuild/X96_152](rebuild/X96_152/). Requires owner-supplied 151 APK; no APKs committed.
+
 ## Current build: P387 (Xenius 8.3)
 
 `rebuild/P387/build_p387.py` on top of `XENIUS_P174B_UNSIGNED.apk` (not in the repo). Output is unsigned.
@@ -32,7 +36,7 @@ Add `TBLOG=1` for the log build (`merge.txt`). File list: [`rebuild/P387/README.
 
 `tools/hdrp_decode.py IMG.jpg [--full]` decodes the HDR+ makernote. Shared dex tooling: `tools/dex/`.
 
-## Paused track: X96_090 on LMC 9.6
+## Historical track: X96_090 on LMC 9.6
 
 `rebuild/X96_090/build_x96_090.py` on top of `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo; uses `rebuild/P352`,
 `P149A`, `P149B`, `P163`, `tools/dex`). Notes: [`rebuild/HANDOFF.md`](rebuild/HANDOFF.md).
