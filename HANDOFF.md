@@ -1,5 +1,7 @@
 # Hand-off — Xenius-FullRes (current state 2026-11-30, build P387)
 
+> **Active 9.6 track:** [X96_173 handoff](docs/X96_173_HANDOFF.md). X96_172 is the owner-tested baseline; 173 is cleanup-only, awaiting its own device smoke test. The P387/8.3 track below is preserved separately.
+
 Read this first when continuing in a new chat. This file is the **current state only**; the full per-build log
 (P148 … P382C, every bug and log finding) is in [`history/CHANGELOG.md`](history/CHANGELOG.md).
 

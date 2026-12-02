@@ -6,9 +6,9 @@ photos from the native quad sensor mode through GCam's HDR+.
 > **Continuing in a new chat?** Read [`HANDOFF.md`](HANDOFF.md) first (current state). Per-build history:
 > [`history/CHANGELOG.md`](history/CHANGELOG.md).
 
-## Active 9.6 track: X96_152
+## Active 9.6 track: X96_173 FINAL
 
-Owner-confirmed preview AF baseline; X96_151 is last fully tested still-capture baseline. See [detailed 9.6 handoff](docs/X96_152_HANDOFF.md) and [rebuild/X96_152](rebuild/X96_152/). Requires owner-supplied 151 APK; no APKs committed.
+X96_172 passed all eight owner regression checks. X96_173 changes only the logging helper and passed static verification; its own phone smoke test is pending. See [current 9.6 handoff](docs/X96_173_HANDOFF.md) and [rebuild/X96_173](rebuild/X96_173/). Requires the exact owner-supplied 172 APK. No APKs committed. Historical [X96_152 handoff](docs/X96_152_HANDOFF.md) remains available.
 
 ## Current build: P387 (Xenius 8.3)
 
@@ -50,7 +50,8 @@ Add `TBLOG=1` for the log build (`merge.txt`). File list: [`rebuild/P387/README.
 | `rebuild/P385` | burst remosaic experiment (50 MP variants) |
 | `rebuild/P384` | P384E (before the burst remosaic) |
 | `rebuild/P383` | cleanup baseline (= P382C) |
-| `rebuild/X96_090` | current 9.6 build (paused) |
+| `rebuild/X96_173` | current 9.6 release candidate (172 device-tested fallback) |
+| `rebuild/X96_090` | historical 9.6 build |
 | `rebuild/P149A`, `P149B`, `P163`, `P352` | modules imported by X96_090 |
 | `rebuild/P151K13` | verified K2 -> K13 rebuild (see below) |
 | `tools/` | dex tooling, makernote decoder, analysis scripts |
