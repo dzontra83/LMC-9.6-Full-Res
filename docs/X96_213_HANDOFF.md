@@ -32,7 +32,9 @@ Read this before continuing the 9.6 track. The build log is in [X96_REVIEW_2026-
 3. **One tele ZSL frame had dark-block means of 49.7** (below black) while its 0.5th percentile was 60. Part of that frame was probably empty or unwritten. This may be the source of the "blue strip"; check it once raw dumps exist.
 4. **The main hot (blue) dot** is a fixed defect at about JPEG (3577, 4150) on main ER, also faintly visible in ZSL. It likely covers more than one photosite, so the single-photosite tests (`hot209`/`hotq210`) can't catch it. A fixed defect map needs its RAW position.
 
-## Plan agreed with the owner (next build: 214)
+## Plan agreed with the owner
+
+Steps 1 and 4 are built as [X96_214](../rebuild/X96_214/README.md). Next: offline analysis of the owner's RAW dumps, then steps 2 and 3.
 
 1. **RAW dump** (opt-in marker). Save 1–2 RAW16 50 MP frames of the next burst to `Download/`, with metadata:
    - ET and ISO;
