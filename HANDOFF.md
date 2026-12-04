@@ -1,6 +1,6 @@
 # Hand-off — Xenius-FullRes (9.6 updated 2026-12-04; 8.3 P387 preserved)
 
-> **Active 9.6 track:** read [the 2026-12-04 review](docs/X96_REVIEW_2026-12-04.md) first. Baseline is X96_174 ([rebuild](rebuild/X96_174/), exact), current build X96_186 = 174 + 179 retry + ZSL burst at GCam's plan ([rebuild](rebuild/X96_186/), awaiting device test; 185 = retry only). [X96_184 handoff](docs/X96_184_HANDOFF.md) is history/port source. The P387/8.3 track below is preserved separately.
+> **Active 9.6 track:** read [the 2026-12-04 review](docs/X96_REVIEW_2026-12-04.md) first. Baseline is X96_174 ([rebuild](rebuild/X96_174/), exact), current build X96_187 = 186 + GR metering fix ([rebuild](rebuild/X96_187/), awaiting device test); 186 = 174 + 179 retry + ZSL at GCam's plan (owner-tested, ZSL highlights fixed). [X96_184 handoff](docs/X96_184_HANDOFF.md) is history/port source. The P387/8.3 track below is preserved separately.
 
 Read this first when continuing in a new chat. This file is the **current state only**; the full per-build log
 (P148 … P382C, every bug and log finding) is in [`history/CHANGELOG.md`](history/CHANGELOG.md).
