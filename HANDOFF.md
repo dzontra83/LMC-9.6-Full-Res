@@ -1,6 +1,6 @@
 # Hand-off — Xenius-FullRes (9.6 updated 2026-12-04; 8.3 P387 preserved)
 
-> **Active 9.6 track:** [X96_184 detailed handoff](docs/X96_184_HANDOFF.md). Six owner test captures passed; measured gyro and physical noise bypass confirmed. Highlight reconstruction is NOT fixed. Read the 184 handoff before continuing 9.6; 185 is not built. [Exact sources](rebuild/X96_184/) and [source ZIP](source-archives/XENIUS_X96_184_SOURCE.zip). The P387/8.3 track below is preserved separately.
+> **Active 9.6 track:** read [the 2026-12-04 review](docs/X96_REVIEW_2026-12-04.md) first. Baseline is X96_174 ([rebuild](rebuild/X96_174/), exact), current build X96_185 = 174 + 179 retry ([rebuild](rebuild/X96_185/), awaiting device test). [X96_184 handoff](docs/X96_184_HANDOFF.md) is history/port source. The P387/8.3 track below is preserved separately.
 
 Read this first when continuing in a new chat. This file is the **current state only**; the full per-build log
 (P148 … P382C, every bug and log finding) is in [`history/CHANGELOG.md`](history/CHANGELOG.md).

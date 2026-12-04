@@ -6,9 +6,9 @@ photos from the native quad sensor mode through GCam's HDR+.
 > **Continuing in a new chat?** Read [`HANDOFF.md`](HANDOFF.md) first (current state). Per-build history:
 > [`history/CHANGELOG.md`](history/CHANGELOG.md).
 
-## Active 9.6 track: X96_184 (device-tested diagnostic baseline)
+## Active 9.6 track: X96_174 baseline -> X96_185 (2026-12-04)
 
-X96_184 completed six owner test captures, including measured gyro attachment, physical-noise bypass and clean 12 MP controls. ZSL highlight clipping is NOT fixed; native sharpness registration, TetModel and viewfinder short TET remain open. Read [detailed current handoff](docs/X96_184_HANDOFF.md), [rebuild/X96_184](rebuild/X96_184/) and [exact source ZIP](source-archives/XENIUS_X96_184_SOURCE.zip). Requires exact owner-supplied X96_183 APK; no APKs committed. Historical [X96_173 handoff](docs/X96_173_HANDOFF.md) remains available.
+Per the [2026-12-04 review](docs/X96_REVIEW_2026-12-04.md) the baseline is **X96_174** (owner: works fine), not 184; the 175–184 ZSL replay direction is dropped and its proven pieces are ported one at a time. [rebuild/X96_174](rebuild/X96_174/) reproduces the owner's 174 APK exactly (and 173 from it). [rebuild/X96_185](rebuild/X96_185/) = 174 + 179 same-request retry, built, awaiting device test. Requires the exact owner-supplied 174 APK; no APKs committed. Historical: [X96_184 handoff](docs/X96_184_HANDOFF.md), [X96_173 handoff](docs/X96_173_HANDOFF.md).
 
 ## Current build: P387 (Xenius 8.3)
 
@@ -50,7 +50,9 @@ Add `TBLOG=1` for the log build (`merge.txt`). File list: [`rebuild/P387/README.
 | `rebuild/P385` | burst remosaic experiment (50 MP variants) |
 | `rebuild/P384` | P384E (before the burst remosaic) |
 | `rebuild/P383` | cleanup baseline (= P382C) |
-| `rebuild/X96_184` | current 9.6 device-tested diagnostic baseline |
+| `rebuild/X96_185` | 9.6: 174 + 179 retry (current, not device-tested) |
+| `rebuild/X96_174` | 9.6 baseline (owner-tested), exact 173 <-> 174 chain |
+| `rebuild/X96_184` | 9.6 diagnostic build (175–184 direction, dropped; source for ports) |
 | `rebuild/X96_173` | historical 9.6 checkpoint (172 device-tested fallback) |
 | `rebuild/X96_090` | historical 9.6 build |
 | `rebuild/P149A`, `P149B`, `P163`, `P352` | modules imported by X96_090 |
