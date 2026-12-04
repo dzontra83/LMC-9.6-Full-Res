@@ -8,7 +8,7 @@ photos from the native quad sensor mode through GCam's HDR+.
 
 ## Active 9.6 track: X96_174 baseline -> X96_185 (2026-12-04)
 
-Per the [2026-12-04 review](docs/X96_REVIEW_2026-12-04.md) the baseline is **X96_174** (owner: works fine), not 184; the 175–184 ZSL replay direction is dropped and its proven pieces are ported one at a time. [rebuild/X96_174](rebuild/X96_174/) reproduces the owner's 174 APK exactly (and 173 from it). [rebuild/X96_185](rebuild/X96_185/) = 174 + 179 same-request retry; [rebuild/X96_186](rebuild/X96_186/) = 185 + ZSL burst at GCam's own plan (owner: ZSL highlights fixed); [rebuild/X96_187](rebuild/X96_187/) = 186 + GR metering-frame CFA fix, awaiting device test. Requires the exact owner-supplied 174 APK; no APKs committed. Historical: [X96_184 handoff](docs/X96_184_HANDOFF.md), [X96_173 handoff](docs/X96_173_HANDOFF.md).
+Per the [2026-12-04 review](docs/X96_REVIEW_2026-12-04.md) the baseline is **X96_174** (owner: works fine), not 184; the 175–184 ZSL replay direction is dropped and its proven pieces are ported one at a time. [rebuild/X96_174](rebuild/X96_174/) reproduces the owner's 174 APK exactly (and 173 from it). [rebuild/X96_185](rebuild/X96_185/) = 174 + 179 same-request retry; [rebuild/X96_186](rebuild/X96_186/) = 185 + ZSL burst at GCam's own plan (owner: ZSL highlights fixed); [rebuild/X96_187](rebuild/X96_187/) = 186 + GR metering-frame CFA fix (device-confirmed); [rebuild/X96_188](rebuild/X96_188/) = 187 + ZSL plan up to 2x viewfinder, awaiting test. Requires the exact owner-supplied 174 APK; no APKs committed. Historical: [X96_184 handoff](docs/X96_184_HANDOFF.md), [X96_173 handoff](docs/X96_173_HANDOFF.md).
 
 ## Current build: P387 (Xenius 8.3)
 
