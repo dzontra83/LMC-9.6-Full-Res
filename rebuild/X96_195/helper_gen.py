@@ -2117,6 +2117,7 @@ def build():
     w=a.done(); code_bento192=(8,1,4,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
     # X96_195: mk195(ByteBuffer v8, rowStride v9): clip mask from the GR frame (before the RAW10 pack).
     a=A(); a.L('t0'); a.inv(0x71,getp,[]); a.mro(0); a.cs(1,S('X96PK194')); a.inv(0x72,mget,[0,1]); a.mro(1); a.b21(0x38,1,'r')
+    a.t21(0x1f,8,g.T('Ljava/nio/Buffer;'))   # 195B: verifier needs the exact type
     a.inv(0x71,g.M('Lcom/google/googlex/gcam/BufferUtils;','a','(Ljava/nio/Buffer;)J'),[8]); a.mrw(2)
     a.c16(4,8192); a.c16(5,6144); a.raw(0x01|6<<8|9<<12); a.c16(7,990)
     a.invr(0x77,g.M('LX96Pink194;','m','(JIIII)I'),2,6); a.mr(0)
@@ -2128,6 +2129,7 @@ def build():
     IIU195='Lcom/google/googlex/gcam/InterleavedImageU8;'; IWV195='Lcom/google/googlex/gcam/InterleavedWriteViewU8;'; IV195='Lcom/google/googlex/gcam/InterleavedReadViewU8;'; J195='Lcom/google/googlex/gcam/GcamModuleJNI;'
     a=A(); a.L('t0'); a.inv(0x71,getp,[]); a.mro(0); a.cs(2,S('X96PKBAD194')); a.inv(0x72,mrem,[0,2]); a.mro(2); a.b21(0x39,2,'bad')
     a.cs(1,S('X96PK194')); a.inv(0x72,mrem,[0,1]); a.mro(1); a.b21(0x38,1,'r')
+    a.t21(0x1f,11,g.T(IIU195))   # 195B: verifier needs the exact type
     a.inv(0x71,g.M(IIU195,'e','('+IIU195+')J'),[11]); a.mrw(0)
     a.inv(0x71,g.M(J195,'InterleavedImageU8_write_view','(J'+IIU195+')J'),[0,1,11]); a.mrw(0)
     a.c4(2,0)
