@@ -6,7 +6,7 @@ instead of the toggle a drop-down menu'.
   Native hotq210 now also fixes pairs at known defects (4 seeded from the main dump, more learned after 3 shots); it
   also runs on GR frames now (main camera). SR: new native k() repairs the known defects on vivo's Bayer frame.
 2 GR1 (quick_save 3) = GR3 with Sabre: everything GR3 has (quad CFA, pace, meter, Bento force, TCR, dark plan, 202
-  skip, GR noise model x0.5, hot photosites) plus merge_method_override 1 (merge217, after LMC's merge_method_set),
+  skip, GR noise model x0.5, hot photosites; Bento force only with x96_gr1_bento217_on.txt, see below) plus merge_method_override 1 (merge217, after LMC's merge_method_set),
   RAW16 (merge 1 cannot take RAW10), LMC's Sabre MTK fix as set (merge 1 needs it, X96_116), Sabre sharpness x1.15
   (owner 09:20: LMC 'Sabre Sharp Tuning' multiplier semantics, all 54 values, GR1 only, in memory via native t();
   restored outside GR1; x96_sabresharp217_off.txt -> off). GCam's Sabre quad path
@@ -37,7 +37,10 @@ rep("    a.cs(1,S('quick_save')); a.inv(0x71,MVg,[1]); a.mr(1); a.c4(2,2); a.b22
 rep("a.mr(1); a.c4(10,2); a.b22(0x32,1,10,'ev202done')", "a.mr(1); a.c4(10,2); a.b22(0x35,1,10,'ev202done')")
 rep("        a.cs(1,S('quick_save')); a.inv(0x71,MVg,[1]); a.mr(1); a.c4(10,2); a.b22(0x33,1,10,reject)\n",
     "        a.cs(1,S('quick_save')); a.inv(0x71,MVg,[1]); a.mr(1); a.c4(10,2); a.b22(0x34,1,10,reject)\n")
-rep("a.mr(0); a.c4(1,2); a.b22(0x32,0,1,'gr201')", "a.mr(0); a.c4(1,2); a.b22(0x35,0,1,'gr201')")   # Bento force: GR3 and GR1
+# Bento force: GR3; GR1 only with x96_gr1_bento217_on.txt (217 rev 2 test 09:31: GR1 + Bento force + Sabre = blown-out
+#   white, p99.9 255 against 173 for GR3 on the same scene; Bento force was built for merge 3)
+rep("a.mr(0); a.c4(1,2); a.b22(0x32,0,1,'gr201')",
+    "a.mr(0); a.c4(1,2); a.b22(0x32,0,1,'gr201'); a.c4(1,3); a.b22(0x33,0,1,'ersr217'); a.cs(0,S('x96_gr1_bento217_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'gr201'); a.go('r'); a.L('ersr217')")
 rep("a.mr(0); a.c4(1,2); a.b22(0x33,0,1,'no')   # X96_194: GR only", "a.mr(0); a.c4(1,2); a.b22(0x34,0,1,'no')   # X96_194: GR only (X96_217: GR3, GR1)")
 # hashCode (quad CFA 5) for GR3 and GR1
 rep("    a.cs(0, S('quick_save')); a.inv(0x71, MVg, [0]); a.mr(0); a.c4(1, 2); a.b22(0x32, 0, 1, 'q')\n",

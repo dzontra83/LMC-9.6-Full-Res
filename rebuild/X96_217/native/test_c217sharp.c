@@ -13,5 +13,6 @@ int main(void) {
     for (int i = 0; i < 54; i++) if (t[i] != (i == 3 ? 3.0f : stock[i])) { printf("restore %d\n", i); return 5; }
     if (x217_sharp_tab(t, 0, 1150) != 0) return 6;                     /* nothing of ours left */
     t[7] = NAN; if (x217_sharp_tab(t, 1, 1150) != -10) return 7;     /* not the table: untouched */
+    { float z[54]; for (int i = 0; i < 54; i++) z[i] = i == 15 ? -1.0f : stock[i]; x217_sharp_tab(z, 0, 1150); x217_sharp_tab(z, 1, 1150); if (z[15] != -1.0f || fabsf(z[0] - 2.875f) > 1e-5f) { puts("level off (-1) must stay"); return 8; } x217_sharp_tab(z, 0, 1150); }
     puts("c217 sharp host test PASS"); return 0;
 }

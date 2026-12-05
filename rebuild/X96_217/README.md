@@ -27,14 +27,17 @@ MSL-style Sabre plan, rename GR to GR3, add a new GR1, and use a drop-down list 
    - **Same as GR3:**
      - quad RAW and quad CFA;
      - hot photosites and stuck pairs;
-     - pace, GR meter, Bento force, TCR, dark-plan accept, and skipping the 202 exposure change;
+     - pace, GR meter, TCR, dark-plan accept, and skipping the 202 exposure change;
      - GR noise model (S ×0.5, O ×0.5).
    - **Different from GR3:**
+     - **Bento force:** off in GR1 unless `x96_gr1_bento217_on.txt` is present. The rev 2 test (09:31, same scene) came out blown-out white with a yellow cast in GR1: final RGB p99.9 255 against 173 in GR3. GR1 was the only Sabre (merge 1) shot with the Bento force on; ER and SR never had it, and it was built for GR's merge 3.
      - **Merge:** merge 1 (Sabre). `merge217` sets `merge_method_override 1` on the shot, after LMC's `merge_method_set`, in the same way GR3 forces 3.
      - **Frame format:** RAW16, because merge 1 cannot take RAW10.
      - **Sabre MTK fix:** left as LMC sets it, because merge 1 needs it (X96_116).
    - **Sabre sharpness ×1.15, GR1 only:**
-     - This works like LMC's "Sabre Sharp Tuning → Use multiplier": all 54 values of the L / Radius / Details table for levels 1–18 are scaled. The table is at libgcastartup.so 0xbc680c, the RamPatcher$1 `adr_Sabre_Sharp_Tuning_*` addresses, contiguous; stock L1 is 2.5 / 0.006 / 0.02.
+     - This works like LMC's "Sabre Sharp Tuning → Use multiplier": all 54 values of the L / Radius / Details table for levels 1–18 are scaled. In the LMC build the table is at 0xbc680c (the RamPatcher$1 `adr_*` addresses); stock L1 is 2.5 / 0.006 / 0.02.
+     - The table is found by its shape, not a fixed address: 18 (L, Radius, Details) triples, all Details 0.02. With the fixed address, rev 2 logged −10 because the loaded lib (the owner's custom lib on main) is a different build. The search was checked on the LMC and MSL builds: one match each.
+     - Levels ≤ 0 (switched off, as in MSL's lib) are kept as they are.
      - It is applied in memory by native `t()` at every GR1 (50 MP) open and fire. A value LMC patched in since then (a per-lens setting) is scaled from its new value.
      - Outside GR1, our values are put back. `x96_sabresharp217_off.txt` turns it off.
      - Log: `X96_217 SABRE_SHARP x1.15 (GR1) written to N` / `restored (not GR1): N`.
@@ -78,30 +81,31 @@ GCam's blocks are extracted locally with `tools/x217/extract_gcam_glsl.py`; they
 
 | | SHA-256 |
 |---|---|
-| Output `XENIUS_X96_217_UNSIGNED.apk` (293,562,692 B) | `aff3d29c3f0be2341150b978deccf208506c47f807965e1905a03926209df5b7` |
+| Output `XENIUS_X96_217_UNSIGNED.apk` (293,562,501 B) | `5dd1f35b2aceea33376aa7f92ed39fac5c6b500234e5d5ca6f5afe12c187b3ce` |
 | `classes_205.dex` (unchanged) | `1c4c077186fd7ffc37b22c18501ac112c050af1d413531063ed25e2ee29f1e19` |
 | `classes4_217.dex` (`patch_dex217.py` on the 174 classes4) | `d34a34eb14bbf6d34ef31f18344227ff4be0f0670c5969e6cd14e77a6d4b5dd5` |
-| `classes5_217.dex` | `2eb8767d792a93df6b57319887e9aad1b27a71f2d104d93cdf777888ea7da6c3` |
-| `libx96cfa187.so` (`cfa187.c` + `x217gl.c`) | `656553df1d0e2d3c3b42cb07100d6f7543f3248f4d0e384885395a2c5c1caec2` |
-| `helper_gen.py` (216 + `patch217.py`) | `f4621ae7ce1a262df504e82eda00632704c4efb39f2f798ee2b68927d730af6c` |
+| `classes5_217.dex` | `1e6a78f1db2c5a203ac754d74c85a15c94446aa11f5e2d79b53354c578addbea` |
+| `libx96cfa187.so` (`cfa187.c` + `x217gl.c`) | `3c2072983964f2ba710fef146be3893e26ae1a65497b76c9ae77a935e61574fc` |
+| `helper_gen.py` (216 + `patch217.py`) | `032f30494dff88b18f0839dddf26e75509460d07fe8668b9ea8a57e4a52a8c34` |
 
 To build the lib, run `python3 native/gen_x217_glsl.py`, then the usual clang command with `cfa187.c x217gl.c` (still no imports, no relocations).
 
 ## Tests
 
-- `test_217.py`: 96 checks (it replaces `test_216.py`). It covers:
+- `test_217.py`: 99 checks (it replaces `test_216.py`). It covers:
   - mode labels, CFA, `m3` and `equals` for modes 0–3;
   - the mode list dialog and choice;
   - `sq217` / `sqlog217`;
   - `srdef217`;
   - the GR1 sharpness on/restore;
   - `merge217`;
-  - GR1 Bento force, TCR and noise model as GR3.
+  - GR1 TCR and noise model as GR3, and the Bento force (off by default in GR1, marker on, GR3 unchanged).
 - All other interpreter tests pass.
 - `tyck.py`: 196 methods, 0 problems.
 - Native host tests:
   - `test_c217hot.c`: the seeded pair is repaired, a new pair is learned at shot 3, a light is kept, the SR blob is repaired;
-  - `test_c217sharp.c`: ×1.15 once, a re-patched value is rescaled, exact restore, a non-table value is refused;
+  - `test_c217sharp.c`: ×1.15 once, a re-patched value is rescaled, exact restore, a non-table value is refused, a level set to −1 is kept;
+  - `test_c217tab.c`: one table match in the LMC lib and one in the MSL lib;
   - all earlier host tests pass.
 
 Credit: Ed (RawR). Idea credit: Ray, MSL.

@@ -265,19 +265,19 @@ void x217_test_cs(GLuint sh) { x217_hCompileShader(sh); }
 #endif
 
 /* X96_217 GR1 Sabre sharpness x1.15 (owner 09:20: GR1 only; ER / SR / GR3 unchanged). LMC's "Sabre Sharp Tuning"
- * table in libgcastartup.so: 54 floats at 0xbc680c (L / Radius / Details for levels 1..18, the RamPatcher$1
- * adr_Sabre_Sharp_Tuning_* addresses, contiguous; stock L1 2.5 / 0.006 / 0.02). LMC's own "Use multiplier" scales all
+ * table in libgcastartup.so: 54 floats (L / Radius / Details for levels 1..18; in the LMC build at 0xbc680c = the
+ * RamPatcher$1 adr_Sabre_Sharp_Tuning_* addresses, contiguous; stock L1 2.5 / 0.006 / 0.02). LMC's own "Use multiplier" scales all
  * 54 by the multiplier; GR1 does the same in memory, at every GR1 open / fire: a value that is not ours (stock, or a
  * per-lens value LMC patched in since) becomes the original and is written x milli/1000; outside GR1 our values are
  * put back to their originals. Original code. */
 static float x217_orig[54], x217_wr[54]; static int x217_have;
 static unsigned x217_fb(float f) { union { float f; unsigned u; } c; c.f = f; return c.u; }
 int x217_sharp_tab(float *t, int on, int milli) {
-    for (int i = 0; i < 54; i++) { unsigned e = (x217_fb(t[i]) >> 23) & 0xff; if (e == 0xff || t[i] < 0.0f || t[i] > 1000.0f) return -10; }
+    for (int i = 0; i < 54; i++) { unsigned e = (x217_fb(t[i]) >> 23) & 0xff; if (e == 0xff || t[i] < -1000.0f || t[i] > 1000.0f) return -10; }
     int n = 0;
     if (on) {
         for (int i = 0; i < 54; i++) {
-            if (!x217_have || x217_fb(t[i]) != x217_fb(x217_wr[i])) { x217_orig[i] = t[i]; x217_wr[i] = t[i] * (float)milli / 1000.0f; t[i] = x217_wr[i]; n++; }
+            if (!x217_have || x217_fb(t[i]) != x217_fb(x217_wr[i])) { x217_orig[i] = t[i]; x217_wr[i] = t[i] > 0.0f ? t[i] * (float)milli / 1000.0f : t[i]; t[i] = x217_wr[i]; n++; }   /* <= 0: a level switched off, kept */
         }
         x217_have = 1;
     } else if (x217_have) {
@@ -286,16 +286,48 @@ int x217_sharp_tab(float *t, int on, int milli) {
     }
     return n;
 }
+/* The table is found by its shape, not a fixed address: the 217 rev 2 log (09:31) gave -10 at 0xbc680c - the loaded
+ * libgcastartup.so is not the LMC build the RamPatcher$1 address belongs to (owner: J0qZ custom lib on main). Shape:
+ * 18 consecutive (L, Radius, Details) float triples, every Details 0.02 (stock in all three libs seen), -10 < L < 100,
+ * 0 <= Radius < 1,
+ * at least 9 different L values. Searched once in the first (read / execute) LOAD segment, address cached. */
+int x217_findtab(const unsigned char *m, u64x len) {
+    const unsigned d02 = 0x3ca3d70au;                         /* 0.02f */
+    for (u64x o = 0; o + 216 <= len; o += 4) {
+        const unsigned *u = (const unsigned *)(m + o);
+        if (u[2] != d02) continue;
+        int ok = 1;
+        for (int k = 0; k < 18 && ok; k++) {
+            if (u[3 * k + 2] != d02) ok = 0;
+            float L = ((const float *)u)[3 * k], R = ((const float *)u)[3 * k + 1];
+            if (!(L > -10.0f && L < 100.0f && R >= 0.0f && R < 1.0f)) ok = 0;   /* MSL's lib has L -1 / 0 (levels off) */
+        }
+        if (!ok) continue;
+        int diff = 0;
+        for (int k = 1; k < 18; k++) if (u[3 * k] != u[0]) diff++;
+        if (diff >= 8) return (int)o;
+    }
+    return -1;
+}
 #ifndef X96_HOSTTEST
-static u64x x217_libbase;
+static u64x x217_libbase, x217_tabaddr;
 int x217_sharp(int on, int milli) {
     if (!x217_libbase) x217_libbase = x217_base();
     if (!x217_libbase) return -2;
     if (!on && !x217_have) return 0;
-    u64x a = x217_libbase + 0xbc680c;
+    if (!x217_tabaddr) {
+        X217Ehdr *eh = (X217Ehdr *)x217_libbase; X217Phdr *ph = (X217Phdr *)(x217_libbase + eh->e_phoff); u64x seg = 0;
+        for (int i = 0; i < eh->e_phnum; i++) if (ph[i].p_type == 1) { seg = ph[i].p_vaddr + ph[i].p_filesz; break; }
+        if (!seg) return -4;
+        int o = x217_findtab((const unsigned char *)x217_libbase, seg);
+        x217_st[15] = o;
+        if (o < 0) return -5;
+        x217_tabaddr = x217_libbase + (u64x)o;
+    }
+    u64x a = x217_tabaddr;
     float *t = (float *)a;
     u64x pg = 4096, lo = a & ~(pg - 1), hi = (a + 54 * 4 + pg - 1) & ~(pg - 1);
-    if (x217_sc(226, (long)lo, (long)(hi - lo), 3, 0, 0, 0) != 0) {            /* RW (rodata only: .text starts at 0x2023220) */
+    if (x217_sc(226, (long)lo, (long)(hi - lo), 3, 0, 0, 0) != 0) {            /* RW (the table page holds rodata only) */
         pg = 16384; lo = a & ~(pg - 1); hi = (a + 54 * 4 + pg - 1) & ~(pg - 1);
         if (x217_sc(226, (long)lo, (long)(hi - lo), 3, 0, 0, 0) != 0) return -3;
     }

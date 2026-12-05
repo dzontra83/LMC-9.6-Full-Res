@@ -2184,7 +2184,7 @@ def build():
     SP192='Lcom/google/googlex/gcam/ShotParams;'; JN192='Lcom/google/googlex/gcam/GcamModuleJNI;'
     a=A(); a.L('t0'); a.cs(0,S('x96_bento_force_off193.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'r')   # X96_193: default ON
     a.inv(0x71,g.M(ME,'he','()Z'),[]); a.mr(0); a.b21(0x39,0,'r')
-    a.cs(0,S('quick_save')); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[0]); a.mr(0); a.c4(1,2); a.b22(0x35,0,1,'gr201')   # X96_194: GR; X96_201: ER/SR opt-in
+    a.cs(0,S('quick_save')); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[0]); a.mr(0); a.c4(1,2); a.b22(0x32,0,1,'gr201'); a.c4(1,3); a.b22(0x33,0,1,'ersr217'); a.cs(0,S('x96_gr1_bento217_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'gr201'); a.go('r'); a.L('ersr217')   # X96_194: GR; X96_201: ER/SR opt-in
     a.cs(0,S('x96_bento_ersr201_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'r'); a.L('gr201')
     a.t21(0x1f,7,g.T(SP192)); a.raw(0x53|2<<8|7<<12,g.Fd(SP192,'a','J')); a.c4(4,1)
     a.inv(0x71,g.M(JN192,'ShotParams_bento_enabled_set','(J'+SP192+'Z)V'),[2,3,7,4])

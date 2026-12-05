@@ -216,7 +216,10 @@ for m in (0, 1, 2):
     w = W217(m, props={'X96CAM': '3'}); run(w, 'merge217', [sp]); check(f'merge217: mode {m} -> nothing (GR3 keeps LMC merge_method_set 3)', w.jni == [])
 w = W217(3, props={'X96CAM': '1'}); run(w, 'merge217', [sp]); check('merge217: front camera -> nothing', w.jni == [])
 w = W217(3, props={'X96CAM': '3'}, on50=False); run(w, 'merge217', [sp]); check('merge217: 12 MP -> nothing', w.jni == [])
-w = W217(3); w.he = False; run(w, 'bento192', [sp]); check('Bento force ZSL: GR1 as GR3', len(w.jni) == 2)
+w = W217(3); run(w, 'bento192', [sp]); check('Bento force ZSL: not in GR1 by default (blown-out with Sabre)', w.jni == [])
+w = W217(3, markers={'x96_gr1_bento217_on.txt'}); run(w, 'bento192', [sp]); check('Bento force ZSL: GR1 with x96_gr1_bento217_on.txt', len(w.jni) == 2)
+w = W217(2); run(w, 'bento192', [sp]); check('Bento force ZSL: GR3 unchanged', len(w.jni) == 2)
+w = W217(3, markers={'x96_bento_ersr201_on.txt'}); run(w, 'bento192', [sp]); check('Bento force: the ER/SR 201 marker does not switch GR1 on', w.jni == [])
 check('TCR: GR1 as GR3', run(W217(3), 'tcr192', []) == 1)
 hg0 = (here / 'helper_gen.py').read_text()
 check('noise model: GR1 routed to the GR3 x0.5 path; apply hook calls merge217 after bento192',
