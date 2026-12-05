@@ -36,6 +36,8 @@ src = src.replace("    if 'Long;->valueOf' in sig: return Long(v[0])\n",
                   "    if 'LX96Cfa187;->k(' in sig: w.native.append(('k',) + tuple(v)); return w.k_rc\n"
                   "    if 'LX96Cfa187;->s(' in sig: w.native.append(('s', v[0])); return w.s_rc\n"
                   "    if 'LX96Cfa187;->u(' in sig: return w.u.get(v[0], 0)\n"
+                  "    if 'LX96Cfa187;->t(' in sig: w.native.append(('t', v[0], v[1])); return w.t_rc\n"
+                  "    if 'GcamModuleJNI;->ShotParams_' in sig: w.jni.append((sig.split('->')[1].split('(')[0], v[0], v[2], v[3])); return None\n"
                   "    if 'Pref;->setKeyStringSync' in sig: w.prefs[v[0]] = v[1]; return None\n"
                   "    if 'Lmod/add;->onRestart' in sig: w.restarts += 1; return 0\n"
                   "    if 'DialogInterface;->dismiss' in sig: w.dismissed += 1; return None\n"
@@ -168,7 +170,7 @@ nat, logs = edge(BBuf(16384 * 6144), 65568, markers={'x96_edge215_off.txt'}); ch
 # ---------------- X96_217
 def W217(mode=0, props=None, markers=(), **kw):
     w = World(props or {'X96ID': '3'}, markers=set(markers)); w.native = []; w.mode = mode; w.prefs = {}; w.restarts = 0; w.dismissed = 0
-    w.dialogs = []; w.sputs = {}; w.k_rc = 0; w.s_rc = 1; w.u = {}; w.otherpref = 1   # LMC merge pref = 1 (Sabre), as the owner's
+    w.dialogs = []; w.sputs = {}; w.k_rc = 0; w.s_rc = 1; w.u = {}; w.t_rc = 0; w.jni = []; w.on50 = True; w.otherpref = 1   # LMC merge pref = 1 (Sabre), as the owner's
     for k, v in kw.items(): setattr(w, k, v)
     return w
 for mode, lab, cfa, m3, eq in ((0, 'ER', 0, 0, 0), (1, 'SR', 0, 0, 0), (2, 'GR3', 5, 1, 1), (3, 'GR1', 5, 0, 0)):
@@ -190,11 +192,35 @@ for which in (0, 3):
 w = W217(1); run(w, 'onClick', [None, 'dlg', -2]); check('Cancel button (which < 0): nothing', w.prefs == {} and w.restarts == 0)
 w = W217(1); run(w, 'onClick', [None, 'dlg', 4]); check('which > 3: nothing', w.prefs == {} and w.restarts == 0)
 # sq217: hook on by default, force opt-in, off marker; logs only when the install result changes
-w = W217(3, s_rc=1); run(w, 'sq217', []); check('sq217: on (mode 1), logs rc', w.native == [('s', 1)] and w.logs[0].startswith('X96_217 SABRE_QUAD hook rc=1 mode=1'))
-w = W217(3, s_rc=1, u={0: 1}); run(w, 'sq217', []); check('sq217: already installed -> no log', w.native == [('s', 1)] and w.logs == [])
-w = W217(3, s_rc=1, markers={'x96_sabreforcequad217_on.txt'}); run(w, 'sq217', []); check('sq217: force marker -> mode 3', w.native == [('s', 3)])
-w = W217(3, s_rc=0, markers={'x96_sabrequad217_off.txt'}); run(w, 'sq217', []); check('sq217: off marker -> mode 0, no log', w.native == [('s', 0)] and w.logs == [])
+w = W217(3, s_rc=1); run(w, 'sq217', []); check('sq217: on (mode 1), logs rc', w.native[1:] == [('s', 1)] and w.logs[0].startswith('X96_217 SABRE_QUAD hook rc=1 mode=1'))
+w = W217(3, s_rc=1, u={0: 1}); run(w, 'sq217', []); check('sq217: already installed -> no log', w.native[1:] == [('s', 1)] and w.logs == [])
+w = W217(3, s_rc=1, markers={'x96_sabreforcequad217_on.txt'}); run(w, 'sq217', []); check('sq217: force marker -> mode 3', w.native[1:] == [('s', 3)])
+w = W217(3, s_rc=0, markers={'x96_sabrequad217_off.txt'}); run(w, 'sq217', []); check('sq217: off marker -> mode 0, no log', w.native[1:] == [('s', 0)] and w.logs == [])
 w = W217(3, s_rc=-6); run(w, 'sq217', []); check('sq217: install failure logged', w.logs[0].startswith('X96_217 SABRE_QUAD hook rc=-6'))
+# GR1 Sabre sharpness x1.15 (50 MP GR1 only), restored elsewhere
+w = W217(3, t_rc=54, u={0: 1}); run(w, 'sq217', []); check('sharp: GR1 50 MP -> t(1, 1150), logged', w.native[0] == ('t', 1, 1150) and w.logs == ['X96_217 SABRE_SHARP x1.15 (GR1) written to 54 of LMC Sabre Sharp Tuning L/Radius/Details 1-18 (54 values; < 0 = error)'])
+w = W217(3, t_rc=0, u={0: 1}); run(w, 'sq217', []); check('sharp: GR1 again, nothing new -> no log', w.native[0] == ('t', 1, 1150) and w.logs == [])
+w = W217(3, t_rc=54, u={0: 1}, on50=False); run(w, 'sq217', []); check('sharp: GR1 in 12 MP -> restore', w.native[0] == ('t', 0, 1150) and w.logs[0].startswith('X96_217 SABRE_SHARP restored (not GR1): 54'))
+for m in (0, 1, 2):
+    w = W217(m, t_rc=0, u={0: 1}); run(w, 'sq217', []); check(f'sharp: mode {m} -> restore only (t(0))', w.native[0] == ('t', 0, 1150) and w.logs == [])
+w = W217(3, t_rc=54, u={0: 1}, markers={'x96_sabresharp217_off.txt'}); run(w, 'sq217', []); check('sharp: off marker -> restore', w.native[0] == ('t', 0, 1150))
+# GR1 = GR3 + Sabre: merge 1 forced on the shot, Bento force and TCR as GR3
+for k, (name, regs, ins, code) in list(g['METHODS'].items()):
+    for pc, (op, a_) in list(code.items()):
+        if op == 'iget-wide': code[pc] = ('iget-object', a_)
+class SP217:
+    def __init__(s): s.a = 0xABC
+sp = SP217()
+w = W217(3, props={'X96CAM': '3'}); run(w, 'merge217', [sp]); check('merge217: GR1 rear 50 MP -> merge_method_override 1', w.jni == [('ShotParams_merge_method_override_set', 0xABC, sp, 1)] and w.logs == ['X96_217 GR1 (50 MP): merge_method_override 1 (Sabre)'])
+for m in (0, 1, 2):
+    w = W217(m, props={'X96CAM': '3'}); run(w, 'merge217', [sp]); check(f'merge217: mode {m} -> nothing (GR3 keeps LMC merge_method_set 3)', w.jni == [])
+w = W217(3, props={'X96CAM': '1'}); run(w, 'merge217', [sp]); check('merge217: front camera -> nothing', w.jni == [])
+w = W217(3, props={'X96CAM': '3'}, on50=False); run(w, 'merge217', [sp]); check('merge217: 12 MP -> nothing', w.jni == [])
+w = W217(3); w.he = False; run(w, 'bento192', [sp]); check('Bento force ZSL: GR1 as GR3', len(w.jni) == 2)
+check('TCR: GR1 as GR3', run(W217(3), 'tcr192', []) == 1)
+hg0 = (here / 'helper_gen.py').read_text()
+check('noise model: GR1 routed to the GR3 x0.5 path; apply hook calls merge217 after bento192',
+      "a.c4(6, 3); a.b22(0x32, 7, 6, 'nzh')   # X96_217: GR1 = GR3 noise model" in hg0 and "'bento192','('+OBJ+')V'),[13]); a.inv(0x71,g.M(ME,'merge217'" in hg0)
 # sqlog217: GR1 only; counters; compile log when a rewrite failed
 w = W217(3, u={0: 1, 7: 1, 1: 40, 8: 2, 9: 2, 2: 4, 3: 2, 4: 2, 10: 4}); run(w, 'sqlog217', [])
 check('sqlog217 (GR1): counters', w.logs == ['X96_217 SABRE_QUAD hook=1 on=1 force=0 shaderSources=40 sabreMerge=2 sabreGuide=2 quadBayer=4 mergeQuadFixed=2 guideQuadFixed=2 compiledOK=4 compileFailedPutBack=0 forcedQuad=0 tableFull=0'])

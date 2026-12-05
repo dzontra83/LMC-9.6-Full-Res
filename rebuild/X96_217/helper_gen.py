@@ -483,7 +483,7 @@ def build():
     #   and shot both follow it. Front camera (X96ID "1") and no session: unchanged. Always returns a Float.
     AESP = 'Lcom/google/googlex/gcam/AeShotParams;'
     a.iof(1, 13, g.T('Lcom/google/googlex/gcam/ShotParams;')); a.b21(0x38, 1, 'nzs')        # X96_088: shot output size
-    a.inv(0x71,g.M(ME,'portrait164','('+OBJ+')V'),[14]); a.inv(0x71,g.M(ME,'bento192','('+OBJ+')V'),[13]); a.inv(0x71, g.M(ME, 'zs', '(' + OBJ + ')V'), [13]); a.raw(0x11 | 14 << 8)   # X96_192
+    a.inv(0x71,g.M(ME,'portrait164','('+OBJ+')V'),[14]); a.inv(0x71,g.M(ME,'bento192','('+OBJ+')V'),[13]); a.inv(0x71,g.M(ME,'merge217','('+OBJ+')V'),[13]); a.inv(0x71, g.M(ME, 'zs', '(' + OBJ + ')V'), [13]); a.raw(0x11 | 14 << 8)   # X96_192
     a.L('nzs')
     a.iof(1, 13, g.T(AESP)); a.b21(0x38, 1, 'nae')
     a.iof(8, 14, tFLT); a.b21(0x38, 8, 'aer')
@@ -748,6 +748,7 @@ def build():
         #   let merge 3 accept mismatched tiles (ghosts), x0.30 / x0.10 made it reject tile by tile (blocks, X96_112 / 114).
         #   HDR+e in every mode x0.5 as well (owner); only merge 1 ZSL keeps x0.30 / x0.10 (X96_091).
         a.inv(0x71, g.M(ME, 'm3', '()Z'), []); a.mr(7); a.b21(0x39, 7, 'nzh')
+        a.cs(6, S('quick_save')); a.inv(0x71, g.M('Lmod/Fix/Pref;', 'MenuValue', '(' + STR + ')I'), [6]); a.mr(7); a.c4(6, 3); a.b22(0x32, 7, 6, 'nzh')   # X96_217: GR1 = GR3 noise model
         a.inv(0x71, g.M(ME, 'he', '()Z'), []); a.mr(7); a.b21(0x39, 7, 'nzh')   # X96_131: HDR+e (any merge) x0.5 too (owner)
         a.cs(6, S('X96ZH')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.b21(0x39, 7, 'nzh')
         nzloop('', (13107, 13107, 13107, 16339), (39322, 39321, 39321, 16313),
@@ -2183,7 +2184,7 @@ def build():
     SP192='Lcom/google/googlex/gcam/ShotParams;'; JN192='Lcom/google/googlex/gcam/GcamModuleJNI;'
     a=A(); a.L('t0'); a.cs(0,S('x96_bento_force_off193.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'r')   # X96_193: default ON
     a.inv(0x71,g.M(ME,'he','()Z'),[]); a.mr(0); a.b21(0x39,0,'r')
-    a.cs(0,S('quick_save')); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[0]); a.mr(0); a.c4(1,2); a.b22(0x32,0,1,'gr201')   # X96_194: GR; X96_201: ER/SR opt-in
+    a.cs(0,S('quick_save')); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[0]); a.mr(0); a.c4(1,2); a.b22(0x35,0,1,'gr201')   # X96_194: GR; X96_201: ER/SR opt-in
     a.cs(0,S('x96_bento_ersr201_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'r'); a.L('gr201')
     a.t21(0x1f,7,g.T(SP192)); a.raw(0x53|2<<8|7<<12,g.Fd(SP192,'a','J')); a.c4(4,1)
     a.inv(0x71,g.M(JN192,'ShotParams_bento_enabled_set','(J'+SP192+'Z)V'),[2,3,7,4])
@@ -2293,7 +2294,16 @@ def build():
     # X96_217: sq217() - Sabre quad hook on (default) / off (x96_sabrequad217_off.txt), force QUAD_BAYER opt-in
     #   (x96_sabreforcequad217_on.txt); installs once; logs the install result once.
     s217n=g.M('LX96Cfa187;','s','(I)I'); u217n=g.M('LX96Cfa187;','u','(I)I')
-    a=A(); a.L('t0'); a.c4(1,1)
+    t217n=g.M('LX96Cfa187;','t','(II)I')
+    a=A(); a.L('t0'); a.c4(1,0)
+    a.cs(0,S('quick_save')); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[0]); a.mr(0); a.c4(2,3); a.b22(0x33,0,2,'sh')
+    a.inv(0x71,g.M(ME,'on','()Z'),[]); a.mr(1); a.b21(0x38,1,'sh')
+    a.cs(0,S('x96_sabresharp217_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'sh'); a.c4(1,0)
+    a.L('sh'); a.c16(2,1150); a.inv(0x71,t217n,[1,2]); a.mr(2); a.b21(0x38,2,'hk')     # GR1 (50 MP): Sabre sharpness x1.15, else restore
+    a.t21(0x22,0,tSB); a.inv(0x70,sbi,[0]); app(a,0,3,'X96_217 SABRE_SHARP '); a.b21(0x38,1,'shr'); app(a,0,3,'x1.15 (GR1) written to '); a.go('shn')
+    a.L('shr'); app(a,0,3,'restored (not GR1): ')
+    a.L('shn'); a.inv(0x6e,sbI,[0,2]); app(a,0,3,' of LMC Sabre Sharp Tuning L/Radius/Details 1-18 (54 values; < 0 = error)'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
+    a.L('hk'); a.c4(1,1)
     a.cs(0,S('x96_sabrequad217_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'on'); a.c4(1,0)
     a.L('on'); a.cs(0,S('x96_sabreforcequad217_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'nf'); a.raw(0xde|1<<8,1|2<<8)
     a.L('nf'); a.c4(2,0); a.inv(0x71,u217n,[2]); a.mr(2)   # previous install rc
@@ -2332,6 +2342,17 @@ def build():
     a.inv(0x6e,g.M(ADB,'show','()Landroid/app/AlertDialog;'),[0])
     a.L('r'); a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d); a.raw(0x0e)
     w=a.done(); code_mode217=(9,1,4,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
+
+    # X96_217: merge217(ShotParams v7) - GR1 (50 MP, rear): merge_method_override 1 (Sabre), after LMC's merge_method_set
+    SP217='Lcom/google/googlex/gcam/ShotParams;'
+    a=A(); a.L('t0'); a.cs(0,S('quick_save')); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[0]); a.mr(0); a.c4(1,3); a.b22(0x33,0,1,'r')
+    a.inv(0x71,g.M(ME,'on','()Z'),[]); a.mr(0); a.b21(0x38,0,'r'); a.b21(0x38,7,'r')
+    a.inv(0x71,getp,[]); a.mro(0); a.cs(1,S('X96CAM')); a.inv(0x72,mget,[0,1]); a.mro(0); a.b21(0x38,0,'r'); rear(a,0,1,'r')
+    a.t21(0x1f,7,g.T(SP217)); a.raw(0x53|2<<8|7<<12,g.Fd(SP217,'a','J')); a.c4(4,1)
+    a.inv(0x71,g.M('Lcom/google/googlex/gcam/GcamModuleJNI;','ShotParams_merge_method_override_set','(J'+SP217+'I)V'),[2,3,7,4])
+    a.cs(0,S('X96_217 GR1 (50 MP): merge_method_override 1 (Sabre)')); a.inv(0x71,lg,[0])
+    a.L('r'); a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d); a.raw(0x0e)
+    w=a.done(); code_merge217=(8,1,4,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
 
     # X96_217: onClick(DialogInterface v4, I which v5) - list choice -> quick_save (commit), fast restart, dismiss
     a=A(); a.L('t0'); a.b21(0x3a,5,'r'); a.c4(0,3); a.b22(0x36,5,0,'r')
@@ -2625,7 +2646,7 @@ def build():
     g.cls(M153,OBJ,1,[('<init>','('+PRO+T153+')V',0x10001,ctor153)],virt153,[PRO],[('orig',PRO),('result',T153)])
     g.cls(ME, OBJ, 0x1, [('<init>', '()V', 0x10001, code_init), ('lg', '(' + STR + ')V', 0x9, code_lg), ('m3', '()Z', 0x9, code_m3), ('rg', '(Lcom/google/googlex/gcam/InterleavedImageU8;)V', 0x9, code_rg),
                          ('sz', '(' + SB + STR + ')V', 0x9, code_sz), ('on', '()Z', 0x9, code_on), ('he', '()Z', 0x9, code_he), ('zf', '(' + PNG + PRW + ')Z', 0x9, code_zf), ('chk', '()V', 0x9, code_chk), ('reg', '()V', 0x9, code_reg), ('pf', '()Z', 0x9, code_pf), ('rst', '()V', 0x9, code_rst), ('gate', '()' + OBJ, 0x9, code_gate), ('gate0', '()' + OBJ, 0x9, code_gate0), ('tg', '()V', 0x9, code_tg),
-                         ('marker153','('+STR+')Z',0x9,code_marker153), ('flag154','('+STR+')Z',0x9,code_flag154), ('init210','(I)V',0x9,code_init210), ('hotq210','('+BB+'III)V',0x9,code_hotq210), ('balET209','(JII)J',0x9,code_balET209), ('balISO209','(JII)I',0x9,code_balISO209), ('balET212','(JII)J',0x9,code_balET212), ('balISO212','(JII)I',0x9,code_balISO212), ('freeze212','()V',0x9,code_freeze212), ('crg212','(JIIIIII)I',0x9,code_crg212), ('dlog213','('+STR+'II)V',0x9,code_dlog213), ('probe213','('+BB+'IIII)V',0x9,code_probe213), ('dump214','('+OBJ+'III)V',0x9,code_dump214), ('edge215','('+BB+'III)V',0x9,code_edge215), ('srdef217','('+BB+'III)V',0x9,code_srdef217), ('sq217','()V',0x9,code_sq217), ('sqlog217','()V',0x9,code_sqlog217), ('mode217','(Landroid/app/Activity;)V',0x9,code_mode217), ('hot209','('+BB+'I)V',0x9,code_hot209), ('darkET207','(JI)J',0x9,code_darkET207), ('darkISO207','(JI)I',0x9,code_darkISO207), ('startGyro205','('+STR+')V',0x9,code_startGyro205), ('stopGyro205','()V',0x9,code_stopGyro205), ('gyro205','()'+OBJ,0x9,code_gyro205), ('tele205','(I)I',0x9,code_tele205), ('retryInner179','('+CCC+SES+CRQ+'J)V',0x9,code_retryInner179), ('retry179','('+CCC+SES+CRQ+'J)V',0x9,code_retry179), ('wrap153','('+PRO+PRW+')'+PRO,0x9,code_wrap153), ('startInner150','('+OBJ+')V',0x9,code_startInner150), ('start150','('+OBJ+')V',0x9,code_start150), ('clear150','()V',0x9,code_clear150), ('reset150','()V',0x9,code_reset150), ('begin150','()V',0x9,code_begin150), ('boundaryInner150','()V',0x9,code_boundaryInner150), ('boundary150','()V',0x9,code_boundary150), ('fire150','('+OBJ+OBJ+')V',0x9,code_fire150), ('receive150','('+IR+')V',0x9,code_receive150), ('accept150','('+IMG+')V',0x9,code_accept150), ('water150','('+OBJ+')V',0x9,code_water150), ('drain150','()V',0x9,code_drain150), ('takeInner150','('+OBJ+PRW+')'+PNG,0x9,code_takeInner150), ('take150','('+OBJ+PRW+')'+PNG,0x9,code_take150), ('next150','('+PRW+')'+PNG,0x9,code_next150), ('plan149', '('+OBJ+OBJ+')V', 0x9, code_plan149), ('valid149', '('+OBJ+OBJ+')J', 0x9, code_valid149), ('teleExp158','()Z',0x9,code_teleExp158), ('vf158','('+OBJ+OBJ+')J',0x9,code_vf158), ('cap158','('+BLD+CRQ+')'+CRQ,0x9,code_cap158), ('tele159','()Z',0x9,code_tele159), ('clamp159','('+OBJ+')'+OBJ,0x9,code_clamp159), ('bracket149', '('+BLD+CRQ+')'+CRQ, 0x9, code_bracket149), ('zsl186','('+BLD+CRQ+')'+CRQ,0x9,code_zsl186), ('ultra189','(Landroid/hardware/camera2/CaptureRequest;Landroid/hardware/camera2/TotalCaptureResult;)V',0x9,code_ultra189), ('u191','('+OBJ+OBJ+OBJ+OBJ+')'+OBJ,0x9,code_u191), ('lost199','()V',0x9,code_lost199), ('he200','()Z',0x9,code_he200), ('bento192','('+OBJ+')V',0x9,code_bento192), ('tcr192','()Z',0x9,code_tcr192), ('vparm191','('+SES+')V',0x9,code_vparm191), ('pause191','('+SES+')V',0x9,code_pause191), ('meter187','('+OBJ+')V',0x9,code_meter187), ('await149', '('+MAP+OBJ+')'+OBJ, 0x9, code_await149), ('map148', '(' + PRW + PNG + ')V', 0x9, code_map148), ('lookup148', '(' + PRO + ')' + P148, 0x9, code_lookup148), ('fi', '(' + OBJ + OBJ + ')V', 0x9, code_fi), ('mg', '(' + OBJ + ')' + OBJ, 0x9, code_mg), ('mg160','('+OBJ+')'+OBJ,0x9,code_mg160), ('probe161','()V',0x9,code_probe161), ('gain161','('+PRO+'[F'+P148+')V',0x9,code_gain161), ('exif162','(Linl;Lcom/google/android/libraries/camera/exif/ExifInterface;)V',0x9,code_exif162), ('tc172','(Linl;'+EX162+')V',0x9,code_tc172), ('cache163','()'+CSLM,0x9,code_cache163), ('store163','('+STR+OBJ+P148+')V',0x9,code_store163), ('remember163','('+PRO+OBJ+OBJ+OBJ+')V',0x9,code_remember163), ('exif163','(Linl;'+EX162+')V',0x9,code_exif163), ('stage163','(I)V',0x9,code_stage163), ('portrait164','('+OBJ+')V',0x9,code_portrait164),
+                         ('marker153','('+STR+')Z',0x9,code_marker153), ('flag154','('+STR+')Z',0x9,code_flag154), ('init210','(I)V',0x9,code_init210), ('hotq210','('+BB+'III)V',0x9,code_hotq210), ('balET209','(JII)J',0x9,code_balET209), ('balISO209','(JII)I',0x9,code_balISO209), ('balET212','(JII)J',0x9,code_balET212), ('balISO212','(JII)I',0x9,code_balISO212), ('freeze212','()V',0x9,code_freeze212), ('crg212','(JIIIIII)I',0x9,code_crg212), ('dlog213','('+STR+'II)V',0x9,code_dlog213), ('probe213','('+BB+'IIII)V',0x9,code_probe213), ('dump214','('+OBJ+'III)V',0x9,code_dump214), ('edge215','('+BB+'III)V',0x9,code_edge215), ('srdef217','('+BB+'III)V',0x9,code_srdef217), ('sq217','()V',0x9,code_sq217), ('sqlog217','()V',0x9,code_sqlog217), ('mode217','(Landroid/app/Activity;)V',0x9,code_mode217), ('merge217','('+OBJ+')V',0x9,code_merge217), ('hot209','('+BB+'I)V',0x9,code_hot209), ('darkET207','(JI)J',0x9,code_darkET207), ('darkISO207','(JI)I',0x9,code_darkISO207), ('startGyro205','('+STR+')V',0x9,code_startGyro205), ('stopGyro205','()V',0x9,code_stopGyro205), ('gyro205','()'+OBJ,0x9,code_gyro205), ('tele205','(I)I',0x9,code_tele205), ('retryInner179','('+CCC+SES+CRQ+'J)V',0x9,code_retryInner179), ('retry179','('+CCC+SES+CRQ+'J)V',0x9,code_retry179), ('wrap153','('+PRO+PRW+')'+PRO,0x9,code_wrap153), ('startInner150','('+OBJ+')V',0x9,code_startInner150), ('start150','('+OBJ+')V',0x9,code_start150), ('clear150','()V',0x9,code_clear150), ('reset150','()V',0x9,code_reset150), ('begin150','()V',0x9,code_begin150), ('boundaryInner150','()V',0x9,code_boundaryInner150), ('boundary150','()V',0x9,code_boundary150), ('fire150','('+OBJ+OBJ+')V',0x9,code_fire150), ('receive150','('+IR+')V',0x9,code_receive150), ('accept150','('+IMG+')V',0x9,code_accept150), ('water150','('+OBJ+')V',0x9,code_water150), ('drain150','()V',0x9,code_drain150), ('takeInner150','('+OBJ+PRW+')'+PNG,0x9,code_takeInner150), ('take150','('+OBJ+PRW+')'+PNG,0x9,code_take150), ('next150','('+PRW+')'+PNG,0x9,code_next150), ('plan149', '('+OBJ+OBJ+')V', 0x9, code_plan149), ('valid149', '('+OBJ+OBJ+')J', 0x9, code_valid149), ('teleExp158','()Z',0x9,code_teleExp158), ('vf158','('+OBJ+OBJ+')J',0x9,code_vf158), ('cap158','('+BLD+CRQ+')'+CRQ,0x9,code_cap158), ('tele159','()Z',0x9,code_tele159), ('clamp159','('+OBJ+')'+OBJ,0x9,code_clamp159), ('bracket149', '('+BLD+CRQ+')'+CRQ, 0x9, code_bracket149), ('zsl186','('+BLD+CRQ+')'+CRQ,0x9,code_zsl186), ('ultra189','(Landroid/hardware/camera2/CaptureRequest;Landroid/hardware/camera2/TotalCaptureResult;)V',0x9,code_ultra189), ('u191','('+OBJ+OBJ+OBJ+OBJ+')'+OBJ,0x9,code_u191), ('lost199','()V',0x9,code_lost199), ('he200','()Z',0x9,code_he200), ('bento192','('+OBJ+')V',0x9,code_bento192), ('tcr192','()Z',0x9,code_tcr192), ('vparm191','('+SES+')V',0x9,code_vparm191), ('pause191','('+SES+')V',0x9,code_pause191), ('meter187','('+OBJ+')V',0x9,code_meter187), ('await149', '('+MAP+OBJ+')'+OBJ, 0x9, code_await149), ('map148', '(' + PRW + PNG + ')V', 0x9, code_map148), ('lookup148', '(' + PRO + ')' + P148, 0x9, code_lookup148), ('fi', '(' + OBJ + OBJ + ')V', 0x9, code_fi), ('mg', '(' + OBJ + ')' + OBJ, 0x9, code_mg), ('mg160','('+OBJ+')'+OBJ,0x9,code_mg160), ('probe161','()V',0x9,code_probe161), ('gain161','('+PRO+'[F'+P148+')V',0x9,code_gain161), ('exif162','(Linl;Lcom/google/android/libraries/camera/exif/ExifInterface;)V',0x9,code_exif162), ('tc172','(Linl;'+EX162+')V',0x9,code_tc172), ('cache163','()'+CSLM,0x9,code_cache163), ('store163','('+STR+OBJ+P148+')V',0x9,code_store163), ('remember163','('+PRO+OBJ+OBJ+OBJ+')V',0x9,code_remember163), ('exif163','(Linl;'+EX162+')V',0x9,code_exif163), ('stage163','(I)V',0x9,code_stage163), ('portrait164','('+OBJ+')V',0x9,code_portrait164),
                          ('dg', '()V', 0x9, code_dg), ('zs', '(' + OBJ + ')V', 0x9, code_zs), ('df', '(Lcom/google/googlex/gcam/YuvImage;)V', 0x9, code_df)],
           [('run', '()V', 0x1, code_run), ('apply', '(' + OBJ + OBJ + ')' + OBJ, 0x1, code_apply), ('toString', '()' + STR, 0x1, code_ts), ('hashCode', '()I', 0x1, code_hc), ('equals', '(' + OBJ + ')Z', 0x1, code_eq),
            ('onImageAvailable', '(' + IR + ')V', 0x1, code_oia),
@@ -2705,7 +2726,7 @@ def build():
     a=A(); a.cs(0,S('x96shadow154')); a.inv(0x71,g.M('Ljava/lang/System;','loadLibrary','('+STR+')V'),[0]); a.raw(0x000e); c_lift154=(1,0,1,a.done())
     g.cls(LIFT154,OBJ,0x1,[('<clinit>','()V',0x10008,c_lift154),('apply','(JIIIIII)I',0x109,None)])
     a=A(); a.cs(0,S('x96cfa187')); a.inv(0x71,g.M('Ljava/lang/System;','loadLibrary','('+STR+')V'),[0]); a.raw(0x000e); c_cfa187=(1,0,1,a.done())
-    g.cls('LX96Cfa187;',OBJ,0x1,[('<clinit>','()V',0x10008,c_cfa187),('q','(JIIII)I',0x109,None),('h','(JIII)I',0x109,None),('g','(JIII)I',0x109,None),('c','(JIIIIIII)I',0x109,None),('p','(JIIII)I',0x109,None),('d','(I)I',0x109,None),('e','(JIII)I',0x109,None),('k','(JIII)I',0x109,None),('s','(I)I',0x109,None),('u','(I)I',0x109,None)])   # X96_187 libx96cfa187.so
+    g.cls('LX96Cfa187;',OBJ,0x1,[('<clinit>','()V',0x10008,c_cfa187),('q','(JIIII)I',0x109,None),('h','(JIII)I',0x109,None),('g','(JIII)I',0x109,None),('c','(JIIIIIII)I',0x109,None),('p','(JIIII)I',0x109,None),('d','(I)I',0x109,None),('e','(JIII)I',0x109,None),('k','(JIII)I',0x109,None),('s','(I)I',0x109,None),('u','(I)I',0x109,None),('t','(II)I',0x109,None)])   # X96_187 libx96cfa187.so
     # TemporalBinning$N: libtbin natives (JNI names Java_TemporalBinning_00024N_*), loads libtbin.so
     loadl = g.M('Ljava/lang/System;', 'loadLibrary', '(' + STR + ')V')
     a = A(); a.cs(0, S('tbin')); a.inv(0x71, loadl, [0]); a.raw(0x000e); code_cl = (1, 0, 1, a.done())

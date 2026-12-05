@@ -264,6 +264,53 @@ void x217_test_ss(GLuint sh, GLsizei count, const GLchar *const *str, const GLin
 void x217_test_cs(GLuint sh) { x217_hCompileShader(sh); }
 #endif
 
+/* X96_217 GR1 Sabre sharpness x1.15 (owner 09:20: GR1 only; ER / SR / GR3 unchanged). LMC's "Sabre Sharp Tuning"
+ * table in libgcastartup.so: 54 floats at 0xbc680c (L / Radius / Details for levels 1..18, the RamPatcher$1
+ * adr_Sabre_Sharp_Tuning_* addresses, contiguous; stock L1 2.5 / 0.006 / 0.02). LMC's own "Use multiplier" scales all
+ * 54 by the multiplier; GR1 does the same in memory, at every GR1 open / fire: a value that is not ours (stock, or a
+ * per-lens value LMC patched in since) becomes the original and is written x milli/1000; outside GR1 our values are
+ * put back to their originals. Original code. */
+static float x217_orig[54], x217_wr[54]; static int x217_have;
+static unsigned x217_fb(float f) { union { float f; unsigned u; } c; c.f = f; return c.u; }
+int x217_sharp_tab(float *t, int on, int milli) {
+    for (int i = 0; i < 54; i++) { unsigned e = (x217_fb(t[i]) >> 23) & 0xff; if (e == 0xff || t[i] < 0.0f || t[i] > 1000.0f) return -10; }
+    int n = 0;
+    if (on) {
+        for (int i = 0; i < 54; i++) {
+            if (!x217_have || x217_fb(t[i]) != x217_fb(x217_wr[i])) { x217_orig[i] = t[i]; x217_wr[i] = t[i] * (float)milli / 1000.0f; t[i] = x217_wr[i]; n++; }
+        }
+        x217_have = 1;
+    } else if (x217_have) {
+        for (int i = 0; i < 54; i++) if (x217_fb(t[i]) == x217_fb(x217_wr[i])) { t[i] = x217_orig[i]; n++; }
+        x217_have = 0;
+    }
+    return n;
+}
+#ifndef X96_HOSTTEST
+static u64x x217_libbase;
+int x217_sharp(int on, int milli) {
+    if (!x217_libbase) x217_libbase = x217_base();
+    if (!x217_libbase) return -2;
+    if (!on && !x217_have) return 0;
+    u64x a = x217_libbase + 0xbc680c;
+    float *t = (float *)a;
+    u64x pg = 4096, lo = a & ~(pg - 1), hi = (a + 54 * 4 + pg - 1) & ~(pg - 1);
+    if (x217_sc(226, (long)lo, (long)(hi - lo), 3, 0, 0, 0) != 0) {            /* RW (rodata only: .text starts at 0x2023220) */
+        pg = 16384; lo = a & ~(pg - 1); hi = (a + 54 * 4 + pg - 1) & ~(pg - 1);
+        if (x217_sc(226, (long)lo, (long)(hi - lo), 3, 0, 0, 0) != 0) return -3;
+    }
+    int n = x217_sharp_tab(t, on, milli);
+    x217_sc(226, (long)lo, (long)(hi - lo), 1, 0, 0, 0);                      /* back to read-only */
+    x217_st[13] = on; x217_st[14] = n;
+    return n;
+}
+#else
+int x217_sharp(int on, int milli) { (void)on; (void)milli; return 0; }
+#endif
+__attribute__((visibility("default"))) int Java_X96Cfa187_t(void *env, void *cls, int on, int milli) {
+    (void)env; (void)cls; return x217_sharp(on, milli);
+}
+
 /* JNI: s(I mode) mode bit 0 = enable, bit 1 = force QUAD_BAYER; installs once when enabled; returns install rc.
  *      u(I i) -> counter i (0..23), 100.. -> chars of the compile-failure log (0 at the end). */
 __attribute__((visibility("default"))) int Java_X96Cfa187_s(void *env, void *cls, int mode) {

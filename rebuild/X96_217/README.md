@@ -1,4 +1,4 @@
-# X96_217 — 216 + GR1 (quad-corrected Sabre), stuck-pair hot pixels, mode list
+# X96_217 — 216 + GR1 (GR3 + quad-corrected Sabre + Sabre sharpness ×1.15), stuck-pair hot pixels, mode list
 
 Owner (08:44), after testing 216 on SR, GR and ER: hot pixels remain on SR and GR. Build 217 with both steps of the
 MSL-style Sabre plan, rename GR to GR3, add a new GR1, and use a drop-down list instead of the toggle.
@@ -23,23 +23,36 @@ MSL-style Sabre plan, rename GR to GR3, add a new GR1, and use a drop-down list 
    - On the owner's three main RAW dumps the seeded pair is repaired: 142/143 → 64/65.
    - **SR:** `srdef217` → `k()` repairs the known defects on vivo's Bayer frame. In an 8×8 window around each defect, a photosite more than 2× above its same-colour ring + 16 is set to the ring level. Log: `X96_217 SR_DEFECT fixed=N`.
    - Main camera only. `x96_hotpix209_off.txt` still turns the hot-pixel passes off.
-2. **GR1** (mode 3) sends quad RAW16 to GCam with the quad CFA, like GR, but merges with LMC's own merge setting (Sabre, merge 1, as ER/SR use).
-   - GCam's Sabre already has a quad path (`#define QUAD_BAYER`). Its extraction shader builds each 2×2 cell from four neighbouring quads, so virtual pixel v sits at physical v − {0,2,1,1}[v & 3]. This mapping was confirmed by running GCam's own extraction GLSL on Mesa. The guide and merge shaders then treat that grid as a regular Bayer, which is where the maze comes from.
-   - Native `s()` (`native/x217gl.c`) hooks GCam's `glShaderSource` / `glCompileShader` imports: it patches libgcastartup.so's GOT, which is RELRO, using `mprotect`.
-   - When a Sabre merge or guide shader defines `QUAD_BAYER`, its function is renamed and our quad-aware version is inserted before `main()`:
-     - **merge** (`x217_merge.glsl`): RBF over the physical 3×3, each photosite at its true position;
-     - **guide** (`x217_guide.glsl`): least-squares plane through each group of 8 greens at their true positions, with a calibrated noise term.
-   - Bayer programs (ER, SR, other lenses, GR3) never define `QUAD_BAYER` and pass through unchanged.
-   - If a rewritten shader fails to compile, the original source is put back and compiled again; the failure and its compile log are recorded.
-   - Markers:
-     - `x96_sabrequad217_off.txt` turns the hook off;
-     - `x96_sabreforcequad217_on.txt` forces `#define QUAD_BAYER` into Sabre programs if GCam built them without it.
-   - Log at camera open: `X96_217 SABRE_QUAD hook rc=` (1 = installed).
-   - Log after each GR1 shot: `X96_217 SABRE_QUAD … sabreMerge= quadBayer= mergeQuadFixed= guideQuadFixed= compiledOK= compileFailedPutBack=`.
-   - Idea credit: MSL (Bunsaku 2.55). The code is our own; nothing was taken from MSL's libraries.
+2. **GR1** (mode 3) is GR3 with Sabre. The owner asked (09:20) that everything GR3 has stays in GR1, plus the 1.15 Sabre sharpness and the Sabre fix. ER, SR and GR3 are unchanged.
+   - **Same as GR3:**
+     - quad RAW and quad CFA;
+     - hot photosites and stuck pairs;
+     - pace, GR meter, Bento force, TCR, dark-plan accept, and skipping the 202 exposure change;
+     - GR noise model (S ×0.5, O ×0.5).
+   - **Different from GR3:**
+     - **Merge:** merge 1 (Sabre). `merge217` sets `merge_method_override 1` on the shot, after LMC's `merge_method_set`, in the same way GR3 forces 3.
+     - **Frame format:** RAW16, because merge 1 cannot take RAW10.
+     - **Sabre MTK fix:** left as LMC sets it, because merge 1 needs it (X96_116).
+   - **Sabre sharpness ×1.15, GR1 only:**
+     - This works like LMC's "Sabre Sharp Tuning → Use multiplier": all 54 values of the L / Radius / Details table for levels 1–18 are scaled. The table is at libgcastartup.so 0xbc680c, the RamPatcher$1 `adr_Sabre_Sharp_Tuning_*` addresses, contiguous; stock L1 is 2.5 / 0.006 / 0.02.
+     - It is applied in memory by native `t()` at every GR1 (50 MP) open and fire. A value LMC patched in since then (a per-lens setting) is scaled from its new value.
+     - Outside GR1, our values are put back. `x96_sabresharp217_off.txt` turns it off.
+     - Log: `X96_217 SABRE_SHARP x1.15 (GR1) written to N` / `restored (not GR1): N`.
+   - **Sabre quad fix:** GCam's Sabre already has a quad path (`#define QUAD_BAYER`). Its extraction shader builds each 2×2 cell from four neighbouring quads, so virtual pixel v sits at physical v − {0,2,1,1}[v & 3]. This mapping was confirmed by running GCam's own extraction GLSL on Mesa. The guide and merge shaders then treat that grid as a regular Bayer, which is where the maze comes from.
+     - Native `s()` (`native/x217gl.c`) hooks GCam's `glShaderSource` / `glCompileShader` imports: it patches libgcastartup.so's GOT, which is RELRO, using `mprotect`.
+     - When a Sabre merge or guide shader defines `QUAD_BAYER`, its function is renamed and our quad-aware version is inserted before `main()`:
+       - **merge** (`x217_merge.glsl`): RBF over the physical 3×3, each photosite at its true position;
+       - **guide** (`x217_guide.glsl`): least-squares plane through each group of 8 greens at their true positions, with a calibrated noise term.
+     - Bayer programs (ER, SR, other lenses, GR3) never define `QUAD_BAYER` and pass through unchanged.
+     - If a rewritten shader fails to compile, the original source is put back and compiled again; the failure and its compile log are recorded.
+     - Markers:
+       - `x96_sabrequad217_off.txt` turns the hook off;
+       - `x96_sabreforcequad217_on.txt` forces `#define QUAD_BAYER` into Sabre programs if GCam built them without it.
+     - Log at camera open: `X96_217 SABRE_QUAD hook rc=` (1 = installed).
+     - Log after each GR1 shot: `X96_217 SABRE_QUAD … sabreMerge= quadBayer= mergeQuadFixed= guideQuadFixed= compiledOK= compileFailedPutBack=`.
+     - Idea credit: MSL (Bunsaku 2.55). The code is our own; nothing was taken from MSL's libraries.
 3. **GR → GR3** (label and file suffix `_9.6-GR3`); GR1 uses `_9.6-GR1`.
-   - GR-only paths also run for GR1: pace, meter, TCR, dark-plan accept, and skipping the 202 exposure change.
-   - Merge-3-only paths stay GR3-only: `equals` (merge 3 + Sabre MTK fix off), `m3` (RAW10 pack), and the Bento force.
+   - Merge-3-only paths stay GR3-only: `equals` (merge 3 + Sabre MTK fix off) and `m3` (RAW10 pack).
 4. **Panel button:** a list (ER / SR / GR3 / GR1) replaces the cycling toggle.
    - classes4 `OptionsButton.onClick` tag 10 is patched in place (`patch_dex217.py`, existing ids only): it calls `acquire.equals(Activity)`, which shows the `mode217` dialog.
    - The choice is saved with commit, the camera restarts, and `X96_217 50 MP mode -> N` is logged.
@@ -65,26 +78,30 @@ GCam's blocks are extracted locally with `tools/x217/extract_gcam_glsl.py`; they
 
 | | SHA-256 |
 |---|---|
-| Output `XENIUS_X96_217_UNSIGNED.apk` (293,561,017 B) | `f9d3278ebc8d473db5bea287acf0612dc240299573ac4b4c1e3e1539e4174dff` |
+| Output `XENIUS_X96_217_UNSIGNED.apk` (293,562,692 B) | `aff3d29c3f0be2341150b978deccf208506c47f807965e1905a03926209df5b7` |
 | `classes_205.dex` (unchanged) | `1c4c077186fd7ffc37b22c18501ac112c050af1d413531063ed25e2ee29f1e19` |
 | `classes4_217.dex` (`patch_dex217.py` on the 174 classes4) | `d34a34eb14bbf6d34ef31f18344227ff4be0f0670c5969e6cd14e77a6d4b5dd5` |
-| `classes5_217.dex` | `0d8a42bb680be56dd9e01c33999b41f681183ae7ac07a0078f6e3a5a75d2106e` |
-| `libx96cfa187.so` (`cfa187.c` + `x217gl.c`) | `1f972f94214465dce0a767fc40b4ba2bfc599e8190fb6ba5ef3051dda798dd8e` |
-| `helper_gen.py` (216 + `patch217.py`) | `d8b968aba9b6153c9c9a9e66e3b738886b220fc1a2ba9933a9b5cd7603bf9f72` |
+| `classes5_217.dex` | `2eb8767d792a93df6b57319887e9aad1b27a71f2d104d93cdf777888ea7da6c3` |
+| `libx96cfa187.so` (`cfa187.c` + `x217gl.c`) | `656553df1d0e2d3c3b42cb07100d6f7543f3248f4d0e384885395a2c5c1caec2` |
+| `helper_gen.py` (216 + `patch217.py`) | `f4621ae7ce1a262df504e82eda00632704c4efb39f2f798ee2b68927d730af6c` |
 
 To build the lib, run `python3 native/gen_x217_glsl.py`, then the usual clang command with `cfa187.c x217gl.c` (still no imports, no relocations).
 
 ## Tests
 
-- `test_217.py`: 80 checks (it replaces `test_216.py`). It covers:
+- `test_217.py`: 96 checks (it replaces `test_216.py`). It covers:
   - mode labels, CFA, `m3` and `equals` for modes 0–3;
   - the mode list dialog and choice;
   - `sq217` / `sqlog217`;
-  - `srdef217`.
+  - `srdef217`;
+  - the GR1 sharpness on/restore;
+  - `merge217`;
+  - GR1 Bento force, TCR and noise model as GR3.
 - All other interpreter tests pass.
-- `tyck.py`: 195 methods, 0 problems.
+- `tyck.py`: 196 methods, 0 problems.
 - Native host tests:
   - `test_c217hot.c`: the seeded pair is repaired, a new pair is learned at shot 3, a light is kept, the SR blob is repaired;
+  - `test_c217sharp.c`: ×1.15 once, a re-patched value is rescaled, exact restore, a non-table value is refused;
   - all earlier host tests pass.
 
 Credit: Ed (RawR). Idea credit: Ray, MSL.

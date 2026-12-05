@@ -5,8 +5,11 @@ instead of the toggle a drop-down menu'.
 1 Blue dot (216 JPEGs ER / SR at sensor (3307, 4370/4371)): a stuck PAIR in one cell column; hotq210 only fixed singles.
   Native hotq210 now also fixes pairs at known defects (4 seeded from the main dump, more learned after 3 shots); it
   also runs on GR frames now (main camera). SR: new native k() repairs the known defects on vivo's Bayer frame.
-2 GR1 (quick_save 3): quad RAW16 to GCam with the quad CFA (as GR) but merge 1 = Sabre (LMC's merge setting, as ER /
-  SR; equals() stays false, so no merge-3 override and LMC's Sabre MTK fix stays as set). GCam's Sabre quad path
+2 GR1 (quick_save 3) = GR3 with Sabre: everything GR3 has (quad CFA, pace, meter, Bento force, TCR, dark plan, 202
+  skip, GR noise model x0.5, hot photosites) plus merge_method_override 1 (merge217, after LMC's merge_method_set),
+  RAW16 (merge 1 cannot take RAW10), LMC's Sabre MTK fix as set (merge 1 needs it, X96_116), Sabre sharpness x1.15
+  (owner 09:20: LMC 'Sabre Sharp Tuning' multiplier semantics, all 54 values, GR1 only, in memory via native t();
+  restored outside GR1; x96_sabresharp217_off.txt -> off). GCam's Sabre quad path
   misplaces the quad photosites in its guide / merge shaders; native s() hooks GCam's glShaderSource / glCompileShader
   and inserts quad-aware versions (native/x217gl.c, x217_*.glsl). Markers: x96_sabrequad217_off.txt (no hook),
   x96_sabreforcequad217_on.txt (force #define QUAD_BAYER if GCam did not set it). Log X96_217 SABRE_QUAD after GR1 shots.
@@ -34,7 +37,7 @@ rep("    a.cs(1,S('quick_save')); a.inv(0x71,MVg,[1]); a.mr(1); a.c4(2,2); a.b22
 rep("a.mr(1); a.c4(10,2); a.b22(0x32,1,10,'ev202done')", "a.mr(1); a.c4(10,2); a.b22(0x35,1,10,'ev202done')")
 rep("        a.cs(1,S('quick_save')); a.inv(0x71,MVg,[1]); a.mr(1); a.c4(10,2); a.b22(0x33,1,10,reject)\n",
     "        a.cs(1,S('quick_save')); a.inv(0x71,MVg,[1]); a.mr(1); a.c4(10,2); a.b22(0x34,1,10,reject)\n")
-# Bento force (X96_193/194) stays GR3-only: it picks GCam's processing backend, GR1 keeps LMC's (Sabre), as ER / SR
+rep("a.mr(0); a.c4(1,2); a.b22(0x32,0,1,'gr201')", "a.mr(0); a.c4(1,2); a.b22(0x35,0,1,'gr201')")   # Bento force: GR3 and GR1
 rep("a.mr(0); a.c4(1,2); a.b22(0x33,0,1,'no')   # X96_194: GR only", "a.mr(0); a.c4(1,2); a.b22(0x34,0,1,'no')   # X96_194: GR only (X96_217: GR3, GR1)")
 # hashCode (quad CFA 5) for GR3 and GR1
 rep("    a.cs(0, S('quick_save')); a.inv(0x71, MVg, [0]); a.mr(0); a.c4(1, 2); a.b22(0x32, 0, 1, 'q')\n",
@@ -72,6 +75,12 @@ rep("    a.inv(0x71, g.M(ME, 'dump214', '(' + OBJ + 'III)V'), [15, 9, 10, 11])  
     "    a.inv(0x71, g.M(ME, 'dump214', '(' + OBJ + 'III)V'), [15, 9, 10, 11])   # X96_214\n"
     "    a.inv(0x71, g.M(ME, 'm3', '()Z'), []); a.mr(11); a.b21(0x38, 11, 'plain')   # X96_217: GR1 = RAW16 as delivered\n"
     "    a.c16(9, 8192); a.c16(10, 6144); a.inv(0x71, n_k, [6, 7, 9, 10]); a.mr(11); a.b21(0x39, 11, 'plain')\n")
+# noise model: GR1 like GR3 (S x0.5 O x0.5)
+rep("        a.inv(0x71, g.M(ME, 'm3', '()Z'), []); a.mr(7); a.b21(0x39, 7, 'nzh')\n",
+    "        a.inv(0x71, g.M(ME, 'm3', '()Z'), []); a.mr(7); a.b21(0x39, 7, 'nzh')\n"
+    "        a.cs(6, S('quick_save')); a.inv(0x71, g.M('Lmod/Fix/Pref;', 'MenuValue', '(' + STR + ')I'), [6]); a.mr(7); a.c4(6, 3); a.b22(0x32, 7, 6, 'nzh')   # X96_217: GR1 = GR3 noise model\n")
+# GR1: merge 1 forced on the shot (after LMC's merge_method_set), as GR3 forces 3
+rep("a.inv(0x71,g.M(ME,'bento192','('+OBJ+')V'),[13]);", "a.inv(0x71,g.M(ME,'bento192','('+OBJ+')V'),[13]); a.inv(0x71,g.M(ME,'merge217','('+OBJ+')V'),[13]);")
 # after the final-RGB pass: Sabre quad counters (GR1)
 rep("    a.invr(0x77, g.M(ME, 'crg212', '(JIIIIII)I'), 3, 8); a.mr(11)",
     "    a.invr(0x77, g.M(ME, 'crg212', '(JIIIIII)I'), 3, 8); a.mr(11); a.inv(0x71, g.M(ME, 'sqlog217', '()V'), [])")
@@ -95,7 +104,16 @@ rep("    code_balET212=bal212(True); code_balISO212=bal212(False)\n",
     # X96_217: sq217() - Sabre quad hook on (default) / off (x96_sabrequad217_off.txt), force QUAD_BAYER opt-in
     #   (x96_sabreforcequad217_on.txt); installs once; logs the install result once.
     s217n=g.M('LX96Cfa187;','s','(I)I'); u217n=g.M('LX96Cfa187;','u','(I)I')
-    a=A(); a.L('t0'); a.c4(1,1)
+    t217n=g.M('LX96Cfa187;','t','(II)I')
+    a=A(); a.L('t0'); a.c4(1,0)
+    a.cs(0,S('quick_save')); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[0]); a.mr(0); a.c4(2,3); a.b22(0x33,0,2,'sh')
+    a.inv(0x71,g.M(ME,'on','()Z'),[]); a.mr(1); a.b21(0x38,1,'sh')
+    a.cs(0,S('x96_sabresharp217_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'sh'); a.c4(1,0)
+    a.L('sh'); a.c16(2,1150); a.inv(0x71,t217n,[1,2]); a.mr(2); a.b21(0x38,2,'hk')     # GR1 (50 MP): Sabre sharpness x1.15, else restore
+    a.t21(0x22,0,tSB); a.inv(0x70,sbi,[0]); app(a,0,3,'X96_217 SABRE_SHARP '); a.b21(0x38,1,'shr'); app(a,0,3,'x1.15 (GR1) written to '); a.go('shn')
+    a.L('shr'); app(a,0,3,'restored (not GR1): ')
+    a.L('shn'); a.inv(0x6e,sbI,[0,2]); app(a,0,3,' of LMC Sabre Sharp Tuning L/Radius/Details 1-18 (54 values; < 0 = error)'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
+    a.L('hk'); a.c4(1,1)
     a.cs(0,S('x96_sabrequad217_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'on'); a.c4(1,0)
     a.L('on'); a.cs(0,S('x96_sabreforcequad217_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'nf'); a.raw(0xde|1<<8,1|2<<8)
     a.L('nf'); a.c4(2,0); a.inv(0x71,u217n,[2]); a.mr(2)   # previous install rc
@@ -135,6 +153,17 @@ rep("    code_balET212=bal212(True); code_balISO212=bal212(False)\n",
     a.L('r'); a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d); a.raw(0x0e)
     w=a.done(); code_mode217=(9,1,4,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
 
+    # X96_217: merge217(ShotParams v7) - GR1 (50 MP, rear): merge_method_override 1 (Sabre), after LMC's merge_method_set
+    SP217='Lcom/google/googlex/gcam/ShotParams;'
+    a=A(); a.L('t0'); a.cs(0,S('quick_save')); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[0]); a.mr(0); a.c4(1,3); a.b22(0x33,0,1,'r')
+    a.inv(0x71,g.M(ME,'on','()Z'),[]); a.mr(0); a.b21(0x38,0,'r'); a.b21(0x38,7,'r')
+    a.inv(0x71,getp,[]); a.mro(0); a.cs(1,S('X96CAM')); a.inv(0x72,mget,[0,1]); a.mro(0); a.b21(0x38,0,'r'); rear(a,0,1,'r')
+    a.t21(0x1f,7,g.T(SP217)); a.raw(0x53|2<<8|7<<12,g.Fd(SP217,'a','J')); a.c4(4,1)
+    a.inv(0x71,g.M('Lcom/google/googlex/gcam/GcamModuleJNI;','ShotParams_merge_method_override_set','(J'+SP217+'I)V'),[2,3,7,4])
+    a.cs(0,S('X96_217 GR1 (50 MP): merge_method_override 1 (Sabre)')); a.inv(0x71,lg,[0])
+    a.L('r'); a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d); a.raw(0x0e)
+    w=a.done(); code_merge217=(8,1,4,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
+
     # X96_217: onClick(DialogInterface v4, I which v5) - list choice -> quick_save (commit), fast restart, dismiss
     a=A(); a.L('t0'); a.b21(0x3a,5,'r'); a.c4(0,3); a.b22(0x36,5,0,'r')
     a.cs(0,S('quick_save')); a.inv(0x71,g.M(STR,'valueOf','(I)'+STR),[5]); a.mro(1)
@@ -146,8 +175,8 @@ rep("    code_balET212=bal212(True); code_balISO212=bal212(False)\n",
     w=a.done(); code_click217=(6,3,3,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
 ''')
 rep("('edge215','('+BB+'III)V',0x9,code_edge215),",
-    "('edge215','('+BB+'III)V',0x9,code_edge215), ('srdef217','('+BB+'III)V',0x9,code_srdef217), ('sq217','()V',0x9,code_sq217), ('sqlog217','()V',0x9,code_sqlog217), ('mode217','(Landroid/app/Activity;)V',0x9,code_mode217),")
+    "('edge215','('+BB+'III)V',0x9,code_edge215), ('srdef217','('+BB+'III)V',0x9,code_srdef217), ('sq217','()V',0x9,code_sq217), ('sqlog217','()V',0x9,code_sqlog217), ('mode217','(Landroid/app/Activity;)V',0x9,code_mode217), ('merge217','('+OBJ+')V',0x9,code_merge217),")
 rep("           ('onSharedPreferenceChanged', '(Landroid/content/SharedPreferences;' + STR + ')V', 0x1, code_spc)],\n          ['Ljava/lang/Runnable;', 'Ljava/util/function/BiFunction;', OIAL, 'Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;'])",
     "           ('onSharedPreferenceChanged', '(Landroid/content/SharedPreferences;' + STR + ')V', 0x1, code_spc),\n           ('onClick', '(Landroid/content/DialogInterface;I)V', 0x1, code_click217)],\n          ['Ljava/lang/Runnable;', 'Ljava/util/function/BiFunction;', OIAL, 'Landroid/content/SharedPreferences$OnSharedPreferenceChangeListener;', 'Landroid/content/DialogInterface$OnClickListener;'])")
-rep("('e','(JIII)I',0x109,None)", "('e','(JIII)I',0x109,None),('k','(JIII)I',0x109,None),('s','(I)I',0x109,None),('u','(I)I',0x109,None)")
+rep("('e','(JIII)I',0x109,None)", "('e','(JIII)I',0x109,None),('k','(JIII)I',0x109,None),('s','(I)I',0x109,None),('u','(I)I',0x109,None),('t','(II)I',0x109,None)")
 p.write_text(src); print('patched', p, hashlib.sha256(src.encode()).hexdigest())
