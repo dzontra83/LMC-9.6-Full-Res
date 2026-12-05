@@ -1,4 +1,4 @@
-# X96_223 — 222 + shots in a row keep the previous shot's frames + tele HDR+e burst to the plan
+# X96_223 rev 2 — 222 + shots in a row keep the previous shot's frames + tele HDR+e burst to the plan
 
 Owner (16:22): "Do both, but carefully" (log 4567e270). Base is X96_222. Native lib identical to 219.
 
@@ -33,9 +33,17 @@ Tele HDR+e has no short/long pair ("BRACKET fallback"), so the X96_157 TRIM was 
 28-frame burst (2 × 3 s waits). Now TRIM also runs without a pair when the plan is above 25 (26–30 → plan + 2, max 32).
 Plans up to 25 without a pair keep the old 28 burst.
 
+## Rev 2 (crash fix)
+
+Rev 1 crashed at start: `VerifyError … keep223() [0x4B] / prevTakeInner223(prw) [0x84]: 'this' argument 'Reference
+java.lang.Object' not instance of ConcurrentHashMap`. The ultra-set register was cast to ConcurrentHashMap only on its
+non-null path; at the merge ART types it as Object and rejects the later `containsKey` call. Rev 2 casts before the
+null test (a null passes check-cast). New `refck.py` checks reference classes through merges (tyck.py does not):
+it reports exactly these two offsets on rev 1 and 0 problems on rev 2 and on 191 / 217 / 221 / 222.
+
 ## Tests
 
-- `tyck.py classes5_223.dex`: 202 methods, 0 problems.
+- `tyck.py classes5_223.dex`: 202 methods, 0 problems; `refck.py classes5_223.dex`: 202 methods, 0 problems.
 - `test_223.py classes5_223.dex` (interpreter in `t223_base.py`): 31 checks, including the shot 3 → 4 timestamps from
   log 4567e270. test_222, test_200, test_201, test_219 and test_zsl186 pass too.
 - TRIM checked in the disassembly: no pair + plan 30 → paced 12 (32); no pair + plan ≤ 25 → unchanged.
@@ -43,11 +51,11 @@ Plans up to 25 without a pair keep the old 28 burst.
 ## Build
 
 ```
-python3 patch223.py helper_gen.py      # from the 222 helper (851b9126…) -> ca80327c…
+python3 patch223.py helper_gen.py      # from the 222 helper (851b9126…) -> d89e961b…
 HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_223.dex
 python3 sysz_run.py build_x96_223.py rebuilt_174.apk XENIUS_X96_223_UNSIGNED.apk
 ```
 
-classes5_223.dex 28cf19b6…, APK eac22846d4d5833b9422a13b06ee220b024620296ec4798ca5c1399a88d0b47e (unsigned).
+classes5_223.dex 514e9152…, APK (rev 2) ac74b3e73d5f90797078022708375ad39272e3d2f11a02826e0ab4308e22993d (unsigned). Rev 1 (eac22846…) crashes: do not use.
 
 Credits: Ed (RawR); ideas from Ray, MSL (Cocco-san / Bunsaku) and juhana.

@@ -67,7 +67,7 @@ NEW = r'''
     a.cs(1,S('X96Q')); a.inv(0x72,mget,[0,1]); a.mro(2); a.b21(0x38,2,'ret'); a.t21(0x1f,2,tCLQ)
     a.cs(1,S('X96BT223')); a.inv(0x72,mget,[0,1]); a.mro(3); a.b21(0x38,3,'ret')
     a.t21(0x22,4,tCLQ); a.inv(0x70,clqi,[4]); a.c4(5,0)
-    a.cs(1,S('X96USET189')); a.inv(0x72,mget,[0,1]); a.mro(6); a.b21(0x38,6,'nou'); a.t21(0x1f,6,tCHM); a.L('nou')
+    a.cs(1,S('X96USET189')); a.inv(0x72,mget,[0,1]); a.mro(6); a.t21(0x1f,6,tCHM)   # cast before any null test (ART verifier merges types)
     a.cs(1,S('X96UGIVEN189')); a.inv(0x72,mget,[0,1]); a.mro(10)
     a.L('tl'); a.inv(0x6e,clqp,[2]); a.mro(7); a.b21(0x38,7,'tdone'); a.t21(0x1f,7,tPNG)
     a.b21(0x38,6,'reg'); a.b21(0x39,10,'reg'); a.inv(0x6e,PNGD189,[7]); a.mrw(8); a.inv(0x71,lvo,[8,9]); a.mro(8); a.inv(0x6e,CK189,[6,8]); a.mr(9); a.b21(0x39,9,'keepit')
@@ -95,7 +95,7 @@ NEW = r'''
     #   else the oldest regular frame; none -> null (original kept at once).
     a=A(); a.L('t0'); a.inv(0x71,getp,[]); a.mro(0)
     a.cs(1,S('X96PQ223')); a.inv(0x72,mget,[0,1]); a.mro(2); a.b21(0x38,2,'none'); a.t21(0x1f,2,tCLQ)
-    a.cs(1,S('X96PU223')); a.inv(0x72,mget,[0,1]); a.mro(3); a.b21(0x38,3,'regular'); a.t21(0x1f,3,tCHM)
+    a.cs(1,S('X96PU223')); a.inv(0x72,mget,[0,1]); a.mro(3); a.t21(0x1f,3,tCHM); a.b21(0x38,3,'regular')   # cast first (ART verifier)
     a.cs(1,S('X96PUG223')); a.inv(0x72,mget,[0,1]); a.mro(4); a.b21(0x39,4,'regular')
     a.cs(1,S('X96PF223')); a.inv(0x72,mget,[0,1]); a.mro(4); a.iof(5,4,tLNG); a.b21(0x38,5,'regular'); a.t21(0x1f,4,tLNG); a.inv(0x6e,llv,[4]); a.mrw(4)
     a.inv(0x72,g.M(PRW,'d','()J'),[13]); a.mrw(6); a.raw(0x31|8<<8,6|4<<8); a.b21(0x3d,8,'regular')
