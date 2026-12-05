@@ -32,6 +32,7 @@ HOLD = int(os.environ.get('HOLD', '1'))
 AELMS = int(os.environ.get('AELMS', '4000'))
 HOLDMS = int(os.environ.get('HOLDMS', '10000'))
 STN = 8
+SWMS, SWMIN, HOLD2MS = 3000, 800, 30000   # X96_228 sweep timeout, min wait without a seen scan, focused hold
 assert 0 < AELMS < 32768 and 0 < HOLDMS < 32768
 
 
@@ -68,6 +69,7 @@ def add(g, ME, lg):
     fTRUE = g.Fd(BOOL, 'TRUE', BOOL); fFALSE = g.Fd(BOOL, 'FALSE', BOOL)
     fPa = g.Fd(PIC, 'a', OBJ); picp = g.M(PIC, 'p', '()' + PRJ); prjb = g.M(PRJ, 'b', '()' + OBJ)
     pmwh = g.M(PMW, 'h', '(' + PRJ + PLL + HND + ')I')
+    pmwf = g.M(PMW, 'f', '(' + PRJ + PLL + HND + ')I')   # X96_228: GCam's capture() wrapper
     def qk(n): return g.Fd(CRQ, n, QK)
     def rk(n): return g.Fd(CRS, n, RK)
     qINT, qAFT, qAPT, qAFM, qAEL, qAFR, qAER, qCROP = (qk(n) for n in (
@@ -79,7 +81,7 @@ def add(g, ME, lg):
           ('cx', 'J'), ('cd', 'F'), ('la', 'I'), ('le', 'I'), ('li', 'I'), ('lx', 'J'), ('lf', 'F'), ('tt', 'J'),
           ('th', 'J'), ('ta', 'J'), ('tr', 'J'), ('tl', 'J'), ('tq', 'J'), ('nq', 'I'),
           ('pl', OBJ), ('pt', OBJ), ('po', OBJ), ('rl', OBJ), ('rt', OBJ), ('ro', OBJ), ('rw', OBJ), ('rc', OBJ),
-          ('rh', OBJ), ('qw', OBJ), ('qp', OBJ)]
+          ('rh', OBJ), ('qw', OBJ), ('qp', OBJ), ('sw', 'I'), ('fs', 'I'), ('sc', 'I'), ('sr', 'I'), ('tg', 'J'), ('ei', 'J')]   # X96_228
     F = {n: g.Fd(V, n, t) for n, t in FI}
     def ig(a, r, o, n): a.raw(0x52 | r << 8 | o << 12, F[n])        # iget (int / float)
     def igw(a, r, o, n): a.raw(0x53 | r << 8 | o << 12, F[n])
@@ -92,7 +94,7 @@ def add(g, ME, lg):
     def tries(a): return [(a.lab['t0'], a.lab['t1'] - a.lab['t0'], a.lab['h'])]
     gV = g.M(V, 'g', '()' + V); rr = g.M(V, 'rr', '()Z'); ee = g.M(V, 'ee', '(' + OBJ + ')Z')
     mov = g.M(V, 'ov', '(' + OBJ + OBJ + ')V'); mrs = g.M(V, 'rs', '(' + OBJ + OBJ + ')V'); mri_ = g.M(V, 'ri', '()V')
-    msm = g.M(V, 'sm', '()V')
+    msm = g.M(V, 'sm', '()V'); mtg = g.M(V, 'tg228', '()V')   # X96_228
 
     # X96_152: read-only diagnostics and main-camera AF A/B experiment.
     FILE='Ljava/io/File;'; CTX='Landroid/content/Context;'; CLS='Ljava/lang/Class;'; MTH='Ljava/lang/reflect/Method;'
@@ -176,6 +178,8 @@ def add(g, ME, lg):
     a.inv(0x71, now, []); a.mrw(1); ipw(a, 1, 5, 'tt')
     a.inv(0x71,opt152,[]); a.mr(0); ip(a,0,5,'exp152')
     a.cs(0,S('x96_af_full_log.txt')); a.inv(0x71,g.M(ME,'flag154','('+STR+')Z'),[0]); a.mr(0); ip(a,0,5,'dbg154')
+    a.cs(0, S('x96_sweep228_off.txt')); a.inv(0x71, g.M(ME, 'flag154', '(' + STR + ')Z'), [0]); a.mr(0); a.raw(0xdf | 0 << 8, 0 | 1 << 8); ip(a, 0, 5, 'sw')   # X96_228
+    a.c4(0, 0); ip(a, 0, 5, 'fs'); ip(a, 0, 5, 'sc'); ip(a, 0, 5, 'sr'); a.raw(0x16 | 1 << 8, 0); ipw(a, 1, 5, 'ei')
     a.raw(0x000e)
     c_rz = (6, 1, 2, a.done())
 
@@ -266,7 +270,7 @@ def add(g, ME, lg):
     a.c4(8, 1); a.raw(0x23 | 5 << 8 | 8 << 12, tMRA); a.c4(8, 0); a.raw(0x4d | 7 << 8, 5 | 8 << 8)
     a.L('nr')
     a.b21(0x38, 3, 'naf')
-    ig(a, 0, 13, 'm'); a.c4(4, 2); a.c4(6, 3); a.b22(0x33, 0, 4, 'saf'); a.c4(6, 1)   # m 2 -> AUTO (hold), else VIDEO
+    ig(a, 0, 13, 'm'); a.c4(4, 1); a.c4(6, 1); a.b22(0x33, 0, 4, 'saf'); a.c4(6, 3)   # m 1 -> VIDEO, m 2 hold / m 3 sweep -> AUTO (X96_228)
     a.L('saf'); a.inv(0x71, ivo, [6]); a.mro(6); sget(a, 1, qAFM); a.inv(0x6e, bset, [14, 1, 6])
     a.b21(0x38, 5, 'naf'); a.c4(1, 2); a.raw(0x46 | 2 << 8, 15 | 1 << 8); a.inv(0x71, ee, [2]); a.mr(4); a.b21(0x38, 4, 'naf')
     sget(a, 1, qAFR); a.inv(0x6e, bset, [14, 1, 5])
@@ -314,6 +318,25 @@ def add(g, ME, lg):
     a.L('h'); a.raw(0x0d | 0 << 8); a.t21(0x22, 2, tSB); a.inv(0x70, sbi, [2]); app(a, 2, 1, 'X96_136 re-send failed: ')
     a.inv(0x6e, sbo, [2, 0]); a.inv(0x6e, sbt, [2]); a.mro(0); a.inv(0x71, lg, [0]); a.raw(0x000e)
     c_ri = (10, 1, 5, a.done(), tries(a))
+
+    # ---- X96_228 tg228(): v9 this. Centre AF sweep: one capture AF AUTO + AF_TRIGGER START (like GCam's tap), then ri ----
+    a = A(); a.L('t0')
+    igo(a, 0, 9, 'rl'); a.b21(0x38, 0, 'ret'); igo(a, 1, 9, 'rw'); a.b21(0x38, 1, 'ret'); igo(a, 2, 9, 'rc'); a.b21(0x38, 2, 'ret')
+    igo(a, 3, 9, 'rh'); igo(a, 4, 9, 'ro'); a.b21(0x38, 4, 'ret')
+    a.t21(0x1f, 0, tPIC); a.raw(0x54 | 5 << 8 | 0 << 12, fPa); a.t21(0x1f, 5, tBLD)
+    a.inv(0x6e, mrs, [9, 5, 4]); a.inv(0x6e, mov, [9, 5, 4])
+    a.c4(6, 1); a.inv(0x71, ivo, [6]); a.mro(6); sget(a, 7, qAFT); a.inv(0x6e, bset, [5, 7, 6])
+    a.inv(0x6e, picp, [0]); a.mro(6)
+    a.t21(0x1f, 1, tPMW); a.t21(0x1f, 2, tPLL); a.t21(0x1f, 3, tHND)
+    a.inv(0x6e, pmwf, [1, 6, 2, 3])
+    a.c4(6, 0); a.inv(0x71, ivo, [6]); a.mro(6); a.inv(0x6e, bset, [5, 7, 6])
+    a.cs(8, S('X96_228 centre AF sweep: one-shot AF trigger sent')); a.inv(0x71, lg, [8])
+    a.inv(0x6e, mri_, [9])
+    a.L('t1')
+    a.L('ret'); a.raw(0x000e)
+    a.L('h'); a.raw(0x0d | 0 << 8); a.t21(0x22, 2, tSB); a.inv(0x70, sbi, [2]); app(a, 2, 1, 'X96_228 sweep failed: ')
+    a.inv(0x6e, sbo, [2, 0]); a.inv(0x6e, sbt, [2]); a.mro(0); a.inv(0x71, lg, [0]); a.raw(0x000e)
+    c_tg = (10, 1, 5, a.done(), tries(a))
 
     # ---- vf(Object request, Object result): v5 this, v6 CaptureRequest, v7 TotalCaptureResult (every frame) ----
     a = A(); a.L('t0')
@@ -364,7 +387,10 @@ def add(g, ME, lg):
     a.L('tw0')
     cw(18, 30000000); cmpw(4, 18); a.b21(0x3a, 13, 'gx')
     a.c16(13, 1600); a.b22(0x34, 6, 13, 'gx')
-    a.c4(10, 1); a.c4(14, 0); ip(a, 14, 15, 'st'); a.c4(11, 1); a.cs(12, S('dark on: continuous-video AF, centre AF / AE regions')); a.go('gx')
+    ig(a, 13, 15, 'sw'); a.b21(0x38, 13, 'dk2'); a.c4(13, 4); a.b22(0x33, 1, 13, 'dk2')   # X96_228
+    a.c4(14, 6); a.cs(12, S('dark on: tap focus kept (AF hold)')); a.go('hent')
+    a.L('dk2')
+    a.c4(10, 1); a.c4(14, 0); ip(a, 14, 15, 'st'); a.c4(11, 1); a.cs(12, S('dark on: centre AF / AE regions')); a.go('gx')
     a.L('indk')
     ig(a, 14, 15, 'ae'); a.b21(0x39, 14, 'gx')
     cw(18, 16000000); cmpw(4, 18); a.b21(0x3a, 13, 'dko')
@@ -382,14 +408,42 @@ def add(g, ME, lg):
     a.c4(10, 2); a.c4(11, 1); a.cs(12, S('hold: AF AUTO (lens stays, no rescan) + AE lock'))
     ipw(a, 8, 15, 'th'); ipw(a, 8, 15, 'ta'); a.c4(14, 1); ip(a, 14, 15, 'ae'); a.go('sm2')
     a.L('m2')
+    a.c4(13, 3); a.b22(0x33, 10, 13, 'm2b')   # X96_228 m 3: centre AF sweep running
+    a.b22(0x33, 1, 13, 's3a'); a.c4(14, 1); ip(a, 14, 15, 'sc')
+    a.L('s3a'); a.c4(13, 4); a.b22(0x32, 1, 13, 's3d'); a.c4(13, 5); a.b22(0x33, 1, 13, 's3t')
+    a.L('s3d'); ig(a, 14, 15, 'sc'); a.b21(0x39, 14, 's3ok')
+    elapsed('tg'); cw(18, SWMIN); cmpw(16, 18); a.b21(0x3c, 13, 's3ok'); a.go('sm2')
+    a.L('s3t'); elapsed('tg'); cw(18, SWMS); cmpw(16, 18); a.b21(0x3d, 13, 'sm2')
+    a.c4(14, 5); a.cs(12, S('centre AF sweep timeout -> hold')); a.go('hent')
+    a.L('s3ok'); a.raw(0x01 | 14 << 8 | 1 << 12); a.cs(12, S('centre AF sweep done -> hold')); a.go('hent')
+    a.L('m2b')
     a.c4(13, 2); a.b22(0x33, 10, 13, 'sm2')
     ig(a, 14, 15, 'ae'); a.b21(0x38, 14, 'nael')
     elapsed('ta'); cw(18, AELMS); cmpw(16, 18); a.b21(0x3d, 13, 'nael')
     a.c4(14, 0); ip(a, 14, 15, 'ae'); a.c4(11, 1); a.cs(12, S('AE lock released (AF still held)'))
     a.L('nael')
-    elapsed('th'); cw(18, HOLDMS); cmpw(16, 18); a.b21(0x3d, 13, 'sm2')
-    a.c4(10, 1); a.c4(14, 0); ip(a, 14, 15, 'st'); ip(a, 14, 15, 'ae'); a.c4(11, 1); a.cs(12, S('hold expired -> continuous-video AF'))
+    ig(a, 14, 15, 'ae'); a.b21(0x39, 14, 'nei')   # X96_228: AE unlocked, exposure x ISO changed > 2x vs hold start -> refocus
+    cw(18, 1000); a.raw(0x9e | 16 << 8, 4 | 18 << 8); a.raw(0x81 | 13 << 8 | 6 << 12); a.raw(0x9d | 16 << 8, 16 | 13 << 8)
+    igw(a, 13, 15, 'ei'); cw(18, 0); a.raw(0x31 | 0 << 8, 13 | 18 << 8); a.b21(0x38, 0, 'nei')
+    a.raw(0x9b | 18 << 8, 13 | 13 << 8); a.raw(0x31 | 0 << 8, 16 | 18 << 8); a.b21(0x3c, 0, 'eic')
+    a.raw(0x9b | 18 << 8, 16 | 16 << 8); a.raw(0x31 | 0 << 8, 18 | 13 << 8); a.b21(0x3b, 0, 'nei')
+    a.L('eic'); a.c4(10, 1); a.c4(14, 0); ip(a, 14, 15, 'st'); a.c4(11, 1); a.cs(12, S('brightness changed > 2x -> refocus')); a.go('sm2')
+    a.L('nei')
+    elapsed('th'); ig(a, 14, 15, 'sr'); a.c4(13, 6); a.b22(0x32, 14, 13, 'sm2')   # tap focus kept: no timed refocus
+    a.c4(13, 4); a.b22(0x33, 14, 13, 'hx1'); cw(18, HOLD2MS); a.go('hx2')
+    a.L('hx1'); cw(18, HOLDMS)
+    a.L('hx2'); cmpw(16, 18); a.b21(0x3d, 13, 'sm2')
+    a.c4(10, 1); a.c4(14, 0); ip(a, 14, 15, 'st'); ip(a, 14, 15, 'ae'); a.c4(11, 1); a.cs(12, S('hold expired -> refocus'))
+    a.go('sm2')
+    # X96_228 hold entry: v14 = sweep result (4 focused, 5 not focused, 6 tap kept), v12 message
+    a.L('hent'); ip(a, 14, 15, 'sr'); a.c4(10, 2); a.c4(11, 1); ipw(a, 8, 15, 'th'); ipw(a, 8, 15, 'ta'); a.c4(14, 1); ip(a, 14, 15, 'ae')
+    cw(18, 1000); a.raw(0x9e | 16 << 8, 4 | 18 << 8); a.raw(0x81 | 13 << 8 | 6 << 12); a.raw(0x9d | 16 << 8, 16 | 13 << 8)
+    a.raw(0x05 | 13 << 8, 16); ipw(a, 13, 15, 'ei')
     a.L('sm2')
+    # X96_228: m 1 with the sweep on -> m 3, fire the one-shot trigger at the end (tg228)
+    ig(a, 13, 15, 'sw'); a.b21(0x38, 13, 'sm2b'); a.c4(13, 1); a.b22(0x33, 10, 13, 'sm2b')
+    a.c4(10, 3); a.c4(14, 1); ip(a, 14, 15, 'fs'); ipw(a, 8, 15, 'tg'); a.c4(14, 0); ip(a, 14, 15, 'sc'); ip(a, 14, 15, 'st'); a.c4(11, 1)
+    a.L('sm2b')
     ip(a, 10, 15, 'm')
     # self-heal: m != 0, GCam's AF mode continuous, but this frame's request lacks our AF mode -> re-send (1 / s)
     if HOLD:
@@ -398,7 +452,7 @@ def add(g, ME, lg):
         igo(a, 13, 15, 'ro'); a.b21(0x38, 13, 'lgc'); a.t21(0x1f, 13, tOA); a.c4(14, 0); a.raw(0x46 | 13 << 8, 13 | 14 << 8)
         a.iof(14, 13, tINT); a.b21(0x38, 14, 'lgc'); a.t21(0x1f, 13, tINT); a.inv(0x6e, ivl, [13]); a.mr(13)
         a.c4(14, 3); a.b22(0x32, 13, 14, 'hou'); a.c4(14, 4); a.b22(0x33, 13, 14, 'lgc')
-        a.L('hou'); a.c4(14, 3); a.c4(13, 2); a.b22(0x33, 10, 13, 'hcx'); a.c4(14, 1)
+        a.L('hou'); a.c4(14, 1); a.c4(13, 1); a.b22(0x33, 10, 13, 'hcx'); a.c4(14, 3)   # X96_228: m 1 VIDEO, else AUTO
         a.L('hcx'); a.b22(0x32, 7, 14, 'lgc')
         a.c4(11, 1); a.cs(12, S('override missing in the viewfinder request -> re-sent'))
     a.L('lgc')
@@ -431,7 +485,9 @@ def add(g, ME, lg):
     a.L('nmsg'); a.inv(0x6e, sbt, [0]); a.mro(0); a.inv(0x71, lg, [0])
     a.L('end')
     if HOLD:
-        a.b21(0x38, 11, 'ret'); ipw(a, 8, 15, 'tr'); a.inv(0x6e, mri_, [15])    # tr here: a failing re-send is not retried every frame
+        a.b21(0x38, 11, 'ret'); ipw(a, 8, 15, 'tr')    # tr here: a failing re-send is not retried every frame
+        ig(a, 13, 15, 'fs'); a.b21(0x38, 13, 'nfs'); a.c4(13, 0); ip(a, 13, 15, 'fs'); a.inv(0x6e, mtg, [15]); a.go('ret')   # X96_228
+        a.L('nfs'); a.inv(0x6e, mri_, [15])
     a.L('t1')
     a.L('ret'); a.raw(0x000e)
     a.L('h'); a.raw(0x000e)
@@ -441,7 +497,7 @@ def add(g, ME, lg):
           [('<init>', '()V', 0x10001, c_init), ('g', '()' + V, 0x9, c_g), ('rr', '()Z', 0x9, c_rr), ('ee', '(' + OBJ + ')Z', 0x9, c_ee), ('opt152','()I',0x9,c_opt152), ('rot152','()'+STR,0x9,c_rot152), ('req152','('+BLD+OBJ+')V',0x9,c_req152), ('trace152','('+CRQ+CRS+')V',0x9,c_trace152)],
           [('rz', '()V', 0x1, c_rz), ('pv', '(' + OBJ + OBJ + ')V', 0x1, c_pv), ('hw', '(' + OBJ + OBJ + ')V', 0x1, c_hw),
            ('hc', '(' + OBJ + OBJ + ')V', 0x1, c_hc), ('ov', '(' + OBJ + OBJ + ')V', 0x1, c_ov), ('rs', '(' + OBJ + OBJ + ')V', 0x1, c_rs),
-           ('ri', '()V', 0x1, c_ri), ('vf', '(' + OBJ + OBJ + ')V', 0x1, c_vf), ('sm', '()V', 0x1, c_sm)],
+           ('ri', '()V', 0x1, c_ri), ('vf', '(' + OBJ + OBJ + ')V', 0x1, c_vf), ('sm', '()V', 0x1, c_sm), ('tg228', '()V', 0x1, c_tg)],
           [], FI)
     return dict(g=gV, rz=g.M(V, 'rz', '()V'), pv=g.M(V, 'pv', '(' + OBJ + OBJ + ')V'), hw=g.M(V, 'hw', '(' + OBJ + OBJ + ')V'),
                 hc=g.M(V, 'hc', '(' + OBJ + OBJ + ')V'), vf=g.M(V, 'vf', '(' + OBJ + OBJ + ')V'),
