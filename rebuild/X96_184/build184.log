@@ -1,3 +1,0 @@
-DEX outs_size scan: 193 methods PASS
-APK entries verified: 2562 changed: ['classes.dex', 'classes2.dex', 'classes5.dex']
-APK size: 293499084 sha256: 7353daada63b428f2db8324fbae35b4f1b2d065b1a75514b7378f4f3c89053d0
