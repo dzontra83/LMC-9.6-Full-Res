@@ -47,7 +47,7 @@ classes5_224.dex 69d6e69f…, APK fadd3146de5604c8f01bab65c312d91079e318b1966705
 
 `rebuild/` kept only the 174 baseline (X96_174) and the current build (X96_224, which carries every patch script
 187 → 224). The 96 older build folders (77 MB, including 54 committed `.so` files from the P3xx era) are removed from
-the tree; their READMEs are in `rebuild/history/`, and the full old tree is tagged `archive-pre-224`.
+the tree; their READMEs are in `rebuild/history/`, and the full old tree is in commit `30748ae` (the commit before the cleanup).
 
 Marker audit: see `MARKERS.md` in this folder.
 
