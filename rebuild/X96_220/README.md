@@ -1,4 +1,9 @@
-# X96_220 — 219 rev 2 + GR1 with LMC's Sabre MTK fix off, like GR3 (test build)
+# X96_220 — 219 rev 2 + GR1 with LMC's Sabre MTK fix off, like GR3 (test build) — FAILED, do not use
+
+**Device result (owner 13:48):** GR1 with the fix off gives a completely black picture. Merge 1 (Sabre) really needs
+LMC's Sabre MTK fix on this phone, so the X96_116 note is confirmed and the fix is not a variable we can change for
+GR1. Current build stays **X96_219 rev 2** (GR1 keeps the user's setting = on). The warm-shadow question continues
+without this lever (see X96_219 diagnostics).
 
 Owner (13:34): "Try making it off as in GR3, to test".
 
