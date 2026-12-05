@@ -13,7 +13,7 @@ phone. Classes:
 | x96_lean_log.txt | file log off (logcat only) | keep |
 | x96_diag_on.txt | X96_213 RAW probe (224) | keep |
 | x96_rawdump214_on.txt | RAW dump of a frame | keep |
-| x96_teleev231_off.txt | 231: no tele ZSL EV offset | keep |
+| x96_teleev231_off.txt | 231 / 232: no tele ZSL EV offset | keep |
 | x96_mainev230_off.txt | 230: no main-camera ZSL EV offset (229 brightness) | keep |
 | x96_tele_dark229_on.txt | 229: X96_136 dark mode on the tele again (default: stock GCam AF on the tele) | keep |
 | x96_tapwait227_off.txt | 227: dark mode no longer waits for a running tap-focus scan (225 behaviour) | keep |
