@@ -15,7 +15,7 @@ def call(w, sig, v):
     if 'Lacquire;->lg(' in sig: return run(w, 'lg', v)
     return _base(w, sig, v)
 def W(props=None, markers=()):
-    w = World(props or {}, markers=set(markers)); w.logi, w.file, w.logs, w.acq = [], [], [], 0; return w
+    w = World(props or {}, markers=set(markers)); w.logi, w.file, w.logs, w.acq, w.mode = [], [], [], 0, 0; return w
 n = 0
 def check(desc, c):
     global n; assert c, desc; n += 1; print('PASS', desc)

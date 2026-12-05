@@ -58,7 +58,7 @@ def run(w, mname, args):
             R[r[0]] = int(a.split(', ')[1])
         elif op == 'instance-of':
             t = a.split(', ')[2]; o = R[r[1]]
-            R[r[0]] = int({'Ljava/lang/Long;': isinstance(o, Long), 'Ljava/lang/Integer;': isinstance(o, Integer), 'Lprw;': isinstance(o, Prw), 'Landroid/hardware/camera2/CaptureRequest;': True}[t])
+            R[r[0]] = int({'Ljava/lang/Long;': isinstance(o, Long), 'Ljava/lang/Integer;': isinstance(o, Integer), 'Lprw;': isinstance(o, Prw), 'Landroid/hardware/camera2/CaptureRequest;': True, 'Landroid/app/Dialog;': type(o).__name__ == 'Dlg'}[t])
         elif op == 'check-cast': pass
         elif op == 'const-class': R[r[0]] = 'class'
         elif op in ('monitor-enter', 'monitor-exit'): pass
@@ -79,7 +79,7 @@ def run(w, mname, args):
         elif op.startswith('if-'):
             cond = op[3:]; x = R[r[0]]
             if cond.endswith('z'):
-                nul = (x is None or (isinstance(x, int) and not isinstance(x, bool) and x == 0) or x is False)
+                nul = (x is None or (type(x) is int and x == 0) or x is False)
                 c = {'eqz': lambda: nul, 'nez': lambda: not nul, 'ltz': lambda: x < 0, 'gtz': lambda: x > 0, 'lez': lambda: x <= 0, 'gez': lambda: x >= 0}[cond]()
             else:
                 y = R[r[1]]; c = {'eq': lambda: x is y or x == y, 'ne': lambda: not (x is y or x == y), 'lt': lambda: x < y, 'gt': lambda: x > y, 'le': lambda: x <= y, 'ge': lambda: x >= y}[cond]()
