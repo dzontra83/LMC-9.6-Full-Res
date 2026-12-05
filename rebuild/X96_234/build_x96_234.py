@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Repackage owner-supplied X96_174 APK into X96_233: classes.dex (Lila.B hook + 184 onRescore fix + Lila.L gyro), classes4.dex
+# Repackage owner-supplied X96_174 APK into X96_234: classes.dex (Lila.B hook + 184 onRescore fix + Lila.L gyro), classes4.dex
 # (X96_217 OptionsButton mode list, patch_dex217.py), classes5.dex (helper 221)
 # and the stored, 16 KiB-aligned lib/arm64-v8a/libx96cfa187.so. Unsigned; owner signs.
 # python3 sysz_run.py build_x96_218.py /path/to/174.apk output.apk   (after patch_dex205.py, patch_dex217.py and helper_gen.py)
@@ -7,20 +7,20 @@ import sys, zipfile, struct, hashlib, zlib, copy
 from pathlib import Path
 from dex import Dex,FMT,LEN
 base,out=map(Path,sys.argv[1:3]); d=Path(__file__).resolve().parent
-# X96_233: the build refuses a helper DEX that fails the register / reference-class checks (223 rev 1 crashed at start)
+# X96_234: the build refuses a helper DEX that fails the register / reference-class checks (223 rev 1 crashed at start)
 import subprocess
 for chk in ('tyck.py','refck.py'):
- r=subprocess.run([sys.executable,str(d/chk),str(d/'classes5_233.dex')],capture_output=True,text=True)
+ r=subprocess.run([sys.executable,str(d/chk),str(d/'classes5_234.dex')],capture_output=True,text=True)
  print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else chk)
  assert r.returncode==0,(chk,r.stdout[-2000:])
-new={'classes.dex':(d/'classes_205.dex').read_bytes(),'classes4.dex':(d/'classes4_217.dex').read_bytes(),'classes5.dex':(d/'classes5_233.dex').read_bytes()}
+new={'classes.dex':(d/'classes_205.dex').read_bytes(),'classes4.dex':(d/'classes4_217.dex').read_bytes(),'classes5.dex':(d/'classes5_234.dex').read_bytes()}
 LIB='lib/arm64-v8a/libx96cfa187.so'; AFTER='lib/arm64-v8a/libx96shadow154.so'; libb=(d/'libx96cfa187.so').read_bytes()
 ALIGN16K={AFTER,LIB}
 assert hashlib.file_digest(base.open('rb'),'sha256').hexdigest()=='6ba7adaf5c31d96caffed5e488eb1e47cd16890994911483df254e9a65d5bf5e', 'Expected exact X96_174 APK'
 for k,b in new.items():
  assert hashlib.sha1(b[32:]).digest()==b[12:32],k
  assert struct.unpack_from('<I',b,8)[0]==zlib.adler32(b[12:])&0xffffffff,k
-dex=Dex(str(d/'classes5_233.dex')); nmethods=0
+dex=Dex(str(d/'classes5_234.dex')); nmethods=0
 for mi,off in dex.code.items():
  regs,ins,outs,tries,_,n=struct.unpack_from('<HHHHII',dex.b,off); w=struct.unpack_from('<%dH'%n,dex.b,off+16); i=0; nmethods+=1
  while i<n:
