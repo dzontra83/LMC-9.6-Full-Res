@@ -8,8 +8,9 @@ Owner 13:12 'Do all 3' (after the 218 tele test: GR1 vs GR3 at ISO 1250):
   the next GR1 / GR3 pair can be compared from the log: the 213 TINT line now also logs the white point of the bright
   near-neutral pixels ((B-Y)/Y, (R-Y)/Y x1000, native c213_vals[37..38]), and every GR1 shot logs LMC's Sabre MTK fix
   setting (lib_merge3_sabre_fix_key, left as set for GR1 since X96_116).
-3 Option x96_gr1_sharpiso219_on.txt: GR1 Sabre sharpness by the shot's requested ISO (X96RISO, the X96_076 per-ISO
-  sharpening site): < 800 x1.15, 800-1599 x1.075, >= 1600 x1.0. Without the file GR1 keeps x1.15 at every ISO (217).
+3 GR1 Sabre sharpness by the shot's requested ISO (X96RISO, the X96_076 per-ISO sharpening site): < 800 x1.15,
+  800-1599 x1.075, >= 1600 x1.0. Rev 2 (owner 13:29 'put option 3 as default'): on by default;
+  x96_gr1_sharpiso219_off.txt = x1.15 at every ISO (217 / 218 behaviour).
   Native t() now rescales from the original when the factor changes while GR1 is on (was: kept the first factor).
   The open-time x1.15 write (sq217) stays; the shot-time write comes after it, before GCam processes the shot."""
 import hashlib, sys
@@ -43,13 +44,15 @@ rep("    code_balET212=bal212(True); code_balISO212=bal212(False)\n",
     a.cs(0,S('quick_save')); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[0]); a.mr(0); a.c4(1,3); a.b22(0x33,0,1,'r')
     a.inv(0x71,g.M(ME,'on','()Z'),[]); a.mr(0); a.b21(0x38,0,'r')
     a.c4(2,0); a.c4(3,0)
-    a.cs(0,S('x96_sabresharp217_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'lg')
-    a.cs(0,S('x96_gr1_sharpiso219_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'lg')
+    a.cs(0,S('x96_sabresharp217_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'chk'); a.c4(3,-1); a.go('lg')
+    a.L('chk')
+    a.cs(0,S('x96_gr1_sharpiso219_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'lg')   # rev 2: per-ISO is the default
     a.c16(2,1150); a.c16(1,800); a.b22(0x34,5,1,'set'); a.c16(2,1075); a.c16(1,1600); a.b22(0x34,5,1,'set'); a.c16(2,1000)
     a.L('set'); a.c4(1,1); a.inv(0x71,t219n,[1,2]); a.mr(3)
     a.L('lg'); a.t21(0x22,4,tSB); a.inv(0x70,sbi,[4]); app(a,4,0,'X96_219 GR1 shot iso='); a.inv(0x6e,sbI,[4,5])
     app(a,4,0,' Sabre MTK fix='); a.cs(0,S('lib_merge3_sabre_fix_key')); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[0]); a.mr(0); a.inv(0x6e,sbI,[4,0])
-    a.b21(0x39,2,'opt'); app(a,4,0,' | sharpness x1.15 from open (per-ISO option off)'); a.go('out')
+    a.b21(0x39,2,'opt'); a.b21(0x3a,3,'noff'); app(a,4,0,' | sharpness x1.15 from open (per-ISO off: x96_gr1_sharpiso219_off.txt)'); a.go('out')
+    a.L('noff'); app(a,4,0,' | GR1 sharpness off (x96_sabresharp217_off.txt)'); a.go('out')
     a.L('opt'); app(a,4,0,' | per-ISO sharpness x'); a.inv(0x6e,sbI,[4,2]); app(a,4,0,'/1000, values changed: '); a.inv(0x6e,sbI,[4,3])
     a.L('out'); a.inv(0x6e,sbt,[4]); a.mro(0); a.inv(0x71,lg,[0])
     a.L('r'); a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d); a.raw(0x0e)

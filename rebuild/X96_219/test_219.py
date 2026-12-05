@@ -245,12 +245,14 @@ check('edge fill on GR, SR and the ER output; SR defect repair; GR hot photosite
       and "'srdef217', '(' + BB + 'III)V'), [6, 7, 9, 10])   # X96_217" in hg and "'hotq210', '(' + BB + 'III)V'), [6, 7, 9, 10])   # X96_217" in hg
       and "a.b21(0x38, 11, 'plain')   # X96_217: GR1 = RAW16" in hg)
 # X96_219 sh219(iso): GR1 shot log (ISO, LMC Sabre MTK fix setting); per-ISO sharpness only with the option file
-OPT = 'x96_gr1_sharpiso219_on.txt'
+OPT = 'x96_any_other_marker.txt'   # rev 2: per-ISO on by default; off marker below
+OFF = 'x96_gr1_sharpiso219_off.txt'
 for iso, milli in ((50, 1150), (799, 1150), (800, 1075), (1250, 1075), (1599, 1075), (1600, 1000), (6400, 1000)):
     w = W217(3, markers={OPT}, t_rc=54); run(w, 'sh219', [iso])
     check(f'sh219: option, ISO {iso} -> t(1, {milli})', w.native == [('t', 1, milli)] and w.logs == [f'X96_219 GR1 shot iso={iso} Sabre MTK fix=1 | per-ISO sharpness x{milli}/1000, values changed: 54'])
-w = W217(3, t_rc=54); run(w, 'sh219', [1250]); check('sh219: no option -> no native call, log says x1.15 from open', w.native == [] and w.logs == ['X96_219 GR1 shot iso=1250 Sabre MTK fix=1 | sharpness x1.15 from open (per-ISO option off)'])
-w = W217(3, markers={OPT, 'x96_sabresharp217_off.txt'}); run(w, 'sh219', [1250]); check('sh219: sharpness off marker wins over the option', w.native == [] and 'option off' in w.logs[0])
+w = W217(3, t_rc=54); run(w, 'sh219', [1250]); check('sh219: default (no marker) -> per-ISO t(1, 1075)', w.native == [('t', 1, 1075)])
+w = W217(3, markers={OFF}, t_rc=54); run(w, 'sh219', [1250]); check('sh219: off marker -> no native call, log says x1.15 from open', w.native == [] and w.logs == ['X96_219 GR1 shot iso=1250 Sabre MTK fix=1 | sharpness x1.15 from open (per-ISO off: x96_gr1_sharpiso219_off.txt)'])
+w = W217(3, markers={OPT, 'x96_sabresharp217_off.txt'}); run(w, 'sh219', [1250]); check('sh219: sharpness off marker wins', w.native == [] and w.logs[0].endswith('| GR1 sharpness off (x96_sabresharp217_off.txt)'))
 w = W217(3, markers={OPT}, mtk=0); run(w, 'sh219', [100]); check('sh219: MTK fix 0 logged', w.logs[0].startswith('X96_219 GR1 shot iso=100 Sabre MTK fix=0 |'))
 for m in (0, 1, 2):
     w = W217(m, markers={OPT}); run(w, 'sh219', [1250]); check(f'sh219: mode {m} -> nothing', w.native == [] and w.logs == [])

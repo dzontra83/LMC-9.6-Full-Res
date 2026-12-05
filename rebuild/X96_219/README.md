@@ -1,4 +1,7 @@
-# X96_219 — 218 + GR1 colour detail, warm-shadow diagnostics, optional per-ISO GR1 sharpness
+# X96_219 — 218 + GR1 colour detail, warm-shadow diagnostics, per-ISO GR1 sharpness
+
+**Rev 2 (owner 13:29: "put option 3 as default"):** per-ISO GR1 sharpness is now on by default;
+`x96_gr1_sharpiso219_off.txt` brings back ×1.15 at every ISO. Lib unchanged from rev 1.
 
 Owner (13:12), after the 218 tele test (GR1 vs GR3, ISO ~1250): "Do all 3" — (1) cleaner colour on fine detail,
 (2) the warm shadow tint in GR1, (3) less sharpening boost at high ISO as an option.
@@ -68,10 +71,10 @@ GR3; the white marble is slightly bluer in GR1. Findings:
   - Every GR1 shot logs `X96_219 GR1 shot iso=… Sabre MTK fix=…` (LMC `lib_merge3_sabre_fix_key`, left as set for
     GR1 since X96_116; GR3 forces it off). If the shift follows the MTK fix setting, that is the next thing to change.
 
-## 3. Optional per-ISO GR1 sharpness (`x96_gr1_sharpiso219_on.txt`)
+## 3. Per-ISO GR1 sharpness (default since rev 2; off: `x96_gr1_sharpiso219_off.txt`)
 
-Without the file GR1 keeps ×1.15 at every ISO (as in 217 / 218). With the file in the X96 marker folder, each GR1
-shot sets LMC's Sabre Sharp Tuning (all 54 values) from the shot's requested ISO:
+Each GR1 shot sets LMC's Sabre Sharp Tuning (all 54 values) from the shot's requested ISO. With
+`x96_gr1_sharpiso219_off.txt` GR1 keeps ×1.15 at every ISO (as in 217 / 218).
 
 | requested ISO | factor |
 |---|---|
@@ -80,18 +83,18 @@ shot sets LMC's Sabre Sharp Tuning (all 54 values) from the shot's requested ISO
 | ≥ 1600 | ×1.0 (LMC's own values) |
 
 - Set at the X96_076 per-ISO sharpening site (after the burst is submitted, before GCam processes it), helper
-  `sh219`. The open / per-shot ×1.15 write (sq217) still runs first, so with the option on the SABRE_SHARP line
+  `sh219`. The open / per-shot ×1.15 write (sq217) still runs first, so at ISO 800 and above the SABRE_SHARP line
   shows up every shot.
 - Native `t()` now rescales from the original values when the factor changes while GR1 is on (217 kept the first
   factor). Restore outside GR1 is unchanged and exact.
-- `x96_sabresharp217_off.txt` still turns all GR1 sharpening changes off and wins over the option.
+- `x96_sabresharp217_off.txt` still turns all GR1 sharpening changes off and wins (log: `| GR1 sharpness off`).
 - Log: `X96_219 GR1 shot iso=1250 Sabre MTK fix=1 | per-ISO sharpness x1075/1000, values changed: 54`
-  (without the option: `… | sharpness x1.15 from open (per-ISO option off)`).
+  (with the off marker: `… | sharpness x1.15 from open (per-ISO off: x96_gr1_sharpiso219_off.txt)`).
 
 ## Tests
 
-- `test_219.py` (Dalvik interpreter on `classes5_219.dex`): 114 checks PASS, including `sh219` (7 ISO levels, no option,
-  off marker wins, MTK fix logged, modes 0–2 and 12 MP do nothing, call site) and the 9-value TINT line.
+- `test_219.py` (Dalvik interpreter on `classes5_219.dex`): 115 checks PASS, including `sh219` (7 ISO levels, default on,
+  per-ISO off marker, sharpness off marker wins, MTK fix logged, modes 0–2 and 12 MP do nothing, call site) and the 9-value TINT line.
 - Native: `test_c217sharp.c` (factor changes 1.15 → 1.0 → 1.075 → 1.15, exact restore, a level at −1 kept),
   `test_c213.c` (white point −203 / 124 for the test wall, expected −204 / 125), `test_c212`, `test_c215`,
   `test_c216`, `test_c217hot` PASS. Lib: 0 imports, 0 relocations, 11 JNI exports.
@@ -108,10 +111,11 @@ python3 sysz_run.py build_x96_219.py rebuilt_174.apk XENIUS_X96_219_UNSIGNED.apk
 
 | Item | SHA-256 |
 |---|---|
-| APK (293,566,249 B, unsigned) | b6c65c2a5e1d7177bdd8f1fd71f5b8be024e2c7d420fff2dfdd73827734a9e27 |
+| APK rev 2 (293,566,220 B, unsigned) | c703b35c82ef3a750795b990ec77a73dc1d83a0ab416f04b959b7bc4b9dfb7b1 |
+| APK rev 1 (293,566,249 B) | b6c65c2a5e1d7177bdd8f1fd71f5b8be024e2c7d420fff2dfdd73827734a9e27 |
 | libx96cfa187.so | f6a4dbfbb359aeced735cabfb3481a2bb9d42d95b88780c73157f024fb9a4102 |
-| classes5_219.dex | 845af4805abaa598024828f9f19eddbccf6fad632ce06d1dc94293bca5f40ad6 |
-| helper_gen.py (patched) | 6f9ca2ff313db3bbead9759449a4dc59b1885144594b3e2acd61c79273d2a8a8 |
+| classes5_219.dex rev 2 | aa41f97650d318c5be61d03501e9837ae79c6682e45b4bb16be789ec0bf62429 |
+| helper_gen.py (patched, rev 2) | 5406eb1c1e29accf206f534e9b22fb0f3c2d9e4e46a947467e709b16b4d698bf |
 | classes4 | unchanged from 217 (d34a34eb…) |
 
 ## Credits
