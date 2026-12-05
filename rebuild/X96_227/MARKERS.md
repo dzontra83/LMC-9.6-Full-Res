@@ -1,6 +1,6 @@
-# X96 marker files (helper 224, + 2 from 226) — audit
+# X96 marker files (helper 224, + 1 from 227) — audit
 
-60 marker files are read by the helper (`flag154`, an existence check on the marker name). Nothing is removed yet:
+59 marker files are read by the helper (`flag154`, an existence check on the marker name). Nothing is removed yet:
 retiring a marker deletes the code path it selects, so it waits for the owner's list of marker files actually on the
 phone. Classes:
 
@@ -13,8 +13,7 @@ phone. Classes:
 | x96_lean_log.txt | file log off (logcat only) | keep |
 | x96_diag_on.txt | X96_213 RAW probe (224) | keep |
 | x96_rawdump214_on.txt | RAW dump of a frame | keep |
-| x96_tele_darkpic226_off.txt | 226 tele dark AF continuous-picture off (back to continuous-video) | keep |
-| x96_tele_darkfps226_off.txt | 226 tele dark 12 fps viewfinder floor off | keep |
+| x96_tapwait227_off.txt | 227: dark mode no longer waits for a running tap-focus scan (225 behaviour) | keep |
 | x96_keep223_off.txt | 223 previous-shot frames off | keep |
 | x96_zslpace222_off.txt | 222 on-demand ZSL frames off | keep |
 | x96_gr1_sharpiso219_on / _off.txt | GR1 per-ISO Sabre sharpness | keep |

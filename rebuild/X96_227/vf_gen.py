@@ -73,7 +73,6 @@ def add(g, ME, lg):
     qINT, qAFT, qAPT, qAFM, qAEL, qAFR, qAER, qCROP = (qk(n) for n in (
         'CONTROL_CAPTURE_INTENT', 'CONTROL_AF_TRIGGER', 'CONTROL_AE_PRECAPTURE_TRIGGER', 'CONTROL_AF_MODE',
         'CONTROL_AE_LOCK', 'CONTROL_AF_REGIONS', 'CONTROL_AE_REGIONS', 'SCALER_CROP_REGION'))
-    qFPS = qk('CONTROL_AE_TARGET_FPS_RANGE'); RNG = 'Landroid/util/Range;'; CMP = 'Ljava/lang/Comparable;'   # X96_226
     rAFS, rAES, rFD, rET, rISO = (rk(n) for n in ('CONTROL_AF_STATE', 'CONTROL_AE_STATE', 'LENS_FOCUS_DISTANCE',
                                                   'SENSOR_EXPOSURE_TIME', 'SENSOR_SENSITIVITY'))
     FI = [('m', 'I'), ('exp152', 'I'), ('dbg154','I'), ('st', 'I'), ('ae', 'I'), ('ci', 'I'), ('ca', 'I'), ('cf', 'I'), ('ce', 'I'), ('cs', 'I'),
@@ -94,7 +93,6 @@ def add(g, ME, lg):
     gV = g.M(V, 'g', '()' + V); rr = g.M(V, 'rr', '()Z'); ee = g.M(V, 'ee', '(' + OBJ + ')Z')
     mov = g.M(V, 'ov', '(' + OBJ + OBJ + ')V'); mrs = g.M(V, 'rs', '(' + OBJ + OBJ + ')V'); mri_ = g.M(V, 'ri', '()V')
     msm = g.M(V, 'sm', '()V')
-    tele226 = g.M(V, 'tele226', '()Z'); afx226 = g.M(V, 'afx226', '()I')   # X96_226
 
     # X96_152: read-only diagnostics and main-camera AF A/B experiment.
     FILE='Ljava/io/File;'; CTX='Landroid/content/Context;'; CLS='Ljava/lang/Class;'; MTH='Ljava/lang/reflect/Method;'
@@ -200,8 +198,8 @@ def add(g, ME, lg):
     sget(a, 1, qAPT); a.inv(0x6e, bget, [6, 1]); a.mro(8); a.iof(1, 8, tINT); a.b21(0x38, 1, 'npt')
     a.t21(0x1f, 8, tINT); a.inv(0x6e, ivl, [8]); a.mr(8); a.b21(0x39, 8, 'ret')
     a.L('npt')
-    a.c4(1, 5); a.raw(0x23 | 9 << 8 | 1 << 12, tOA)   # X96_226: 5th slot = AE target FPS range
-    for i, k in enumerate((qAFM, qAEL, qAFR, qAER, qFPS)):
+    a.c4(1, 4); a.raw(0x23 | 9 << 8 | 1 << 12, tOA)
+    for i, k in enumerate((qAFM, qAEL, qAFR, qAER)):
         sget(a, 1, k); a.inv(0x6e, bget, [6, 1]); a.mro(8); a.c4(2, i); a.raw(0x4d | 8 << 8, 9 | 2 << 8)
     ipo(a, 14, 13, 'pl'); ipo(a, 15, 13, 'pt'); ipo(a, 9, 13, 'po')
     if HOLD: a.inv(0x6e, mov, [13, 6, 9])
@@ -238,14 +236,6 @@ def add(g, ME, lg):
     a.L('h'); a.raw(0x000e)
     c_hc = (12, 3, 3, a.done(), tries(a))
 
-    # X96_226: tele226() = physical tele (X96CAM '5'); afx226() = dark continuous AF mode (4 tele, 3 otherwise)
-    a = A(); a.L('t0'); a.inv(0x71, getp, []); a.mro(0); a.cs(1, S('X96CAM')); a.inv(0x72, mget, [0, 1]); a.mro(0)
-    a.cs(1, S('5')); a.inv(0x6e, oeq, [1, 0]); a.mr(0); a.raw(0x0f); a.L('t1'); a.L('h'); a.c4(0, 0); a.raw(0x0f)
-    c_tele226 = (2, 0, 2, a.done(), tries(a))
-    a = A(); a.L('t0'); a.c4(0, 3); a.inv(0x71, tele226, []); a.mr(1); a.b21(0x38, 1, 'r')
-    a.cs(1, S('x96_tele_darkpic226_off.txt')); a.inv(0x71, g.M(ME, 'flag154', '(' + STR + ')Z'), [1]); a.mr(1); a.b21(0x39, 1, 'r'); a.c4(0, 4)
-    a.L('r'); a.raw(0x0f); a.L('t1'); a.L('h'); a.c4(0, 3); a.raw(0x0f)
-    c_afx226 = (2, 0, 1, a.done(), tries(a))
     # ---- ov(Object builder, Object orig): v13 this, v14 builder, v15 Object[4] originals. Current overrides ----
     a = A(); a.L('t0')
     ig(a, 0, 13, 'm'); a.b21(0x39, 0, 'dark152')
@@ -276,7 +266,7 @@ def add(g, ME, lg):
     a.c4(8, 1); a.raw(0x23 | 5 << 8 | 8 << 12, tMRA); a.c4(8, 0); a.raw(0x4d | 7 << 8, 5 | 8 << 8)
     a.L('nr')
     a.b21(0x38, 3, 'naf')
-    ig(a, 0, 13, 'm'); a.c4(4, 2); a.inv(0x71, afx226, []); a.mr(6); a.b22(0x33, 0, 4, 'saf'); a.c4(6, 1)   # m 2 -> AUTO (hold), else VIDEO (X96_226: tele PICTURE)
+    ig(a, 0, 13, 'm'); a.c4(4, 2); a.c4(6, 3); a.b22(0x33, 0, 4, 'saf'); a.c4(6, 1)   # m 2 -> AUTO (hold), else VIDEO
     a.L('saf'); a.inv(0x71, ivo, [6]); a.mro(6); sget(a, 1, qAFM); a.inv(0x6e, bset, [14, 1, 6])
     a.b21(0x38, 5, 'naf'); a.c4(1, 2); a.raw(0x46 | 2 << 8, 15 | 1 << 8); a.inv(0x71, ee, [2]); a.mr(4); a.b21(0x38, 4, 'naf')
     sget(a, 1, qAFR); a.inv(0x6e, bset, [14, 1, 5])
@@ -284,14 +274,6 @@ def add(g, ME, lg):
     a.b21(0x38, 5, 'nae'); a.c4(1, 3); a.raw(0x46 | 2 << 8, 15 | 1 << 8); a.inv(0x71, ee, [2]); a.mr(4); a.b21(0x38, 4, 'nae')
     sget(a, 1, qAER); a.inv(0x6e, bset, [14, 1, 5])
     a.L('nae')
-    a.inv(0x71, tele226, []); a.mr(7); a.b21(0x38, 7, 'fpsd')   # X96_226: tele dark viewfinder >= 12 fps
-    a.cs(8, S('x96_tele_darkfps226_off.txt')); a.inv(0x71, g.M(ME, 'flag154', '(' + STR + ')Z'), [8]); a.mr(7); a.b21(0x39, 7, 'fpsd')
-    sget(a, 1, qFPS); a.inv(0x6e, bget, [14, 1]); a.mro(6); a.iof(7, 6, g.T(RNG)); a.b21(0x38, 7, 'fpsd'); a.t21(0x1f, 6, g.T(RNG))
-    a.inv(0x6e, g.M(RNG, 'getUpper', '()' + CMP), [6]); a.mro(7); a.iof(8, 7, tINT); a.b21(0x38, 8, 'fpsd'); a.t21(0x1f, 7, tINT); a.inv(0x6e, ivl, [7]); a.mr(8)
-    a.c16(9, 12); a.b22(0x34, 8, 9, 'fpsd')
-    a.inv(0x6e, g.M(RNG, 'getLower', '()' + CMP), [6]); a.mro(10); a.iof(11, 10, tINT); a.b21(0x38, 11, 'fpsd'); a.t21(0x1f, 10, tINT); a.inv(0x6e, ivl, [10]); a.mr(11); a.b22(0x35, 11, 9, 'fpsd')
-    a.inv(0x71, ivo, [9]); a.mro(10); a.t21(0x22, 12, g.T(RNG)); a.inv(0x70, g.M(RNG, '<init>', '(' + CMP + CMP + ')V'), [12, 10, 7]); a.inv(0x6e, bset, [14, 1, 12])
-    a.L('fpsd')
     ig(a, 0, 13, 'm'); a.c4(4, 2); a.b22(0x33, 0, 4, 'ret'); ig(a, 0, 13, 'ae'); a.b21(0x38, 0, 'ret')
     a.c4(1, 1); a.raw(0x46 | 2 << 8, 15 | 1 << 8); sget(a, 6, fTRUE); a.inv(0x6e, oeq, [6, 2]); a.mr(4); a.b21(0x39, 4, 'ret')
     sget(a, 1, qAEL); a.inv(0x6e, bset, [14, 1, 6])
@@ -303,8 +285,7 @@ def add(g, ME, lg):
     # ---- rs(Object builder, Object orig): v5 this, v6 builder, v7 originals. GCam's values back ----
     a = A(); a.L('t0')
     a.t21(0x1f, 6, tBLD); a.t21(0x1f, 7, tOA)
-    for i, k in enumerate((qAFM, qAEL, qAFR, qAER, qFPS)):   # X96_226: FPS range back too
-        if i == 4: a.raw(0x21 | 0 << 8 | 7 << 12); a.c4(1, 5); a.b22(0x34, 0, 1, 'sk4')   # array-length >= 5 (originals from 226 pv)
+    for i, k in enumerate((qAFM, qAEL, qAFR, qAER)):
         a.c4(0, i); a.raw(0x46 | 1 << 8, 7 | 0 << 8); a.b21(0x38, 1, 'sk%d' % i)
         sget(a, 2, k); a.inv(0x6e, bset, [6, 2, 1])
         a.L('sk%d' % i)
@@ -377,6 +358,10 @@ def add(g, ME, lg):
     # dark gate
     a.b21(0x39, 10, 'indk')
     elapsed('tt'); cw(18, 2000); cmpw(16, 18); a.b21(0x3d, 13, 'gx')
+    # X96_227: tap AF still scanning (AF_STATE 3) -> no dark entry yet, up to 6 s after the tap (v16:v17 = elapsed)
+    a.c4(13, 3); a.b22(0x33, 1, 13, 'tw0'); cw(18, 6000); cmpw(16, 18); a.b21(0x3b, 13, 'tw0')
+    a.cs(0, S('x96_tapwait227_off.txt')); a.inv(0x71, g.M(ME, 'flag154', '(' + STR + ')Z'), [0]); a.mr(13); a.b21(0x38, 13, 'gx')
+    a.L('tw0')
     cw(18, 30000000); cmpw(4, 18); a.b21(0x3a, 13, 'gx')
     a.c16(13, 1600); a.b22(0x34, 6, 13, 'gx')
     a.c4(10, 1); a.c4(14, 0); ip(a, 14, 15, 'st'); a.c4(11, 1); a.cs(12, S('dark on: continuous-video AF, centre AF / AE regions')); a.go('gx')
@@ -413,7 +398,7 @@ def add(g, ME, lg):
         igo(a, 13, 15, 'ro'); a.b21(0x38, 13, 'lgc'); a.t21(0x1f, 13, tOA); a.c4(14, 0); a.raw(0x46 | 13 << 8, 13 | 14 << 8)
         a.iof(14, 13, tINT); a.b21(0x38, 14, 'lgc'); a.t21(0x1f, 13, tINT); a.inv(0x6e, ivl, [13]); a.mr(13)
         a.c4(14, 3); a.b22(0x32, 13, 14, 'hou'); a.c4(14, 4); a.b22(0x33, 13, 14, 'lgc')
-        a.L('hou'); a.inv(0x71, afx226, []); a.mr(14); a.c4(13, 2); a.b22(0x33, 10, 13, 'hcx'); a.c4(14, 1)   # X96_226
+        a.L('hou'); a.c4(14, 3); a.c4(13, 2); a.b22(0x33, 10, 13, 'hcx'); a.c4(14, 1)
         a.L('hcx'); a.b22(0x32, 7, 14, 'lgc')
         a.c4(11, 1); a.cs(12, S('override missing in the viewfinder request -> re-sent'))
     a.L('lgc')
@@ -453,7 +438,7 @@ def add(g, ME, lg):
     c_sm = (24, 1, 3, a.done(), tries(a))
 
     g.cls(V, OBJ, 0x1,
-          [('<init>', '()V', 0x10001, c_init), ('g', '()' + V, 0x9, c_g), ('rr', '()Z', 0x9, c_rr), ('ee', '(' + OBJ + ')Z', 0x9, c_ee), ('opt152','()I',0x9,c_opt152), ('rot152','()'+STR,0x9,c_rot152), ('req152','('+BLD+OBJ+')V',0x9,c_req152), ('trace152','('+CRQ+CRS+')V',0x9,c_trace152), ('tele226','()Z',0x9,c_tele226), ('afx226','()I',0x9,c_afx226)],
+          [('<init>', '()V', 0x10001, c_init), ('g', '()' + V, 0x9, c_g), ('rr', '()Z', 0x9, c_rr), ('ee', '(' + OBJ + ')Z', 0x9, c_ee), ('opt152','()I',0x9,c_opt152), ('rot152','()'+STR,0x9,c_rot152), ('req152','('+BLD+OBJ+')V',0x9,c_req152), ('trace152','('+CRQ+CRS+')V',0x9,c_trace152)],
           [('rz', '()V', 0x1, c_rz), ('pv', '(' + OBJ + OBJ + ')V', 0x1, c_pv), ('hw', '(' + OBJ + OBJ + ')V', 0x1, c_hw),
            ('hc', '(' + OBJ + OBJ + ')V', 0x1, c_hc), ('ov', '(' + OBJ + OBJ + ')V', 0x1, c_ov), ('rs', '(' + OBJ + OBJ + ')V', 0x1, c_rs),
            ('ri', '()V', 0x1, c_ri), ('vf', '(' + OBJ + OBJ + ')V', 0x1, c_vf), ('sm', '()V', 0x1, c_sm)],
