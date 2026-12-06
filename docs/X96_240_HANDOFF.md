@@ -6,7 +6,9 @@
   clearly sharper; details `docs/X96_239_RAW_ANALYSIS.md` §6. Capture: crop_offset 0,0; GCam's
   `covariance_parameters1.z = −31` (round flat-area kernel never used); all three programs built with
   `SQRT_COLOR_SPACE`; dumped sources = GCam 9.6 blocks unchanged.
-- Next: owner compares GR1 (241) with GR3 in daylight and dark (`streak.py`, `detail_any.py`, 2× crops). Optional:
+- Owner 16:01: 241 GR1 "ok, just a little noisier than GR3" (no streaks; ~2× fine luma grain, analysis §7).
+  Next: try `x96_sabresharp217_off.txt`; if still too noisy, a GR1 merge-kernel strength marker (242).
+- Earlier plan: owner compares GR1 (241) with GR3 in daylight and dark (`streak.py`, `detail_any.py`, 2× crops). Optional:
   array-free rewrite of our guide (Mali suspect) behind the `_on` marker.
 
 # X96_240 — handoff (2026-12-06 15:20, Europe/Belgrade)

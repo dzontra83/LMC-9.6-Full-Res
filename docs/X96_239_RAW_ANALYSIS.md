@@ -192,3 +192,19 @@ not reproduce on Mesa → phone-side (Mali). Our guide is the only Sabre shader 
 (`vec2 P[8]; float Z[8]`).
 
 **241:** GR1 = GCam's guide + our quad merge (marker brings ours back).
+
+## 7. 241 on the phone: GR1 vs GR3 (15:58, log `e0dadcb3`, JPEGs only)
+
+Same indoor scene, ISO 210 / 213, 18.5 ms. Owner: "ok, just a little noisier than GR3".
+Capture confirms 241 runs GCam's guide (`SABRE_CAPTURE flags=1`, `mode=17`).
+
+| | GR1 (241) | GR3 |
+|---|---|---|
+| streak index | 1.00 | 0.99 |
+| luma grain, fine (σ 1 residual, flat areas) | 2.45 | 1.02 |
+| luma grain, σ 2.5 / σ 6 | 2.67 / 2.71 | 1.39 / 1.61 |
+| chroma Cb / Cr, fine | 0.83 / 0.24 | 0.40 / 0.18 |
+| edge high-frequency energy (σ 1) | 2.12 | 0.87 |
+
+GR1 carries about 2× GR3's fine luma grain and about 2.4× its edge detail: one Sabre merge and ×1.15 Sabre
+sharpness (217, per-ISO since 219) against GR3's merge 3. First test: `x96_sabresharp217_off.txt` (no build).
