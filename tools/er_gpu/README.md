@@ -23,14 +23,22 @@ dumps (the four RAW-tuning scenes + two from z3): **QSC, green plane and Bayer o
 pixel** (max difference 0, borders included). llvmpipe timings mean nothing (CPU emulation); the CPU reference takes
 2.8–3.8 s single-thread on the host.
 
-## Not done yet (next steps)
+## Step 2: bands + phone build (X96_251, 2026-12-06)
 
-- Light denoise (`q_dn1..4`, only with the denoise bits), green equilibration (`q_geq`, CPU 30 ms) and the merge stay
-  on the CPU.
-- Phone memory: planes are full-frame r32ui (200 MB each) + moments rgba32f (100 MB) here. On the phone: bands with
-  halos (A needs ±5 rows of the corrected source, C ±9 rows of moments / green), or packed planes.
-- Integration: the phone runs libtbin `e7bf3aa2…` (from the owner's 174 APK). Compared with the committed X96_136
-  build (`a19f977c…`, `git show 93f7911^:rebuild/X96_136/libtbin.so`): same size (238040 bytes), all 17 JNI exports the
-  same size, 586 bytes differ, all inside `N.f` (finish: tbin_finish / pedestal statistics, code at 0x167f8–0x16a27,
-  0x16b00, 0x17058). The remosaic work code (QSC, A, M, C, denoise, merge) is byte-identical, so the X96_136 sources
-  are the phone's ER and the bit-exact check above holds for it. The small N.f change is still unknown.
+- `../../rebuild/X96_251/native/x251_er.glsl`: the same four passes in row bands with halos (source / corrected rows
+  ±16, green ±10, moment block rows ±4), output packed 8 pixels per rgba32ui texel and read back straight into the
+  frame. `er_band.py` runs it with the phone driver's band plan, compiled as `#version 310 es` + OES_gpu_shader5 (the
+  phone's context when 3.2 is not offered): bands of 512, 388 (odd) and 768 rows on three dumps, **0 pixels differ**.
+- `../../rebuild/X96_251/native/x251er.inc` + `test_x251.py`: the native driver in libx96cfa187 (own EGL context), 9
+  checks (bit-exact on two dumps, padding untouched, caller's context restored, bad geometry refused).
+- `host_tbin_gpu.c`: the rebuilt libtbin (`../../rebuild/X96_251/tbin`, HOST_TEST) calling the driver, 4 worker threads:
+  single-frame and pre-merge paths, denoise off / on, GPU off / on / check mode — **6/6 identical to the CPU**.
+
+      cc -O2 -I../../rebuild/X96_251/tbin -o /tmp/host_tbin_gpu host_tbin_gpu.c -ldl -lpthread -lm
+      EGL_PLATFORM=surfaceless /tmp/host_tbin_gpu RAW16_a RAW16_b        # needs /tmp/libx251host.so (test_x251.py)
+
+- The phone libtbin `e7bf3aa2…` = X96_136 `a19f977c…` + a hand NEON patch of `bl_fix` in `N.f` (per-row u32 tile sums,
+  vectorised dither with 4-lane LCG jump constants) with identical output. X96_251 rebuilds libtbin from the X96_136
+  sources with that speed-up written in C (dither checked identical to the scalar loop on 4 pedestal cases).
+
+Still on the CPU: the auto-QSC statistics, light denoise (`q_dn1..4`), green equilibration (`q_geq`) and the merge.

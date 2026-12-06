@@ -1,6 +1,6 @@
-# X96 marker files (helper 224, + 227 / 229 / 230 / 231 / 235 / 236 / 237 / 238 / 239 / 240 / 241 / 242 / 243 / 244 / 245 / 247) — audit
+# X96 marker files (helper 224, + 227 / 229 / 230 / 231 / 235 / 236 / 237 / 238 / 239 / 240 / 241 / 242 / 243 / 244 / 245 / 247; native: 251) — audit
 
-85 marker files are read by the helper (`flag154`, an existence check on the marker name). Nothing is removed yet:
+85 marker files are read by the helper (`flag154`, an existence check on the marker name), 2 more by libtbin (251). Nothing is removed yet:
 retiring a marker deletes the code path it selects, so it waits for the owner's list of marker files actually on the
 phone. Classes:
 
@@ -21,6 +21,8 @@ phone. Classes:
 | x96_wb247_on.txt | 247/248: white balance towards neutral, measured per area (248), 0.7 at any ISO (GPU pass) | keep |
 | x96_wb247_strong.txt | 247/248: same, 1.0 at any ISO, also with a light source in the frame | keep |
 | x96_wb247_off.txt | 250: no WB shift (250 default: 1.0 at viewfinder ISO >= 3200 without a light source in the frame) | keep |
+| x96_ergpu251_on.txt | 251: ER remosaic (QSC, passes A, M, C) of 50 MP main / tele frames on the GPU (checked natively by libtbin) | keep (test) |
+| x96_ergpu251_check.txt | 251 (with _on): pre-merge frames run on both; CPU result kept, log `chk=<pixels differing>/<max diff>` | keep (test) |
 | x96_hlshoulder245_off.txt | 245: libtbin's original highlight stretch (clips above p99.9) | keep |
 | x96_neutral244_on.txt | 244: dark near-neutral pixels pulled towards grey, 0.5 (GPU path) | keep |
 | x96_neutral244_strong.txt | 244: same, 0.75 | keep |

@@ -5,20 +5,22 @@ with four 50 MP modes in the panel's mode list.
 
 > **Continuing in a new chat?** Read the latest handoff: [`docs/X96_240_HANDOFF.md`](docs/X96_240_HANDOFF.md).
 
-## Current build: X96_250
+## Current build: X96_251
 
-[`rebuild/X96_250/`](rebuild/X96_250/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
+X96_251 adds an opt-in ER remosaic on the GPU (`Download/x96_ergpu251_on.txt`); without the marker it is X96_250.
+
+[`rebuild/X96_251/`](rebuild/X96_251/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
 the owner signs it. It requires the exact owner-supplied 174 APK (not in the repo).
 
 ```sh
-cd rebuild/X96_250
+cd rebuild/X96_251
 HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_250.dex
 python3 tyck.py classes5_250.dex && python3 refck.py classes5_250.dex
-python3 sysz_run.py build_x96_250.py rebuilt_174.apk XENIUS_X96_250_UNSIGNED.apk
+python3 sysz_run.py build_x96_251.py rebuilt_174.apk XENIUS_X96_251_UNSIGNED.apk
 ```
 
-The native lib build command, expected hashes and tests are in the handoff and in
-[`rebuild/X96_250/README.md`](rebuild/X96_250/README.md).
+The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0), expected hashes and tests are in
+[`rebuild/X96_251/README.md`](rebuild/X96_251/README.md).
 
 ### 50 MP modes (panel mode list)
 
@@ -40,7 +42,7 @@ The native lib build command, expected hashes and tests are in the handoff and i
 | 229 | Stock GCam AF on the tele in the dark |
 
 Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). Switches: every change has a marker file
-(`x96_*.txt`); the list is in [`rebuild/X96_250/MARKERS.md`](rebuild/X96_250/MARKERS.md).
+(`x96_*.txt`); the list is in [`rebuild/X96_251/MARKERS.md`](rebuild/X96_251/MARKERS.md).
 
 ## Repository layout
 

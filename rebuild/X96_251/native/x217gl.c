@@ -870,3 +870,4 @@ __attribute__((visibility("default"))) int Java_X96Cfa187_w(void *env, void *cls
 }
 
 #include "x242gpu.inc"   /* X96_242 GPU night denoise */
+#include "x251er.inc"    /* X96_251 ER remosaic on the GPU (called by libtbin) */
