@@ -2393,10 +2393,12 @@ def build():
     a.L('hk'); a.c4(1,1)
     a.cs(0,S('x96_sabrequad217_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'on'); a.c4(1,0)
     a.L('on'); a.cs(0,S('x96_sabreforcequad217_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'nf'); a.raw(0xde|1<<8,1|2<<8)
-    a.L('nf'); a.c4(2,0); a.inv(0x71,u217n,[2]); a.mr(2)   # previous install rc
+    a.L('nf'); a.cs(0,S('x96_gr1fitgate236_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'g236'); a.raw(0xde|1<<8,1|4<<8)   # X96_236
+    a.L('g236'); a.cs(0,S('x96_gr1halfcell236_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'h236'); a.raw(0xde|1<<8,1|8<<8)
+    a.L('h236'); a.c4(2,0); a.inv(0x71,u217n,[2]); a.mr(2)   # previous install rc
     a.inv(0x71,s217n,[1]); a.mr(3); a.b22(0x32,2,3,'r')   # rc unchanged -> already logged
     a.t21(0x22,0,tSB); a.inv(0x70,sbi,[0]); app(a,0,4,'X96_217 SABRE_QUAD hook rc='); a.inv(0x6e,sbI,[0,3]); app(a,0,4,' mode='); a.inv(0x6e,sbI,[0,1])
-    app(a,0,4,' (rc 1 installed on GCam glShaderSource / glCompileShader; mode 1 on, 2 force QUAD_BAYER, 0 off)'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
+    app(a,0,4,' (rc 1 installed on GCam glShaderSource / glCompileShader; mode 1 on, 2 force QUAD_BAYER, 4 X96_236 fit gate off, 8 X96_236 half-cell off, 0 off)'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
     a.L('r'); a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d); a.raw(0x0e)
     w=a.done(); code_sq217=(5,0,2,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
 
@@ -2416,7 +2418,7 @@ def build():
     a.t21(0x22,0,tSB); a.inv(0x70,sbi,[0]); app(a,0,1,'X96_217 SABRE_QUAD')
     for lab,idx in ((' hook=',0),(' on=',7),(' force=',12),(' shaderSources=',1),(' sabreMerge=',8),(' sabreGuide=',9),(' quadBayer=',2),(' mergeQuadFixed=',3),(' guideQuadFixed=',4),(' compiledOK=',10),(' compileFailedPutBack=',5),(' forcedQuad=',6),(' tableFull=',11)):
         app(a,0,1,lab); a.c16(2,idx); a.inv(0x71,u217n,[2]); a.mr(2); a.inv(0x6e,sbI,[0,2])
-    for lab,idx in ((' | X96_235 GPU_PRIO gcamContexts=',16),(' lowered=',17),(' windowKept=',18),(' retriedPlain=',19),(' ext=',20),(' granted=',22),(' hadPrio=',23),(' rc=',21)):   # granted 12547 LOW, 12546 MEDIUM
+    for lab,idx in ((' | X96_235 GPU_PRIO gcamContexts=',16),(' lowered=',17),(' windowKept=',18),(' retriedPlain=',19),(' ext=',20),(' granted=',22),(' hadPrio=',23),(' rc=',21),(' | X96_236 mainEdits236=',24),(' flags236=',25)):   # granted 12547 LOW, 12546 MEDIUM
         app(a,0,1,lab); a.c16(2,idx); a.inv(0x71,u217n,[2]); a.mr(2); a.inv(0x6e,sbI,[0,2])
     a.c4(2,5); a.inv(0x71,u217n,[2]); a.mr(2); a.b21(0x38,2,'out')
     app(a,0,1,' | log: '); a.c16(3,100)

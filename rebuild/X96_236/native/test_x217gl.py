@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Host test for X96_217 x217gl.c (built with -DX96_HOSTTEST as /tmp/libx217host.so) on Mesa llvmpipe GLES 3.2:
-C rewrite of GCam's own Sabre merge / guide / extraction GLSL compiles, Bayer programs pass unchanged, the C rewrite
-equals tools/x217/rewrite.py (used by the image tests), compile failure puts the original back. Needs GCam's blocks
-extracted with tools/x217/extract_gcam_glsl.py into X217_GCAM (default /tmp/gcam_glsl).
-Usage: clang -O2 -DX96_HOSTTEST -shared -fPIC -o /tmp/libx217host.so x217gl.c && python3 test_x217gl.py"""
+C rewrite of GCam's own Sabre merge / guide / extraction GLSL compiles, gives the measured quad-geometry gains,
+Bayer programs pass unchanged, compile failure puts the original back. Needs the extracted GCam blocks (k*.glsl)
+in GLSL_DIR (work/glsl). Usage: python3 test_x217gl.py [GLSL_DIR]"""
 import sys, ctypes, os
-os.environ.setdefault('X217_GCAM', '/tmp/gcam_glsl')
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'x217'))
+G = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/work/glsl'
+sys.path.insert(0, G)
 from glh import *
 lib = ctypes.CDLL('/tmp/libx217host.so')
 lib.x217_rewrite.restype = ctypes.c_long
@@ -31,6 +30,17 @@ for b in ('kDefBayerRggb', 'kDefBayerBggr', 'kDefBayerGrbg', 'kDefBayerGbrg'):
     e = ext_src(b, True); m, w = crw(e); check(f'{b} quad extraction unchanged', w == 0 and m == e)
     m, w = crw(ext_src(b, False), force=1); program(m); check(f'{b} forced QUAD_BAYER into extraction compiles', w == 4 and '#define QUAD_BAYER\n' in m)
     m, w = crw(merge_src(b, False), force=1); program(m); check(f'{b} forced QUAD_BAYER + merge rewrite compiles', w == 5)
+# X96_236: merge main() edits (rejection / flow / covariance half-cell shift, frame weight to the fit gate) + flags
+st0 = (ctypes.c_int * 32).in_dll(lib, 'x217_st'); fl = ctypes.c_int.in_dll(lib, 'x236_flags')
+for f, pre, sh in ((0, '#define X96_FWMIN 0.95', '#define x96_sh (vec2(0.5) * tex_size.zw)'), (1, '#define X96_FWMIN -1.0', '#define x96_sh (vec2(0.5)'),
+                   (2, '#define X96_FWMIN 0.95', '#define x96_sh vec2(0.0)'), (3, '#define X96_FWMIN -1.0', '#define x96_sh vec2(0.0)')):
+    fl.value = f; m, w = crw(merge_src('kDefBayerRggb', True)); program(m)
+    mm = m[m.rindex('void main()'):]
+    check(f'236 flags={f}: 4 main edits, defines, compiles', st0[24] == 15 and pre in m and sh in m and 'texture(rejection_texture, zoomed_tc + x96_sh)' in mm
+          and '(zoomed_tc + x96_sh) *' in mm and 'texture(kernel_covariance_texture, sampl_uv + x96_sh)' in mm
+          and mm.index('x96_fw = frame_weight;') < mm.index('SampleNeighborhoodRBF(sampl_uv') and mm.count('x96_fw = frame_weight;') == 1)
+fl.value = 0
+g, w = crw(guide_src('kDefBayerRggb', True)); check('236: guide program gets no merge main() edits', 'x96_sh' not in g)
 rgb = merge_src('kDefBayerRggb', True).replace('#define ANDROID', '#define ANDROID\n#define SABRE_RGB', 1)
 m, w = crw(rgb); check('SABRE_RGB program unchanged', w == 0)
 # same result as the Python reference rewrite used for the image tests

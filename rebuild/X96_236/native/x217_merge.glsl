@@ -104,6 +104,9 @@ void SampleNeighborhoodRBF(in vec2 sampl_uv, in vec3 covariance,
     float ve = grad.x * cxv + grad.y * cyv;
     grad *= clamp(ve / max(vt, 1e-12), 0.0, 1.0);
 #endif
+    // X96_236 (idea credit MSL): only frames GCam's rejection fully trusts get the plane fit; a partly rejected frame
+    // adds the plain weighted mean at the true photosite positions (x96_fw / X96_FWMIN come from the rewritten main).
+    if (x96_fw < float(X96_FWMIN)) grad = vec2(0.0);
     float g0 = clamp(m.g - float(X96_GLIN) * dot(grad, vec2(mx.g, my.g)), gmin, gmax);
     float r0 = clamp(m.r - float(X96_CLIN) * dot(grad, vec2(mx.r, my.r)), rbmin.x - gr, rbmax.x + gr);
     float b0 = clamp(m.b - float(X96_CLIN) * dot(grad, vec2(mx.b, my.b)), rbmin.y - gr, rbmax.y + gr);

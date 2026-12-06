@@ -1,6 +1,6 @@
-# X96 marker files (helper 224, + 227 / 229 / 230 / 231 / 235) — audit
+# X96 marker files (helper 224, + 227 / 229 / 230 / 231 / 235 / 236) — audit
 
-63 marker files are read by the helper (`flag154`, an existence check on the marker name). Nothing is removed yet:
+65 marker files are read by the helper (`flag154`, an existence check on the marker name). Nothing is removed yet:
 retiring a marker deletes the code path it selects, so it waits for the owner's list of marker files actually on the
 phone. Classes:
 
@@ -16,6 +16,8 @@ phone. Classes:
 | x96_teleev231_off.txt | 231 / 232: no tele ZSL EV offset | keep |
 | x96_mainev230_off.txt | 230: no main-camera ZSL EV offset (229 brightness) | keep |
 | x96_gpulow235_off.txt | 235: GCam GL contexts keep default GPU priority (234 behaviour) | keep |
+| x96_gr1fitgate236_off.txt | 236: GR1 colour fit for every frame (235 behaviour); restart the app | keep |
+| x96_gr1halfcell236_off.txt | 236: GR1 merge reads GCam rejection / flow / covariance at nominal cells (235); restart the app | keep |
 | x96_tele_dark229_on.txt | 229: X96_136 dark mode on the tele again (default: stock GCam AF on the tele) | keep |
 | x96_tapwait227_off.txt | 227: dark mode no longer waits for a running tap-focus scan (225 behaviour) | keep |
 | x96_keep223_off.txt | 223 previous-shot frames off | keep |

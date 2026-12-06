@@ -22,10 +22,11 @@ typedef void (*PFN_GSIL)(GLuint, GLsizei, GLsizei *, GLchar *);
 
 #include "x217_glsl.h"
 
-int x217_st[24];          /* 0 install rc, 1 glShaderSource calls, 2 QUAD_BAYER sources, 3 merge rewritten,
+int x217_st[32];          /* 0 install rc, 1 glShaderSource calls, 2 QUAD_BAYER sources, 3 merge rewritten,
                              4 guide rewritten, 5 compile failures put back, 6 forced QUAD_BAYER, 7 enabled,
                              8 Sabre merge sources seen, 9 Sabre guide sources seen, 10 compiled OK after rewrite,
-                             11 table full (not rewritten), 12 force flag */
+                             11 table full (not rewritten), 12 force flag; 16-23 X96_235; 24 X96_236 merge main()
+                             edits of the last merge program (1 rejection, 2 flow, 4 covariance, 8 frame weight), 25 236 flags */
 char x217_log[400];
 static PFN_SS x217_ss; static PFN_CS x217_cs; static PFN_GSIV x217_giv; static PFN_GSIL x217_gil;
 
@@ -59,6 +60,39 @@ static void x217_cpy(char *d, const char *s, u64x n) { for (u64x i = 0; i < n; i
 
 /* Rewrites src (n bytes) into out (capacity cap). Returns new length (0 = no rewrite), *what |= 1 merge, 2 guide,
  * 4 forced QUAD_BAYER. Pure function, used by the host test against the Python reference. */
+/* X96_236: Sabre merge main() under quad geometry (idea credit MSL). GCam's rejection / flow / kernel covariance maps
+ * are built per extracted 2x2 cell, and a quad cell's true centre sits half a cell before its nominal one, so those
+ * maps are read half a cell texel later (flags bit 1 off). The frame's rejection weight is handed to our merge kernel,
+ * which uses the 219 green-plane colour fit only for frames GCam trusts (weight >= 0.95; flags bit 0 off), else the
+ * plain weighted mean at the true photosite positions. */
+int x236_flags;
+static const char x236_pre_on[] = "float x96_fw = 1.0;\n#define X96_FWMIN 0.95\n", x236_pre_off[] = "float x96_fw = 1.0;\n#define X96_FWMIN -1.0\n";
+static const char x236_sh_on[] = "#define x96_sh (vec2(0.5) * tex_size.zw)\n", x236_sh_off[] = "#define x96_sh vec2(0.0)\n";
+static long x236_sub(char *out, long o, u64x cap, long from, const char *pat, const char *rp) {
+    long k = x217_find(out + from, (u64x)(o - from), pat);
+    if (k < 0) return -1;
+    k += from;
+    u64x lp = x217_len(pat), lr = x217_len(rp);
+    if ((u64x)o + lr - lp + 1 > cap) return -1;
+    if (lr != lp) { if (lr > lp) for (long i = o; i >= k + (long)lp; i--) out[i + lr - lp] = out[i];
+                    else for (long i = k + (long)lp; i <= o; i++) out[i - (lp - lr)] = out[i]; }
+    x217_cpy(out + k, rp, lr);
+    return o + (long)lr - (long)lp;
+}
+static long x236_main(char *out, long o, u64x cap) {
+    long pm = -1, f = 0;
+    for (;;) { long k = x217_find(out + f, (u64x)(o - f), "void main()"); if (k < 0) break; pm = f + k; f = pm + 1; }
+    if (pm < 0) return o;
+    static const char *const pat[4] = { "texture(rejection_texture, zoomed_tc)", "vec2 flow_tc = zoomed_tc *",
+                                        "texture(kernel_covariance_texture, sampl_uv)", "SampleNeighborhoodRBF(sampl_uv, covariance," };
+    static const char *const rp[4] = { "texture(rejection_texture, zoomed_tc + x96_sh)", "vec2 flow_tc = (zoomed_tc + x96_sh) *",
+                                       "texture(kernel_covariance_texture, sampl_uv + x96_sh)", "x96_fw = frame_weight; SampleNeighborhoodRBF(sampl_uv, covariance," };
+    int ed = 0;
+    for (int i = 0; i < 4; i++) { long r = x236_sub(out, o, cap, pm, pat[i], rp[i]); if (r >= 0) { o = r; ed |= 1 << i; } }
+    x217_st[24] = ed;
+    return o;
+}
+
 long x217_rewrite(const char *src, u64x n, char *out, u64x cap, int force, int *what) {
     *what = 0;
     int rgb = x217_find(src, n, "#define SABRE_RGB") >= 0;
@@ -80,7 +114,7 @@ long x217_rewrite(const char *src, u64x n, char *out, u64x cap, int force, int *
     if (pmain < 0) { if (pm >= 0 || pg >= 0) return 0; pmain = -2; }
     static const char dq[] = "#define QUAD_BAYER\n";
     static const char rm[] = "void X96NatSampleNeighborhoodRBF(", rg[] = "vec4 X96NatStructureTensor(";
-    u64x need = n + sizeof(dq) + (pm >= 0 ? sizeof(x217_merge_glsl) + sizeof(rm) : 0) + (pg >= 0 ? sizeof(x217_guide_glsl) + sizeof(rg) : 0) + 8;
+    u64x need = n + sizeof(dq) + (pm >= 0 ? sizeof(x217_merge_glsl) + sizeof(rm) + 512 : 0) + (pg >= 0 ? sizeof(x217_guide_glsl) + sizeof(rg) : 0) + 8;
     if (need > cap) return -1;
     u64x o = 0;
     const char *kmerge = "void SampleNeighborhoodRBF(", *kguide = "vec4 ComputeStructureTensorFromGreen(";
@@ -90,13 +124,19 @@ long x217_rewrite(const char *src, u64x n, char *out, u64x cap, int force, int *
         if ((long)i == pm) { x217_cpy(out + o, rm, sizeof(rm) - 1); o += sizeof(rm) - 1; i += lm; *what |= 1; continue; }
         if ((long)i == pg) { x217_cpy(out + o, rg, sizeof(rg) - 1); o += sizeof(rg) - 1; i += lg; *what |= 2; continue; }
         if ((long)i == pmain) {
-            if (pm >= 0) { x217_cpy(out + o, x217_merge_glsl, sizeof(x217_merge_glsl) - 1); o += sizeof(x217_merge_glsl) - 1; out[o++] = '\n'; }
+            if (pm >= 0) {
+                const char *a = (x236_flags & 1) ? x236_pre_off : x236_pre_on, *b = (x236_flags & 2) ? x236_sh_off : x236_sh_on;
+                u64x la = x217_len(a), lb = x217_len(b);
+                x217_cpy(out + o, a, la); o += la; x217_cpy(out + o, b, lb); o += lb;
+                x217_cpy(out + o, x217_merge_glsl, sizeof(x217_merge_glsl) - 1); o += sizeof(x217_merge_glsl) - 1; out[o++] = '\n';
+            }
             if (pg >= 0) { x217_cpy(out + o, x217_guide_glsl, sizeof(x217_guide_glsl) - 1); o += sizeof(x217_guide_glsl) - 1; out[o++] = '\n'; }
             pmain = -2;
         }
         out[o++] = src[i++];
     }
     out[o] = 0;
+    if (*what & 1) o = (u64x)x236_main(out, (long)o, cap);
     return (long)o;
 }
 
@@ -464,6 +504,7 @@ __attribute__((visibility("default"))) int Java_X96Cfa187_t(void *env, void *cls
 __attribute__((visibility("default"))) int Java_X96Cfa187_s(void *env, void *cls, int mode) {
     (void)env; (void)cls;
     x217_force = (mode & 2) ? 1 : 0; x217_st[12] = x217_force;
+    x236_flags = (mode >> 2) & 3; x217_st[25] = x236_flags;   /* X96_236: 4 fit gate off, 8 half-cell shift off */
     if (!(mode & 1)) { x217_on = 0; x217_st[7] = 0; return x217_st[0]; }
     int rc = x217_install();
     x217_on = rc == 1; x217_st[7] = x217_on;
@@ -471,7 +512,7 @@ __attribute__((visibility("default"))) int Java_X96Cfa187_s(void *env, void *cls
 }
 __attribute__((visibility("default"))) int Java_X96Cfa187_u(void *env, void *cls, int i) {
     (void)env; (void)cls;
-    if (i >= 0 && i < 24) return x217_st[i];
+    if (i >= 0 && i < 32) return x217_st[i];
     if (i >= 100 && i < 100 + (int)sizeof(x217_log)) return (unsigned char)x217_log[i - 100];
     return 0;
 }
