@@ -1,6 +1,6 @@
-# X96 marker files (helper 224, + 227 / 229 / 230 / 231 / 235 / 236 / 237 / 238 / 239) — audit
+# X96 marker files (helper 224, + 227 / 229 / 230 / 231 / 235 / 236 / 237 / 238 / 239 / 240) — audit
 
-68 marker files are read by the helper (`flag154`, an existence check on the marker name). Nothing is removed yet:
+75 marker files are read by the helper (`flag154`, an existence check on the marker name). Nothing is removed yet:
 retiring a marker deletes the code path it selects, so it waits for the owner's list of marker files actually on the
 phone. Classes:
 
@@ -17,6 +17,13 @@ phone. Classes:
 | x96_mainev230_off.txt | 230: no main-camera ZSL EV offset (229 brightness) | keep |
 | x96_gpulow235_off.txt | 235: GCam GL contexts keep default GPU priority (234 behaviour) | keep |
 | x96_gpusplit239_off.txt | 239: GCam's large off-screen draws run as one GPU job each (238 behaviour) | keep |
+| x96_gr1guide240_off.txt | 240: GR1 with GCam's guide tensor (diagnosis; restart) | keep |
+| x96_gr1merge240_off.txt | 240: GR1 with GCam's merge kernel (diagnosis; restart) | keep |
+| x96_gr1stretch240_off.txt | 240: GR1 merge without the edge stretch (diagnosis; restart) | keep |
+| x96_gr1fit240_off.txt | 240: GR1 merge without the plane fit (diagnosis; restart) | keep |
+| x96_gr1r1240_on.txt | 240: GR1 merge 3x3 support (diagnosis; restart) | keep |
+| x96_sabredump240_on.txt | 240: save GCam's Sabre sources to Download (diagnosis; restart) | keep |
+| x96_sabrecap240_off.txt | 240: no Sabre draw capture | keep |
 | x96_gr1fitgate236_off.txt | 236: GR1 colour fit for every frame (235 behaviour); restart the app | keep |
 | x96_gr1halfcell236_off.txt | 236: GR1 merge reads GCam rejection / flow / covariance at nominal cells (235); restart the app | keep |
 | x96_manualev237_keep.txt | 237: keep the 230 / 231 ZSL EV offset in manual-shutter shots (236 behaviour) | keep |

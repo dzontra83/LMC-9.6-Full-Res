@@ -2407,10 +2407,18 @@ def build():
     a.L('on'); a.cs(0,S('x96_sabreforcequad217_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'nf'); a.raw(0xde|1<<8,1|2<<8)
     a.L('nf'); a.cs(0,S('x96_gr1fitgate236_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'g236'); a.raw(0xde|1<<8,1|4<<8)   # X96_236
     a.L('g236'); a.cs(0,S('x96_gr1halfcell236_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'h236'); a.raw(0xde|1<<8,1|8<<8)
-    a.L('h236'); a.c4(2,0); a.inv(0x71,u217n,[2]); a.mr(2)   # previous install rc
+    a.L('h236')
+    # X96_240: GR1 component switches / source dump (or-int/lit16 v1)
+    a.cs(0,S('x96_gr1guide240_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'m240_0'); a.raw(0xd6|1<<8|1<<12,16); a.L('m240_0')
+    a.cs(0,S('x96_gr1merge240_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'m240_1'); a.raw(0xd6|1<<8|1<<12,32); a.L('m240_1')
+    a.cs(0,S('x96_gr1stretch240_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'m240_2'); a.raw(0xd6|1<<8|1<<12,64); a.L('m240_2')
+    a.cs(0,S('x96_gr1fit240_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'m240_3'); a.raw(0xd6|1<<8|1<<12,128); a.L('m240_3')
+    a.cs(0,S('x96_sabredump240_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'m240_4'); a.raw(0xd6|1<<8|1<<12,256); a.L('m240_4')
+    a.cs(0,S('x96_gr1r1240_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'m240_5'); a.raw(0xd6|1<<8|1<<12,512); a.L('m240_5')
+    a.c4(2,0); a.inv(0x71,u217n,[2]); a.mr(2)   # previous install rc
     a.inv(0x71,s217n,[1]); a.mr(3); a.b22(0x32,2,3,'r')   # rc unchanged -> already logged
     a.t21(0x22,0,tSB); a.inv(0x70,sbi,[0]); app(a,0,4,'X96_217 SABRE_QUAD hook rc='); a.inv(0x6e,sbI,[0,3]); app(a,0,4,' mode='); a.inv(0x6e,sbI,[0,1])
-    app(a,0,4,' (rc 1 installed on GCam glShaderSource / glCompileShader; mode 1 on, 2 force QUAD_BAYER, 4 X96_236 fit gate off, 8 X96_236 half-cell off, 0 off)'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
+    app(a,0,4,' (rc 1 installed on GCam glShaderSource / glCompileShader; mode 1 on, 2 force QUAD_BAYER, 4 X96_236 fit gate off, 8 X96_236 half-cell off, 16/32 X96_240 guide/merge rewrite off, 64 stretch off, 128 fit off, 256 dump sources, 512 merge 3x3, 0 off)'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
     a.L('r'); a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d); a.raw(0x0e)
     w=a.done(); code_sq217=(5,0,2,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
 
@@ -2422,6 +2430,8 @@ def build():
     # X96_239: w(mode) bit 1 = split large off-screen draws into strips (off: x96_gpusplit239_off.txt)
     a.cs(0,S('x96_gpusplit239_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'ns239')
     a.b21(0x38,1,'m2_239'); a.c4(1,3); a.go('ns239'); a.L('m2_239'); a.c4(1,2); a.L('ns239')
+    # X96_240: w(mode) bit 2 = capture GCam's Sabre draws (off: x96_sabrecap240_off.txt)
+    a.cs(0,S('x96_sabrecap240_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'nc240'); a.raw(0xde|1<<8,1|4<<8); a.L('nc240')
     a.c16(2,21); a.inv(0x71,u217n,[2]); a.mr(2)   # previous rc
     a.inv(0x71,w235n,[1]); a.mr(3); a.b22(0x32,2,3,'r')
     a.t21(0x22,0,tSB); a.inv(0x70,sbi,[0]); app(a,0,4,'X96_235 GPU_PRIO hook rc='); a.inv(0x6e,sbI,[0,3]); app(a,0,4,' mode='); a.inv(0x6e,sbI,[0,1])
@@ -2441,6 +2451,12 @@ def build():
     a.L('cl'); a.inv(0x71,u217n,[3]); a.mr(2); a.b21(0x38,2,'out'); a.raw(0x8e|2<<8|2<<12); a.inv(0x6e,g.M(SB,'append','(C)'+SB),[0,2])
     a.raw(0xd8|3<<8,3|1<<8); a.c16(2,340); a.b22(0x34,3,2,'cl')
     a.L('out'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
+    # X96_240: capture line; u(999) formats and returns its length, u(1000 + i) = chars
+    a.t21(0x22,0,tSB); a.inv(0x70,sbi,[0]); app(a,0,1,'X96_240 SABRE_CAPTURE ')
+    a.c16(2,999); a.inv(0x71,u217n,[2]); a.mr(3); a.c16(1,1000); a.raw(0x90|3<<8,3|1<<8)
+    a.L('c240'); a.b22(0x35,1,3,'e240'); a.inv(0x71,u217n,[1]); a.mr(2); a.raw(0x8e|2<<8|2<<12); a.inv(0x6e,g.M(SB,'append','(C)'+SB),[0,2])
+    a.raw(0xd8|1<<8,1|1<<8); a.go('c240')
+    a.L('e240'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
     a.L('r'); a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d); a.raw(0x0e)
     w=a.done(); code_sqlog217=(4,0,2,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
 

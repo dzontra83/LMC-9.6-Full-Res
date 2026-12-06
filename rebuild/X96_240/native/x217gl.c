@@ -93,11 +93,66 @@ static long x236_main(char *out, long o, u64x cap) {
     return o;
 }
 
+/* X96_240 (GR1 diagnosis): component switches for the GR1 rewrite and a record of what GCam really runs.
+ * x240_flags (s() mode bits 4-9): 1 guide rewrite off, 2 merge rewrite off, 4 edge stretch off (X96_ALONG 1.0),
+ * 8 colour / green plane fit off (X96_GLIN / X96_CLIN 0), 16 save the Sabre extraction / guide / merge sources
+ * GCam compiles to Download/x96_sabre240_<kind>.glsl (once per kind per app start; they are GCam's code: keep
+ * them local), 32 merge support 3x3 (X96_R 1). Source records (any Sabre program, before our rewrite): kind,
+ * #define mask, length, FNV-1a hash. Original code. */
+int x240_flags;
+#define X240_NDEF 14
+static const char *const x240_defs[X240_NDEF] = { "QUAD_BAYER", "COPY_16BIT_EXTRACTED_BAYER_TEX", "ZEROCOPY_TEXTURE",
+    "PACKED_RAW12", "SQRT_COLOR_SPACE", "ANDROID", "SABRE_RGB", "BAYER_RGGB", "BAYER_BGGR", "BAYER_GRBG", "BAYER_GBRG",
+    "DEBUG_VERSION", "REJECTION_ONLY", "COMPUTE_GUIDE_COLOR" };
+int x240_src_def[3], x240_src_len[3], x240_src_n[3], x240_src_dumped[3]; unsigned x240_src_hash[3];
+static int x240_kind(const char *s, u64x n) {
+    if (x217_find(s, n, "vec4 GetFourPixelsFromPacked1") >= 0) return 0;
+    if (x217_find(s, n, "vec4 ComputeStructureTensorFromGreen(") >= 0) return 1;
+    if (x217_find(s, n, "void SampleNeighborhoodRBF(") >= 0) return 2;
+    return -1;
+}
+static int x240_defmask(const char *s, u64x n) {
+    int m = 0; char pat[64];
+    for (int i = 0; i < X240_NDEF; i++) {
+        static const char d[] = "#define "; u64x k = 0;
+        for (; d[k]; k++) pat[k] = d[k];
+        for (u64x j = 0; x240_defs[i][j] && k < sizeof(pat) - 1; j++) pat[k++] = x240_defs[i][j];
+        pat[k] = 0;
+        long p = x217_find(s, n, pat);
+        if (p >= 0 && ((u64x)p + k >= n || s[p + k] == '\n' || s[p + k] == ' ' || s[p + k] == '\r' || s[p + k] == '\t')) m |= 1 << i;
+    }
+    return m;
+}
+static unsigned x240_fnv(const char *s, u64x n) { unsigned h = 2166136261u; for (u64x i = 0; i < n; i++) { h ^= (unsigned char)s[i]; h *= 16777619u; } return h; }
+static void x240_dump(int kind, const char *s, u64x n) {
+#ifndef X96_HOSTTEST
+    static const char *const nm[3] = { "/storage/emulated/0/Download/x96_sabre240_extract.glsl",
+                                       "/storage/emulated/0/Download/x96_sabre240_guide.glsl",
+                                       "/storage/emulated/0/Download/x96_sabre240_merge.glsl" };
+    long fd = x217_sc(56, -100, (long)nm[kind], 0x241, 0644, 0, 0);        /* O_WRONLY | O_CREAT | O_TRUNC */
+    if (fd < 0) { x240_src_dumped[kind] = (int)fd; return; }
+    u64x o = 0;
+    while (o < n) { long w = x217_sc(64, fd, (long)(s + o), (long)(n - o), 0, 0, 0); if (w <= 0) break; o += (u64x)w; }
+    x217_sc(57, fd, 0, 0, 0, 0, 0);
+    x240_src_dumped[kind] = o == n ? 1 : -1;
+#else
+    (void)s; (void)n; x240_src_dumped[kind] = 1;
+#endif
+}
+static void x240_record(const char *s, u64x n) {
+    int k = x240_kind(s, n);
+    if (k < 0) return;
+    x240_src_def[k] = x240_defmask(s, n); x240_src_len[k] = (int)n; x240_src_hash[k] = x240_fnv(s, n); x240_src_n[k]++;
+    if ((x240_flags & 16) && x240_src_dumped[k] != 1) x240_dump(k, s, n);
+}
+
 long x217_rewrite(const char *src, u64x n, char *out, u64x cap, int force, int *what) {
     *what = 0;
     int rgb = x217_find(src, n, "#define SABRE_RGB") >= 0;
     long pm = x217_find(src, n, "void SampleNeighborhoodRBF(");
     long pg = x217_find(src, n, "vec4 ComputeStructureTensorFromGreen(");
+    if (x240_flags & 2) pm = -1;                        /* X96_240: GCam's own merge kernel */
+    if (x240_flags & 1) pg = -1;                        /* X96_240: GCam's own guide tensor */
     int quad = x217_find(src, n, "#define QUAD_BAYER") >= 0;
     int ext = x217_find(src, n, "vec4 GetFourPixelsFromPacked1") >= 0;     /* Sabre extraction (10 / 12 / 16 bit) */
     if (rgb || (pm < 0 && pg < 0 && !ext)) return 0;
@@ -128,6 +183,10 @@ long x217_rewrite(const char *src, u64x n, char *out, u64x cap, int force, int *
                 const char *a = (x236_flags & 1) ? x236_pre_off : x236_pre_on, *b = (x236_flags & 2) ? x236_sh_off : x236_sh_on;
                 u64x la = x217_len(a), lb = x217_len(b);
                 x217_cpy(out + o, a, la); o += la; x217_cpy(out + o, b, lb); o += lb;
+                static const char e0[] = "#define X96_ALONG 1.0\n", f0[] = "#define X96_GLIN 0.0\n#define X96_CLIN 0.0\n", r1[] = "#define X96_R 1\n";
+                if (x240_flags & 4) { x217_cpy(out + o, e0, sizeof(e0) - 1); o += sizeof(e0) - 1; }   /* X96_240 */
+                if (x240_flags & 8) { x217_cpy(out + o, f0, sizeof(f0) - 1); o += sizeof(f0) - 1; }
+                if (x240_flags & 32) { x217_cpy(out + o, r1, sizeof(r1) - 1); o += sizeof(r1) - 1; }
                 x217_cpy(out + o, x217_merge_glsl, sizeof(x217_merge_glsl) - 1); o += sizeof(x217_merge_glsl) - 1; out[o++] = '\n';
             }
             if (pg >= 0) { x217_cpy(out + o, x217_guide_glsl, sizeof(x217_guide_glsl) - 1); o += sizeof(x217_guide_glsl) - 1; out[o++] = '\n'; }
@@ -163,6 +222,7 @@ static void x217_hShaderSource(GLuint sh, GLsizei count, const GLchar *const *st
         x217_cpy(src + o, str[i], l); o += l;
     }
     src[o] = 0;
+    x240_record(src, n);   /* X96_240 */
     if (x217_find(src, n, "void SampleNeighborhoodRBF(") >= 0) x217_st[8]++;
     if (x217_find(src, n, "vec4 ComputeStructureTensorFromGreen(") >= 0) x217_st[9]++;
     if (x217_find(src, n, "#define QUAD_BAYER") >= 0) x217_st[2]++;
@@ -472,8 +532,135 @@ static void x239_end(int sc, const GLint *sb) {
     x239_sci(sb[0], sb[1], sb[2], sb[3]);
     if (!sc) x239_dis(0x0C11);
 }
+/* X96_240 capture: at GCam's large draws (hooked since 239), the current program is classified by its uniforms
+ * (crop_offset -> extraction, covariance_parameters1 -> guide, kernel_covariance_texture -> merge) and its uniform
+ * values, viewport, target framebuffer and the textures behind its samplers (size, internal format, filters) are
+ * kept (latest draw per kind; draws counted). Java reads them as text (u(999) formats, u(1000 + i) = chars). */
+typedef GLint (*PFN_GUL)(GLuint, const GLchar *);
+typedef void (*PFN_GUF)(GLuint, GLint, float *);
+typedef void (*PFN_GUI)(GLuint, GLint, GLint *);
+typedef void (*PFN_AT)(GLenum);
+typedef void (*PFN_GTP)(GLenum, GLenum, GLint *);
+typedef void (*PFN_GTLP)(GLenum, GLint, GLenum, GLint *);
+typedef void (*PFN_GSP)(GLuint, GLenum, GLint *);
+static PFN_GUL x240_gul; static PFN_GUF x240_guf; static PFN_GUI x240_gui; static PFN_AT x240_at; static PFN_GTP x240_gtp;
+static PFN_GTLP x240_gtlp; static PFN_GSP x240_gsp;
+int x240_cap_on;
+#define X240_NU 12
+#define X240_NS 4
+static const char *const x240_un[3][X240_NU] = {
+    { "tex_size", "full_packed_bayer_input_size", 0 },
+    { "tex_size", "covariance_parameters1", "covariance_parameters2", "cov_range_rg_factors", "cov_range_b_factor",
+      "noise_texture_scale_bias", "frame_border_padded", "gains", "black_levels_times_gains", "green_clipping_point",
+      "force_reference_color_rgb", 0 },
+    { "tex_size", "frame_info", "flow_scale_offset", "cov_range_rg", "cov_range_b", "frame_border_padded", "gains",
+      "black_levels_times_gains", 0 } };
+static const char *const x240_sn[3][X240_NS] = { { "bayer_texture", 0 }, { "bayer_texture", "noise_estimates_texture", 0 },
+    { "bayer_texture", "kernel_covariance_texture", "flow_texture", "rejection_texture" } };
+typedef struct { int draws, prog, crop[2], vp[4], fbo, have[X240_NU]; float u[X240_NU][4];
+                 int tex[X240_NS][8]; /* unit, id, w, h, ifmt, min, mag, sampler */ } X240K;
+X240K x240_k[3];
+#define X240_NP 16
+static GLuint x240_pid[X240_NP]; static int x240_pk[X240_NP], x240_np;
+static int x240_classify(GLuint p) {
+    for (int i = 0; i < x240_np; i++) if (x240_pid[i] == p) return x240_pk[i];
+    int k = -1;
+    if (x240_gul(p, "kernel_covariance_texture") >= 0) k = 2;
+    else if (x240_gul(p, "covariance_parameters1") >= 0) k = 1;
+    else if (x240_gul(p, "crop_offset") >= 0) k = 0;
+    if (x240_np < X240_NP) { x240_pid[x240_np] = p; x240_pk[x240_np] = k; x240_np++; }
+    return k;
+}
+static void x240_cap(void) {
+    if (!x240_cap_on || !x239_giv || !x240_gul || !x240_guf || !x240_gui) return;
+    GLint p = 0; x239_giv(0x8B8D, &p);                                   /* GL_CURRENT_PROGRAM */
+    if (p <= 0) return;
+    int k = x240_classify((GLuint)p);
+    if (k < 0) return;
+    X240K *c = &x240_k[k]; int first = c->draws == 0;
+    c->draws++; c->prog = p; x239_giv(0x0BA2, c->vp); c->fbo = 0; x239_giv(0x8CA6, &c->fbo);
+    for (int i = 0; i < X240_NU && x240_un[k][i]; i++) {
+        GLint l = x240_gul((GLuint)p, x240_un[k][i]); c->have[i] = l >= 0;
+        c->u[i][0] = c->u[i][1] = c->u[i][2] = c->u[i][3] = 0.0f;
+        if (l >= 0) x240_guf((GLuint)p, l, c->u[i]);
+    }
+    if (k == 0) { GLint l = x240_gul((GLuint)p, "crop_offset"); c->crop[0] = c->crop[1] = -999; if (l >= 0) x240_gui((GLuint)p, l, c->crop); }
+    if (!first || !x240_at || !x240_gtp) return;                          /* textures: first draw of the kind since the last report */
+    GLint act = 0x84C0; x239_giv(0x84E0, &act);                           /* GL_ACTIVE_TEXTURE */
+    for (int s = 0; s < X240_NS && x240_sn[k][s]; s++) {
+        int *t = c->tex[s]; for (int j = 0; j < 8; j++) t[j] = -1;
+        GLint l = x240_gul((GLuint)p, x240_sn[k][s]);
+        if (l < 0) continue;
+        GLint unit = 0; x240_gui((GLuint)p, l, &unit); t[0] = unit;
+        if (unit < 0 || unit > 31) continue;
+        x240_at(0x84C0 + (GLenum)unit);
+        GLint id = 0, smp = 0; x239_giv(0x8069, &id); x239_giv(0x8919, &smp); t[1] = id; t[7] = smp;   /* TEXTURE_BINDING_2D, SAMPLER_BINDING */
+        if (x240_gtlp) { x240_gtlp(0x0DE1, 0, 0x1000, &t[2]); x240_gtlp(0x0DE1, 0, 0x1001, &t[3]); x240_gtlp(0x0DE1, 0, 0x1003, &t[4]); }
+        if (smp && x240_gsp) { x240_gsp((GLuint)smp, 0x2801, &t[5]); x240_gsp((GLuint)smp, 0x2800, &t[6]); }
+        else { x240_gtp(0x0DE1, 0x2801, &t[5]); x240_gtp(0x0DE1, 0x2800, &t[6]); }
+    }
+    x240_at((GLenum)act);
+}
+/* text */
+char x240_txt[4000]; int x240_tn;
+static void x240_s(const char *s) { while (*s && x240_tn < (int)sizeof(x240_txt) - 1) x240_txt[x240_tn++] = *s++; x240_txt[x240_tn] = 0; }
+static void x240_i(long v) {
+    char b[24]; int n = 0; unsigned long u = v < 0 ? (unsigned long)(-v) : (unsigned long)v;
+    do { b[n++] = (char)('0' + u % 10); u /= 10; } while (u && n < 22);
+    if (v < 0) b[n++] = '-';
+    char o[24]; for (int i = 0; i < n; i++) o[i] = b[n - 1 - i]; o[n] = 0; x240_s(o);
+}
+static void x240_x(unsigned v) { char o[11]; o[0] = '0'; o[1] = 'x'; for (int i = 0; i < 8; i++) { int d = (v >> (28 - 4 * i)) & 15; o[2 + i] = (char)(d < 10 ? '0' + d : 'a' + d - 10); } o[10] = 0; x240_s(o); }
+static void x240_f(float f) {                                         /* 6 significant digits, plain or e-notation */
+    if (f != f) { x240_s("nan"); return; }
+    if (f < 0) { x240_s("-"); f = -f; }
+    if (f == 0.0f) { x240_s("0"); return; }
+    if (f > 1e9f) { x240_s("inf"); return; }
+    int e = 0; double d = f;
+    if (d < 1e-3) { while (d < 1.0) { d *= 10.0; e--; } }
+    long ip = (long)d; double fr = d - (double)ip;
+    int dig = 0; long t = ip; while (t) { dig++; t /= 10; }
+    int dec = 6 - dig; if (dec < 0) dec = 0;
+    long sc = 1; for (int i = 0; i < dec; i++) sc *= 10;
+    long fp = (long)(fr * (double)sc + 0.5);
+    if (fp >= sc) { ip++; fp -= sc; }
+    x240_i(ip);
+    if (dec > 0 && fp) { char o[12]; int n = dec; while (n > 0 && fp % 10 == 0) { fp /= 10; n--; } o[n] = 0; for (int i = n - 1; i >= 0; i--) { o[i] = (char)('0' + fp % 10); fp /= 10; } x240_s("."); x240_s(o); }
+    if (e) { x240_s("e"); x240_i(e); }
+}
+int x240_format(void) {
+    static const char *const kn[3] = { "EXT", "GUIDE", "MERGE" };
+    x240_tn = 0; x240_txt[0] = 0;
+    x240_s("flags="); x240_i(x240_flags);
+    for (int k = 0; k < 3; k++) {
+        x240_s(" | "); x240_s(kn[k]); x240_s(" src n="); x240_i(x240_src_n[k]); x240_s(" len="); x240_i(x240_src_len[k]);
+        x240_s(" fnv="); x240_x(x240_src_hash[k]); x240_s(" def="); x240_x((unsigned)x240_src_def[k]);
+        if (x240_flags & 16) { x240_s(" dump="); x240_i(x240_src_dumped[k]); }
+        X240K *c = &x240_k[k];
+        x240_s(" draws="); x240_i(c->draws);
+        if (!c->draws) continue;
+        x240_s(" prog="); x240_i(c->prog); x240_s(" vp="); for (int j = 0; j < 4; j++) { if (j) x240_s(","); x240_i(c->vp[j]); }
+        x240_s(" fbo="); x240_i(c->fbo);
+        if (k == 0) { x240_s(" crop_offset="); x240_i(c->crop[0]); x240_s(","); x240_i(c->crop[1]); }
+        for (int i = 0; i < X240_NU && x240_un[k][i]; i++) {
+            x240_s(" "); x240_s(x240_un[k][i]); x240_s("=");
+            if (!c->have[i]) { x240_s("-"); continue; }
+            for (int j = 0; j < 4; j++) { if (j) x240_s(","); x240_f(c->u[i][j]); }
+        }
+        for (int s = 0; s < X240_NS && x240_sn[k][s]; s++) {
+            int *t = c->tex[s]; if (t[0] < 0) continue;
+            x240_s(" "); x240_s(x240_sn[k][s]); x240_s("[u"); x240_i(t[0]); x240_s(" id"); x240_i(t[1]); x240_s(" ");
+            x240_i(t[2]); x240_s("x"); x240_i(t[3]); x240_s(" fmt"); x240_x((unsigned)t[4]); x240_s(" min"); x240_x((unsigned)t[5]);
+            x240_s(" mag"); x240_x((unsigned)t[6]); x240_s(" smp"); x240_i(t[7]); x240_s("]");
+        }
+        c->draws = 0;                                                     /* next report: the next shot's draws */
+    }
+    return x240_tn;
+}
+
 #define X239_SPLIT(CALL) do { \
         GLint r[4], sb[4]; int rows = 0, sc = 0; \
+        x240_cap(); \
         if (!x239_plan(r, &rows, &sc, sb)) { CALL; return; } \
         for (long y = r[1]; y < (long)r[1] + r[3]; y += rows) { \
             long hh = (long)r[1] + r[3] - y; if (hh > rows) hh = rows; \
@@ -534,6 +721,10 @@ int x239_install(void) {
     x239_giv = (PFN_GIV)x239_fn(base, "glGetIntegerv"); x239_ise = (PFN_ISE)x239_fn(base, "glIsEnabled");
     x239_en = (PFN_EN)x239_fn(base, "glEnable"); x239_dis = (PFN_EN)x239_fn(base, "glDisable");
     x239_sci = (PFN_SCI)x239_fn(base, "glScissor"); x239_fl = (PFN_FL)x239_fn(base, "glFlush");
+    x240_gul = (PFN_GUL)x239_fn(base, "glGetUniformLocation"); x240_guf = (PFN_GUF)x239_fn(base, "glGetUniformfv");   /* X96_240 */
+    x240_gui = (PFN_GUI)x239_fn(base, "glGetUniformiv"); x240_at = (PFN_AT)x239_fn(base, "glActiveTexture");
+    x240_gtp = (PFN_GTP)x239_fn(base, "glGetTexParameteriv"); x240_gtlp = (PFN_GTLP)x239_fn(base, "glGetTexLevelParameteriv");
+    x240_gsp = (PFN_GSP)x239_fn(base, "glGetSamplerParameteriv");
     int miss = (!x239_giv) | (!x239_ise) << 1 | (!x239_en) << 2 | (!x239_dis) << 3 | (!x239_sci) << 4 | (!x239_fl) << 5;
     if (miss) return -100 - miss;                                          /* -101..-163: helper(s) not found */
     int h = 0, rc;
@@ -551,6 +742,7 @@ void x239_test_set(void *da, void *de, void *giv, void *ise, void *en, void *dis
     x239_en = (PFN_EN)en; x239_dis = (PFN_EN)dis; x239_sci = (PFN_SCI)sci; x239_fl = (PFN_FL)fl;
 }
 void x239_test_da(GLenum m, GLint f, GLsizei c) { x239_hDA(m, f, c); }
+void x240_test_set(void *gul, void *guf, void *gui, void *at, void *gtp, void *gtlp, void *gsp) { x240_gul = (PFN_GUL)gul; x240_guf = (PFN_GUF)guf; x240_gui = (PFN_GUI)gui; x240_at = (PFN_AT)at; x240_gtp = (PFN_GTP)gtp; x240_gtlp = (PFN_GTLP)gtlp; x240_gsp = (PFN_GSP)gsp; }
 void x239_test_de(GLenum m, GLsizei c, GLenum t, const void *i) { x239_hDE(m, c, t, i); }
 #endif
 
@@ -643,12 +835,13 @@ __attribute__((visibility("default"))) int Java_X96Cfa187_t(void *env, void *cls
     (void)env; (void)cls; return x217_sharp(on, milli);
 }
 
-/* JNI: s(I mode) mode bit 0 = enable, bit 1 = force QUAD_BAYER; installs once when enabled; returns install rc.
+/* JNI: s(I mode) mode bit 0 = enable, bit 1 = force QUAD_BAYER; bits 2-3 X96_236; bits 4-9 X96_240 (x240_flags); installs once when enabled; returns install rc.
  *      u(I i) -> counter i (0..23), 100.. -> chars of the compile-failure log (0 at the end). */
 __attribute__((visibility("default"))) int Java_X96Cfa187_s(void *env, void *cls, int mode) {
     (void)env; (void)cls;
     x217_force = (mode & 2) ? 1 : 0; x217_st[12] = x217_force;
     x236_flags = (mode >> 2) & 3; x217_st[25] = x236_flags;   /* X96_236: 4 fit gate off, 8 half-cell shift off */
+    x240_flags = (mode >> 4) & 63;   /* X96_240: 16 guide off, 32 merge off, 64 stretch off, 128 fit off, 256 dump, 512 3x3 */
     if (!(mode & 1)) { x217_on = 0; x217_st[7] = 0; return x217_st[0]; }
     int rc = x217_install();
     x217_on = rc == 1; x217_st[7] = x217_on;
@@ -658,6 +851,8 @@ __attribute__((visibility("default"))) int Java_X96Cfa187_u(void *env, void *cls
     (void)env; (void)cls;
     if (i >= 0 && i < 32) return x217_st[i];
     if (i >= 100 && i < 100 + (int)sizeof(x217_log)) return (unsigned char)x217_log[i - 100];
+    if (i == 999) return x240_format();                                   /* X96_240 */
+    if (i >= 1000 && i < 1000 + (int)sizeof(x240_txt)) return (unsigned char)x240_txt[i - 1000];
     return 0;
 }
 /* X96_235 JNI: w(I mode) bit 0 = lower GCam's new GL contexts to LOW priority; X96_239: bit 1 = split large
@@ -669,6 +864,7 @@ __attribute__((visibility("default"))) int Java_X96Cfa187_w(void *env, void *cls
     if (x235_on && x217_st[21] != 1) x217_st[21] = x235_install();
     x239_px = ((mode >> 8) & 255) ? (long)((mode >> 8) & 255) * 262144 : 2097152;   /* X96_239: strip size, 256 Kpx units */
     x239_on = (mode >> 1) & 1;
-    if (x239_on && x217_st[31] < 1000) x217_st[31] = x239_install();
+    x240_cap_on = (mode >> 2) & 1;                                        /* X96_240: GR1 draw capture */
+    if ((x239_on || x240_cap_on) && x217_st[31] < 1000) x217_st[31] = x239_install();
     return x217_st[21];
 }
