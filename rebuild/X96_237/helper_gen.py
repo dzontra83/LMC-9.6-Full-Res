@@ -492,6 +492,9 @@ def build():
     # X96_230: main camera ZSL EV offset by scene light (the X96_076 -1.0 below stays off)
     a.inv(0x71, g.M(ME, 'on', '()Z'), []); a.mr(8); a.b21(0x38, 8, 'aer')
     a.inv(0x71, g.M(ME, 'he', '()Z'), []); a.mr(8); a.b21(0x39, 8, 'aer')
+    a.inv(0x71, getp, []); a.mro(5); a.cs(6, S('X96MANUALNS')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.b21(0x38, 7, 'nm237')   # X96_237: manual shutter -> no offset
+    a.cs(6, S('x96_manualev237_keep.txt')); a.inv(0x71, flag154, [6]); a.mr(8); a.b21(0x38, 8, 'aer')
+    a.L('nm237')
     a.inv(0x71, getp, []); a.mro(5); a.cs(6, S('X96ID')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.b21(0x38, 7, 'aer')
     a.cs(6, S('3')); a.inv(0x6e, oeq, [6, 7]); a.mr(8); a.b21(0x39, 8, 'mn231')   # X96_231: tele 5 too
     a.cs(6, S('5')); a.inv(0x6e, oeq, [6, 7]); a.mr(8); a.b21(0x38, 8, 'aer')
