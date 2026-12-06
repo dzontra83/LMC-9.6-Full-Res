@@ -95,3 +95,34 @@ pseudo-luma):
      kernel covariance, or in the merge main()).
    - In all modes → GCam's finish (fix on the final RGB: an across-row noise filter in flat areas, GPU).
 2. Then the dark-scene denoise and detail work from the 238 / 239 plan, aimed at whichever stage the A/B points to.
+
+## 4. Phone A/B (14:32–14:36 set, log `a68c0296`): the streaks are ours, GR3 is the best mode today
+
+Same two scenes, each in four modes, RAW dump on (GR1 ours 14:33:27 / 14:35:11; GR1 with
+`x96_sabrequad217_off.txt` 14:36:07 / 14:35:49 (log: SABRE_QUAD hook=0); GR3 14:33:39 / 14:34:59; ER 14:33:56 /
+14:34:33). Bright = overcast outdoor, 8 ms ISO ~190; dark = hallway, 100 ms ISO 1600 ×3.2.
+
+| | GR1 ours | GR1 stock quad | GR3 | ER |
+|---|---|---|---|---|
+| streak index bright / dark (`streak.py`) | **1.52 / 2.00** | 1.00 / 0.99 | 1.02 / 1.00 | 1.01 / 0.99 |
+| grain sd bright / dark (JPEG luma) | 1.31 / 3.18 | 2.38 / 5.77 | 1.64 / 4.17 | 2.23 / 4.82 |
+| coherence with own RAW, 0.10–0.17 / 0.17–0.25 / 0.25–0.33 cyc/px (bright, `detail_any.py`) | 0.80 / 0.23 / 0.09 | 0.77 / 0.21 / 0.07 | **0.96 / 0.77 / 0.35** | 0.80 / 0.36 / 0.09 |
+| tiles registered (of 700) | 148 | 105 | **696** | 150 |
+| look at 2× (window, bright) | soft, smeared along rows | blue / orange fringes on every edge | **sharp, clean** | clean, a bit softer |
+
+- **Streaks come only from our GR1 quad rewrite** (217 guide + 218/219/236 merge). With it off, GR1 grain is
+  isotropic again, but GCam's own quad Sabre gives colour fringes (why 217 exists).
+- The fault is a uniform extra smoothing along sensor rows (row-lag-1 correlation the same at every column phase,
+  `colphase.py`; no row-phase position error on edges, `zigzag.py`). It also takes away fine detail: the
+  owner's streaks and GR1's softness are the same fault.
+- The shader maths is x / y symmetric; the asymmetry must come from what GCam feeds it on the phone (texture layout,
+  `tex_size`, covariance order / frame under LMC's Sabre MTK fix), which the square Mesa tests in `tools/x217` could
+  not show.
+- **GR3** keeps by far the most RAW detail (caveat: its merge may sit on the dumped frame, which helps registration;
+  the 2× crops agree with the numbers) and has isotropic grain.
+
+**Next (owner's choice):**
+1. Use **GR3** as the 50 MP mode now.
+2. GR1 rework: 240 = diagnostic build with separate markers for the guide rewrite and the merge rewrite (and a
+   transposed-covariance variant), one dark shot each with `streak.py` to find the half that smears rows; then fix
+   or retire GR1.

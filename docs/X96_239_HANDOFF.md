@@ -216,7 +216,9 @@ Notes on the 235–238 rows:
 
 ## Open items (in priority order)
 
-1. Streak / detail A/B on the phone (see `X96_239_RAW_ANALYSIS.md` → Next), then fix at the stage it points to.
+1. ~~Streak / detail A/B~~ done 14:36 (`X96_239_RAW_ANALYSIS.md` §4): streaks only with our GR1 quad rewrite
+   (GR1 stock quad, GR3, ER isotropic); GR3 keeps the most detail. Recommended: GR3 as the 50 MP mode; GR1 rework
+   via a 240 diagnostic (guide vs merge markers) if the owner wants GR1.
 1b. ~~239~~ done: smooth (14:03); SPLIT rc 1027, 70 draws per shot split; GR1 time unchanged (14:05 log).
 2. ~~238 manual ISO~~ OK (13:50). A manual SS + manual ISO log (1/8 s, ISO 400) is still not seen.
 3. ~~236 sawtooth in night shots~~ OK; ~~GR1 sharpening~~ confirmed (13:37); ~~234 main −0.5 indoors~~ OK.
