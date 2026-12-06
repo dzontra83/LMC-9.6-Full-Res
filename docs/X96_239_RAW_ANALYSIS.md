@@ -208,3 +208,24 @@ Capture confirms 241 runs GCam's guide (`SABRE_CAPTURE flags=1`, `mode=17`).
 
 GR1 carries about 2× GR3's fine luma grain and about 2.4× its edge detail: one Sabre merge and ×1.15 Sabre
 sharpness (217, per-ISO since 219) against GR3's merge 3. First test: `x96_sabresharp217_off.txt` (no build).
+
+## 8. Offline merge comparison on four owner RAW dumps (`tools/x217sim/t_scenes.py`, `m_scenes.py`)
+
+Scenes: bright (ceiling lamp, z1 12.6 ms ISO 258, 0.16 % clipped), dim (z4 lace room, 23 ms ISO 216),
+detail (z3 street, 8 ms ISO 193), night (z3 marble shelf, 100 ms ISO 1600). One detailed and one flat 1024×768 crop
+each. GCam extraction + GCam guide (the 241 GR1 path) with the phone's captured uniforms, noise model fitted per
+crop, then merge variants. **Single frame only** (the phone merges ~17), so absolute noise is far above the JPEG's.
+
+| variant | grain vs 241 | chroma noise vs 241 | quad-period artefacts | edge contrast vs 241 |
+|---|---|---|---|---|
+| GCam merge | +2…+4 % | −14…−22 % | **2–5× higher** (detail 635 vs 137) | +0…+5 % |
+| 241 (ours) | — | — | low | — |
+| 3×3 | +4…+8 % | −1…−3 % | 1.3–2.6× higher | +1…+4 % |
+| kernel ×1.25 | −3…−4 % | −6…−8 % | about equal | −1…−2 % |
+| **kernel ×1.5** | **−10…−15 %** | **−17…−19 %** (≈ GCam) | about equal | −2…−6 % |
+| R/B kernel 0.5 | −5…−9 % | −4…−7 % | slightly higher | −1…−4 % |
+
+Visual 2× crops: differences are small at single-frame level; GCam's merge shows the quad checker texture in the
+street scene. Kernel ×1.5 is the only clean noise lever (luma and chroma both down, artefacts unchanged), at a few %
+edge contrast. GR1's 2× grain vs GR3 on the phone (§7) is mostly the merge itself (one Sabre pass vs merge 3), which
+single frames can't model; kernel ×1.5 would take off roughly a sixth.
