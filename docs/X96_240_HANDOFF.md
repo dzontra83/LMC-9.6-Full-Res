@@ -5,7 +5,10 @@
 - 248 on the phone (20:40–20:42): off / on 0.7 (113 tiles) / strong 1.0 (118 tiles). Owner: strong best, a little pink
   left on the dim left marble (luma ~10: +1.4 / +2.5 there, wall +0.5 / −1.8). Offline 249 strong on 20:40:07: left marble
   +0.6 / +0.1, wall +0.1 / +0.2.
-- Next: owner test of 249 strong on the same view; then 243 daylight, 245 lamp; ER on GPU waits.
+- **249 device-confirmed** (20:51–20:52, ISO 2398 ZSL GR1, 186–189 tiles measured): owner "strong best, on also not bad".
+  R−G / B−G off → on → strong: lit wall +6.1 / −9.9 → +1.7 / −4.1 → 0.0 / −0.6; left marble +3.1 / +2.2 → +0.5 / +1.5
+  → +0.1 / +1.8 (pink gone, faint lavender left); near-black unchanged within 0.4.
+- Next: owner decides whether strong becomes the default; then 243 daylight, 245 lamp; ER on GPU waits.
 
 # X96_248 — update (2026-12-06 20:30)
 

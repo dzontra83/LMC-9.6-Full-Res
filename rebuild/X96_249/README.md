@@ -1,5 +1,8 @@
 # X96_249 — local white balance: dim areas measured too (opt-in)
 
+**Device-confirmed 20:51–20:52:** owner prefers `x96_wb247_strong.txt`, `_on` also fine. Strong: lit wall 0.0 / −0.6,
+left marble +0.1 / +1.8 (R−G / B−G; was +6.1 / −9.9 and +3.1 / +2.2 without a marker).
+
 Base: X96_248 (`../history/X96_248.md`, all of its description still applies). Owner 20:40–20:42 on 248: strong is best;
 a little pink remains on the dim left marble only.
 
