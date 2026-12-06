@@ -1746,7 +1746,12 @@ def build():
             a.inv(0x71, g.M(J, 'InterleavedReadViewU8_' + f_, '(J' + IV + ')I'), [pr, pr + 1, 4]); a.mr(r_)
     plane(5, 7, 9, 10, 11, 12); plane(0, 13, 15, 16, 17, 18, 19)
     a.c16(20, DFS)
-    a.invr(0x77, g.M(NCL, 'x', '(JIIIIJIIIIII)I'), 7, 14); a.mr(4)
+    # X96_245: our stretch with a shoulder (no clipped highlights) unless defringe is on or x96_hlshoulder245_off.txt
+    a.c4(6, 0); a.b21(0x39, 20, 'oldx245')
+    a.cs(4, S('x96_hlshoulder245_off.txt')); a.inv(0x71, flag154, [4]); a.mr(4); a.b21(0x39, 4, 'oldx245')
+    a.c4(6, 1); a.invr(0x77, g.M('LX96Cfa187;', 'x', '(JIIIIJIIIIII)I'), 7, 14); a.mr(4); a.go('dx245')
+    a.L('oldx245'); a.invr(0x77, g.M(NCL, 'x', '(JIIIIJIIIIII)I'), 7, 14); a.mr(4)
+    a.L('dx245')
     a.inv(0x71, g.M('Ljava/lang/System;', 'nanoTime', '()J'), []); a.mrw(0); a.raw(0x9c | 0 << 8, 0 | 2 << 8)
     a.t21(0x22, 2, tSB); a.inv(0x70, sbi, [2]); app(a, 2, 3, 'X96_093 defringe s=' + str(DFS) + ' n=')
     a.inv(0x6e, g.M(SB, 'append', '(I)' + SB), [2, 4]); app(a, 2, 3, ' luma ')
@@ -1755,7 +1760,9 @@ def build():
     for r_ in (17, 18, 19):
         a.raw(0x02 | 5 << 8, r_); a.inv(0x6e, g.M(SB, 'append', '(I)' + SB), [2, 5]); app(a, 2, 3, '/' if r_ < 19 else ' ns ')
     a.inv(0x6e, g.M(SB, 'append', '(J)' + SB), [2, 0, 1])
-    app(a, 2, 3, ' | X96_119 highlight stretch p99.9*1000+new='); a.inv(0x71, g.M(NCL, 'h', '()I'), []); a.mr(5); a.inv(0x6e, g.M(SB, 'append', '(I)' + SB), [2, 5])
+    app(a, 2, 3, ' | X96_119 highlight stretch p99.9*1000+new='); a.b21(0x38, 6, 'oh245'); a.inv(0x71, g.M('LX96Cfa187;', 'v', '()I'), []); a.mr(5); a.go('ah245')
+    a.L('oh245'); a.inv(0x71, g.M(NCL, 'h', '()I'), []); a.mr(5)
+    a.L('ah245'); a.inv(0x6e, g.M(SB, 'append', '(I)' + SB), [2, 5]); app(a, 2, 3, ' X96_245 shoulder='); a.inv(0x6e, g.M(SB, 'append', '(I)' + SB), [2, 6])
     a.inv(0x6e, sbt, [2]); a.mro(2); a.inv(0x71, lg, [2])
     a.L('t1'); a.raw(0x0e)
     a.L('h'); a.raw(0x0d | 0 << 8); a.inv(0x6e, ots, [0]); a.mro(0); a.cs(1, S('X96_120 df failed: ')); a.inv(0x6e, g.M(STR, 'concat', '(' + STR + ')' + STR), [1, 0]); a.mro(1); a.inv(0x71, lg, [1]); a.raw(0x0e)
@@ -2985,7 +2992,7 @@ def build():
     a=A(); a.cs(0,S('x96shadow154')); a.inv(0x71,g.M('Ljava/lang/System;','loadLibrary','('+STR+')V'),[0]); a.raw(0x000e); c_lift154=(1,0,1,a.done())
     g.cls(LIFT154,OBJ,0x1,[('<clinit>','()V',0x10008,c_lift154),('apply','(JIIIIII)I',0x109,None)])
     a=A(); a.cs(0,S('x96cfa187')); a.inv(0x71,g.M('Ljava/lang/System;','loadLibrary','('+STR+')V'),[0]); a.raw(0x000e); c_cfa187=(1,0,1,a.done())
-    g.cls('LX96Cfa187;',OBJ,0x1,[('<clinit>','()V',0x10008,c_cfa187),('q','(JIIII)I',0x109,None),('h','(JIII)I',0x109,None),('g','(JIII)I',0x109,None),('c','(JIIIIIII)I',0x109,None),('p','(JIIII)I',0x109,None),('d','(I)I',0x109,None),('e','(JIII)I',0x109,None),('k','(JIII)I',0x109,None),('s','(I)I',0x109,None),('u','(I)I',0x109,None),('n','(I)I',0x109,None),('t','(II)I',0x109,None),('w','(I)I',0x109,None)])   # X96_235 w   # X96_187 libx96cfa187.so
+    g.cls('LX96Cfa187;',OBJ,0x1,[('<clinit>','()V',0x10008,c_cfa187),('q','(JIIII)I',0x109,None),('h','(JIII)I',0x109,None),('g','(JIII)I',0x109,None),('c','(JIIIIIII)I',0x109,None),('p','(JIIII)I',0x109,None),('d','(I)I',0x109,None),('e','(JIII)I',0x109,None),('k','(JIII)I',0x109,None),('s','(I)I',0x109,None),('u','(I)I',0x109,None),('n','(I)I',0x109,None),('x','(JIIIIJIIIIII)I',0x109,None),('v','()I',0x109,None),('t','(II)I',0x109,None),('w','(I)I',0x109,None)])   # X96_235 w   # X96_187 libx96cfa187.so
     # TemporalBinning$N: libtbin natives (JNI names Java_TemporalBinning_00024N_*), loads libtbin.so
     loadl = g.M('Ljava/lang/System;', 'loadLibrary', '(' + STR + ')V')
     a = A(); a.cs(0, S('tbin')); a.inv(0x71, loadl, [0]); a.raw(0x000e); code_cl = (1, 0, 1, a.done())

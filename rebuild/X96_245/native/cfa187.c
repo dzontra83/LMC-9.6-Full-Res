@@ -601,3 +601,48 @@ int c215_edge(unsigned char *base, int w, int h, int rs) {
 __attribute__((visibility("default"))) int Java_X96Cfa187_e(void *env, void *cls, long long addr, int w, int h, int rs) {
     (void)env; (void)cls; return c215_edge((unsigned char *)(__UINTPTR_TYPE__)addr, w, h, rs);
 }
+
+/* X96_245: highlight stretch with a shoulder (replaces libtbin's N.x when the defringe strength is 0).
+ * X96_119 (libtbin) lifts GCam's rolled-off highlights: luma p99.9 (every 4th px) in 150..239 -> soft knee at 128
+ * (48 wide), slope 1 + g so p99.9 lands at 245, g <= 0.35. Everything above p99.9 then went past 255 and clipped
+ * (owner 19:21 / 19:22 lamp: 37 k clipped px in the lamp face, 9 when the stretch did not run). Same curve up to
+ * p99.9, then a straight shoulder from f(p99.9) to 254 at 254 (255 stays 255): no new clipping, lamp detail kept.
+ * JNI x(J luma, I w, I h, I xs, I ys, J chroma, I cw, I ch, I cxs, I cys, I ccs, I s) as N.x (chroma unused),
+ * v() -> p99.9 * 1000 + new p99.9 (0 / p * 1000 when not applied). */
+static int x245_last;
+int x245_hs(unsigned char *ly, int lw, int lh, int lxs, int lys) {
+    x245_last = 0;
+    if (!ly || lw < 16 || lh < 16) return 0;
+    unsigned hist[256]; for (int i = 0; i < 256; ++i) hist[i] = 0;
+    unsigned tot = 0;
+    for (int y = 0; y < lh; y += 4) { unsigned char *r = ly + (long long)y * lys; for (int x = 0; x < lw; x += 4) { ++hist[r[(long long)x * lxs]]; ++tot; } }
+    unsigned lim = tot / 1000, acc = 0; int p = 255;
+    while (p > 0 && acc + hist[p] <= lim) { acc += hist[p]; --p; }
+    if (p < 150 || p >= 240) { x245_last = p * 1000; return 0; }
+    const int k = 128, w = 48, T = 245;
+    float g1 = (float)(T - p) / (float)(p - k - w / 2); if (g1 > 0.35f) g1 = 0.35f;
+    float f[256];
+    for (int v = 0; v < 256; ++v) {
+        float t = (float)v;
+        if (v > k + w) t = v + g1 * (w / 2.0f + (float)(v - k - w));
+        else if (v > k) t = v + g1 * (float)(v - k) * (float)(v - k) / (2.0f * w);
+        f[v] = t;
+    }
+    float fp = f[p] > 254.0f ? 254.0f : f[p];
+    unsigned char lut[256]; int changed = 0;
+    for (int v = 0; v < 256; ++v) {
+        float t = v <= p ? f[v] : v == 255 ? 255.0f : fp + (254.0f - fp) * (float)(v - p) / (float)(254 - p);   /* only 255 stays 255 */
+        int q = (int)(t + 0.5f); if (q > 255) q = 255; if (q < 0) q = 0;
+        lut[v] = (unsigned char)q; changed |= q != v;
+    }
+    if (!changed) { x245_last = p * 1000 + p; return 0; }
+    for (int y = 0; y < lh; ++y) { unsigned char *r = ly + (long long)y * lys; for (int x = 0; x < lw; ++x) { unsigned char *c = r + (long long)x * lxs; *c = lut[*c]; } }
+    x245_last = p * 1000 + lut[p];
+    return 0;
+}
+__attribute__((visibility("default"))) int Java_X96Cfa187_x(void *env, void *cls, long long ld, int lw, int lh, int lxs, int lys,
+                                                           long long cd, int cw, int ch, int cxs, int cys, int ccs, int s) {
+    (void)env; (void)cls; (void)cd; (void)cw; (void)ch; (void)cxs; (void)cys; (void)ccs; (void)s;
+    return x245_hs((unsigned char *)ld, lw, lh, lxs, lys);
+}
+__attribute__((visibility("default"))) int Java_X96Cfa187_v(void *env, void *cls) { (void)env; (void)cls; return x245_last; }

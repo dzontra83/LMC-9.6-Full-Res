@@ -1,3 +1,11 @@
+# X96_245 — update (2026-12-06 19:45)
+
+- **Current build: X96_245** (`rebuild/X96_245/`), APK `1c28bac5…`, untested (243 / 244 too).
+- Lamp test 19:21–19:22: the clipped lamp came from our X96_119 highlight stretch (37–39 k px clipped when it ran, 9
+  when it did not); Bento ultrashort only ~1 EV shorter there, no visible effect. 245: own stretch with a shoulder
+  above p99.9 (`x96_hlshoulder245_off.txt` = old). Highlight-recovery idea 5 closed unless a scene shows real sensor
+  clipping in all frames.
+
 # X96_244 — update (2026-12-06 19:25)
 
 - **Current build: X96_244** (`rebuild/X96_244/`), APK `43fb34e9…`, untested (243 untested too). = 243 + opt-in
