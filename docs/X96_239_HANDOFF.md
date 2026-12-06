@@ -217,8 +217,7 @@ Notes on the 235–238 rows:
 ## Open items (in priority order)
 
 1. Streak / detail A/B on the phone (see `X96_239_RAW_ANALYSIS.md` → Next), then fix at the stage it points to.
-1b. ~~239 smoothness~~ confirmed (14:03). Still to see: GR1 time vs 238, `X96_239 SPLIT` counters, and GR1 viewfinder during processing, GR1 time,
-   `X96_239 SPLIT` counters, picture unchanged.
+1b. ~~239~~ done: smooth (14:03); SPLIT rc 1027, 70 draws per shot split; GR1 time unchanged (14:05 log).
 2. ~~238 manual ISO~~ OK (13:50). A manual SS + manual ISO log (1/8 s, ISO 400) is still not seen.
 3. ~~236 sawtooth in night shots~~ OK; ~~GR1 sharpening~~ confirmed (13:37); ~~234 main −0.5 indoors~~ OK.
 4. Marker audit (`rebuild/X96_239/MARKERS.md`, 68 markers): the "retire?" entries wait for the owner's list of
