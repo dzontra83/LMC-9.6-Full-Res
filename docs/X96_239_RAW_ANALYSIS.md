@@ -126,3 +126,40 @@ Same two scenes, each in four modes, RAW dump on (GR1 ours 14:33:27 / 14:35:11; 
 2. GR1 rework: 240 = diagnostic build with separate markers for the guide rewrite and the merge rewrite (and a
    transposed-covariance variant), one dark shot each with `streak.py` to find the half that smears rows; then fix
    or retire GR1.
+
+## 5. MSL 2.70 (Hiyo-chan R200) vs ours, and a full-chain emulation (14:59 request)
+
+MSL's `libmslsabrequad.so` carries each stock GCam block (fingerprint) and its replacement; read locally, not copied.
+
+| | MSL "Quad-corrected Sabre" | ours (217–236) |
+|---|---|---|
+| virtual ↔ physical map | `v = p + ((p&3)+1)/2 − crop`; inverse from the packed10 form | `v = p + ((p&3)+1)/2` (same at crop 0, checked) |
+| extraction crop | **`msl_quad_crop` uniform, from observed draws**; zero-crop fast path | assumed (0,0) |
+| guide | default: Sobel on cell-mean greens (noise term 3/64); trial: 18-green plane fit (same positions as ours) | 4 × 8-green plane fits (same positions at crop 0) |
+| merge target | `uv·2·tex − 0.5 + crop` (photosite index) | `uv·2·tex − 1` (one photosite up-left; whole-image shift only) |
+| merge kernel | GCam's Gaussian on the physical 3×3 (adaptive 5×5 trial), covariance unchanged | 5×5, edge-following stretch (`X96_ALONG 0.5`), green-guided plane fit for R/G/B |
+| colour fit | trial only: per-channel bounded affine, condition trace² < 100 det, needs weight ≥ 0.95 | always (219), gated by weight ≥ 0.95 (236) |
+| half-cell map reads | yes | yes (236, idea from MSL) |
+
+GCam conventions checked against its own GLSL: the guide's diagonal derivatives (`dx = gx + gy`, `dy = gx − gy`, then
+`RotateStructureTensor`) and the `(xx, yy, xy)` covariance order in `GetKernelWeight` match ours; the extracted
+texture layout `x y / z w` matches our `texelFetch(v >> 1)[slot]`; everything is `highp`.
+
+**Phone fault signature (`acf2d.py`):** GR1-ours luma noise is correlated only within the same row (+0.70 / +0.41 at
+1 / 2 px) and ≈ −0.08 to every other row: the kernel has almost no height. Stock quad: +0.09 / +0.11, isotropic.
+
+**Emulation (`tools/x217sim`):** our guide tensor on noise is isotropic (xx / yy 1.00, noise term 0.2 = its true
+variance) for crops (0,0) (2,0) (0,2) (1,0); our merge is isotropic for 1 / 8 frames and 4 kernel widths; the full
+chain on the real dark RAW (real gains, non-square texture, GCam's guide entry point and packed covariance, 4 parameter
+sets) is isotropic for native / ours guide × native / ours merge. A crop offset only permutes positions (hurts
+detail, not noise isotropy).
+
+**So the row smearing comes from something only the phone has:** the exact shader text after LMC's Sabre MTK fix,
+the real uniforms (crop_offset, tex_size, covariance parameters / ranges), the real flow / rejection, or the driver.
+
+**Next: 240 = capture build.** Our GL hooks already see every Sabre program; at the first large Sabre draw, log
+the active program's `#define`s and uniforms (`crop_offset`, `tex_size`, `covariance_parameters1/2`,
+`cov_range_*`, `flow_scale_offset`, `frame_info`) and optionally save the three Sabre sources to a file for local
+emulation; plus markers that switch off the guide rewrite, the merge rewrite, the edge stretch and the plane fit
+one at a time. One dark GR1 shot per marker then names the culprit, and the emulation can be rerun with the
+phone's exact inputs.
