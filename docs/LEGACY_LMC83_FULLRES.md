@@ -6,7 +6,7 @@
 GCam port **Xenius** (LMC 8.3, package `com.meitu.xenius135a01`) patched for the **vivo X300 Ultra**: 50 MP and 25 MP
 photos from the native quad sensor mode through GCam's HDR+.
 
-> **Continuing in a new chat?** Read [`HANDOFF.md`](../HANDOFF_2026-12-04.md) first (current state). Per-build history:
+> **Continuing in a new chat?** Read [`HANDOFF.md`](HANDOFF_2026-12-04.md) first (current state). Per-build history:
 > [`history/CHANGELOG.md`](../history/CHANGELOG.md).
 
 ## Active 9.6 track: X96_174 baseline -> X96_185 (2026-12-04)

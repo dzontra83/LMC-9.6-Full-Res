@@ -1,6 +1,6 @@
 # Hand-off — vivo X200 Ultra (X200U) port investigation (state 2026-11-30)
 
-Separate from the X300 Ultra work in [`HANDOFF.md`](../HANDOFF_2026-12-04.md). The project rules from that file apply here too:
+Separate from the X300 Ultra work in [`HANDOFF.md`](HANDOFF_2026-12-04.md). The project rules from that file apply here too:
 - Answer in English.
 - Builds are unsigned (the owner signs with K13).
 - Push only when the owner says "Push".
