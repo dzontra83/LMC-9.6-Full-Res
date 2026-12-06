@@ -301,6 +301,15 @@ static void c213_tint(unsigned char *p, int w, int h, int xs, int ys, int cs) {
         }
     }
 }
+__attribute__((weak)) int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strength, int luma, int flags) {
+    (void)p; (void)w; (void)h; (void)xs; (void)ys; (void)cs; (void)strength; (void)luma; (void)flags; return -99;   /* x217gl.c has the real one */
+}
+int c212_gpu;   /* X96_242: last GPU rc (or 0 when the GPU path was not asked for) */
+__attribute__((weak)) int x242_st[24];   /* x217gl.c has the real one */
+/* X96_242 JNI n(I i): i < 24 -> GPU stats (x242gpu.inc), 24 -> last GPU rc of c212_run (0: GPU path not taken) */
+__attribute__((visibility("default"))) int Java_X96Cfa187_n(void *env, void *cls, int i) {
+    (void)env; (void)cls; return i == 24 ? c212_gpu : (i >= 0 && i < 24) ? x242_st[i] : 0;
+}
 int c212_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strength, int flags) {
     if (!p) return -1;
     if (w < 64 || h < 64 || w > 16384 || h > 16384) return -2;
@@ -310,6 +319,15 @@ int c212_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
     int shadow = flags & 8;                                              /* X96_215 */
     int do_nr = (flags & 1) && (strength > 0 || shadow), do_hl = flags & 2;
     if (flags & 4) c213_tint(p, w, h, xs, ys, cs);                       /* X96_213: before chroma NR */
+    /* X96_242: flags & 16 = GPU path, bits 8-15 = luma NR strength (Q8). The GPU does chroma NR (same algorithm),
+     * luma NLM and the highlight fix; a failure before anything was written falls back to the CPU path below. */
+    int luma = (flags >> 8) & 255; c212_gpu = 0;
+    if ((flags & 16) && (do_nr || luma > 0)) {
+        int r = x242_run(p, w, h, xs, ys, cs, strength, luma, flags & 15);
+        c212_gpu = r;
+        if (r >= 0) return r;
+        if (r <= -1000) return 0;                                        /* partly written: keep it, no CPU pass */
+    }
     if (!do_nr && !do_hl) return 0;
     int lw = w / 4, lh = h / 4; u64 ln = (u64)lw * lh;
     u64 bytes = do_nr ? ln * 2 * 7 + (u64)lw * 4 * 4 + 1024 * 2 : 0;

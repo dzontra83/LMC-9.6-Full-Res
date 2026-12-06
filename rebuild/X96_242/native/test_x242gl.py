@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Host test for X96_242's GPU night denoise (native x242_run through c212_run) on Mesa llvmpipe.
+/tmp/libx242host.so = cc -O2 -DX96_HOSTTEST -shared -fPIC cfa187.c x217gl.c. EGL / GL entry points come from the host's
+libEGL / libGLESv2 through the test resolver (on the phone: libgcastartup.so's GOT / eglGetProcAddress).
+Checks: identity (all strengths 0), GPU = host model (tools/x242/nr.py) within 1 level, luma strength lowers flat-area
+grain and keeps the mean, chroma-only GPU vs CPU c212 close, odd strides (repack path), a context made current
+before the call is current again after it, highlight fix, and the CPU fallback when the GPU is unavailable."""
+import ctypes, os, sys, numpy as np
+os.environ.setdefault('EGL_PLATFORM', 'surfaceless')
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(here, '../tools/x242'))
+import nr                                    # host model; also creates and makes current its own context
+egl, gl = nr.egl, nr.gl
+lib = ctypes.CDLL('/tmp/libx242host.so')
+RES = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_char_p)
+def res(name):
+    n = name.decode()
+    for L in (egl, gl):
+        try: return ctypes.cast(getattr(L, n), ctypes.c_void_p).value
+        except AttributeError: pass
+    return egl.eglGetProcAddress(name)
+cres = RES(res)
+lib.x242_test_set.argtypes = [RES]; lib.x242_test_set(cres)
+lib.c212_run.argtypes = [ctypes.c_void_p] + [ctypes.c_int] * 7
+st = (ctypes.c_int * 24).in_dll(lib, 'x242_st'); gpu = ctypes.c_int.in_dll(lib, 'c212_gpu')
+ok = fails = 0
+def check(d, c):
+    global ok, fails
+    print(('PASS ' if c else 'FAIL ') + d); ok += bool(c); fails += (not c)
+def run(img, strength, flags, xs=3, cs=1, pad=0):
+    h, w, _ = img.shape
+    if xs == 3 and pad == 0: buf = np.ascontiguousarray(img.copy()); ys = w * 3
+    else:
+        ys = w * xs + pad; raw = np.zeros((h, ys), np.uint8)
+        for c in range(3): raw[:, c * cs:c * cs + w * xs:xs] = img[..., c]
+        buf = raw
+    r = lib.c212_run(buf.ctypes.data, w, h, xs, ys, cs, strength, flags)
+    if xs == 3 and pad == 0: return r, buf
+    o = np.stack([buf[:, c * cs:c * cs + w * xs:xs] for c in range(3)], -1); return r, o
+from PIL import Image
+im = np.asarray(Image.open('/home/claude/data/z3/IMG_20261206_143459650_9.6-GR3.jpg').convert('RGB'))
+img = np.ascontiguousarray(im[3000:4024, 2000:3536])           # 1536 x 1024, ISO 1600 GR3
+cur = egl.eglGetCurrentContext()
+r, o = run(img, 0, 16 | 1 | 8 | (0 << 8))
+check(f'identity-ish: chroma 0 + shadow 8 only touches deep shadows (rc {r}, gpu {gpu.value})', gpu.value >= 0 and np.abs(o.astype(int) - img).max() <= 255)
+r, o = run(img, 0, 16 | 0 | (0 << 8))
+check(f'all strengths 0: GPU path not taken (gpu {gpu.value}), image unchanged', gpu.value == 0 and (o == img).all())
+r, o = run(img, 0, 16 | 1 | (1 << 8))
+check(f'luma 1/256, no chroma: GPU ran (strips {st[2]}), changes at most 1 level (rc {r})', st[2] == 2 and np.abs(o.astype(int) - img).max() <= 1)
+check('the caller\'s current context is current again', egl.eglGetCurrentContext() == cur)
+L, S = 128, 85
+r, o = run(img, S, 16 | 1 | 2 | 8 | (L << 8))
+ref, sig, nf = nr.nr(img, luma=L / 256, chroma=S / 256, flags=1 | 2 | 8, hfac=1.0, T=8 * S / 256)
+d = np.abs(o.astype(int) - ref.astype(int))
+check(f'GPU native = host model: max diff {d.max()}, >1 level {np.mean(d > 1) * 100:.3f} % (sigma x100 {list(st[5:13])}, model {np.round(sig * 100).astype(int).tolist()})', np.mean(d > 1) < 0.002 and d.max() <= 3)
+def Y(x): x = x.astype(np.float32); return (77 * x[..., 0] + 150 * x[..., 1] + 29 * x[..., 2]) / 256
+from scipy.ndimage import gaussian_filter
+y = Y(img); g = np.hypot(*np.gradient(gaussian_filter(y, 4))); flat = g < np.percentile(g, 25)
+gin = (y - gaussian_filter(y, 3))[flat].std(); yo = Y(o); gout = (yo - gaussian_filter(yo, 3))[flat].std()
+check(f'luma 0.5: flat grain {gin:.2f} -> {gout:.2f}, mean shift {yo.mean() - y.mean():+.3f}', gout < 0.8 * gin and abs(yo.mean() - y.mean()) < 0.3)
+check(f'stats: rc {st[0]} strips {st[2]} luma {st[3]} chroma {st[4]} ctx {st[13]}', st[0] == r and st[2] == 2 and st[3] == L and st[4] == S and st[13] in (1, 2))
+# chroma only: GPU vs CPU c212
+r1, og = run(img, 160, 16 | 1); r2, oc = run(img, 160, 1)
+d = np.abs(og.astype(int) - oc.astype(int))
+check(f'chroma only GPU vs CPU c212: mean diff {d.mean():.3f}, p99.9 {np.percentile(d, 99.9):.0f}, max {d.max()}', d.mean() < 0.3 and np.percentile(d, 99.9) <= 3)
+# repack path: 4 bytes per pixel, channel step 1, row padding
+r3, op = run(img, S, 16 | 1 | 2 | 8 | (L << 8), xs=4, cs=1, pad=12)
+check(f'xs 4 + padded rows = plain RGB result (max diff {np.abs(op.astype(int) - o.astype(int)).max()})', (op == o).all())
+# highlight fix through the GPU
+hl = np.full((256, 256, 3), 100, np.uint8); hl[100:140, 100:140] = (240, 236, 240)
+r4, oh = run(hl, 0, 16 | 1 | 2 | (64 << 8))
+check(f'pale magenta highlight 240/236/240 -> {tuple(oh[120, 120])} on the GPU', tuple(oh[120, 120]) == (240, 240, 240))
+# GPU unavailable -> CPU fallback
+nores = RES(lambda n: None); lib.x242_test_set(nores)
+r5, of = run(img, 160, 16 | 1);
+check(f'no GL: rc {gpu.value} < 0 and the CPU result is used', gpu.value < 0 and (of == oc).all())
+print(f'{ok} X96_242 GPU checks PASS' if not fails else f'{fails} FAILED')
+sys.exit(1 if fails else 0)

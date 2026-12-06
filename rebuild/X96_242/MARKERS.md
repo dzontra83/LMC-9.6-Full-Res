@@ -1,6 +1,6 @@
-# X96 marker files (helper 224, + 227 / 229 / 230 / 231 / 235 / 236 / 237 / 238 / 239 / 240 / 241) — audit
+# X96 marker files (helper 224, + 227 / 229 / 230 / 231 / 235 / 236 / 237 / 238 / 239 / 240 / 241 / 242) — audit
 
-76 marker files are read by the helper (`flag154`, an existence check on the marker name). Nothing is removed yet:
+79 marker files are read by the helper (`flag154`, an existence check on the marker name). Nothing is removed yet:
 retiring a marker deletes the code path it selects, so it waits for the owner's list of marker files actually on the
 phone. Classes:
 
@@ -18,6 +18,9 @@ phone. Classes:
 | x96_gpulow235_off.txt | 235: GCam GL contexts keep default GPU priority (234 behaviour) | keep |
 | x96_gpusplit239_off.txt | 239: GCam's large off-screen draws run as one GPU job each (238 behaviour) | keep |
 | x96_gr1guide240_off.txt | 240: GR1 with GCam's guide tensor — default since 241, marker has no effect | retire? |
+| x96_gpunr242_off.txt | 242: no GPU night denoise (CPU chroma NR as 241, no luma NR) | keep |
+| x96_lumanr242_off.txt | 242: GPU chroma NR only, no luma NR | keep |
+| x96_lumanr242_strong.txt | 242: luma NR "medium" (Lmax 205) instead of "light" (128) | keep |
 | x96_gr1guide241_on.txt | 241: GR1 with our quad plane-fit guide again (tests; restart) | keep |
 | x96_gr1merge240_off.txt | 240: GR1 with GCam's merge kernel (diagnosis; restart) | keep |
 | x96_gr1stretch240_off.txt | 240: GR1 merge without the edge stretch (diagnosis; restart) | keep |

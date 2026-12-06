@@ -1,3 +1,15 @@
+# X96_242 — update (2026-12-06 16:50)
+
+- **Current build: X96_242** (`rebuild/X96_242/`), APK `b149f755…`, untested on the phone. = 241 + **GPU night
+  denoise** (handoff idea 3): luma non-local means (new) + X96_212 chroma NR + highlight fix on the GPU, own LOW-priority
+  ES 3.1 context, 512-row strips, CPU fallback. Luma "light" by default from ISO 400 (full at 1600),
+  `x96_lumanr242_strong.txt` = "medium", `x96_lumanr242_off.txt` / `x96_gpunr242_off.txt` to compare.
+- Owner 16:11–16:24: 241 GR1 OK ("a little noisier than GR3", accepted); dark GR1 and manual 1/8 s + ISO 400 OK; RAW
+  tuning (idea 2) done offline on the existing dumps (`X96_239_RAW_ANALYSIS.md` §8, no change needed).
+- **Phone check needed:** the log's `X96_242 GPU_NR` line (rc ≥ 0, ms, ctx, priority 12547 = LOW). rc < 0 = the GPU
+  path couldn't start (EGL / GL entry point missing or context failed) and the CPU path ran: send the log.
+- Next ideas: ER detail on the GPU (4), highlight recovery from the Bento short frame (5).
+
 # X96_241 — update (2026-12-06 15:55)
 
 - **Current build: X96_241** (`rebuild/X96_241/`), APK `77f4eb2a…`, untested. = 240 with **GCam's own guide in GR1**

@@ -868,3 +868,5 @@ __attribute__((visibility("default"))) int Java_X96Cfa187_w(void *env, void *cls
     if ((x239_on || x240_cap_on) && x217_st[31] < 1000) x217_st[31] = x239_install();
     return x217_st[21];
 }
+
+#include "x242gpu.inc"   /* X96_242 GPU night denoise */
