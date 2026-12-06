@@ -58,7 +58,8 @@ def noise_sig(rgb):
         if not have[k]: sig[k] = sig[np.argmin(np.where(have, np.abs(np.arange(8) - k), 99))]
     return np.maximum(sig, 0.3)
 
-def nr(img, luma=0.6, chroma=1.0, flags=1 | 2 | 8, hfac=0.8, T=8.0, strip=512):
+def nr(img, luma=0.6, chroma=1.0, flags=1 | 2 | 8, hfac=0.8, T=8.0, strip=512, passes=None):
+    if passes is None: passes = 7 if flags & 32 else 5
     h, w, _ = img.shape; lw, lh = w // 4, h // 4
     rgba = np.concatenate([img, np.full((h, w, 1), 255, np.uint8)], -1)
     sig = noise_sig(img.astype(np.float32))
@@ -78,10 +79,10 @@ def nr(img, luma=0.6, chroma=1.0, flags=1 | 2 | 8, hfac=0.8, T=8.0, strip=512):
     s = L[::2, 0:-1:2]; s1 = L[::2, 1::2][:, :s.shape[1]]
     ny = np.median(np.abs(s1[..., 0] - s[..., 0])); nc = np.median(np.abs(s1[..., 1] - s[..., 1]) + np.abs(s1[..., 2] - s[..., 2]))
     gl.glBindTexture(0x0DE1, lorg); gl.glTexSubImage2D(0x0DE1, 0, 0, 0, lw, lh, 0x1908, 0x1406, L.ctypes.data_as(ctypes.c_void_p))
-    # pass 2: five a-trous passes, steps 1..16
+    # pass 2: five (seven with flag 32, X96_243) a-trous passes, steps 1..16 (..64)
     a, b = lo, lo2
     gl.glUseProgram(P[2]); gl.glUniform2f(u(P[2], 'noise_yc'), F(ny), F(nc))
-    for k in range(5):
+    for k in range(passes):
         bindtex(P[2], 0, 'lsrc', a); gl.glBindImageTexture(0, b, 0, 0, 0, 0x88B9, 0x881A); gl.glUniform1i(u(P[2], 'step_px'), 1 << k)
         gl.glDispatchCompute((lw + 15) // 16, (lh + 15) // 16, 1); gl.glMemoryBarrier(0xFFFFFFFF); a, b = b, a
     lden = tex(lw, lh, 0x881A, True)

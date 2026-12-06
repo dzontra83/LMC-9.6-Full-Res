@@ -778,6 +778,14 @@ def build():
                'X96_137 ZSL noise model S x0.40 O x0.25 (legacy control)')
         a.go('nzr')
         a.L('nzh')
+        # X96_243: HDR+e in good light (requested ISO < 200) -> the ZSL values S x0.40 O x0.25 (less GCam smoothing)
+        a.cs(6, S('x96_hdrenoise243_off.txt')); a.inv(0x71, flag154, [6]); a.mr(7); a.b21(0x39, 7, 'nzh243')
+        a.cs(6, S('X96RISO')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.iof(6, 7, tINTc); a.b21(0x38, 6, 'nzh243'); a.t21(0x1f, 7, tINTc); a.inv(0x6e, ivl, [7]); a.mr(7)
+        a.c16(6, 200); a.b22(0x35, 7, 6, 'nzh243')
+        nzloop('243', (0x999A, 0x9999, 0x9999, 0x3FD9), (0, 0, 0, 0x3FD0),
+               'X96_243 HDR+e daylight noise model S x0.40 O x0.25 (ZSL values, requested ISO < 200)')
+        a.go('nzr')
+        a.L('nzh243')
         nzloop('h', (0, 0, 0, 0x3FE0), (0, 0, 0, 0x3FE0),
                'X96_131 HDR+e noise model S x0.5 O x0.5 (unchanged)')
     else:

@@ -1,3 +1,13 @@
+# X96_243 — update (2026-12-06 19:10)
+
+- **Current build: X96_243** (`rebuild/X96_243/`), APK `e333ea3a…`, untested. = 242 + HDR+e in good light (requested ISO
+  < 200) uses the ZSL noise model S x0.40 O x0.25 (`x96_hdrenoise243_off.txt` = 242). Friend's daylight bark: ZSL
+  (GR1) +40–60 % fine detail vs HDR+e ER / GR3 (confounded by mode).
+- **242 device-confirmed** (17:01–17:25, 14 night shots): GPU path every time, 0.93–1.33 s, surfaceless, LOW priority,
+  no fallback; owner: "quality is great". Remaining: faint pink on dark white tiles at full screen brightness = warm
+  WB (R−Y +4, B−Y −6 in all dark levels) plus 1–2-level large-scale chroma; wider à-trous passes tested, no effect.
+- Next: owner A/B in daylight (same mode, ZSL vs HDR+e, marker on/off); then ideas 4/5 (ER detail GPU, highlights).
+
 # X96_242 — update (2026-12-06 16:50)
 
 - **Current build: X96_242** (`rebuild/X96_242/`), APK `b149f755…`, untested on the phone. = 241 + **GPU night
