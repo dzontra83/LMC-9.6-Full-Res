@@ -220,7 +220,11 @@ algorithms.**
 
 ### Ideas, in priority order
 
-1. **Verify GR1 sharpening reaches the picture (cheap, maybe big).**
+1. **~~Verify GR1 sharpening reaches the picture~~ — done 13:37: it does.** Tripod-ish pair 13:36:45 (on) /
+   13:37:26 (`x96_sabresharp217_off.txt`), ISO 243 / 255, registered crops: ON has 8–15 % more high-frequency
+   energy in 4 of 4 comparable regions (vents, stone ledge, marble) and visibly crisper edges. On the J0qZ lib our table
+   write is used; no cache-reload work needed. (A GR1 shot at 13:36:17, first after app start, got no 50 MP frames in
+   3 s ×5 and fell back; watch for it.) Original notes:
    - MSL 2.70 found GCam caches the "Sabre Sharp Tuning" table and only re-reads it through a native cache-reload
      routine; LMC's PatchAddresses entry 12 branches to it.
    - Our 217 / 219 write to the table is logged (`values changed: 54`) but was never checked in an image.
