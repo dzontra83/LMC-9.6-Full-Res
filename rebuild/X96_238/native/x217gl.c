@@ -1,0 +1,526 @@
+/* X96_217 (Xenius GR1): quad geometry for GCam's Sabre (merge 1) GL merge. Original code; idea credit MSL.
+ *
+ * GCam's Sabre already has a quad-Bayer path (#define QUAD_BAYER): its extraction shader packs every 2x2 output cell
+ * from four neighbouring quads, so virtual pixel v of the merge sits at physical v - {0,2,1,1}[v & 3] (checked by
+ * running GCam's own extraction GLSL on Mesa). The guide (structure tensor) and merge (3x3 RBF) shaders then treat
+ * that grid as a regular Bayer: wrong positions, wrong edge directions.
+ *
+ * This file hooks GCam's glShaderSource / glCompileShader imports (libgcastartup.so GOT, BIND_NOW -> RELRO, so
+ * mprotect around the write). A shader source that defines QUAD_BAYER (and not SABRE_RGB) and holds Sabre's merge or
+ * guide function gets that function renamed and our quad-aware version (x217_merge.glsl / x217_guide.glsl, in
+ * x217_glsl.h) inserted before main(); it falls back to the native function at borders. Bayer programs (ER, SR, other
+ * lenses) never define QUAD_BAYER and pass unchanged. If a rewritten shader fails to compile, the original source is
+ * put back and compiled again (counted, info log kept for the Java log).
+ * Optional (marker): force '#define QUAD_BAYER' into Sabre programs that GCam built without it (GR1 only).
+ * Freestanding: svc openat / read / close / mmap / munmap / mprotect, no libc. */
+typedef unsigned long long u64x;
+typedef unsigned int GLuint; typedef int GLint; typedef int GLsizei; typedef unsigned int GLenum; typedef char GLchar;
+typedef void (*PFN_SS)(GLuint, GLsizei, const GLchar *const *, const GLint *);
+typedef void (*PFN_CS)(GLuint);
+typedef void (*PFN_GSIV)(GLuint, GLenum, GLint *);
+typedef void (*PFN_GSIL)(GLuint, GLsizei, GLsizei *, GLchar *);
+
+#include "x217_glsl.h"
+
+int x217_st[32];          /* 0 install rc, 1 glShaderSource calls, 2 QUAD_BAYER sources, 3 merge rewritten,
+                             4 guide rewritten, 5 compile failures put back, 6 forced QUAD_BAYER, 7 enabled,
+                             8 Sabre merge sources seen, 9 Sabre guide sources seen, 10 compiled OK after rewrite,
+                             11 table full (not rewritten), 12 force flag; 16-23 X96_235; 24 X96_236 merge main()
+                             edits of the last merge program (1 rejection, 2 flow, 4 covariance, 8 frame weight), 25 236 flags */
+char x217_log[400];
+static PFN_SS x217_ss; static PFN_CS x217_cs; static PFN_GSIV x217_giv; static PFN_GSIL x217_gil;
+
+#ifdef X96_HOSTTEST
+#include <stdlib.h>
+static void *x217_alloc(u64x n) { return calloc(1, n); }
+static void x217_free(void *p, u64x n) { (void)n; free(p); }
+#else
+static long x217_sc(long nr, long a0, long a1, long a2, long a3, long a4, long a5) {
+    register long x8 __asm__("x8") = nr, x0 __asm__("x0") = a0, x1 __asm__("x1") = a1, x2 __asm__("x2") = a2;
+    register long x3 __asm__("x3") = a3, x4 __asm__("x4") = a4, x5 __asm__("x5") = a5;
+    __asm__ volatile("svc #0" : "+r"(x0) : "r"(x8), "r"(x1), "r"(x2), "r"(x3), "r"(x4), "r"(x5) : "memory", "cc");
+    return x0;
+}
+static void *x217_alloc(u64x n) { long r = x217_sc(222, 0, (long)n, 3, 0x22, -1, 0); return (r < 0 && r > -4096) ? 0 : (void *)r; }
+static void x217_free(void *p, u64x n) { x217_sc(215, (long)p, (long)n, 0, 0, 0, 0); }
+#endif
+
+static u64x x217_len(const char *s) { u64x n = 0; while (s[n]) n++; return n; }
+static long x217_find(const char *s, u64x n, const char *pat) {
+    u64x m = x217_len(pat);
+    if (!m || m > n) return -1;
+    for (u64x i = 0; i + m <= n; i++) {
+        if (s[i] != pat[0]) continue;
+        u64x k = 1; while (k < m && s[i + k] == pat[k]) k++;
+        if (k == m) return (long)i;
+    }
+    return -1;
+}
+static void x217_cpy(char *d, const char *s, u64x n) { for (u64x i = 0; i < n; i++) d[i] = s[i]; }
+
+/* Rewrites src (n bytes) into out (capacity cap). Returns new length (0 = no rewrite), *what |= 1 merge, 2 guide,
+ * 4 forced QUAD_BAYER. Pure function, used by the host test against the Python reference. */
+/* X96_236: Sabre merge main() under quad geometry (idea credit MSL). GCam's rejection / flow / kernel covariance maps
+ * are built per extracted 2x2 cell, and a quad cell's true centre sits half a cell before its nominal one, so those
+ * maps are read half a cell texel later (flags bit 1 off). The frame's rejection weight is handed to our merge kernel,
+ * which uses the 219 green-plane colour fit only for frames GCam trusts (weight >= 0.95; flags bit 0 off), else the
+ * plain weighted mean at the true photosite positions. */
+int x236_flags;
+static const char x236_pre_on[] = "float x96_fw = 1.0;\n#define X96_FWMIN 0.95\n", x236_pre_off[] = "float x96_fw = 1.0;\n#define X96_FWMIN -1.0\n";
+static const char x236_sh_on[] = "#define x96_sh (vec2(0.5) * tex_size.zw)\n", x236_sh_off[] = "#define x96_sh vec2(0.0)\n";
+static long x236_sub(char *out, long o, u64x cap, long from, const char *pat, const char *rp) {
+    long k = x217_find(out + from, (u64x)(o - from), pat);
+    if (k < 0) return -1;
+    k += from;
+    u64x lp = x217_len(pat), lr = x217_len(rp);
+    if ((u64x)o + lr - lp + 1 > cap) return -1;
+    if (lr != lp) { if (lr > lp) for (long i = o; i >= k + (long)lp; i--) out[i + lr - lp] = out[i];
+                    else for (long i = k + (long)lp; i <= o; i++) out[i - (lp - lr)] = out[i]; }
+    x217_cpy(out + k, rp, lr);
+    return o + (long)lr - (long)lp;
+}
+static long x236_main(char *out, long o, u64x cap) {
+    long pm = -1, f = 0;
+    for (;;) { long k = x217_find(out + f, (u64x)(o - f), "void main()"); if (k < 0) break; pm = f + k; f = pm + 1; }
+    if (pm < 0) return o;
+    static const char *const pat[4] = { "texture(rejection_texture, zoomed_tc)", "vec2 flow_tc = zoomed_tc *",
+                                        "texture(kernel_covariance_texture, sampl_uv)", "SampleNeighborhoodRBF(sampl_uv, covariance," };
+    static const char *const rp[4] = { "texture(rejection_texture, zoomed_tc + x96_sh)", "vec2 flow_tc = (zoomed_tc + x96_sh) *",
+                                       "texture(kernel_covariance_texture, sampl_uv + x96_sh)", "x96_fw = frame_weight; SampleNeighborhoodRBF(sampl_uv, covariance," };
+    int ed = 0;
+    for (int i = 0; i < 4; i++) { long r = x236_sub(out, o, cap, pm, pat[i], rp[i]); if (r >= 0) { o = r; ed |= 1 << i; } }
+    x217_st[24] = ed;
+    return o;
+}
+
+long x217_rewrite(const char *src, u64x n, char *out, u64x cap, int force, int *what) {
+    *what = 0;
+    int rgb = x217_find(src, n, "#define SABRE_RGB") >= 0;
+    long pm = x217_find(src, n, "void SampleNeighborhoodRBF(");
+    long pg = x217_find(src, n, "vec4 ComputeStructureTensorFromGreen(");
+    int quad = x217_find(src, n, "#define QUAD_BAYER") >= 0;
+    int ext = x217_find(src, n, "vec4 GetFourPixelsFromPacked1") >= 0;     /* Sabre extraction (10 / 12 / 16 bit) */
+    if (rgb || (pm < 0 && pg < 0 && !ext)) return 0;
+    long pv = -1;                                       /* end of the #version line, for a forced define */
+    if (!quad) {
+        if (!force || x217_find(src, n, "#define BAYER_") < 0) return 0;
+        long v = x217_find(src, n, "#version");
+        if (v < 0) return 0;
+        while ((u64x)v < n && src[v] != '\n') v++;
+        if ((u64x)v >= n) return 0;
+        pv = v + 1; *what |= 4;
+    }
+    long pmain = x217_find(src, n, "void main()");
+    if (pmain < 0) { if (pm >= 0 || pg >= 0) return 0; pmain = -2; }
+    static const char dq[] = "#define QUAD_BAYER\n";
+    static const char rm[] = "void X96NatSampleNeighborhoodRBF(", rg[] = "vec4 X96NatStructureTensor(";
+    u64x need = n + sizeof(dq) + (pm >= 0 ? sizeof(x217_merge_glsl) + sizeof(rm) + 512 : 0) + (pg >= 0 ? sizeof(x217_guide_glsl) + sizeof(rg) : 0) + 8;
+    if (need > cap) return -1;
+    u64x o = 0;
+    const char *kmerge = "void SampleNeighborhoodRBF(", *kguide = "vec4 ComputeStructureTensorFromGreen(";
+    u64x lm = x217_len(kmerge), lg = x217_len(kguide);
+    for (u64x i = 0; i < n;) {
+        if ((long)i == pv) { x217_cpy(out + o, dq, sizeof(dq) - 1); o += sizeof(dq) - 1; }
+        if ((long)i == pm) { x217_cpy(out + o, rm, sizeof(rm) - 1); o += sizeof(rm) - 1; i += lm; *what |= 1; continue; }
+        if ((long)i == pg) { x217_cpy(out + o, rg, sizeof(rg) - 1); o += sizeof(rg) - 1; i += lg; *what |= 2; continue; }
+        if ((long)i == pmain) {
+            if (pm >= 0) {
+                const char *a = (x236_flags & 1) ? x236_pre_off : x236_pre_on, *b = (x236_flags & 2) ? x236_sh_off : x236_sh_on;
+                u64x la = x217_len(a), lb = x217_len(b);
+                x217_cpy(out + o, a, la); o += la; x217_cpy(out + o, b, lb); o += lb;
+                x217_cpy(out + o, x217_merge_glsl, sizeof(x217_merge_glsl) - 1); o += sizeof(x217_merge_glsl) - 1; out[o++] = '\n';
+            }
+            if (pg >= 0) { x217_cpy(out + o, x217_guide_glsl, sizeof(x217_guide_glsl) - 1); o += sizeof(x217_guide_glsl) - 1; out[o++] = '\n'; }
+            pmain = -2;
+        }
+        out[o++] = src[i++];
+    }
+    out[o] = 0;
+    if (*what & 1) o = (u64x)x236_main(out, (long)o, cap);
+    return (long)o;
+}
+
+/* shader id -> original source, for the compile-failure fallback */
+#define X217_NT 32
+static GLuint x217_tid[X217_NT]; static char *x217_tsrc[X217_NT]; static u64x x217_tlen[X217_NT], x217_tcap[X217_NT];
+static int x217_lock;
+static void x217_lk(void) { while (__atomic_exchange_n(&x217_lock, 1, __ATOMIC_ACQUIRE)) { } }
+static void x217_ul(void) { __atomic_store_n(&x217_lock, 0, __ATOMIC_RELEASE); }
+int x217_on, x217_force;
+
+static void x217_hShaderSource(GLuint sh, GLsizei count, const GLchar *const *str, const GLint *len) {
+    x217_st[1]++;
+    if (!x217_on || count <= 0 || !str || !x217_ss) { if (x217_ss) x217_ss(sh, count, str, len); return; }
+    u64x n = 0;
+    for (int i = 0; i < count; i++) n += (len && len[i] >= 0) ? (u64x)len[i] : (str[i] ? x217_len(str[i]) : 0);
+    u64x cap0 = n + 1;
+    char *src = (char *)x217_alloc(cap0);
+    if (!src) { x217_ss(sh, count, str, len); return; }
+    u64x o = 0;
+    for (int i = 0; i < count; i++) {
+        if (!str[i]) continue;
+        u64x l = (len && len[i] >= 0) ? (u64x)len[i] : x217_len(str[i]);
+        x217_cpy(src + o, str[i], l); o += l;
+    }
+    src[o] = 0;
+    if (x217_find(src, n, "void SampleNeighborhoodRBF(") >= 0) x217_st[8]++;
+    if (x217_find(src, n, "vec4 ComputeStructureTensorFromGreen(") >= 0) x217_st[9]++;
+    if (x217_find(src, n, "#define QUAD_BAYER") >= 0) x217_st[2]++;
+    u64x cap = n + sizeof(x217_merge_glsl) + sizeof(x217_guide_glsl) + 256;
+    char *out = (char *)x217_alloc(cap);
+    int what = 0; long m = out ? x217_rewrite(src, n, out, cap, x217_force, &what) : 0;
+    int slot = -1;
+    if (m > 0) {
+        x217_lk();
+        for (int i = 0; i < X217_NT; i++) if (!x217_tsrc[i] || x217_tid[i] == sh) { slot = i; break; }
+        if (slot >= 0) {
+            if (x217_tsrc[slot]) x217_free(x217_tsrc[slot], x217_tcap[slot]);
+            x217_tid[slot] = sh; x217_tsrc[slot] = src; x217_tlen[slot] = n; x217_tcap[slot] = cap0;
+        }
+        x217_ul();
+        if (slot < 0) { x217_st[11]++; m = 0; }
+    }
+    if (m > 0) {
+        if (what & 1) x217_st[3]++;
+        if (what & 2) x217_st[4]++;
+        if (what & 4) x217_st[6]++;
+        const GLchar *p = out; GLint l = (GLint)m;
+        x217_ss(sh, 1, &p, &l);
+    } else {
+        x217_ss(sh, count, str, len);
+        x217_free(src, cap0);
+    }
+    if (out) x217_free(out, cap);
+}
+
+static void x217_hCompileShader(GLuint sh) {
+    if (!x217_cs) return;
+    x217_cs(sh);
+    char *src = 0; u64x n = 0, cap = 0;
+    x217_lk();
+    for (int i = 0; i < X217_NT; i++) if (x217_tsrc[i] && x217_tid[i] == sh) { src = x217_tsrc[i]; n = x217_tlen[i]; cap = x217_tcap[i]; x217_tsrc[i] = 0; break; }
+    x217_ul();
+    if (!src) return;
+    GLint ok = 1;
+    if (x217_giv) x217_giv(sh, 0x8B81 /* GL_COMPILE_STATUS */, &ok);
+    if (!ok) {
+        x217_st[5]++;
+        if (x217_gil) { GLsizei got = 0; x217_gil(sh, (GLsizei)sizeof(x217_log) - 1, &got, x217_log); }
+        const GLchar *p = src; GLint l = (GLint)n;
+        x217_ss(sh, 1, &p, &l);
+        x217_cs(sh);
+    } else x217_st[10]++;
+    x217_free(src, cap);
+}
+
+#ifndef X96_HOSTTEST
+/* ---- GOT hook on libgcastartup.so ---- */
+typedef struct { unsigned char e_ident[16]; unsigned short e_type, e_machine; unsigned e_version; u64x e_entry, e_phoff, e_shoff;
+                 unsigned e_flags; unsigned short e_ehsize, e_phentsize, e_phnum, e_shentsize, e_shnum, e_shstrndx; } X217Ehdr;
+typedef struct { unsigned p_type, p_flags; u64x p_offset, p_vaddr, p_paddr, p_filesz, p_memsz, p_align; } X217Phdr;
+typedef struct { long long d_tag; u64x d_val; } X217Dyn;
+typedef struct { unsigned st_name; unsigned char st_info, st_other; unsigned short st_shndx; u64x st_value, st_size; } X217Sym;
+typedef struct { u64x r_offset, r_info; long long r_addend; } X217Rela;
+
+static u64x x217_hex(const char *s, int *i) { u64x v = 0; for (;;) { char c = s[*i]; int d = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; if (d < 0) break; v = v * 16 + (u64x)d; (*i)++; } return v; }
+
+/* lowest mapping of a file whose path ends in libgcastartup.so */
+static u64x x217_base(void) {
+    long fd = x217_sc(56, -100, (long)"/proc/self/maps", 0, 0, 0, 0);
+    if (fd < 0) return 0;
+    static char buf[8192]; static char line[1024];
+    int ll = 0; u64x best = 0;
+    for (;;) {
+        long r = x217_sc(63, fd, (long)buf, sizeof(buf), 0, 0, 0);
+        if (r <= 0) break;
+        for (long i = 0; i < r; i++) {
+            char c = buf[i];
+            if (c != '\n') { if (ll < (int)sizeof(line) - 1) line[ll++] = c; continue; }
+            line[ll] = 0;
+            if (x217_find(line, (u64x)ll, "libgcastartup.so") >= 0) {
+                int k = 0; u64x a = x217_hex(line, &k);
+                if (!best || a < best) best = a;
+            }
+            ll = 0;
+        }
+    }
+    x217_sc(57, fd, 0, 0, 0, 0, 0);
+    return best;
+}
+static int x217_mprot(u64x addr, int prot) {
+    u64x pg[2] = {4096, 16384};
+    for (int k = 0; k < 2; k++) {
+        u64x a = addr & ~(pg[k] - 1), e = (addr + 8 + pg[k] - 1) & ~(pg[k] - 1);
+        if (x217_sc(226, (long)a, (long)(e - a), prot, 0, 0, 0) == 0) return 0;
+    }
+    return -1;
+}
+static int x217_streq(const char *a, const char *b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
+
+int x217_install(void) {
+    if (x217_st[0] == 1) return 1;
+    u64x base = x217_base();
+    if (!base) return x217_st[0] = -2;
+    X217Ehdr *eh = (X217Ehdr *)base;
+    if (eh->e_ident[0] != 0x7f || eh->e_ident[1] != 'E' || eh->e_ident[4] != 2 || eh->e_type != 3) return x217_st[0] = -3;
+    X217Phdr *ph = (X217Phdr *)(base + eh->e_phoff);
+    X217Dyn *dyn = 0;
+    for (int i = 0; i < eh->e_phnum; i++) if (ph[i].p_type == 2) dyn = (X217Dyn *)(base + ph[i].p_vaddr);
+    if (!dyn) return x217_st[0] = -4;
+    u64x jmprel = 0, pltsz = 0, symtab = 0, strtab = 0;
+    for (int i = 0; dyn[i].d_tag; i++) {
+        long long t = dyn[i].d_tag; u64x v = dyn[i].d_val;
+        if (v && v < base) v += base;
+        if (t == 23) jmprel = v; else if (t == 2) pltsz = dyn[i].d_val; else if (t == 6) symtab = v; else if (t == 5) strtab = v;
+    }
+    if (!jmprel || !pltsz || !symtab || !strtab) return x217_st[0] = -5;
+    u64x *gss = 0, *gcs = 0, *giv = 0, *gil = 0;
+    X217Rela *r = (X217Rela *)jmprel;
+    for (u64x i = 0; i < pltsz / sizeof(X217Rela); i++) {
+        if ((r[i].r_info & 0xffffffffu) != 1026) continue;           /* R_AARCH64_JUMP_SLOT */
+        X217Sym *s = (X217Sym *)(symtab + (r[i].r_info >> 32) * sizeof(X217Sym));
+        const char *nm = (const char *)(strtab + s->st_name);
+        u64x *slot = (u64x *)(base + r[i].r_offset);
+        if (x217_streq(nm, "glShaderSource")) gss = slot;
+        else if (x217_streq(nm, "glCompileShader")) gcs = slot;
+        else if (x217_streq(nm, "glGetShaderiv")) giv = slot;
+        else if (x217_streq(nm, "glGetShaderInfoLog")) gil = slot;
+    }
+    if (!gss || !gcs) return x217_st[0] = -6;
+    if (*gss == (u64x)(void *)x217_hShaderSource) return x217_st[0] = 1;
+    x217_ss = (PFN_SS)(void *)*gss; x217_cs = (PFN_CS)(void *)*gcs;
+    x217_giv = giv ? (PFN_GSIV)(void *)*giv : 0; x217_gil = gil ? (PFN_GSIL)(void *)*gil : 0;
+    if (!x217_ss || !x217_cs) return x217_st[0] = -7;
+    if (x217_mprot((u64x)gss, 3) || x217_mprot((u64x)gcs, 3)) return x217_st[0] = -8;
+    __atomic_store_n(gcs, (u64x)(void *)x217_hCompileShader, __ATOMIC_RELEASE);
+    __atomic_store_n(gss, (u64x)(void *)x217_hShaderSource, __ATOMIC_RELEASE);
+    x217_mprot((u64x)gss, 1); x217_mprot((u64x)gcs, 1);
+    return x217_st[0] = 1;
+}
+#endif
+
+/* X96_235: GR1 viewfinder stutter while a shot processes. GCam's Sabre merge (merge 1) on 50 MP frames keeps the GPU
+ * busy in 60-160 ms submissions; its GL context has the same (default MEDIUM) priority as the app's UI renderer, so
+ * the viewfinder waits behind it. GCam's eglCreateContext import (libgcastartup.so GOT) gets
+ * EGL_CONTEXT_PRIORITY_LEVEL_IMG = LOW appended when the display lists EGL_IMG_context_priority, so the driver can
+ * schedule the UI ahead of the merge. A context whose config was chosen with an explicit EGL_WINDOW_BIT (an on-screen
+ * renderer) and one that already asks for a priority keep their attributes. If creation fails with the extra
+ * attribute, the original call is repeated. Original code. */
+typedef void *X235D; typedef void *X235C; typedef int X235I;
+typedef X235C (*PFN_ECC)(X235D, X235C, X235C, const X235I *);
+typedef unsigned (*PFN_ECH)(X235D, const X235I *, X235C *, X235I, X235I *);
+typedef const char *(*PFN_EQS)(X235D, X235I);
+typedef unsigned (*PFN_EQC)(X235D, X235C, X235I, X235I *);
+static PFN_ECC x235_ecc; static PFN_ECH x235_ech; static PFN_EQS x235_eqs; static PFN_EQC x235_eqc;
+int x235_on;                 /* x217_st: 16 eglCreateContext calls, 17 lowered, 18 window configs kept, 19 retried
+                                without priority, 20 extension (1 / 0), 21 install rc, 22 last granted priority,
+                                23 already had a priority */
+#define X235_NW 32
+static X235C x235_wcfg[X235_NW]; static int x235_nw;
+
+static unsigned x235_hChooseConfig(X235D d, const X235I *at, X235C *cf, X235I n, X235I *num) {
+    unsigned r = x235_ech ? x235_ech(d, at, cf, n, num) : 0;
+    if (!r || !at || !cf || !num) return r;
+    int win = 0;
+    for (int i = 0; i < 256 && at[i] != 0x3038; i += 2) if (at[i] == 0x3033 && (at[i + 1] & 4)) win = 1;  /* EGL_SURFACE_TYPE & EGL_WINDOW_BIT */
+    if (!win) return r;
+    x217_lk();
+    for (int k = 0; k < *num && k < n; k++) {
+        int seen = 0;
+        for (int j = 0; j < x235_nw; j++) if (x235_wcfg[j] == cf[k]) seen = 1;
+        if (!seen && x235_nw < X235_NW) x235_wcfg[x235_nw++] = cf[k];
+    }
+    x217_ul();
+    return r;
+}
+
+static X235C x235_hCreateContext(X235D d, X235C cfg, X235C share, const X235I *at) {
+    x217_st[16]++;
+    if (!x235_ecc) return 0;
+    if (!x235_on) return x235_ecc(d, cfg, share, at);
+    int win = 0;
+    x217_lk(); for (int j = 0; j < x235_nw; j++) if (cfg && x235_wcfg[j] == cfg) win = 1; x217_ul();
+    if (win) { x217_st[18]++; return x235_ecc(d, cfg, share, at); }
+    const char *ex = x235_eqs ? x235_eqs(d, 0x3055) : 0;                                  /* EGL_EXTENSIONS */
+    int has = ex && x217_find(ex, x217_len(ex), "EGL_IMG_context_priority") >= 0;
+    x217_st[20] = has;
+    if (!has) return x235_ecc(d, cfg, share, at);
+    X235I a2[132]; int n = 0;
+    if (at) {
+        for (; n < 128 && at[n] != 0x3038; n += 2) {
+            if (at[n] == 0x3100) { x217_st[23]++; return x235_ecc(d, cfg, share, at); }   /* GCam chose a priority */
+            a2[n] = at[n]; a2[n + 1] = at[n + 1];
+        }
+        if (n >= 128) return x235_ecc(d, cfg, share, at);
+    }
+    a2[n] = 0x3100; a2[n + 1] = 0x3103; a2[n + 2] = 0x3038;                                /* PRIORITY_LEVEL = LOW */
+    X235C c = x235_ecc(d, cfg, share, a2);
+    if (!c) { x217_st[19]++; return x235_ecc(d, cfg, share, at); }
+    x217_st[17]++;
+    X235I v = 0;
+    if (x235_eqc && x235_eqc(d, c, 0x3100, &v)) x217_st[22] = v;
+    return c;
+}
+
+#ifndef X96_HOSTTEST
+int x235_install(void) {
+    u64x base = x217_base();
+    if (!base) return -2;
+    X217Ehdr *eh = (X217Ehdr *)base;
+    if (eh->e_ident[0] != 0x7f || eh->e_ident[1] != 'E' || eh->e_ident[4] != 2 || eh->e_type != 3) return -3;
+    X217Phdr *ph = (X217Phdr *)(base + eh->e_phoff);
+    X217Dyn *dyn = 0;
+    for (int i = 0; i < eh->e_phnum; i++) if (ph[i].p_type == 2) dyn = (X217Dyn *)(base + ph[i].p_vaddr);
+    if (!dyn) return -4;
+    u64x jmprel = 0, pltsz = 0, symtab = 0, strtab = 0;
+    for (int i = 0; dyn[i].d_tag; i++) {
+        long long t = dyn[i].d_tag; u64x v = dyn[i].d_val;
+        if (v && v < base) v += base;
+        if (t == 23) jmprel = v; else if (t == 2) pltsz = dyn[i].d_val; else if (t == 6) symtab = v; else if (t == 5) strtab = v;
+    }
+    if (!jmprel || !pltsz || !symtab || !strtab) return -5;
+    u64x *gcc = 0, *gch = 0, *gqs = 0, *gqc = 0;
+    X217Rela *r = (X217Rela *)jmprel;
+    for (u64x i = 0; i < pltsz / sizeof(X217Rela); i++) {
+        if ((r[i].r_info & 0xffffffffu) != 1026) continue;
+        X217Sym *s = (X217Sym *)(symtab + (r[i].r_info >> 32) * sizeof(X217Sym));
+        const char *nm = (const char *)(strtab + s->st_name);
+        u64x *slot = (u64x *)(base + r[i].r_offset);
+        if (x217_streq(nm, "eglCreateContext")) gcc = slot;
+        else if (x217_streq(nm, "eglChooseConfig")) gch = slot;
+        else if (x217_streq(nm, "eglQueryString")) gqs = slot;
+        else if (x217_streq(nm, "eglQueryContext")) gqc = slot;
+    }
+    if (!gcc || !gqs) return -6;
+    if (*gcc == (u64x)(void *)x235_hCreateContext) return 1;
+    x235_eqs = (PFN_EQS)(void *)*gqs; x235_eqc = gqc ? (PFN_EQC)(void *)*gqc : 0;
+    PFN_ECC occ = (PFN_ECC)(void *)*gcc; PFN_ECH och = gch ? (PFN_ECH)(void *)*gch : 0;
+    if (!occ || !x235_eqs) return -7;
+    x235_ecc = occ; x235_ech = och;
+    if (x217_mprot((u64x)gcc, 3) || (gch && och && x217_mprot((u64x)gch, 3))) return -8;
+    if (gch && och) __atomic_store_n(gch, (u64x)(void *)x235_hChooseConfig, __ATOMIC_RELEASE);
+    __atomic_store_n(gcc, (u64x)(void *)x235_hCreateContext, __ATOMIC_RELEASE);
+    x217_mprot((u64x)gcc, 1); if (gch && och) x217_mprot((u64x)gch, 1);
+    return 1;
+}
+#else
+int x235_install(void) { return 0; }
+void x235_test_set(PFN_ECC ecc, PFN_ECH ech, PFN_EQS eqs, PFN_EQC eqc) { x235_ecc = ecc; x235_ech = ech; x235_eqs = eqs; x235_eqc = eqc; }
+X235C x235_test_cc(X235D d, X235C cfg, X235C share, const X235I *at) { return x235_hCreateContext(d, cfg, share, at); }
+unsigned x235_test_ch(X235D d, const X235I *at, X235C *cf, X235I n, X235I *num) { return x235_hChooseConfig(d, at, cf, n, num); }
+#endif
+
+#ifdef X96_HOSTTEST
+int x217_install(void) { return 0; }
+void x217_test_set(PFN_SS ss, PFN_CS cs, PFN_GSIV giv, PFN_GSIL gil) { x217_ss = ss; x217_cs = cs; x217_giv = giv; x217_gil = gil; }
+void x217_test_ss(GLuint sh, GLsizei count, const GLchar *const *str, const GLint *len) { x217_hShaderSource(sh, count, str, len); }
+void x217_test_cs(GLuint sh) { x217_hCompileShader(sh); }
+#endif
+
+/* X96_217 GR1 Sabre sharpness x1.15 (owner 09:20: GR1 only; ER / SR / GR3 unchanged). LMC's "Sabre Sharp Tuning"
+ * table in libgcastartup.so: 54 floats (L / Radius / Details for levels 1..18; in the LMC build at 0xbc680c = the
+ * RamPatcher$1 adr_Sabre_Sharp_Tuning_* addresses, contiguous; stock L1 2.5 / 0.006 / 0.02). LMC's own "Use multiplier" scales all
+ * 54 by the multiplier; GR1 does the same in memory, at every GR1 open / fire: a value that is not ours (stock, or a
+ * per-lens value LMC patched in since) becomes the original and is written x milli/1000; outside GR1 our values are
+ * put back to their originals. Original code. */
+static float x217_orig[54], x217_wr[54]; static int x217_have;
+static unsigned x217_fb(float f) { union { float f; unsigned u; } c; c.f = f; return c.u; }
+int x217_sharp_tab(float *t, int on, int milli) {
+    for (int i = 0; i < 54; i++) { unsigned e = (x217_fb(t[i]) >> 23) & 0xff; if (e == 0xff || t[i] < -1000.0f || t[i] > 1000.0f) return -10; }
+    int n = 0;
+    if (on) {
+        for (int i = 0; i < 54; i++) {
+            if (!x217_have || x217_fb(t[i]) != x217_fb(x217_wr[i])) x217_orig[i] = t[i];       /* not ours: new original */
+            float v = x217_orig[i] > 0.0f ? x217_orig[i] * (float)milli / 1000.0f : x217_orig[i]; /* <= 0: a level switched off, kept */
+            if (x217_fb(t[i]) != x217_fb(v)) n++;
+            x217_wr[i] = v; t[i] = v;                     /* X96_219: a new factor (per-ISO option) rescales from the original */
+        }
+        x217_have = 1;
+    } else if (x217_have) {
+        for (int i = 0; i < 54; i++) if (x217_fb(t[i]) == x217_fb(x217_wr[i])) { t[i] = x217_orig[i]; n++; }
+        x217_have = 0;
+    }
+    return n;
+}
+/* The table is found by its shape, not a fixed address: the 217 rev 2 log (09:31) gave -10 at 0xbc680c - the loaded
+ * libgcastartup.so is not the LMC build the RamPatcher$1 address belongs to (owner: J0qZ custom lib on main). Shape:
+ * 18 consecutive (L, Radius, Details) float triples, every Details 0.02 (stock in all three libs seen), -10 < L < 100,
+ * 0 <= Radius < 1,
+ * at least 9 different L values. Searched once in the first (read / execute) LOAD segment, address cached. */
+int x217_findtab(const unsigned char *m, u64x len) {
+    const unsigned d02 = 0x3ca3d70au;                         /* 0.02f */
+    for (u64x o = 0; o + 216 <= len; o += 4) {
+        const unsigned *u = (const unsigned *)(m + o);
+        if (u[2] != d02) continue;
+        int ok = 1;
+        for (int k = 0; k < 18 && ok; k++) {
+            if (u[3 * k + 2] != d02) ok = 0;
+            float L = ((const float *)u)[3 * k], R = ((const float *)u)[3 * k + 1];
+            if (!(L > -10.0f && L < 100.0f && R >= 0.0f && R < 1.0f)) ok = 0;   /* MSL's lib has L -1 / 0 (levels off) */
+        }
+        if (!ok) continue;
+        int diff = 0;
+        for (int k = 1; k < 18; k++) if (u[3 * k] != u[0]) diff++;
+        if (diff >= 8) return (int)o;
+    }
+    return -1;
+}
+#ifndef X96_HOSTTEST
+static u64x x217_libbase, x217_tabaddr;
+int x217_sharp(int on, int milli) {
+    if (!x217_libbase) x217_libbase = x217_base();
+    if (!x217_libbase) return -2;
+    if (!on && !x217_have) return 0;
+    if (!x217_tabaddr) {
+        X217Ehdr *eh = (X217Ehdr *)x217_libbase; X217Phdr *ph = (X217Phdr *)(x217_libbase + eh->e_phoff); u64x seg = 0;
+        for (int i = 0; i < eh->e_phnum; i++) if (ph[i].p_type == 1) { seg = ph[i].p_vaddr + ph[i].p_filesz; break; }
+        if (!seg) return -4;
+        int o = x217_findtab((const unsigned char *)x217_libbase, seg);
+        x217_st[15] = o;
+        if (o < 0) return -5;
+        x217_tabaddr = x217_libbase + (u64x)o;
+    }
+    u64x a = x217_tabaddr;
+    float *t = (float *)a;
+    u64x pg = 4096, lo = a & ~(pg - 1), hi = (a + 54 * 4 + pg - 1) & ~(pg - 1);
+    if (x217_sc(226, (long)lo, (long)(hi - lo), 3, 0, 0, 0) != 0) {            /* RW (the table page holds rodata only) */
+        pg = 16384; lo = a & ~(pg - 1); hi = (a + 54 * 4 + pg - 1) & ~(pg - 1);
+        if (x217_sc(226, (long)lo, (long)(hi - lo), 3, 0, 0, 0) != 0) return -3;
+    }
+    int n = x217_sharp_tab(t, on, milli);
+    x217_sc(226, (long)lo, (long)(hi - lo), 1, 0, 0, 0);                      /* back to read-only */
+    x217_st[13] = on; x217_st[14] = n;
+    return n;
+}
+#else
+int x217_sharp(int on, int milli) { (void)on; (void)milli; return 0; }
+#endif
+__attribute__((visibility("default"))) int Java_X96Cfa187_t(void *env, void *cls, int on, int milli) {
+    (void)env; (void)cls; return x217_sharp(on, milli);
+}
+
+/* JNI: s(I mode) mode bit 0 = enable, bit 1 = force QUAD_BAYER; installs once when enabled; returns install rc.
+ *      u(I i) -> counter i (0..23), 100.. -> chars of the compile-failure log (0 at the end). */
+__attribute__((visibility("default"))) int Java_X96Cfa187_s(void *env, void *cls, int mode) {
+    (void)env; (void)cls;
+    x217_force = (mode & 2) ? 1 : 0; x217_st[12] = x217_force;
+    x236_flags = (mode >> 2) & 3; x217_st[25] = x236_flags;   /* X96_236: 4 fit gate off, 8 half-cell shift off */
+    if (!(mode & 1)) { x217_on = 0; x217_st[7] = 0; return x217_st[0]; }
+    int rc = x217_install();
+    x217_on = rc == 1; x217_st[7] = x217_on;
+    return rc;
+}
+__attribute__((visibility("default"))) int Java_X96Cfa187_u(void *env, void *cls, int i) {
+    (void)env; (void)cls;
+    if (i >= 0 && i < 32) return x217_st[i];
+    if (i >= 100 && i < 100 + (int)sizeof(x217_log)) return (unsigned char)x217_log[i - 100];
+    return 0;
+}
+/* X96_235 JNI: w(I mode) bit 0 = lower GCam's new GL contexts to LOW priority; installs the hook once (retried while
+ *      libgcastartup.so is not mapped yet); returns the install rc (1 installed, 0 off and never installed). */
+__attribute__((visibility("default"))) int Java_X96Cfa187_w(void *env, void *cls, int mode) {
+    (void)env; (void)cls;
+    x235_on = mode & 1;
+    if (x235_on && x217_st[21] != 1) x217_st[21] = x235_install();
+    return x217_st[21];
+}

@@ -17,7 +17,7 @@ Owner requirement: satisfy Google's original GCam 9.6 capture/processing contrac
 - Exact source ZIP: [XENIUS_X96_184_SOURCE.zip](../source-archives/XENIUS_X96_184_SOURCE.zip)
   SHA-256: 17b3d06fa9a7285b7367cac7dc61908f632568d1beacfd540b481d97e66df124
   Git blob SHA-1: cb82203ed2ad2979497690bdb73739bfb414e891.
-- Extracted verified sources: [rebuild/X96_184](../rebuild/X96_184/). Original build-time notes and log preserved there; the statement "not device tested" in the historical notes predates the successful owner tests below.
+- Extracted verified sources: [rebuild/X96_184](../rebuild/history/X96_184.md). Original build-time notes and log preserved there; the statement "not device tested" in the historical notes predates the successful owner tests below.
 - Local verification: 193 helper methods passed static type-flow/invoke checks; 183 existing helper methods unchanged; 2,562 APK entries verified. Only classes.dex, classes2.dex and classes5.dex changed vs exact 183; native libraries unchanged. No full Android verifier or hardware regression suite performed locally.
 - Full APK and prior source ZIPs 179–184 are in the owner's ChatGPT Library / Xenius Builds. 184 requires the exact 183 APK, not 173, not the original LMC APK. Git's 173 checkpoint is not sufficient by itself to reconstruct the missing intermediate APK chain. The repo contains the exact 184 source archive and extracted sources, not the required proprietary APK.
 - Output is unsigned, like 183. Owner signs locally with their own key. Do not claim installability or signing verification without checking the signed artifact.

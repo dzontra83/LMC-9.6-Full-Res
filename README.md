@@ -1,87 +1,71 @@
-# Xenius-FullRes
+# Xenius-FullRes — LMC 9.6 GCam port, vivo X300 Ultra 50 MP
 
-GCam port **Xenius** (LMC 8.3, package `com.meitu.xenius135a01`) patched for the **vivo X300 Ultra**: 50 MP and 25 MP
-photos from the native quad sensor mode through GCam's HDR+.
+GCam **LMC 9.6** patched for the **vivo X300 Ultra**: full 50 MP quad-sensor RAW through GCam's HDR+ (main and tele),
+with four 50 MP modes in the panel's mode list.
 
-> **Continuing in a new chat?** Read [`HANDOFF.md`](HANDOFF.md) first (current state). Per-build history:
-> [`history/CHANGELOG.md`](history/CHANGELOG.md).
+> **Continuing in a new chat?** Read the latest handoff: [`docs/X96_238_HANDOFF.md`](docs/X96_238_HANDOFF.md).
 
-## Active 9.6 track: X96_184 (device-tested diagnostic baseline)
+## Current build: X96_238
 
-X96_184 completed six owner test captures, including measured gyro attachment, physical-noise bypass and clean 12 MP controls. ZSL highlight clipping is NOT fixed; native sharpness registration, TetModel and viewfinder short TET remain open. Read [detailed current handoff](docs/X96_184_HANDOFF.md), [rebuild/X96_184](rebuild/X96_184/) and [exact source ZIP](source-archives/XENIUS_X96_184_SOURCE.zip). Requires exact owner-supplied X96_183 APK; no APKs committed. Historical [X96_173 handoff](docs/X96_173_HANDOFF.md) remains available.
+[`rebuild/X96_238/`](rebuild/X96_238/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
+the owner signs it. It requires the exact owner-supplied 174 APK (not in the repo).
 
-## Current build: P387 (Xenius 8.3)
-
-`rebuild/P387/build_p387.py` on top of `XENIUS_P174B_UNSIGNED.apk` (not in the repo). Output is unsigned.
-
-```bash
-cd rebuild/P387
-export PYTHONPATH=../../tools/dex
-BRM=1 OISB=off SETTLE=200 SETTLEN=500 python3 build_p387.py XENIUS_P174B_UNSIGNED.apk XENIUS_P387_UNSIGNED.apk
+```sh
+cd rebuild/X96_238
+HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_238.dex
+python3 tyck.py classes5_238.dex && python3 refck.py classes5_238.dex
+python3 sysz_run.py build_x96_238.py rebuilt_174.apk XENIUS_X96_238_UNSIGNED.apk
 ```
-Add `TBLOG=1` for the log build (`merge.txt`). File list: [`rebuild/P387/README.md`](rebuild/P387/README.md).
 
-| What | |
+The native lib build command, expected hashes and tests are in the handoff and in
+[`rebuild/X96_238/README.md`](rebuild/X96_238/README.md).
+
+### 50 MP modes (panel mode list)
+
+| Mode | What it is |
 |---|---|
-| RES button | **12 / 50 / 25 MP**; 25 MP ER = burst remosaic of the 50 MP frames, demosaic + Lanczos-3 + remosaic |
-| Remosaic button | **ER** (Ed's RawR Detail) <-> **SR** (vivo's own remosaic); tag in the file name (`IMG_<date>_ER_J83.jpg`) |
-| ZSL 50 MP | starts at shutter touch-down, frames remosaiced as they arrive, GCam merges them; exposure matched to GCam's target |
-| HDR+ enhanced 50 MP | frames at GCam's planned exposure, reported gain lifts the merge to GCam's plan; 12 in flight, no gaps |
-| HDR+ enhanced 12 MP | stock, all requested frames (10 / 15 / 20) |
-| Background | GCam's background process reaper is off, so a shot finishes when the app is left |
-| Focus | continuous **video** AF, fixed centre AF region |
-| Settings | Advanced > **Disable face detection**; one settings profile per mode in `/LMC8.3/XML/auto/` |
-| XML loader | top-bar folder button (LMC's Aperture slot): lists `/LMC8.3/XML` newest first, one tap loads + restarts |
-| Shutter | GCam's progress ring sweeps during the 50 / 25 MP burst |
+| **ER**, **SR** | quad RAW remosaiced to Bayer before GCam (two remosaic variants) |
+| **GR3** | quad RAW to GCam, merge 3 |
+| **GR1** | quad RAW to GCam's Sabre merge (merge 1) with quad-corrected shaders (217–219, 236) |
 
-`tools/hdrp_decode.py IMG.jpg [--full]` decodes the HDR+ makernote. Shared dex tooling: `tools/dex/`.
+### Recent builds
 
-## Historical track: X96_090 on LMC 9.6
+| Build | Change |
+|---|---|
+| 238 | Manual-shutter shots use the ISO of GCam's long (manual) plan frame |
+| 237 | No automatic scene-light EV offset when a manual shutter is set |
+| 236 | GR1 sawtooth fix in long exposures (quad-corrected map reads, colour fit only for trusted frames) |
+| 235 | GCam's GL processing at low GPU priority (smoother viewfinder while GR1 processes) |
+| 230–234 | ZSL EV offset by scene light (main and tele) |
+| 229 | Stock GCam AF on the tele in the dark |
 
-`rebuild/X96_090/build_x96_090.py` on top of `LMC9_6_Release_1_Fix2_Snapcam.apk` (not in the repo; uses `rebuild/P352`,
-`P149A`, `P149B`, `P163`, `tools/dex`). Notes: [`rebuild/HANDOFF.md`](rebuild/HANDOFF.md).
+Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). Switches: every change has a marker file
+(`x96_*.txt`); the list is in [`rebuild/X96_238/MARKERS.md`](rebuild/X96_238/MARKERS.md).
 
 ## Repository layout
 
 | Path | |
 |---|---|
-| `rebuild/P387` | current 8.3 build (libtbin: `-DBRM=1 -DPM_COPYONLY=0`) |
-| `rebuild/P386` | P387 without the calibrated noise model |
-| `rebuild/P385` | burst remosaic experiment (50 MP variants) |
-| `rebuild/P384` | P384E (before the burst remosaic) |
-| `rebuild/P383` | cleanup baseline (= P382C) |
-| `rebuild/X96_184` | current 9.6 device-tested diagnostic baseline |
-| `rebuild/X96_173` | historical 9.6 checkpoint (172 device-tested fallback) |
-| `rebuild/X96_090` | historical 9.6 build |
-| `rebuild/P149A`, `P149B`, `P163`, `P352` | modules imported by X96_090 |
-| `rebuild/P151K13` | verified K2 -> K13 rebuild (see below) |
-| `tools/` | dex tooling, makernote decoder, analysis scripts |
-| `history/` | changelog, older build notes, checkpoint through P151K13 |
+| `rebuild/X96_238` | current 9.6 build (sources, patches, tests, native lib source) |
+| `rebuild/X96_174` | 9.6 baseline (owner: works fine), exact 173 ↔ 174 chain |
+| `rebuild/history/` | READMEs of every 9.6 build since 185, and older notes |
+| `docs/` | handoffs (latest: X96_238), reviews, traces |
+| `tools/` | dex tooling and analysis scripts |
+| **Legacy (8.3)** | `rebuild/P*`, `history/`, `payloads/`, `scripts/`, the `XENIUS_P2x/P30_*_SOURCE.zip` files |
 
-All older `rebuild/` folders (P148 … P382, X96_001 … X96_089) were removed on 2026-11-29; they remain in git history.
+## Legacy: LMC 8.3 Full Res (obsolete)
+
+The earlier port on **Xenius / LMC 8.3** (package `com.meitu.xenius135a01`, builds P148 … P387) is no longer
+developed. Its former homepage, build instructions and credits are kept in
+[`docs/LEGACY_LMC83_FULLRES.md`](docs/LEGACY_LMC83_FULLRES.md); the last combined handoff is
+[`docs/HANDOFF_2026-12-04.md`](docs/HANDOFF_2026-12-04.md), the X200 Ultra investigation is
+[`docs/X200U_HANDOFF.md`](docs/X200U_HANDOFF.md).
 
 ## Credits
 
-- **Ed (RawR)** — with his permission:
-  - the **ER Detail remosaic**: a C port of RawR's `CfaRemosaic` (`rebuild/P387/quad.c`), GPL-3.0
-    (`rebuild/P387/LICENSE-RAWR`); because of it `libtbin` is GPL-3.0;
-  - the **tone**: the RAWR NTRL tone curve values used for the LMC Manual curve;
-  - ideas: the shutter progress ring, darker exposure in dim scenes (night key), burst focus lock and noise handling.
-- **Ray** — the idea of capping handheld frames at 1/50 s while ISO stays low (implementation written here).
-- **Google** — HDR+ (Hasinoff et al. 2016): the published ideas of tile alignment and frequency-domain robust merging,
-  implemented from scratch here.
-- **Written for this project** — everything else: the burst pre-merge, noise measurement, 25 MP downscale, UW quad
-  correction, own AE meter, XML loader, exposure / AF / face-detection controls, and all the dex patching.
-- **Google GCam** and **LMC 8.3** (Xenius port) — the app this all runs in.
-
-## Previous checkpoint: P151K13 (2026-11-19)
-
-See [development checkpoint](history/through-P151K13/CHECKPOINT.md), [historical test notes](history/through-P151K13/notes/), and [the complete source bundle index](history/through-P151K13/SOURCE_BUNDLE_INDEX.md).
-
-Earlier P25–P31 source archives and GitHub Actions workflows remain as originally committed.
-
-**Source backup:** All 184 source ZIPs after P31 through P151K13 are archived byte-for-byte in `source-archives/through-P151K13/`. The signed 84.95 MB P151K13 APK is not in GitHub; its SHA-256 is documented.
-
-## Rebuild P151K13 from P151K2
-
-See [the verified K2-to-K13 DEX patch and rebuild script](rebuild/P151K13/README.md). The script's reconstructed APK ZIP contents match K13, but the rebuilt APK must be signed separately.
+- **Ed (RawR)** — with his permission: the ER remosaic (C port of RawR's `CfaRemosaic`, GPL-3.0, see `LICENSE-RAWR`
+  in the build folder), the RAWR NTRL tone, and ideas (shutter ring, night key, burst focus lock, noise handling).
+- **MSL (Cocco-san / Bunsaku)**, **Ray**, **juhana** — ideas only (quad Sabre geometry, half-cell map reads, trusted-
+  frame fit, handheld exposure caps). No code copied.
+- **Google** — GCam and HDR+; **LMC** — the 9.6 port this runs in.
+- Everything else (dex patches, native hooks, shaders, tests) was written for this project.
