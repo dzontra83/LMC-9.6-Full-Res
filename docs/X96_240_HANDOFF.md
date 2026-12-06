@@ -5,7 +5,9 @@
   `_on` force 1.0 / 0.7 anywhere. Owner 21:02: "only where there is no light source, really low light".
 - 245 lamp test (20:58–20:59): shoulder working on the lamp shot (levels 245–254 kept, lamp ring visible); the wall
   hotspot shot had p99.9 = 255, stretch not run, blown area is GCam's tone. 245 considered OK pending owner comment.
-- Next: owner check of 250 default in the dark and that lit scenes are untouched; 243 daylight still open; ER on GPU.
+- **250 device-checked (21:13–21:14, no markers):** lit pendant (VF ISO 2044, 1.4 % ≥ 200) and wall lamp (VF ISO 358,
+  4.5 %) untouched; dark kitchen (VF ISO 12800, 0 %) shifted automatically (100, 187 tiles), mid tones R−G / B−G +0.4 / −2.6.
+- Next: 243 daylight still open; ER on GPU.
 
 # X96_249 — update (2026-12-06 20:55)
 
