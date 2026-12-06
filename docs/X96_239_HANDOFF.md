@@ -5,7 +5,7 @@ Continues `X96_238_HANDOFF.md` (same day). New since then: owner answers at 13:5
 
 ## Read this first
 
-- **Current build: X96_239** (`rebuild/X96_239/`). APK built 13:59 and handed to the owner; device test pending.
+- **Current build: X96_239** (`rebuild/X96_239/`). APK built 13:59. **Owner 14:03: viewfinder now smooth while GR1 processes.**
 - **Repository:** renamed on 2026-12-06 to **`dzontra83/lmc-9.6-full-res`** (old `Xenius-FullRes` URLs redirect).
   PR #1 (`x96-174-baseline-185-retry`) is merged into `main`; `main` carries the 9.6 homepage README. The 8.3
   homepage is `docs/LEGACY_LMC83_FULLRES.md` (obsolete). The repo description can't be set from a Claude session
@@ -84,7 +84,8 @@ python3 sysz_run.py build_x96_239.py rebuilt_174.apk XENIUS_X96_239_UNSIGNED.apk
   feedback and small targets pass through; scissor state is put back.
 - Log: GR1 `SABRE_QUAD` line `| X96_239 SPLIT large= split= strips= dispatch= maxKpx= rc=`.
 - Off: `x96_gpusplit239_off.txt`.
-- **Built (APK `a3e72b10…`); untested on the device.**
+- **Built (APK `a3e72b10…`). Owner 14:03: "now smooth while processing".** GR1 time and the SPLIT counters
+  not reported yet.
 - If `strips=0` and `dispatch` is large: GCam's heavy pass is compute, so split `glDispatchCompute` instead (needs
   a per-strip offset in the shader, i.e. a shader rewrite like 217).
 - If it splits but is still choppy: try smaller strips (JNI `w` bits 8–15, 256 Kpx units; needs a helper change to
@@ -203,7 +204,7 @@ Notes on the 235–238 rows:
 
 ## Open items (in priority order)
 
-1. Device check of 239: GR1 viewfinder during processing, GR1 time,
+1. ~~239 smoothness~~ confirmed (14:03). Still to see: GR1 time vs 238, `X96_239 SPLIT` counters, and GR1 viewfinder during processing, GR1 time,
    `X96_239 SPLIT` counters, picture unchanged.
 2. ~~238 manual ISO~~ OK (13:50). A manual SS + manual ISO log (1/8 s, ISO 400) is still not seen.
 3. ~~236 sawtooth in night shots~~ OK; ~~GR1 sharpening~~ confirmed (13:37); ~~234 main −0.5 indoors~~ OK.
@@ -285,5 +286,5 @@ algorithms.**
 
 ### Open device checks
 
-- 239: viewfinder smoothness while GR1 processes (235 alone: still choppy).
+- 239: GR1 time vs 238 and the SPLIT counters (smoothness confirmed 14:03).
 - One manual shutter + manual ISO log (1/8 s, ISO 400).
