@@ -25,7 +25,7 @@ typedef void (*PFN_GSIL)(GLuint, GLsizei, GLsizei *, GLchar *);
 int x217_st[32];          /* 0 install rc, 1 glShaderSource calls, 2 QUAD_BAYER sources, 3 merge rewritten,
                              4 guide rewritten, 5 compile failures put back, 6 forced QUAD_BAYER, 7 enabled,
                              8 Sabre merge sources seen, 9 Sabre guide sources seen, 10 compiled OK after rewrite,
-                             11 table full (not rewritten), 12 force flag; 16-23 X96_235; 24 X96_236 merge main()
+                             11 table full (not rewritten), 12 force flag; 16-23 X96_235; 26-31 X96_239; 24 X96_236 merge main()
                              edits of the last merge program (1 rejection, 2 flow, 4 covariance, 8 frame weight), 25 236 flags */
 char x217_log[400];
 static PFN_SS x217_ss; static PFN_CS x217_cs; static PFN_GSIV x217_giv; static PFN_GSIL x217_gil;
@@ -410,6 +410,150 @@ X235C x235_test_cc(X235D d, X235C cfg, X235C share, const X235I *at) { return x2
 unsigned x235_test_ch(X235D d, const X235I *at, X235C *cf, X235I n, X235I *num) { return x235_hChooseConfig(d, at, cf, n, num); }
 #endif
 
+/* X96_239: GR1 viewfinder still choppy with 235 (owner 13:50). GCam's large processing draws (Sabre merge / guide on
+ * 50 MP render targets) are single GPU jobs of 60-160 ms; a LOW context priority only helps at job boundaries, so
+ * the viewfinder still waits for the running job. GCam's draw imports (libgcastartup.so GOT) are hooked: a draw into
+ * an off-screen framebuffer whose viewport (cut by an enabled scissor) covers at least two strips is issued as
+ * horizontal strips (scissor, x239_px pixels each, default 2 Mpx) with glFlush between them, so each strip is its own
+ * short GPU job and the viewfinder's frames can run in between. Every pixel is still drawn exactly once by the same
+ * draw, so the result is identical. Skipped: the default framebuffer (window / viewfinder), active transform
+ * feedback, small targets. Scissor enable / box are put back after the strips. Compute dispatches are only counted.
+ * Original code. */
+typedef void (*PFN_DA)(GLenum, GLint, GLsizei);
+typedef void (*PFN_DE)(GLenum, GLsizei, GLenum, const void *);
+typedef void (*PFN_DAI)(GLenum, GLint, GLsizei, GLsizei);
+typedef void (*PFN_DEI)(GLenum, GLsizei, GLenum, const void *, GLsizei);
+typedef void (*PFN_GIV)(GLenum, GLint *);
+typedef unsigned char (*PFN_ISE)(GLenum);
+typedef void (*PFN_EN)(GLenum);
+typedef void (*PFN_SCI)(GLint, GLint, GLsizei, GLsizei);
+typedef void (*PFN_FL)(void);
+typedef void (*PFN_DC)(GLuint, GLuint, GLuint);
+typedef void *(*PFN_GPA)(const char *);
+static PFN_DA x239_da; static PFN_DE x239_de; static PFN_DAI x239_dai; static PFN_DEI x239_dei; static PFN_DC x239_dc;
+static PFN_GIV x239_giv; static PFN_ISE x239_ise; static PFN_EN x239_en, x239_dis; static PFN_SCI x239_sci; static PFN_FL x239_fl;
+int x239_on;                 /* x217_st: 26 draws into large off-screen targets, 27 draws split, 28 strips issued,
+                                29 compute dispatches, 30 largest draw area (kpx), 31 install rc */
+long x239_px = 2097152;      /* pixels per strip */
+
+/* Strip plan for the current draw: 0 = draw normally; else n strips of rows over r[] (x, y, w, h); sc = scissor was on,
+ * sb = its box. */
+static int x239_plan(GLint *r, int *rows, int *sc, GLint *sb) {
+    if (!x239_on || !x239_giv || !x239_ise || !x239_en || !x239_dis || !x239_sci || !x239_fl) return 0;
+    GLint v = 0; x239_giv(0x8CA6, &v);                                   /* GL_DRAW_FRAMEBUFFER_BINDING */
+    if (!v) return 0;
+    v = 0; x239_giv(0x8E24, &v);                                         /* GL_TRANSFORM_FEEDBACK_ACTIVE */
+    if (v) return 0;
+    x239_giv(0x0BA2, r);                                                 /* GL_VIEWPORT */
+    *sc = x239_ise(0x0C11) ? 1 : 0;                                      /* GL_SCISSOR_TEST */
+    x239_giv(0x0C10, sb);                                                /* GL_SCISSOR_BOX */
+    long x0 = r[0], y0 = r[1], x1 = (long)r[0] + r[2], y1 = (long)r[1] + r[3];
+    if (*sc) {
+        if (sb[0] > x0) x0 = sb[0];
+        if (sb[1] > y0) y0 = sb[1];
+        if ((long)sb[0] + sb[2] < x1) x1 = (long)sb[0] + sb[2];
+        if ((long)sb[1] + sb[3] < y1) y1 = (long)sb[1] + sb[3];
+    }
+    if (x1 <= x0 || y1 <= y0) return 0;
+    long area = (x1 - x0) * (y1 - y0), px = x239_px > 65536 ? x239_px : 65536;
+    if (area < 2 * px) return 0;
+    x217_st[26]++;
+    if (area / 1024 > x217_st[30]) x217_st[30] = (int)(area / 1024);
+    long n = (area + px - 1) / px;
+    if (n > 256) n = 256;
+    long h = (y1 - y0 + n - 1) / n;
+    if (h < 16) h = 16;
+    r[0] = (GLint)x0; r[1] = (GLint)y0; r[2] = (GLint)(x1 - x0); r[3] = (GLint)(y1 - y0); *rows = (int)h;
+    x217_st[27]++;
+    if (!*sc) x239_en(0x0C11);
+    return 1;
+}
+static void x239_end(int sc, const GLint *sb) {
+    x239_sci(sb[0], sb[1], sb[2], sb[3]);
+    if (!sc) x239_dis(0x0C11);
+}
+#define X239_SPLIT(CALL) do { \
+        GLint r[4], sb[4]; int rows = 0, sc = 0; \
+        if (!x239_plan(r, &rows, &sc, sb)) { CALL; return; } \
+        for (long y = r[1]; y < (long)r[1] + r[3]; y += rows) { \
+            long hh = (long)r[1] + r[3] - y; if (hh > rows) hh = rows; \
+            if (y != r[1]) x239_fl(); \
+            x239_sci(r[0], (GLint)y, r[2], (GLsizei)hh); CALL; x217_st[28]++; \
+        } \
+        x239_end(sc, sb); \
+    } while (0)
+static void x239_hDA(GLenum m, GLint f, GLsizei c) { X239_SPLIT(x239_da(m, f, c)); }
+static void x239_hDE(GLenum m, GLsizei c, GLenum t, const void *i) { X239_SPLIT(x239_de(m, c, t, i)); }
+static void x239_hDAI(GLenum m, GLint f, GLsizei c, GLsizei n) { X239_SPLIT(x239_dai(m, f, c, n)); }
+static void x239_hDEI(GLenum m, GLsizei c, GLenum t, const void *i, GLsizei n) { X239_SPLIT(x239_dei(m, c, t, i, n)); }
+static void x239_hDC(GLuint a, GLuint b, GLuint c) { if (x239_on) x217_st[29]++; x239_dc(a, b, c); }
+
+#ifndef X96_HOSTTEST
+/* GOT slot of an import of libgcastartup.so (0 if not imported) */
+static u64x *x239_slot(u64x base, const char *want) {
+    X217Ehdr *eh = (X217Ehdr *)base;
+    if (eh->e_ident[0] != 0x7f || eh->e_ident[1] != 'E' || eh->e_ident[4] != 2 || eh->e_type != 3) return 0;
+    X217Phdr *ph = (X217Phdr *)(base + eh->e_phoff);
+    X217Dyn *dyn = 0;
+    for (int i = 0; i < eh->e_phnum; i++) if (ph[i].p_type == 2) dyn = (X217Dyn *)(base + ph[i].p_vaddr);
+    if (!dyn) return 0;
+    u64x jmprel = 0, pltsz = 0, symtab = 0, strtab = 0;
+    for (int i = 0; dyn[i].d_tag; i++) {
+        long long t = dyn[i].d_tag; u64x v = dyn[i].d_val;
+        if (v && v < base) v += base;
+        if (t == 23) jmprel = v; else if (t == 2) pltsz = dyn[i].d_val; else if (t == 6) symtab = v; else if (t == 5) strtab = v;
+    }
+    if (!jmprel || !pltsz || !symtab || !strtab) return 0;
+    X217Rela *r = (X217Rela *)jmprel;
+    for (u64x i = 0; i < pltsz / sizeof(X217Rela); i++) {
+        if ((r[i].r_info & 0xffffffffu) != 1026) continue;
+        X217Sym *s = (X217Sym *)(symtab + (r[i].r_info >> 32) * sizeof(X217Sym));
+        if (x217_streq((const char *)(strtab + s->st_name), want)) return (u64x *)(base + r[i].r_offset);
+    }
+    return 0;
+}
+static PFN_GPA x239_gpa;
+static void *x239_fn(u64x base, const char *nm) {
+    u64x *s = x239_slot(base, nm);
+    if (s && *s) return (void *)*s;
+    return x239_gpa ? x239_gpa(nm) : 0;
+}
+static int x239_hook(u64x *slot, void *fn, void **orig) {
+    if (!slot || !*slot) return 0;
+    if (*slot == (u64x)fn) return 1;
+    *orig = (void *)*slot;
+    if (x217_mprot((u64x)slot, 3)) return -1;
+    __atomic_store_n(slot, (u64x)fn, __ATOMIC_RELEASE);
+    x217_mprot((u64x)slot, 1);
+    return 1;
+}
+int x239_install(void) {
+    u64x base = x217_base();
+    if (!base) return -2;
+    u64x *g = x239_slot(base, "eglGetProcAddress"); x239_gpa = g && *g ? (PFN_GPA)(void *)*g : 0;
+    x239_giv = (PFN_GIV)x239_fn(base, "glGetIntegerv"); x239_ise = (PFN_ISE)x239_fn(base, "glIsEnabled");
+    x239_en = (PFN_EN)x239_fn(base, "glEnable"); x239_dis = (PFN_EN)x239_fn(base, "glDisable");
+    x239_sci = (PFN_SCI)x239_fn(base, "glScissor"); x239_fl = (PFN_FL)x239_fn(base, "glFlush");
+    int miss = (!x239_giv) | (!x239_ise) << 1 | (!x239_en) << 2 | (!x239_dis) << 3 | (!x239_sci) << 4 | (!x239_fl) << 5;
+    if (miss) return -100 - miss;                                          /* -101..-163: helper(s) not found */
+    int h = 0, rc;
+    if ((rc = x239_hook(x239_slot(base, "glDrawArrays"), (void *)x239_hDA, (void **)&x239_da)) < 0) return -8; h |= rc;
+    if ((rc = x239_hook(x239_slot(base, "glDrawElements"), (void *)x239_hDE, (void **)&x239_de)) < 0) return -8; h |= rc << 1;
+    if ((rc = x239_hook(x239_slot(base, "glDrawArraysInstanced"), (void *)x239_hDAI, (void **)&x239_dai)) < 0) return -8; h |= rc << 2;
+    if ((rc = x239_hook(x239_slot(base, "glDrawElementsInstanced"), (void *)x239_hDEI, (void **)&x239_dei)) < 0) return -8; h |= rc << 3;
+    if ((rc = x239_hook(x239_slot(base, "glDispatchCompute"), (void *)x239_hDC, (void **)&x239_dc)) < 0) return -8; h |= rc << 4;
+    return h & 15 ? 1000 + h : -6;                                         /* 1000 + bits: 1 DA, 2 DE, 4 DAI, 8 DEI, 16 DC */
+}
+#else
+int x239_install(void) { return 0; }
+void x239_test_set(void *da, void *de, void *giv, void *ise, void *en, void *dis, void *sci, void *fl) {
+    x239_da = (PFN_DA)da; x239_de = (PFN_DE)de; x239_giv = (PFN_GIV)giv; x239_ise = (PFN_ISE)ise;
+    x239_en = (PFN_EN)en; x239_dis = (PFN_EN)dis; x239_sci = (PFN_SCI)sci; x239_fl = (PFN_FL)fl;
+}
+void x239_test_da(GLenum m, GLint f, GLsizei c) { x239_hDA(m, f, c); }
+void x239_test_de(GLenum m, GLsizei c, GLenum t, const void *i) { x239_hDE(m, c, t, i); }
+#endif
+
 #ifdef X96_HOSTTEST
 int x217_install(void) { return 0; }
 void x217_test_set(PFN_SS ss, PFN_CS cs, PFN_GSIV giv, PFN_GSIL gil) { x217_ss = ss; x217_cs = cs; x217_giv = giv; x217_gil = gil; }
@@ -516,11 +660,15 @@ __attribute__((visibility("default"))) int Java_X96Cfa187_u(void *env, void *cls
     if (i >= 100 && i < 100 + (int)sizeof(x217_log)) return (unsigned char)x217_log[i - 100];
     return 0;
 }
-/* X96_235 JNI: w(I mode) bit 0 = lower GCam's new GL contexts to LOW priority; installs the hook once (retried while
+/* X96_235 JNI: w(I mode) bit 0 = lower GCam's new GL contexts to LOW priority; X96_239: bit 1 = split large
+ *      off-screen draws into strips, bits 8-15 = strip size in 256 Kpx (0: 2 Mpx); installs the hook once (retried while
  *      libgcastartup.so is not mapped yet); returns the install rc (1 installed, 0 off and never installed). */
 __attribute__((visibility("default"))) int Java_X96Cfa187_w(void *env, void *cls, int mode) {
     (void)env; (void)cls;
     x235_on = mode & 1;
     if (x235_on && x217_st[21] != 1) x217_st[21] = x235_install();
+    x239_px = ((mode >> 8) & 255) ? (long)((mode >> 8) & 255) * 262144 : 2097152;   /* X96_239: strip size, 256 Kpx units */
+    x239_on = (mode >> 1) & 1;
+    if (x239_on && x217_st[31] < 1000) x217_st[31] = x239_install();
     return x217_st[21];
 }

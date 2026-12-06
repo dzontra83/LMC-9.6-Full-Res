@@ -2418,7 +2418,11 @@ def build():
     w235n=g.M('LX96Cfa187;','w','(I)I')
     a=A(); a.L('t0'); a.c4(1,1)
     a.cs(0,S('x96_gpulow235_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'on'); a.c4(1,0)
-    a.L('on'); a.c16(2,21); a.inv(0x71,u217n,[2]); a.mr(2)   # previous rc
+    a.L('on')
+    # X96_239: w(mode) bit 1 = split large off-screen draws into strips (off: x96_gpusplit239_off.txt)
+    a.cs(0,S('x96_gpusplit239_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'ns239')
+    a.b21(0x38,1,'m2_239'); a.c4(1,3); a.go('ns239'); a.L('m2_239'); a.c4(1,2); a.L('ns239')
+    a.c16(2,21); a.inv(0x71,u217n,[2]); a.mr(2)   # previous rc
     a.inv(0x71,w235n,[1]); a.mr(3); a.b22(0x32,2,3,'r')
     a.t21(0x22,0,tSB); a.inv(0x70,sbi,[0]); app(a,0,4,'X96_235 GPU_PRIO hook rc='); a.inv(0x6e,sbI,[0,3]); app(a,0,4,' mode='); a.inv(0x6e,sbI,[0,1])
     app(a,0,4,' (rc 1: GCam eglCreateContext -> EGL_CONTEXT_PRIORITY LOW; -2 GCam lib not loaded yet, retried; 0 off)'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
@@ -2430,7 +2434,7 @@ def build():
     a.t21(0x22,0,tSB); a.inv(0x70,sbi,[0]); app(a,0,1,'X96_217 SABRE_QUAD')
     for lab,idx in ((' hook=',0),(' on=',7),(' force=',12),(' shaderSources=',1),(' sabreMerge=',8),(' sabreGuide=',9),(' quadBayer=',2),(' mergeQuadFixed=',3),(' guideQuadFixed=',4),(' compiledOK=',10),(' compileFailedPutBack=',5),(' forcedQuad=',6),(' tableFull=',11)):
         app(a,0,1,lab); a.c16(2,idx); a.inv(0x71,u217n,[2]); a.mr(2); a.inv(0x6e,sbI,[0,2])
-    for lab,idx in ((' | X96_235 GPU_PRIO gcamContexts=',16),(' lowered=',17),(' windowKept=',18),(' retriedPlain=',19),(' ext=',20),(' granted=',22),(' hadPrio=',23),(' rc=',21),(' | X96_236 mainEdits236=',24),(' flags236=',25)):   # granted 12547 LOW, 12546 MEDIUM
+    for lab,idx in ((' | X96_235 GPU_PRIO gcamContexts=',16),(' lowered=',17),(' windowKept=',18),(' retriedPlain=',19),(' ext=',20),(' granted=',22),(' hadPrio=',23),(' rc=',21),(' | X96_236 mainEdits236=',24),(' flags236=',25),(' | X96_239 SPLIT large=',26),(' split=',27),(' strips=',28),(' dispatch=',29),(' maxKpx=',30),(' rc=',31)):   # granted 12547 LOW, 12546 MEDIUM
         app(a,0,1,lab); a.c16(2,idx); a.inv(0x71,u217n,[2]); a.mr(2); a.inv(0x6e,sbI,[0,2])
     a.c4(2,5); a.inv(0x71,u217n,[2]); a.mr(2); a.b21(0x38,2,'out')
     app(a,0,1,' | log: '); a.c16(3,100)
