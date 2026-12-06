@@ -29,5 +29,8 @@ pixel** (max difference 0, borders included). llvmpipe timings mean nothing (CPU
   on the CPU.
 - Phone memory: planes are full-frame r32ui (200 MB each) + moments rgba32f (100 MB) here. On the phone: bands with
   halos (A needs ±5 rows of the corrected source, C ±9 rows of moments / green), or packed planes.
-- Integration: the phone runs libtbin `e7bf3aa2…`, newer than any committed source (X96_136). The GPU path has to sit
-  in front of that library's later steps without replacing it (or its newer source has to be recovered first).
+- Integration: the phone runs libtbin `e7bf3aa2…` (from the owner's 174 APK). Compared with the committed X96_136
+  build (`a19f977c…`, `git show 93f7911^:rebuild/X96_136/libtbin.so`): same size (238040 bytes), all 17 JNI exports the
+  same size, 586 bytes differ, all inside `N.f` (finish: tbin_finish / pedestal statistics, code at 0x167f8–0x16a27,
+  0x16b00, 0x17058). The remosaic work code (QSC, A, M, C, denoise, merge) is byte-identical, so the X96_136 sources
+  are the phone's ER and the bit-exact check above holds for it. The small N.f change is still unknown.

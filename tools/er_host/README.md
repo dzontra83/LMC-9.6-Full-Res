@@ -8,4 +8,5 @@ GPL-3.0, see `rebuild/X96_244/LICENSE-RAWR`). The sources were removed in the 93
     cc -O2 -o host_er host_er.c -lm
     ./host_er X96RAW_..._8192x6144_rs16384_q1_m3.raw16 out_bayer.u16 [denoise bits]
 
-Output: 8160 × 6128 RGGB uint16 (black 64). X96_136 is the last committed libtbin; the APK's (`e7bf3aa2…`) is newer.
+Output: 8160 × 6128 RGGB uint16 (black 64). X96_136 is the last committed libtbin; the APK's (`e7bf3aa2…`) differs from it only inside `N.f` (finish step, 586 bytes);
+the remosaic code is byte-identical (see ../er_gpu/README.md).
