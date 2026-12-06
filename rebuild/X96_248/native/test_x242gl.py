@@ -91,6 +91,16 @@ check(f'WB shift 0.5: cast {cu} / {cv} x1000, wall {tuple(wall[5, 5])} -> {tuple
       and ow[230, 230, 1] > ow[230, 230, 0] + 15)
 bright = np.full((64, 64, 3), 252, np.uint8); r9, ob = run(np.concatenate([wall[:64, :64], bright], 1), 0, 16 | (100 << 16))
 check(f'WB shift 1.0: highlights keep GCam balance {tuple(bright[5, 5])} -> {tuple(ob[5, 70])}', tuple(ob[5, 70]) == (252, 252, 252))
+# X96_248: the shift is local: a warm half and a magenta half (second light) each go most of the way to grey (only 4 x 4
+# tiles here, so the smoothing mixes the halves a little), near-black untouched
+two = np.zeros((2048, 2048, 3), np.uint8); two[:, :1024] = (60, 48, 30); two[:, 1024:] = (34, 26, 31); two[1800:, :] = (5, 4, 5)
+r10, o2 = run(two, 0, 16 | (100 << 16)); tl = st[22]
+d = lambda q: (int(q[0]) - int(q[1]), int(q[2]) - int(q[1]))
+check(f'local WB 1.0 ({tl} tiles): warm {tuple(two[100, 100])} -> {tuple(o2[100, 100])} {d(o2[100, 100])}, magenta {tuple(two[100, 1900])} -> {tuple(o2[100, 1900])} {d(o2[100, 1900])}, near-black {tuple(two[1950, 100])} -> {tuple(o2[1950, 100])}',
+      tl == 16 and max(map(abs, d(o2[100, 100]))) <= 6 and max(map(abs, d(o2[100, 1900]))) <= 3 and tuple(o2[1950, 100]) == (5, 4, 5)
+      and abs(int(Yi(o2)[100, 100]) - int(Yi(two)[100, 100])) <= 1 and abs(int(Yi(o2)[100, 1900]) - int(Yi(two)[100, 1900])) <= 1)
+dk = np.zeros((512, 512, 3), np.uint8); dk[:] = (6, 5, 5); r11, o3 = run(dk, 0, 16 | (100 << 16))
+check(f'local WB: an all-dark frame (nothing measured) is left alone: share {st[21]}, {tuple(o3[5, 5])}', st[21] == 0 and (o3 == dk).all())
 # GPU unavailable -> CPU fallback
 nores = RES(lambda n: None); lib.x242_test_set(nores)
 r5, of = run(img, 160, 16 | 1);

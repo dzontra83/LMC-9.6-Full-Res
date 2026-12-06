@@ -1,3 +1,15 @@
+# X96_248 — update (2026-12-06 20:30)
+
+- **Current build: X96_248**, APK `887f11eb…`, untested (243–246 too). = 247 with the WB shift local.
+- 247 on the phone (20:07–20:09, ISO 2398 ZSL GR1): shift ran (0.5 / 0.8, cast −0.384 / +0.192, −0.321 / +0.172), lit
+  wall neutral at 0.8, but the near-black cabinet / ceiling and the dim left marble (second, cooler light; R16 G12 B14,
+  magenta) went blue-purple: a global gain also hits areas that were already neutral or differently lit.
+- 248: cast per 512 px tile (median ln(B/G), ln(R/G), luma 12–200), smoothed grid (σ 1.5 tiles) as an RG16F texture,
+  bilinear in the compose pass; gains exp(−k·cast); no shift below luma 6 (ramp to 14) or in highlights. Markers keep
+  their names: on 0.7, strong 1.0. Offline on 20:07:53 (off): wall +6.6 / −10.2 → +0.5 / −1.7 (strong), left marble
+  +4.2 / +1.7 → +1.0 / +1.8, blacks unchanged. Ratios against G (247 used luma) catch the magenta cast.
+- Next: owner test of 248 strong / on on the same view; then 243 daylight, 245 lamp; ER on GPU waits.
+
 # X96_247 — update (2026-12-06 20:10)
 
 - **Current build: X96_247**, APK `ba894ad3…`, untested (243–246 too). = 246 + opt-in white-balance shift towards

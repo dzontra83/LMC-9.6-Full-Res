@@ -153,25 +153,75 @@ static void x242_sig(const unsigned char *p, int w, int h, int xs, int ys, int c
     }
     for (int b = 0; b < 8; b++) if (sig[b] < 0.3f) sig[b] = 0.3f;
 }
-/* X96_247: the scene's colour cast: median (B-Y)/Y and (R-Y)/Y over every 4th pixel with luma 15..120 and
- * |(B-Y)/Y|, |(R-Y)/Y| < 0.7 (large near-neutral surfaces; strongly coloured objects left out), x1000. Returns the
- * share of sampled pixels used x1000. */
-static int x247_cast(const unsigned char *p, int w, int h, int xs, int ys, int cs, int *cu, int *cv) {
-    static unsigned hu[1401], hv[1401]; for (int i = 0; i < 1401; i++) hu[i] = hv[i] = 0;
-    unsigned n = 0, tot = 0;
-    for (int y = 2; y < h; y += 4) for (int x = 2; x < w; x += 4) {
-        const unsigned char *q = p + (u64x)y * ys + (u64x)x * xs; int R = q[0], G = q[cs], B = q[2 * cs];
-        int Y = (77 * R + 150 * G + 29 * B + 128) >> 8; tot++;
-        if (Y < 15 || Y > 120) continue;
-        int u = (B - Y) * 1000 / Y, v = (R - Y) * 1000 / Y;
-        if (u <= -700 || u >= 700 || v <= -700 || v >= 700) continue;
-        hu[u + 700]++; hv[v + 700]++; n++;
+/* X96_248: local white balance. The 247 global shift turned the dim areas lit by a second, cooler light and the near
+ * black ones purple (owner 20:07-20:09: dark cabinet, ceiling, left marble). Now the cast is measured per tile: median
+ * ln(B/G) and ln(R/G) over every 4th pixel with luma 12..200 and |ln| < 0.9, tiles of T px (512, larger if the frame
+ * needs more than 32 x 32), a tile counts with >= 5 % of its samples; the grid is smoothed (normalised Gaussian,
+ * sigma 1.5 tiles) with empty tiles filled from their neighbours and, failing that, from the weighted global mean.
+ * Ratios against G (not against luma as in 247) also catch a magenta cast (R and B both above G).
+ * Out: gu/gv grid values (ln B/G, ln R/G), *gw x *gh, *tile; global means x1000 in *cu *cv; returns share x1000
+ * (0 = no measurement). */
+#define X248_G 32
+static int x248_grid(const unsigned char *p, int w, int h, int xs, int ys, int cs, float *gu, float *gv, int *gw_, int *gh_, int *tile, int *cu, int *cv, int *used) {
+    static float lg[256]; static int lgi;
+    if (!lgi) {                                                                         /* no libm here: ln by halving + atanh series */
+        for (int i = 0; i < 256; i++) {
+            double x = i < 1 ? 0.5 : (double)i, e = 0; while (x > 1.5) { x *= 0.5; e += 1; } while (x < 0.75) { x *= 2; e -= 1; }
+            double z = (x - 1) / (x + 1), z2 = z * z, t = z, sm = 0; for (int k = 1; k < 30; k += 2) { sm += t / k; t *= z2; }
+            lg[i] = (float)(100.0 * (2 * sm + e * 0.69314718055994531));
+        }
+        lgi = 1;
     }
-    *cu = *cv = 0;
-    if (!tot || n * 20 < tot) return tot ? (int)((u64x)n * 1000 / tot) : 0;            /* < 5 %: no measurement */
-    unsigned a = 0; for (int i = 0; i < 1401; i++) { a += hu[i]; if (2 * a >= n) { *cu = i - 700; break; } }
-    a = 0; for (int i = 0; i < 1401; i++) { a += hv[i]; if (2 * a >= n) { *cv = i - 700; break; } }
-    return (int)((u64x)n * 1000 / tot);
+    int T = 512; while ((w + T - 1) / T > X248_G || (h + T - 1) / T > X248_G) T += 128;
+    int gw = (w + T - 1) / T, gh = (h + T - 1) / T, nt = gw * gh;
+    u64x hb = (u64x)nt * 2 * 181 * sizeof(unsigned);
+    unsigned *hist = (unsigned *)x217_alloc(hb), tot = 0, n = 0;
+    if (!hist) return 0;
+    for (u64x i = 0; i < (u64x)nt * 2 * 181; i++) hist[i] = 0;
+    static unsigned tn[X248_G * X248_G], ts[X248_G * X248_G];
+    for (int i = 0; i < nt; i++) tn[i] = ts[i] = 0;
+    for (int y = 2; y < h; y += 4) {
+        const unsigned char *q = p + (u64x)y * ys + 2 * (u64x)xs; int ty = y / T;
+        for (int x = 2; x < w; x += 4, q += 4 * (u64x)xs) {
+            int R = q[0], G = q[cs], B = q[2 * cs], t = ty * gw + x / T; ts[t]++; tot++;
+            int Y = (77 * R + 150 * G + 29 * B + 128) >> 8;
+            if (Y < 12 || Y > 200) continue;
+            float u = lg[B] - lg[G], v = lg[R] - lg[G];
+            if (u <= -90.0f || u >= 90.0f || v <= -90.0f || v >= 90.0f) continue;
+            unsigned *hh = hist + (u64x)t * 362;
+            hh[(int)(u + 90.5f)]++; hh[181 + (int)(v + 90.5f)]++; tn[t]++; n++;
+        }
+    }
+    static float cu_[X248_G * X248_G], cv_[X248_G * X248_G], wt[X248_G * X248_G];
+    double su = 0, sv = 0, sw = 0; int k = 0; float wmax = 0;
+    for (int t = 0; t < nt; t++) {
+        cu_[t] = cv_[t] = wt[t] = 0;
+        if (!ts[t] || tn[t] * 20 < ts[t]) continue;
+        unsigned *hh = hist + (u64x)t * 362, a = 0;
+        for (int i = 0; i < 181; i++) { a += hh[i]; if (2 * a >= tn[t]) { cu_[t] = (i - 90) / 100.0f; break; } }
+        a = 0; for (int i = 0; i < 181; i++) { a += hh[181 + i]; if (2 * a >= tn[t]) { cv_[t] = (i - 90) / 100.0f; break; } }
+        wt[t] = (float)tn[t]; su += cu_[t] * wt[t]; sv += cv_[t] * wt[t]; sw += wt[t]; k++;
+        if (wt[t] > wmax) wmax = wt[t];
+    }
+    x217_free(hist, hb);
+    *gw_ = gw; *gh_ = gh; *tile = T; *used = k; *cu = *cv = 0;
+    int share = tot ? (int)((u64x)n * 1000 / tot) : 0;
+    if (!k || n * 20 < tot) return 0;                                                  /* < 5 % of the frame: off */
+    float mu = (float)(su / sw), mv = (float)(sv / sw), pr = 1e-6f * wmax;
+    *cu = (int)(mu * 1000.0f + (mu < 0 ? -0.5f : 0.5f)); *cv = (int)(mv * 1000.0f + (mv < 0 ? -0.5f : 0.5f));
+    static const float kw[9] = { 0.0285655f, 0.1353353f, 0.4111123f, 0.8007374f, 1.0f, 0.8007374f, 0.4111123f, 0.1353353f, 0.0285655f };   /* exp(-i^2 / 4.5) */
+    static float t1[3][X248_G * X248_G];                                             /* separable, clamp at the edges */
+    for (int y = 0; y < gh; y++) for (int x = 0; x < gw; x++) {
+        float a = 0, b = 0, c = 0;
+        for (int i = -4; i <= 4; i++) { int xx = x + i < 0 ? 0 : x + i >= gw ? gw - 1 : x + i, t = y * gw + xx; a += kw[i + 4] * cu_[t] * wt[t]; b += kw[i + 4] * cv_[t] * wt[t]; c += kw[i + 4] * wt[t]; }
+        t1[0][y * gw + x] = a; t1[1][y * gw + x] = b; t1[2][y * gw + x] = c;
+    }
+    for (int y = 0; y < gh; y++) for (int x = 0; x < gw; x++) {
+        float a = 0, b = 0, c = 0;
+        for (int i = -4; i <= 4; i++) { int yy = y + i < 0 ? 0 : y + i >= gh ? gh - 1 : y + i, t = yy * gw + x; a += kw[i + 4] * t1[0][t]; b += kw[i + 4] * t1[1][t]; c += kw[i + 4] * t1[2][t]; }
+        gu[y * gw + x] = (a + pr * mu) / (c + pr); gv[y * gw + x] = (b + pr * mv) / (c + pr);
+    }
+    return share > 0 ? share : 1;
 }
 /* X96_212 noise floors of the low-res planes on the CPU: median |difference| of horizontal neighbour 4x4 cells (every
  * 2nd cell, every 2nd row), Y and |U| + |V|, in 8-bit units (the CPU path's x4 values / 4). */
@@ -222,11 +272,15 @@ int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
     float sig[8], ny, nc;
     x242_sig(p, w, h, xs, ys, cs, sig);
     x242_floors(p, w, h, xs, ys, cs, &ny, &nc);
-    float wcu = 0, wcv = 0, wck = ((flags >> 16) & 255) / 100.0f;                               /* X96_247 */
+    float wck = ((flags >> 16) & 255) / 100.0f;                                          /* X96_247 / 248 */
+    static float wgu[X248_G * X248_G], wgv[X248_G * X248_G], wgp[X248_G * X248_G * 2];
+    int wgw = 1, wgh = 1, wT = 512;
     if (wck > 0) {
-        int cu, cv; x242_st[21] = x247_cast(p, w, h, xs, ys, cs, &cu, &cv);
-        if (cu || cv) { wcu = cu / 1000.0f; wcv = cv / 1000.0f; } else wck = 0;
-        x242_st[19] = cu; x242_st[20] = cv;
+        int cu, cv, used = 0;
+        x242_st[21] = x248_grid(p, w, h, xs, ys, cs, wgu, wgv, &wgw, &wgh, &wT, &cu, &cv, &used);
+        if (!x242_st[21]) wck = 0;
+        x242_st[19] = cu; x242_st[20] = cv; x242_st[22] = used;
+        for (int i = 0; i < wgw * wgh; i++) { wgp[2 * i] = wgu[i]; wgp[2 * i + 1] = wgv[i]; }
     }
     u64x tb = (u64x)w * (X242_STRIP + 8) * 4;
     unsigned char *tmp = (unsigned char *)x217_alloc(tb);
@@ -236,6 +290,8 @@ int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
     while (X.ge()) { }
     GLuint P1 = (GLuint)(u64x)X.prog[0], P2 = (GLuint)(u64x)X.prog[1], P3 = (GLuint)(u64x)X.prog[2], P4 = (GLuint)(u64x)X.prog[3];
     GLuint lo = x242_tex(lw, lh, 0x881A, 1), a1 = x242_tex(lw, lh, 0x881A, 1), a2 = x242_tex(lw, lh, 0x881A, 1), fb = 0;
+    GLuint wg = x242_tex(wgw, wgh, 0x822F, 1);                                            /* X96_248: RG16F cast grid */
+    if (wck > 0) { X.psi(0x0CF5, 4); X.tsi(0x0DE1, 0, 0, 0, wgw, wgh, 0x8227, 0x1406, wgp); }
     X.gfb(1, &fb); X.bfb(0x8D40, fb);
     if (!(wpu || wpv)) flags &= ~(32 | 64);                                              /* X96_244: no white point -> no pull */
     int do_c = (flags & 1) != 0, fl = flags & (2 | 8);
@@ -271,11 +327,11 @@ int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
         x242_up(st, p, w, y0 - top, rows, xs, ys, cs, tmp);
         X.use(P3); x242_bind(P3, 0, "src", st); X.bit(0, yl, 0, 0, 0, 0x88B9, 0x822E);
         X.dc((GLuint)(w + 15) / 16, (GLuint)(rows + 15) / 16, 1); X.mb(0xFFFFFFFFu);
-        X.use(P4); x242_bind(P4, 0, "src", st); x242_bind(P4, 1, "ylum", yl); x242_bind(P4, 2, "lden", a1); x242_bind(P4, 3, "lorg", lo);
+        X.use(P4); x242_bind(P4, 0, "src", st); x242_bind(P4, 1, "ylum", yl); x242_bind(P4, 2, "lden", a1); x242_bind(P4, 3, "lorg", lo); x242_bind(P4, 4, "wbg", wg);
         X.bit(0, ds, 0, 0, 0, 0x88B9, 0x8058);
         X.u4i(X.gul(P4, "geo"), top, sh, y0, fl); X.u4f(X.gul(P4, "str"), ls, cs_, T, 1.0f); X.u1fv(X.gul(P4, "sig"), 8, sig);
         X.u3f(X.gul(P4, "neut"), wpu / 1000.0f, wpv / 1000.0f, (flags & 64) ? 0.75f : (flags & 32) ? 0.5f : 0.0f);   /* X96_244 */
-        X.u3f(X.gul(P4, "wbc"), wcu, wcv, wck);   /* X96_247 */
+        X.u3f(X.gul(P4, "wbc"), (float)wT, 0.0f, wck);   /* X96_248: tile px, -, shift */
         X.dc((GLuint)(w + 15) / 16, (GLuint)(sh + 15) / 16, 1); X.mb(0xFFFFFFFFu);
         X.ftx(0x8D40, 0x8CE0, 0x0DE1, ds, 0); X.psi(0x0D05, 4);
         X.rp(0, 0, w, sh, 0x1908, 0x1401, tmp);
@@ -288,14 +344,14 @@ int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
         }
         wrote = 1; x242_st[2]++;
     }
-    X.bfb(0x8D40, 0); X.dfb(1, &fb); X.dtx(1, &lo); X.dtx(1, &a1); X.dtx(1, &a2);
+    X.bfb(0x8D40, 0); X.dfb(1, &fb); X.dtx(1, &lo); X.dtx(1, &a1); X.dtx(1, &a2); X.dtx(1, &wg);
     x242_leave(); x217_free(tmp, tb);
     x242_st[17] = (flags & 64) ? 75 : (flags & 32) ? 50 : 0; x242_st[18] = (int)(wck * 100.0f + 0.5f);
     x242_st[1] = (int)(x242_now() - t0); x242_st[3] = luma; x242_st[4] = do_c ? strength : 0;
     for (int b = 0; b < 8; b++) x242_st[5 + b] = (int)(sig[b] * 100.0f + 0.5f);
     return x242_st[0] = changed;
 fail:
-    X.bfb(0x8D40, 0); X.dfb(1, &fb); X.dtx(1, &lo); X.dtx(1, &a1); X.dtx(1, &a2);
+    X.bfb(0x8D40, 0); X.dfb(1, &fb); X.dtx(1, &lo); X.dtx(1, &a1); X.dtx(1, &a2); X.dtx(1, &wg);
     x242_leave(); x217_free(tmp, tb);
     x242_st[15] = stage;
     return x242_st[0] = wrote ? -1000 - stage : -20 - stage;

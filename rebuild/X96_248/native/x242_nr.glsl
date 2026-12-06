@@ -70,7 +70,8 @@ uniform ivec4 geo;                         // x: halo rows above, y: output rows
 uniform vec4 str;                          // x: luma strength 0..1, y: chroma strength 0..1, z: coring T, w: NLM h factor
 uniform float sig[8];                      // luma noise sigma per 32-level brightness bin
 uniform vec3 neut;                         // X96_244: x (B-Y)/Y, y (R-Y)/Y of the scene white point, z pull 0..1 (0 = off)
-uniform vec3 wbc;                          // X96_247: x (B-Y)/Y, y (R-Y)/Y of the scene's cast, z shift 0..1 (0 = off)
+uniform vec3 wbc;                          // X96_248: x tile size px, z shift 0..1 (0 = off)
+uniform highp sampler2D wbg;              // X96_248: smoothed cast per tile, ln(B/G) ln(R/G) (linear, centres at (i + 0.5) tile)
 shared float tile[24 * 24];
 float L(ivec2 q) { return tile[q.y * 24 + q.x]; }
 void main() {
@@ -129,17 +130,19 @@ void main() {
   }
   float dY = yn - y;
   vec3 r = vec3(c.r + d.y + dY, c.g + dY - (77.0 * d.y + 29.0 * d.x) / 150.0, c.b + d.x + dY);
-  if (wbc.z > 0.0) {                          // X96_247: white balance moved part of the way from GCam's choice to neutral
-    // for the scene's measured cast (median hue of the low-saturation areas, luma 15..120): per-channel gains that make
-    // that cast grey, raised to wbc.z, luma restored; highlights keep GCam's balance (fade from luma 200 to 250).
-    vec3 g = pow(vec3(1.0 / max(1.0 + wbc.y, 0.4), 1.0, 1.0 / max(1.0 + wbc.x, 0.4)), vec3(wbc.z));
+  if (wbc.z > 0.0) {                          // X96_248: white balance moved part of the way from GCam's choice to neutral,
+    // locally: the cast of the low-saturation areas measured per tile (CPU, x248_grid) and interpolated here; gains that
+    // make that cast grey, raised to wbc.z, luma restored. Deep shadows (luma < 6, ramp to 14) and highlights (fade from
+    // 200 to 250) keep GCam's balance: 247 turned already-neutral near-black purple (owner 20:07-20:09).
+    vec2 cst = texture(wbg, (vec2(o.x, o.y + geo.z) + 0.5) / wbc.x / vec2(textureSize(wbg, 0))).xy;
+    vec3 g = exp(-wbc.z * vec3(cst.y, 0.0, cst.x));
     vec3 rc = clamp(r, 0.0, 255.0);
     float y0 = dot(rc, vec3(77.0, 150.0, 29.0)) / 256.0;
     vec3 r2 = rc * g; float y1 = dot(r2, vec3(77.0, 150.0, 29.0)) / 256.0;
     if (y1 > 0.0) r2 *= y0 / y1;
     float mx = max(r2.r, max(r2.g, r2.b));
     if (mx > 255.0) r2 = mix(vec3(y0), r2, (255.0 - y0) / max(mx - y0, 1e-3));   // in gamut: desaturate, don't clip
-    r = mix(rc, r2, clamp((250.0 - y0) / 50.0, 0.0, 1.0));
+    r = mix(rc, r2, clamp((250.0 - y0) / 50.0, 0.0, 1.0) * clamp((y0 - 6.0) / 8.0, 0.0, 1.0));
   }
   r = clamp(floor(r + 0.5), 0.0, 255.0);
   if ((geo.w & 2) != 0 && r.g >= 200.0 && r.g < r.r && r.g < r.b) {   // X96_212 pale magenta clipped highlight
