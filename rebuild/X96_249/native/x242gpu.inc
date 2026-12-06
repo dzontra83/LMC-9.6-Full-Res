@@ -155,12 +155,13 @@ static void x242_sig(const unsigned char *p, int w, int h, int xs, int ys, int c
 }
 /* X96_248: local white balance. The 247 global shift turned the dim areas lit by a second, cooler light and the near
  * black ones purple (owner 20:07-20:09: dark cabinet, ceiling, left marble). Now the cast is measured per tile: median
- * ln(B/G) and ln(R/G) over every 4th pixel with luma 12..200 and |ln| < 0.9, tiles of T px (512, larger if the frame
- * needs more than 32 x 32), a tile counts with >= 5 % of its samples; the grid is smoothed (normalised Gaussian,
- * sigma 1.5 tiles) with empty tiles filled from their neighbours and, failing that, from the weighted global mean.
+ * ln(B/G) and ln(R/G) over every 4th pixel with luma 6..200 (X96_249: was 12) and |ln| < 0.9, tiles of T px (512, larger
+ * if the frame needs more than 32 x 32), a tile counts with >= 5 % of its samples; the grid is smoothed (normalised
+ * Gaussian, sigma 1 tile; X96_249: was 1.5) with empty tiles filled from their neighbours and, failing that, from the weighted global mean.
  * Ratios against G (not against luma as in 247) also catch a magenta cast (R and B both above G).
  * Out: gu/gv grid values (ln B/G, ln R/G), *gw x *gh, *tile; global means x1000 in *cu *cv; returns share x1000
- * (0 = no measurement). */
+ * (0 = no measurement). X96_249: owner 20:42 (strong best, a little pink left on the dim left marble, luma ~10): those
+ * pixels were below the old floor, so their tiles took the warm wall's correction from the neighbours. */
 #define X248_G 32
 static int x248_grid(const unsigned char *p, int w, int h, int xs, int ys, int cs, float *gu, float *gv, int *gw_, int *gh_, int *tile, int *cu, int *cv, int *used) {
     static float lg[256]; static int lgi;
@@ -185,7 +186,7 @@ static int x248_grid(const unsigned char *p, int w, int h, int xs, int ys, int c
         for (int x = 2; x < w; x += 4, q += 4 * (u64x)xs) {
             int R = q[0], G = q[cs], B = q[2 * cs], t = ty * gw + x / T; ts[t]++; tot++;
             int Y = (77 * R + 150 * G + 29 * B + 128) >> 8;
-            if (Y < 12 || Y > 200) continue;
+            if (Y < 6 || Y > 200) continue;
             float u = lg[B] - lg[G], v = lg[R] - lg[G];
             if (u <= -90.0f || u >= 90.0f || v <= -90.0f || v >= 90.0f) continue;
             unsigned *hh = hist + (u64x)t * 362;
@@ -209,7 +210,7 @@ static int x248_grid(const unsigned char *p, int w, int h, int xs, int ys, int c
     if (!k || n * 20 < tot) return 0;                                                  /* < 5 % of the frame: off */
     float mu = (float)(su / sw), mv = (float)(sv / sw), pr = 1e-6f * wmax;
     *cu = (int)(mu * 1000.0f + (mu < 0 ? -0.5f : 0.5f)); *cv = (int)(mv * 1000.0f + (mv < 0 ? -0.5f : 0.5f));
-    static const float kw[9] = { 0.0285655f, 0.1353353f, 0.4111123f, 0.8007374f, 1.0f, 0.8007374f, 0.4111123f, 0.1353353f, 0.0285655f };   /* exp(-i^2 / 4.5) */
+    static const float kw[9] = { 0.0003355f, 0.0111090f, 0.1353353f, 0.6065307f, 1.0f, 0.6065307f, 0.1353353f, 0.0111090f, 0.0003355f };   /* exp(-i^2 / 2) */
     static float t1[3][X248_G * X248_G];                                             /* separable, clamp at the edges */
     for (int y = 0; y < gh; y++) for (int x = 0; x < gw; x++) {
         float a = 0, b = 0, c = 0;

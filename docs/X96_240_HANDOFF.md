@@ -1,3 +1,12 @@
+# X96_249 — update (2026-12-06 20:55)
+
+- **Current build: X96_249**, APK `451fc7a9…`, untested. = 248 with the local WB grid measured from luma 6 (was 12),
+  smoothed σ 1 tile (was 1.5), shadow ramp 4 → 10 (was 6 → 14). Native only.
+- 248 on the phone (20:40–20:42): off / on 0.7 (113 tiles) / strong 1.0 (118 tiles). Owner: strong best, a little pink
+  left on the dim left marble (luma ~10: +1.4 / +2.5 there, wall +0.5 / −1.8). Offline 249 strong on 20:40:07: left marble
+  +0.6 / +0.1, wall +0.1 / +0.2.
+- Next: owner test of 249 strong on the same view; then 243 daylight, 245 lamp; ER on GPU waits.
+
 # X96_248 — update (2026-12-06 20:30)
 
 - **Current build: X96_248**, APK `887f11eb…`, untested (243–246 too). = 247 with the WB shift local.
