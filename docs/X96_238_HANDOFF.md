@@ -2,7 +2,11 @@
 
 ## Read this first
 
-- **Current build: X96_238** (`rebuild/X96_238/`), branch `x96-174-baseline-185-retry` (PR #1).
+- **Current build: X96_238** (`rebuild/X96_238/`).
+- **Repository:** renamed on 2026-12-06 to **`dzontra83/lmc-9.6-full-res`** (old `Xenius-FullRes` URLs redirect).
+  PR #1 (`x96-174-baseline-185-retry`) is merged into `main`; `main` carries the 9.6 homepage README. The 8.3
+  homepage is `docs/LEGACY_LMC83_FULLRES.md` (obsolete). The repo description can't be set from a Claude session
+  (settings writes are refused, HTTP 403); the owner sets it.
 - **Device:** vivo X300 Ultra.
   - GCam: LMC 9.6 port; the GCam lib in use on the phone is the J0qZ custom lib.
   - Camera IDs: main "3", UW "4", tele "5", teleconverter "9", front "1".
@@ -191,3 +195,65 @@ Notes on the 235–238 rows:
 | `09228ffc` | 10:56–10:58 indoor manual / auto, markers off / on |
 | `5c375ed2` | 237 tele 1/8 s set |
 | `3244b1ee` | 237 main 1/8 s low-light set |
+
+## Next ideas (owner 13:25: "what can we also do with image quality", GPU / Vulkan?)
+
+### Where the time goes now (GR1, about 9–10 s per shot)
+
+- **GCam's Sabre merge:** most of the time. It already runs on the GPU (GLES).
+- **Our CPU steps:** about 30 ms per frame after the first (`X96_161 PREP_MS`: hot quad, edge fill, probes).
+- **`X96_212 NIGHT_RGB`:** 0.1–2.7 s on the final RGB.
+
+So porting today's steps to the GPU saves a second or two at most. **The GPU is worth it only for heavier, better
+algorithms.**
+
+### API choice: GLES 3.1+ compute, not Vulkan
+
+- GCam already processes in GL and we already hook its GL imports (217 / 235).
+- `tools/x217` + Mesa llvmpipe test GLSL on the PC.
+- Vulkan would be far more code for no gain here.
+
+**What changes for the native lib:**
+- `libx96cfa187.so` is freestanding (no imports) by design. A GPU path either links `libEGL` / `libGLESv3`
+  normally (a new, separate lib is cleanest), or reuses GCam's GL entry points from libgcastartup's GOT.
+- Our own context must not fight GCam's merge for the GPU. 235 lowered GCam's contexts to LOW, so give ours LOW too.
+
+### Ideas, in priority order
+
+1. **Verify GR1 sharpening reaches the picture (cheap, maybe big).**
+   - MSL 2.70 found GCam caches the "Sabre Sharp Tuning" table and only re-reads it through a native cache-reload
+     routine; LMC's PatchAddresses entry 12 branches to it.
+   - Our 217 / 219 write to the table is logged (`values changed: 54`) but was never checked in an image.
+   - Test: tripod GR1 pair with and without `x96_sabresharp217_off.txt`, then measure edge sharpness (e.g. 10–90 %
+     edge width on a sharp edge, or high-frequency energy per tile).
+   - If there's no difference, find the reload routine in the J0qZ lib (by pattern, not a fixed address) and call it
+     after our write (idea credit MSL; own code).
+2. **Offline tuning from real RAW (removes most phone round trips).**
+   - Owner shoots 3–4 scenes with `x96_rawdump214_on.txt`: night street, dim indoor, fine detail, bright
+     high-contrast. It dumps one 50 MP RAW16 frame, about 100 MB.
+   - Run GCam's own extraction / guide / merge GLSL on it with the Mesa harness (`tools/x217`). Compare GCam
+     native, 218, 219 and 236 kernels, and any new idea, before building.
+   - Also the place to settle the GR1 sawtooth if it comes back, and the dark-wall noise below.
+3. **Dark-scene noise (GPU).**
+   - At ISO 1600 + 3.2× digital (11:32:11 / 11:32:23) the wall noise forms short vertical streaks instead of grain.
+   - Check first whether GR3 / ER show the same in the same light. That separates our quad kernel (anisotropic
+     along a weak "edge"?) from GCam's denoise.
+   - Then an edge-aware final-RGB denoise on the GPU (guided filter or bilateral on chroma and lightly on luma)
+     replacing or extending `NIGHT_RGB`; it can be stronger at the same time cost.
+4. **ER detail (GPU).**
+   - ER's remosaic is the C port of RawR's `CfaRemosaic` (Ed, GPL-3.0) on the CPU.
+   - A GPU version could afford a stronger edge-directed interpolation (more directions, larger support), tuned on
+     the RAW dumps.
+   - Keep RawR credit and the license for derived code.
+5. **Highlight recovery.**
+   - ZSL shots already carry a short frame (Bento ultrashort, `X96_189`, e.g. ISO 50 ~8 ms against ~10 ms
+     ISO 135).
+   - In bright, high-contrast scenes, fill clipped regions from it after alignment. GCam's own HDR merge may already
+     use it; measure first (`highlight stretch p99.9`).
+
+### Open device checks (unchanged)
+
+- 238 manual ISO line; one manual shutter + manual ISO log (1/8 s, ISO 400).
+- 235 viewfinder smoothness while GR1 processes.
+- Sawtooth in night shots with 236 on.
+- 234 main −0.5 indoor level.
