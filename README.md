@@ -49,7 +49,7 @@ Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). S
 | `rebuild/X96_239` | current 9.6 build (sources, patches, tests, native lib source) |
 | `rebuild/X96_174` | 9.6 baseline (owner: works fine), exact 173 ↔ 174 chain |
 | `rebuild/history/` | READMEs of every 9.6 build since 185, and older notes |
-| `docs/` | handoffs (latest: X96_239), reviews, traces |
+| `docs/` | handoffs (latest: X96_239), reviews, traces, RAW analysis (`X96_239_RAW_ANALYSIS.md`) |
 | `tools/` | dex tooling and analysis scripts |
 | **Legacy (8.3)** | `rebuild/P*`, `history/`, `payloads/`, `scripts/`, the `XENIUS_P2x/P30_*_SOURCE.zip` files |
 

@@ -1,0 +1,97 @@
+# X96_239 — offline analysis of the owner's RAW dumps (2026-12-06, 14:05–14:06 set)
+
+Inputs (not committed): 4 GR1 shots on X96_239, main camera, each with a `x96_rawdump214_on.txt` RAW (first 50 MP
+ZSL frame, after our hot-pixel / edge-fill prep) + the JPEG + the log (`58e865fc`). Scripts: `tools/analysis/raw239/`
+(`X96RAW_DIR` = RAW folder, JPEGs in the sibling `z2/`).
+
+| Shot | Scene | RAW frame | GR1 time (shutter → EXIF) |
+|---|---|---|---|
+| 1 14:05:51 | lit living room, portrait | 12.6 ms ISO 258 (+ Bento 8 ms ISO 86) | 9.7 s |
+| 2 14:06:02 | dim room (gnome), landscape | 17.1 ms ISO 174 | 9.3 s |
+| 3 14:06:17 | overcast outdoor, fine detail, landscape | 8.0 ms ISO 181 | 10.1 s |
+| 4 14:06:32 | dark hallway, portrait | 100 ms ISO 1600 (×3.2 digital, EXIF 5100) | 12.4 s |
+
+Log facts: `X96_239 SPLIT` rc 1027 (DrawArrays, DrawElements, DrawElementsInstanced, DispatchCompute hooked);
+70 large draws per GR1 shot, all split, ~10.9 strips each; `dispatch=218` did not grow after the first shot, so
+GCam's per-shot work is draws only. GR1 time is unchanged from the 9–10 s before 239 (12.4 s for the dark shot).
+
+## RAW format (confirmed)
+
+8192 × 6144 buffer, 16-bit LE, 10-bit, black 64, white 1023, real area 8160 × 6128. Quad Bayer **RGGB**: the red
+2×2 cell is top-left of each 4×4 tile (cell means × the log's WB gains match in all four shots). The JPEG
+registers to the RAW at scale 1.000 (SIFT, 160–1240 inliers); portrait JPEGs = `np.rot90(RAW, -1)`, i.e.
+`np.rot90(JPEG, 1)` is sensor orientation.
+
+## 1. Dark-scene streaks: made in processing, along sensor rows
+
+**RAW (single frame):** white noise.
+- Row and column means of the high-pass residual are 1.3–1.8× above pure white noise in all planes (shot 4:
+  1.5–1.8× both ways, no direction stands out).
+- Noise inside a quad cell is uncorrelated: shot 4 r = 0.006–0.015 between the 4 photosites of a green cell (0.007
+  to the neighbouring cell). No in-cell or row / column correlation in the RAW that could make streaks.
+
+**JPEG (sensor orientation, flat areas):** strongly anisotropic in every shot, always along sensor rows.
+
+| Shot | streak index (rms d/dy ÷ d/dx) | noise autocorr along rows, lag 1 / 2 | across rows, lag 1 |
+|---|---|---|---|
+| 1 | 1.63 | +0.51 / +0.27 | −0.24 |
+| 2 | 1.66 | +0.53 / +0.27 | −0.22 |
+| 3 | 1.54 | +0.43 / +0.21 | −0.14 |
+| 4 (dark) | **2.01** | **+0.71 / +0.41** | −0.11 |
+
+- Noise power spectrum (shot 3): along-row frequencies flat (~300), across-row frequencies rising to 8–10× at
+  0.44–0.5 cyc/px. The grain is smoothed along rows and left (or sharpened) across them: short dashes 3–5 px
+  long along the sensor's long side = the vertical streaks the owner sees in portrait shots.
+- Not a fixed pattern: mean residual by row % 4 is ±0.05–0.08 DN.
+- Our GR1 code is symmetric in x and y: the merge kernel (`x217_merge.glsl`, mapping p → p + ((p & 3) + 1) / 2 on
+  both axes) and the guide's green plane fit (gradient-noise covariance 0.1 / 0.1 / 0 for every cell parity). With
+  isotropic input they cannot produce a row bias, **unless GCam's guide → kernel-covariance step or its extraction /
+  alignment / finish is row-biased**. That can't be run offline (GCam's GLSL is not in the repo).
+- Next: phone A/B (below). The meter for it is `tools/analysis/raw239/streak.py` (JPEGs only).
+
+## 2. Detail: GR1 holds RAW detail up to ~0.17 cyc/px, little beyond the 12.5 MP limit
+
+Shot 3, 96 px tiles on detailed areas, two-pass sub-pixel registration, kept only tiles with coherence > 0.9 at
+0.04–0.10 cyc/px (47 tiles). Coherence of the JPEG luma with the single RAW frame (WB'd quad photosites as
+pseudo-luma):
+
+| band (cyc/px, 50 MP grid) | coherence median (p75) | JPEG / RAW amplitude |
+|---|---|---|
+| 0.04–0.10 | 0.94 (0.96) | 1.32 |
+| 0.10–0.17 | 0.77 (0.86) | 2.23 |
+| 0.17–0.25 | 0.33 (0.50) | 1.56 |
+| 0.25–0.33 | 0.11 (0.19) | 0.94 |
+| 0.33–0.42 | 0.04 (0.06) | 1.21 |
+
+- 0.25 cyc/px is the limit of a 12.5 MP (binned) image.
+- The RAW has real signal there: detailed tiles carry 2.9× / 3.0× the flat-tile power at 0.17–0.25 / 0.25–0.33
+  (1.5× at 0.33–0.42). A JPEG that kept it would reach coherence ≈ 0.8; it reaches 0.33 / 0.11.
+- The JPEG boosts 0.10–0.17 cyc/px 2.2× (sharpening) but does not carry the RAW's finer structure.
+- Caveats: one noisy frame as reference; handheld burst with rolling-shutter wobble (local shifts vary 2–3 px between
+  tiles) and wind in the trees; the pseudo-luma has some quad colour-cell energy at 0.25 on coloured surfaces.
+- Meaning: in this handheld daylight shot GR1's 50 MP output resolves about what a well-sharpened 12.5–20 MP image
+  would. Where the fine detail is lost (merge kernel support, residual misalignment in the 50 MP merge, GCam's finish)
+  needs the same A/B set as §1 plus a tripod shot.
+
+## 3. Highlights: no action
+
+- RAW clipping: shot 1 0.16 % of photosites (lamps), shots 2–4 ≈ 0. JPEG ≥ 250 roughly where the RAW clips.
+- Shot 2: the JPEG clips the red channel on the gnome (mean RGB 254 / 230 / 213) where the RAW is at 19–65 %
+  of white (median 46 %): GCam's colour / tone mapping, not the sensor.
+- Highlight recovery from the Bento short frame (shot 1: 4.7× less exposure, 2.2 EV) would only touch light sources
+  in this set; not worth doing first.
+
+## Next
+
+1. **Phone A/B for the streaks and detail** (no build needed), same scene, phone resting on something, RAW dump
+   on: dark scene (like shot 4) and a daylight detail scene (like shot 3), each in
+   - GR1 (default),
+   - GR1 with `x96_sabrequad217_off.txt` (restart the app: GCam's own quad Sabre, our kernel off),
+   - GR3,
+   - ER.
+   Then `streak.py` on all JPEGs and `detail2.py` per RAW / JPEG pair.
+   - Streaks only in GR1-ours → our kernel / guide (fix there).
+   - In GR1 with the marker off too, not in GR3 / ER → GCam's Sabre quad path (fix in our rewrite of its guide /
+     kernel covariance, or in the merge main()).
+   - In all modes → GCam's finish (fix on the final RGB: an across-row noise filter in flat areas, GPU).
+2. Then the dark-scene denoise and detail work from the 238 / 239 plan, aimed at whichever stage the A/B points to.

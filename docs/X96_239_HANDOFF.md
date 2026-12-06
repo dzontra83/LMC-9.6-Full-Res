@@ -91,6 +91,18 @@ python3 sysz_run.py build_x96_239.py rebuilt_174.apk XENIUS_X96_239_UNSIGNED.apk
 - If it splits but is still choppy: try smaller strips (JNI `w` bits 8–15, 256 Kpx units; needs a helper change to
   pass them), then suspect memory bandwidth rather than scheduling.
 
+## RAW dump analysis (14:05–14:06 set, after 239) — [`X96_239_RAW_ANALYSIS.md`](X96_239_RAW_ANALYSIS.md)
+
+- 4 GR1 shots with RAW dumps + JPEGs + log `58e865fc`. 239 works: 70 large draws per shot split, GR1 time 9.3–10.1 s
+  (12.4 s dark), unchanged.
+- **Streaks:** single RAW frames are white noise (no row / column / in-cell correlation); the JPEGs smooth grain along
+  **sensor rows** in every shot (streak index 1.54–2.01, row lag-1 autocorr +0.43..+0.71). Our merge / guide code is
+  x / y symmetric, so the source is GCam's part of the quad path or its finish: phone A/B pending (GR1, GR1 +
+  `x96_sabrequad217_off.txt`, GR3, ER; `tools/analysis/raw239/streak.py`).
+- **Detail:** GR1 JPEG (shot 3) follows the RAW to ~0.17 cyc/px, coherence 0.33 at 0.17–0.25 and 0.11 above
+  0.25 (the 12.5 MP limit) where the RAW has ~3× signal over noise.
+- **Highlights:** no action (RAW clipping only on lamps).
+
 ## What happened earlier this session (226 → 238)
 
 | Build | Change | Device result |
@@ -204,7 +216,8 @@ Notes on the 235–238 rows:
 
 ## Open items (in priority order)
 
-1. ~~239 smoothness~~ confirmed (14:03). Still to see: GR1 time vs 238, `X96_239 SPLIT` counters, and GR1 viewfinder during processing, GR1 time,
+1. Streak / detail A/B on the phone (see `X96_239_RAW_ANALYSIS.md` → Next), then fix at the stage it points to.
+1b. ~~239 smoothness~~ confirmed (14:03). Still to see: GR1 time vs 238, `X96_239 SPLIT` counters, and GR1 viewfinder during processing, GR1 time,
    `X96_239 SPLIT` counters, picture unchanged.
 2. ~~238 manual ISO~~ OK (13:50). A manual SS + manual ISO log (1/8 s, ISO 400) is still not seen.
 3. ~~236 sawtooth in night shots~~ OK; ~~GR1 sharpening~~ confirmed (13:37); ~~234 main −0.5 indoors~~ OK.
