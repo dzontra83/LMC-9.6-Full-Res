@@ -1,3 +1,9 @@
+# X96_246 — update (2026-12-06 19:55)
+
+- **Current build: X96_246**, APK `baa4c893…`, untested (243–245 too). = 245 + neutral-whites gate on the smooth
+  denoised low-res chroma (244's per-pixel gate left orange / grey patches on the marble, owner 19:32).
+- 244 on the phone: neutral pull ran (50 / 75), dark-area cast roughly halved.
+
 # X96_245 — update (2026-12-06 19:45)
 
 - **Current build: X96_245** (`rebuild/X96_245/`), APK `1c28bac5…`, untested (243 / 244 too).

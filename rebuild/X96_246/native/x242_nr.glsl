@@ -116,11 +116,14 @@ void main() {
     if (yc < 12.0) nuv *= yc / 12.0;
   }
   vec2 d = (nuv - uv0) * sp;                  // dU, dV
-  if (neut.z > 0.0) {                         // X96_244: dark near-neutral pixels (hue close to the scene's warm white
-    vec2 f = uv0 + d;                         //   point) pulled towards grey, fading out from luma 30 to 90
-    float w = clamp((90.0 - yc) / 60.0, 0.0, 1.0);
-    float dist = abs(f.x - yc * neut.x) + abs(f.y - yc * neut.y), tol = 3.0 + 0.15 * yc;
-    float near = clamp(1.0 - (dist - tol) / (0.5 * tol), 0.0, 1.0);   // coloured objects (beyond 1.5 tol) untouched
+  if (neut.z > 0.0) {                         // X96_244: dark near-neutral areas (hue close to the scene's warm white
+    vec2 f = uv0 + d;                         //   point) pulled towards grey, fading out from luma 30 to 90.
+    // X96_246: the gate reads the denoised low-res planes (smooth over ~100 px), not the pixel itself: a per-pixel
+    //   gate left orange and grey patches side by side on gently graded walls (owner 19:24 / 19:26).
+    vec3 lw = texture(lden, uv).xyz;
+    float yl = max(lw.x, 0.0), w = clamp((90.0 - yl) / 60.0, 0.0, 1.0);
+    float dist = abs(lw.y - yl * neut.x) + abs(lw.z - yl * neut.y), tol = 2.0 + 0.1 * yl;   // denoised: tighter
+    float near = clamp(1.0 - (dist - tol) / tol, 0.0, 1.0);          // coloured areas (beyond 2 tol) untouched
     d = f * (1.0 - neut.z * w * near) - uv0;
   }
   float dY = yn - y;
