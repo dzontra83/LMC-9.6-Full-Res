@@ -257,7 +257,120 @@ int x217_install(void) {
     x217_mprot((u64x)gss, 1); x217_mprot((u64x)gcs, 1);
     return x217_st[0] = 1;
 }
+#endif
+
+/* X96_235: GR1 viewfinder stutter while a shot processes. GCam's Sabre merge (merge 1) on 50 MP frames keeps the GPU
+ * busy in 60-160 ms submissions; its GL context has the same (default MEDIUM) priority as the app's UI renderer, so
+ * the viewfinder waits behind it. GCam's eglCreateContext import (libgcastartup.so GOT) gets
+ * EGL_CONTEXT_PRIORITY_LEVEL_IMG = LOW appended when the display lists EGL_IMG_context_priority, so the driver can
+ * schedule the UI ahead of the merge. A context whose config was chosen with an explicit EGL_WINDOW_BIT (an on-screen
+ * renderer) and one that already asks for a priority keep their attributes. If creation fails with the extra
+ * attribute, the original call is repeated. Original code. */
+typedef void *X235D; typedef void *X235C; typedef int X235I;
+typedef X235C (*PFN_ECC)(X235D, X235C, X235C, const X235I *);
+typedef unsigned (*PFN_ECH)(X235D, const X235I *, X235C *, X235I, X235I *);
+typedef const char *(*PFN_EQS)(X235D, X235I);
+typedef unsigned (*PFN_EQC)(X235D, X235C, X235I, X235I *);
+static PFN_ECC x235_ecc; static PFN_ECH x235_ech; static PFN_EQS x235_eqs; static PFN_EQC x235_eqc;
+int x235_on;                 /* x217_st: 16 eglCreateContext calls, 17 lowered, 18 window configs kept, 19 retried
+                                without priority, 20 extension (1 / 0), 21 install rc, 22 last granted priority,
+                                23 already had a priority */
+#define X235_NW 32
+static X235C x235_wcfg[X235_NW]; static int x235_nw;
+
+static unsigned x235_hChooseConfig(X235D d, const X235I *at, X235C *cf, X235I n, X235I *num) {
+    unsigned r = x235_ech ? x235_ech(d, at, cf, n, num) : 0;
+    if (!r || !at || !cf || !num) return r;
+    int win = 0;
+    for (int i = 0; i < 256 && at[i] != 0x3038; i += 2) if (at[i] == 0x3033 && (at[i + 1] & 4)) win = 1;  /* EGL_SURFACE_TYPE & EGL_WINDOW_BIT */
+    if (!win) return r;
+    x217_lk();
+    for (int k = 0; k < *num && k < n; k++) {
+        int seen = 0;
+        for (int j = 0; j < x235_nw; j++) if (x235_wcfg[j] == cf[k]) seen = 1;
+        if (!seen && x235_nw < X235_NW) x235_wcfg[x235_nw++] = cf[k];
+    }
+    x217_ul();
+    return r;
+}
+
+static X235C x235_hCreateContext(X235D d, X235C cfg, X235C share, const X235I *at) {
+    x217_st[16]++;
+    if (!x235_ecc) return 0;
+    if (!x235_on) return x235_ecc(d, cfg, share, at);
+    int win = 0;
+    x217_lk(); for (int j = 0; j < x235_nw; j++) if (cfg && x235_wcfg[j] == cfg) win = 1; x217_ul();
+    if (win) { x217_st[18]++; return x235_ecc(d, cfg, share, at); }
+    const char *ex = x235_eqs ? x235_eqs(d, 0x3055) : 0;                                  /* EGL_EXTENSIONS */
+    int has = ex && x217_find(ex, x217_len(ex), "EGL_IMG_context_priority") >= 0;
+    x217_st[20] = has;
+    if (!has) return x235_ecc(d, cfg, share, at);
+    X235I a2[132]; int n = 0;
+    if (at) {
+        for (; n < 128 && at[n] != 0x3038; n += 2) {
+            if (at[n] == 0x3100) { x217_st[23]++; return x235_ecc(d, cfg, share, at); }   /* GCam chose a priority */
+            a2[n] = at[n]; a2[n + 1] = at[n + 1];
+        }
+        if (n >= 128) return x235_ecc(d, cfg, share, at);
+    }
+    a2[n] = 0x3100; a2[n + 1] = 0x3103; a2[n + 2] = 0x3038;                                /* PRIORITY_LEVEL = LOW */
+    X235C c = x235_ecc(d, cfg, share, a2);
+    if (!c) { x217_st[19]++; return x235_ecc(d, cfg, share, at); }
+    x217_st[17]++;
+    X235I v = 0;
+    if (x235_eqc && x235_eqc(d, c, 0x3100, &v)) x217_st[22] = v;
+    return c;
+}
+
+#ifndef X96_HOSTTEST
+int x235_install(void) {
+    u64x base = x217_base();
+    if (!base) return -2;
+    X217Ehdr *eh = (X217Ehdr *)base;
+    if (eh->e_ident[0] != 0x7f || eh->e_ident[1] != 'E' || eh->e_ident[4] != 2 || eh->e_type != 3) return -3;
+    X217Phdr *ph = (X217Phdr *)(base + eh->e_phoff);
+    X217Dyn *dyn = 0;
+    for (int i = 0; i < eh->e_phnum; i++) if (ph[i].p_type == 2) dyn = (X217Dyn *)(base + ph[i].p_vaddr);
+    if (!dyn) return -4;
+    u64x jmprel = 0, pltsz = 0, symtab = 0, strtab = 0;
+    for (int i = 0; dyn[i].d_tag; i++) {
+        long long t = dyn[i].d_tag; u64x v = dyn[i].d_val;
+        if (v && v < base) v += base;
+        if (t == 23) jmprel = v; else if (t == 2) pltsz = dyn[i].d_val; else if (t == 6) symtab = v; else if (t == 5) strtab = v;
+    }
+    if (!jmprel || !pltsz || !symtab || !strtab) return -5;
+    u64x *gcc = 0, *gch = 0, *gqs = 0, *gqc = 0;
+    X217Rela *r = (X217Rela *)jmprel;
+    for (u64x i = 0; i < pltsz / sizeof(X217Rela); i++) {
+        if ((r[i].r_info & 0xffffffffu) != 1026) continue;
+        X217Sym *s = (X217Sym *)(symtab + (r[i].r_info >> 32) * sizeof(X217Sym));
+        const char *nm = (const char *)(strtab + s->st_name);
+        u64x *slot = (u64x *)(base + r[i].r_offset);
+        if (x217_streq(nm, "eglCreateContext")) gcc = slot;
+        else if (x217_streq(nm, "eglChooseConfig")) gch = slot;
+        else if (x217_streq(nm, "eglQueryString")) gqs = slot;
+        else if (x217_streq(nm, "eglQueryContext")) gqc = slot;
+    }
+    if (!gcc || !gqs) return -6;
+    if (*gcc == (u64x)(void *)x235_hCreateContext) return 1;
+    x235_eqs = (PFN_EQS)(void *)*gqs; x235_eqc = gqc ? (PFN_EQC)(void *)*gqc : 0;
+    PFN_ECC occ = (PFN_ECC)(void *)*gcc; PFN_ECH och = gch ? (PFN_ECH)(void *)*gch : 0;
+    if (!occ || !x235_eqs) return -7;
+    x235_ecc = occ; x235_ech = och;
+    if (x217_mprot((u64x)gcc, 3) || (gch && och && x217_mprot((u64x)gch, 3))) return -8;
+    if (gch && och) __atomic_store_n(gch, (u64x)(void *)x235_hChooseConfig, __ATOMIC_RELEASE);
+    __atomic_store_n(gcc, (u64x)(void *)x235_hCreateContext, __ATOMIC_RELEASE);
+    x217_mprot((u64x)gcc, 1); if (gch && och) x217_mprot((u64x)gch, 1);
+    return 1;
+}
 #else
+int x235_install(void) { return 0; }
+void x235_test_set(PFN_ECC ecc, PFN_ECH ech, PFN_EQS eqs, PFN_EQC eqc) { x235_ecc = ecc; x235_ech = ech; x235_eqs = eqs; x235_eqc = eqc; }
+X235C x235_test_cc(X235D d, X235C cfg, X235C share, const X235I *at) { return x235_hCreateContext(d, cfg, share, at); }
+unsigned x235_test_ch(X235D d, const X235I *at, X235C *cf, X235I n, X235I *num) { return x235_hChooseConfig(d, at, cf, n, num); }
+#endif
+
+#ifdef X96_HOSTTEST
 int x217_install(void) { return 0; }
 void x217_test_set(PFN_SS ss, PFN_CS cs, PFN_GSIV giv, PFN_GSIL gil) { x217_ss = ss; x217_cs = cs; x217_giv = giv; x217_gil = gil; }
 void x217_test_ss(GLuint sh, GLsizei count, const GLchar *const *str, const GLint *len) { x217_hShaderSource(sh, count, str, len); }
@@ -361,4 +474,12 @@ __attribute__((visibility("default"))) int Java_X96Cfa187_u(void *env, void *cls
     if (i >= 0 && i < 24) return x217_st[i];
     if (i >= 100 && i < 100 + (int)sizeof(x217_log)) return (unsigned char)x217_log[i - 100];
     return 0;
+}
+/* X96_235 JNI: w(I mode) bit 0 = lower GCam's new GL contexts to LOW priority; installs the hook once (retried while
+ *      libgcastartup.so is not mapped yet); returns the install rc (1 installed, 0 off and never installed). */
+__attribute__((visibility("default"))) int Java_X96Cfa187_w(void *env, void *cls, int mode) {
+    (void)env; (void)cls;
+    x235_on = mode & 1;
+    if (x235_on && x217_st[21] != 1) x217_st[21] = x235_install();
+    return x217_st[21];
 }
