@@ -1,3 +1,10 @@
+# ER on GPU — step 1 (2026-12-06 21:45)
+
+- `tools/er_gpu/`: GLES 3.2 compute port of libtbin quad.c mode 0 (QSC, pass A green, M moments, C colour line; RawR
+  Detail by Ed, GPL-3.0). Offline on Mesa: **bit-exact with the CPU** on six owner RAW dumps (QSC, green and Bayer out,
+  every pixel). Not on the phone yet: needs bands (memory), and an integration point in front of libtbin `e7bf3aa2…`
+  (newer than committed source X96_136), whose denoise / green equilibration / merge stay on the CPU.
+
 # X96_250 — update (2026-12-06 21:15)
 
 - **Current build: X96_250**, APK `3c08c473…`, untested. = 249 + local WB strong (1.0) by default when the viewfinder ISO
