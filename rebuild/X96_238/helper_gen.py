@@ -535,7 +535,7 @@ def build():
     a.t21(0x1f, 13, g.T('Lcom/google/googlex/gcam/FrameRequestVector;')); a.inv(0x6e, g.M('Lcom/google/googlex/gcam/FrameRequestVector;', 'a', '()J'), [13]); a.mrw(2); a.inv(0x71, lvo, [2, 3]); a.mro(2)
     a.inv(0x71, getp, []); a.mro(5); a.cs(6, S('X96PSZ')); a.inv(0x72, mput, [5, 6, 2])
     a.inv(0x71, now, []); a.mrw(2); a.inv(0x71, lvo, [2, 3]); a.mro(2); a.cs(6, S('X96PT')); a.inv(0x72, mput, [5, 6, 2])
-    a.cs(6, S('X96PET')); a.inv(0x72, mrem, [5, 6]); a.cs(6, S('X96PISO')); a.inv(0x72, mrem, [5, 6]); a.cs(6, S('X96P2')); a.inv(0x72, mrem, [5, 6]); a.cs(6, S('X96P2BAD')); a.inv(0x72, mrem, [5, 6])
+    a.cs(6, S('X96PET')); a.inv(0x72, mrem, [5, 6]); a.cs(6, S('X96PISO')); a.inv(0x72, mrem, [5, 6]); a.cs(6, S('X96P2')); a.inv(0x72, mrem, [5, 6]); a.cs(6, S('X96P2BAD')); a.inv(0x72, mrem, [5, 6]); a.cs(6, S('X96MISO')); a.inv(0x72, mrem, [5, 6])   # X96_238
     a.t21(0x22, 10, tSB); a.inv(0x70, sbi, [10]); app(a, 10, 0, 'X96_147 PLAN_VECTOR frames=')
     a.cs(6, S('X96PSZ')); a.inv(0x72, mget, [5, 6]); a.mro(2); a.inv(0x6e, sbo, [10, 2]); a.inv(0x6e, sbt, [10]); a.mro(0); a.inv(0x71, lg, [0])
     a.raw(0x11 | 14 << 8)
@@ -547,6 +547,12 @@ def build():
     a.b21(0x39, 7, 'x147planlog'); a.inv(0x72, mput, [5, 6, 2])
     a.cs(6, S('X96PISO')); a.inv(0x72, mput, [5, 6, 13])
     a.L('x147planlog')
+    # X96_238: a plan frame of 100 ms or longer (the manual-shutter frame) -> X96MISO = its ISO
+    a.t21(0x1f, 2, tLNG); a.inv(0x6e, llv, [2]); a.mrw(6)
+    a.raw(0x18 | 8 << 8, 100000000 & 0xffff, (100000000 >> 16) & 0xffff, 0, 0)
+    a.raw(0x31 | 10 << 8, 6 | 8 << 8); a.b21(0x3a, 10, 'nmiso238')
+    a.cs(6, S('X96MISO')); a.inv(0x72, mput, [5, 6, 13])
+    a.L('nmiso238')
     a.inv(0x71, g.M(ME, 'plan149', '('+OBJ+OBJ+')V'), [2, 13])
     a.t21(0x22, 10, tSB); a.inv(0x70, sbi, [10]); app(a, 10, 0, 'X96_147 PLAN_FRAME ETns=')
     a.inv(0x6e, sbo, [10, 2]); app(a, 10, 0, ' ISO='); a.inv(0x6e, sbo, [10, 13])
@@ -1173,6 +1179,9 @@ def build():
     a.cs(0, S('X96MANUALNS')); a.inv(0x72, mget, [9, 0]); a.mro(8)
     a.iof(0, 8, tLNG); a.b21(0x38, 0, 'x143auto')
     a.raw(0x07 | 2 << 8 | 8 << 12)     # selected Long nanoseconds
+    a.cs(0, S('x96_manualiso238_off.txt')); a.inv(0x71, flag154, [0]); a.mr(0); a.b21(0x39, 0, 'pis238')   # X96_238: long plan frame's ISO
+    a.cs(0, S('X96MISO')); a.inv(0x72, mget, [9, 0]); a.mro(3); a.iof(0, 3, tINTc); a.b21(0x39, 0, 'mpiso204')
+    a.L('pis238')
     a.cs(0, S('X96PISO')); a.inv(0x72, mget, [9, 0]); a.mro(3); a.iof(0, 3, tINTc); a.b21(0x39, 0, 'mpiso204')   # X96_204: GCam manual ISO
     a.raw(0x07 | 3 << 8 | 7 << 12)     # preview ISO Integer (no plan ISO)
     a.L('mpiso204')
