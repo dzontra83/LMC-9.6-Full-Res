@@ -82,6 +82,15 @@ check(f'neutral 0.5: warm grey {tuple(warm[5, 5])} -> {tuple(on[5, 5])}, red obj
       n6 == 50 and abs(int(on[5, 5, 0]) - int(on[5, 5, 2])) < abs(48 - 30) * 0.7 and abs(int(Yw(on)[5, 5]) - int(Yw(warm)[5, 5])) <= 1
       and tuple(on[5, 200]) == tuple(warm[5, 200]))
 check(f'neutral off (no flag 32 / 64): GPU path not taken (gpu {gpu.value}), warm grey unchanged', gpu.value == 0 and (of_[5, 5] == warm[5, 5]).all())
+# X96_247: white-balance shift for the measured cast (bits 16-23 = 50): warm wall towards neutral, luma kept
+wall = np.zeros((512, 512, 3), np.uint8); wall[:] = (56, 46, 30); wall[200:260, 200:260] = (30, 60, 30)      # warm wall + green object
+r8, ow = run(wall, 0, 16 | (50 << 16)); wb8 = st[18]; cu, cv = st[19], st[20]
+Yi = lambda x: (lambda y: (77 * y[..., 0] + 150 * y[..., 1] + 29 * y[..., 2]) // 256)(x.astype(int))
+check(f'WB shift 0.5: cast {cu} / {cv} x1000, wall {tuple(wall[5, 5])} -> {tuple(ow[5, 5])}, green {tuple(wall[230, 230])} -> {tuple(ow[230, 230])}, stat {wb8}',
+      wb8 == 50 and cu < -300 and cv > 100 and abs(int(ow[5, 5, 0]) - int(ow[5, 5, 2])) < (56 - 30) * 0.65 and abs(int(Yi(ow)[5, 5]) - int(Yi(wall)[5, 5])) <= 1
+      and ow[230, 230, 1] > ow[230, 230, 0] + 15)
+bright = np.full((64, 64, 3), 252, np.uint8); r9, ob = run(np.concatenate([wall[:64, :64], bright], 1), 0, 16 | (100 << 16))
+check(f'WB shift 1.0: highlights keep GCam balance {tuple(bright[5, 5])} -> {tuple(ob[5, 70])}', tuple(ob[5, 70]) == (252, 252, 252))
 # GPU unavailable -> CPU fallback
 nores = RES(lambda n: None); lib.x242_test_set(nores)
 r5, of = run(img, 160, 16 | 1);

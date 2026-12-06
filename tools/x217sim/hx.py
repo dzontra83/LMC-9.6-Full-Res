@@ -1,6 +1,6 @@
 import sys, os, ctypes, numpy as np
 os.environ.setdefault('X217_GCAM','/home/claude/msl/glsl')   # GCam blocks extracted locally, never committed
-sys.path.insert(0,'/home/claude/lmc-9.6-full-res/rebuild/X96_246/tools/x217')
+sys.path.insert(0,'/home/claude/lmc-9.6-full-res/rebuild/X96_247/tools/x217')
 from glh import *
 lib=ctypes.CDLL('/tmp/libx217host.so')
 lib.x217_rewrite.restype=ctypes.c_long

@@ -1,3 +1,9 @@
+# X96_247 — update (2026-12-06 20:10)
+
+- **Current build: X96_247**, APK `ba894ad3…`, untested (243–246 too). = 246 + opt-in white-balance shift towards
+  neutral for the measured cast (`x96_wb247_on.txt` 0.5, `_strong` 0.8). 246 on the phone: pull ran, patches gone,
+  but lit marble still orange / backsplash pink (owner 19:47) -> owner chose a global WB shift.
+
 # X96_246 — update (2026-12-06 19:55)
 
 - **Current build: X96_246**, APK `baa4c893…`, untested (243–245 too). = 245 + neutral-whites gate on the smooth

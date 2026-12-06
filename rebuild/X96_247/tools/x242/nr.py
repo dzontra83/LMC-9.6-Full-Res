@@ -98,7 +98,7 @@ def nr(img, luma=0.6, chroma=1.0, flags=1 | 2 | 8, hfac=0.8, T=8.0, strip=512, p
         p = P[4]; gl.glUseProgram(p); bindtex(p, 0, 'src', st); bindtex(p, 1, 'ylum', yl); bindtex(p, 2, 'lden', lden); bindtex(p, 3, 'lorg', lorg)
         gl.glBindImageTexture(0, ds, 0, 0, 0, 0x88B9, 0x8058)
         gl.glUniform4i(u(p, 'geo'), top, sh, y0, flags); gl.glUniform4f(u(p, 'str'), F(luma), F(chroma), F(T), F(hfac))
-        gl.glUniform1fv(u(p, 'sig'), 8, (F * 8)(*sig)); gl.glUniform3f(u(p, 'neut'), F(neut[0]), F(neut[1]), F(neut[2]))
+        gl.glUniform1fv(u(p, 'sig'), 8, (F * 8)(*sig)); gl.glUniform3f(u(p, 'neut'), F(neut[0]), F(neut[1]), F(neut[2])); gl.glUniform3f(u(p, 'wbc'), F(0), F(0), F(0))
         gl.glDispatchCompute((w + 15) // 16, (sh + 15) // 16, 1); gl.glMemoryBarrier(0xFFFFFFFF)
         gl.glFramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, ds, 0)
         gl.glReadPixels(0, 0, w, sh, 0x1908, 0x1401, out[y0:y0 + sh].ctypes.data_as(ctypes.c_void_p))

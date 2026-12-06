@@ -9,7 +9,7 @@
  * highlight fix, read back, write into the image. Any failure before the first write returns < 0 and the caller runs the
  * CPU path; a later failure returns the pixels written so far (-1000 - stage marks it in x242_st).
  * x242_st: 0 rc, 1 ms, 2 strips, 3 luma Q8, 4 chroma Q8, 5..12 sigma x100 per bin, 13 context (1 surfaceless, 2 pbuffer),
- * 14 priority granted, 15 failed stage, 16 GL error, 17 neutral pull x100 (X96_244) */
+ * 14 priority granted, 15 failed stage, 16 GL error, 17 neutral pull x100 (X96_244), 18 white-balance shift x100, 19 / 20 cast (B-Y)/Y (R-Y)/Y x1000, 21 share used x1000 (X96_247) */
 #include "x242_glsl.h"
 typedef void *X242P;
 int x242_st[24];
@@ -153,6 +153,26 @@ static void x242_sig(const unsigned char *p, int w, int h, int xs, int ys, int c
     }
     for (int b = 0; b < 8; b++) if (sig[b] < 0.3f) sig[b] = 0.3f;
 }
+/* X96_247: the scene's colour cast: median (B-Y)/Y and (R-Y)/Y over every 4th pixel with luma 15..120 and
+ * |(B-Y)/Y|, |(R-Y)/Y| < 0.7 (large near-neutral surfaces; strongly coloured objects left out), x1000. Returns the
+ * share of sampled pixels used x1000. */
+static int x247_cast(const unsigned char *p, int w, int h, int xs, int ys, int cs, int *cu, int *cv) {
+    static unsigned hu[1401], hv[1401]; for (int i = 0; i < 1401; i++) hu[i] = hv[i] = 0;
+    unsigned n = 0, tot = 0;
+    for (int y = 2; y < h; y += 4) for (int x = 2; x < w; x += 4) {
+        const unsigned char *q = p + (u64x)y * ys + (u64x)x * xs; int R = q[0], G = q[cs], B = q[2 * cs];
+        int Y = (77 * R + 150 * G + 29 * B + 128) >> 8; tot++;
+        if (Y < 15 || Y > 120) continue;
+        int u = (B - Y) * 1000 / Y, v = (R - Y) * 1000 / Y;
+        if (u <= -700 || u >= 700 || v <= -700 || v >= 700) continue;
+        hu[u + 700]++; hv[v + 700]++; n++;
+    }
+    *cu = *cv = 0;
+    if (!tot || n * 20 < tot) return tot ? (int)((u64x)n * 1000 / tot) : 0;            /* < 5 %: no measurement */
+    unsigned a = 0; for (int i = 0; i < 1401; i++) { a += hu[i]; if (2 * a >= n) { *cu = i - 700; break; } }
+    a = 0; for (int i = 0; i < 1401; i++) { a += hv[i]; if (2 * a >= n) { *cv = i - 700; break; } }
+    return (int)((u64x)n * 1000 / tot);
+}
 /* X96_212 noise floors of the low-res planes on the CPU: median |difference| of horizontal neighbour 4x4 cells (every
  * 2nd cell, every 2nd row), Y and |U| + |V|, in 8-bit units (the CPU path's x4 values / 4). */
 static void x242_floors(const unsigned char *p, int w, int h, int xs, int ys, int cs, float *ny, float *nc) {
@@ -202,6 +222,12 @@ int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
     float sig[8], ny, nc;
     x242_sig(p, w, h, xs, ys, cs, sig);
     x242_floors(p, w, h, xs, ys, cs, &ny, &nc);
+    float wcu = 0, wcv = 0, wck = ((flags >> 16) & 255) / 100.0f;                               /* X96_247 */
+    if (wck > 0) {
+        int cu, cv; x242_st[21] = x247_cast(p, w, h, xs, ys, cs, &cu, &cv);
+        if (cu || cv) { wcu = cu / 1000.0f; wcv = cv / 1000.0f; } else wck = 0;
+        x242_st[19] = cu; x242_st[20] = cv;
+    }
     u64x tb = (u64x)w * (X242_STRIP + 8) * 4;
     unsigned char *tmp = (unsigned char *)x217_alloc(tb);
     if (!tmp) return x242_st[0] = -9;
@@ -249,6 +275,7 @@ int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
         X.bit(0, ds, 0, 0, 0, 0x88B9, 0x8058);
         X.u4i(X.gul(P4, "geo"), top, sh, y0, fl); X.u4f(X.gul(P4, "str"), ls, cs_, T, 1.0f); X.u1fv(X.gul(P4, "sig"), 8, sig);
         X.u3f(X.gul(P4, "neut"), wpu / 1000.0f, wpv / 1000.0f, (flags & 64) ? 0.75f : (flags & 32) ? 0.5f : 0.0f);   /* X96_244 */
+        X.u3f(X.gul(P4, "wbc"), wcu, wcv, wck);   /* X96_247 */
         X.dc((GLuint)(w + 15) / 16, (GLuint)(sh + 15) / 16, 1); X.mb(0xFFFFFFFFu);
         X.ftx(0x8D40, 0x8CE0, 0x0DE1, ds, 0); X.psi(0x0D05, 4);
         X.rp(0, 0, w, sh, 0x1908, 0x1401, tmp);
@@ -263,7 +290,7 @@ int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
     }
     X.bfb(0x8D40, 0); X.dfb(1, &fb); X.dtx(1, &lo); X.dtx(1, &a1); X.dtx(1, &a2);
     x242_leave(); x217_free(tmp, tb);
-    x242_st[17] = (flags & 64) ? 75 : (flags & 32) ? 50 : 0;
+    x242_st[17] = (flags & 64) ? 75 : (flags & 32) ? 50 : 0; x242_st[18] = (int)(wck * 100.0f + 0.5f);
     x242_st[1] = (int)(x242_now() - t0); x242_st[3] = luma; x242_st[4] = do_c ? strength : 0;
     for (int b = 0; b < 8; b++) x242_st[5 + b] = (int)(sig[b] * 100.0f + 0.5f);
     return x242_st[0] = changed;

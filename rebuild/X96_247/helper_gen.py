@@ -2652,6 +2652,10 @@ def build():
     a.b21(0x3b,9,'l0242'); a.c4(9,0); a.L('l0242'); a.b22(0x37,9,11,'l1242'); a.raw(0x01|9<<8|11<<12)
     a.L('l1242'); a.raw(0xe0|9<<8,9|8<<8); a.raw(0xb6|8<<8|9<<12); a.raw(0xde|8<<8,8|16<<8)
     # X96_244: neutral dark whites (opt-in): strong 64 (0.75) before on 32 (0.5)
+    # X96_247: white balance towards neutral for the measured cast (bits 16-23 = shift x100), strong 80 before on 50
+    a.cs(9,S('x96_wb247_strong.txt')); a.inv(0x71,flag154,[9]); a.mr(9); a.b21(0x38,9,'wb1247'); a.raw(0x15|9<<8,80); a.raw(0xb6|8<<8|9<<12); a.go('wb2247')
+    a.L('wb1247'); a.cs(9,S('x96_wb247_on.txt')); a.inv(0x71,flag154,[9]); a.mr(9); a.b21(0x38,9,'wb2247'); a.raw(0x15|9<<8,50); a.raw(0xb6|8<<8|9<<12)
+    a.L('wb2247')
     a.cs(9,S('x96_neutral244_strong.txt')); a.inv(0x71,flag154,[9]); a.mr(9); a.b21(0x38,9,'nt1244'); a.raw(0xde|8<<8,8|64<<8); a.go('nogpu242')
     a.L('nt1244'); a.cs(9,S('x96_neutral244_on.txt')); a.inv(0x71,flag154,[9]); a.mr(9); a.b21(0x38,9,'nogpu242'); a.raw(0xde|8<<8,8|32<<8)
     a.L('nogpu242'); a.b21(0x38,8,'ret')
@@ -2664,8 +2668,8 @@ def build():
     app(a,0,1,' (flags 1 chroma NR, 2 pink highlight fix, 4 shadow tint, 8 deep-shadow chroma NR)'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
     a.cs(0,S('X96_213 TINT dU32 dV32 dU64 dV64 (x1/16 level) neutral ref applied, white point (B-Y)/Y (R-Y)/Y x1000:')); a.c16(1,30); a.c16(2,9); a.inv(0x71,g.M(ME,'dlog213','('+STR+'II)V'),[0,1,2])
     a.c16(1,24); a.inv(0x71,g.M('LX96Cfa187;','n','(I)I'),[1]); a.mr(1); a.b21(0x38,1,'ret')   # X96_242: GPU path asked for
-    a.cs(0,S('X96_242 GPU_NR rc ms strips luma chroma (Q8) | luma sigma x100 per 32-level bin x8 | ctx (1 surfaceless, 2 pbuffer) priority failed-stage GL-error neutral-pull x100 (rc < 0: CPU path used):'))
-    a.c4(1,0); a.c16(2,18); a.inv(0x71,g.M(ME,'dlog242','('+STR+'II)V'),[0,1,2])
+    a.cs(0,S('X96_242 GPU_NR rc ms strips luma chroma (Q8) | luma sigma x100 per 32-level bin x8 | ctx (1 surfaceless, 2 pbuffer) priority failed-stage GL-error neutral-pull x100 | X96_247 WB shift x100, cast (B-Y)/Y (R-Y)/Y x1000, share x1000 (rc < 0: CPU path used):'))
+    a.c4(1,0); a.c16(2,22); a.inv(0x71,g.M(ME,'dlog242','('+STR+'II)V'),[0,1,2])
     a.L('ret'); a.L('t1'); a.raw(0x0f|13<<8)
     a.L('z'); a.c4(13,0); a.raw(0x0f|13<<8)
     a.L('h'); a.raw(0x0d|0<<8); a.inv(0x6e,ots,[0]); a.mro(0); a.cs(1,S('X96_212 NIGHT_RGB failed: ')); a.inv(0x6e,g.M(STR,'concat','('+STR+')'+STR),[1,0]); a.mro(1); a.inv(0x71,lg,[1]); a.c4(13,0); a.raw(0x0f|13<<8)
