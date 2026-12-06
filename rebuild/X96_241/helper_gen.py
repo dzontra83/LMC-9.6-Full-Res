@@ -2409,7 +2409,8 @@ def build():
     a.L('g236'); a.cs(0,S('x96_gr1halfcell236_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'h236'); a.raw(0xde|1<<8,1|8<<8)
     a.L('h236')
     # X96_240: GR1 component switches / source dump (or-int/lit16 v1)
-    a.cs(0,S('x96_gr1guide240_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'m240_0'); a.raw(0xd6|1<<8|1<<12,16); a.L('m240_0')
+    # X96_241: GCam's guide by default (bit 16); x96_gr1guide241_on.txt = our quad guide
+    a.cs(0,S('x96_gr1guide241_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'m240_0'); a.raw(0xd6|1<<8|1<<12,16); a.L('m240_0')
     a.cs(0,S('x96_gr1merge240_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'m240_1'); a.raw(0xd6|1<<8|1<<12,32); a.L('m240_1')
     a.cs(0,S('x96_gr1stretch240_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'m240_2'); a.raw(0xd6|1<<8|1<<12,64); a.L('m240_2')
     a.cs(0,S('x96_gr1fit240_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'m240_3'); a.raw(0xd6|1<<8|1<<12,128); a.L('m240_3')

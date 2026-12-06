@@ -163,3 +163,32 @@ the active program's `#define`s and uniforms (`crop_offset`, `tex_size`, `covari
 emulation; plus markers that switch off the guide rewrite, the merge rewrite, the edge stretch and the plane fit
 one at a time. One dark GR1 shot per marker then names the culprit, and the emulation can be rerun with the
 phone's exact inputs.
+
+## 6. 240 marker set (15:42–15:47, log `ea15f0e2`): our guide is the fault
+
+Seven GR1 shots, dim indoor (23 ms, ISO ~230), RAW dumps, GCam's Sabre sources dumped.
+
+| shot | variant | streak index | grain sd |
+|---|---|---|---|
+| 15:42 / 15:43 | 240 default (+ source dump) | 1.67 / 1.69 | 1.5 |
+| 15:44 | **our guide off** | **1.00** | 2.83 |
+| 15:45:12 | our merge off | 1.55 | 1.89 |
+| 15:45:54 | edge stretch off | 1.62 | 1.60 |
+| 15:46 | plane fit off | 2.01 | 1.48 |
+| 15:47 | 3×3 merge | 1.15 | 2.10 |
+
+2× crops of the lace pot: our-guide-off is clearly the sharpest; every variant with our guide is smeared.
+
+**Capture (`X96_240 SABRE_CAPTURE`):** crop_offset 0,0; extraction 16-bit quad path (`def` 0xb3); guide and merge
+programs carry `SQRT_COLOR_SPACE`; guide `covariance_parameters1 = (4.545, 1.010, −31, 3.030)`,
+`covariance_parameters2 = (0.7215, 44.47)` → `ComputeGradientBlurring` is 0 everywhere, so GCam's round flat-area
+kernel is never used and each kernel follows the guide's tensor; covariance texture RGB10_A2 with
+`cov_range_rg = (0.367, 24.45, 0.367, 25.68)`, `cov_range_b = (−6.98, 14.0)`; extracted Bayer RGBA16F.
+Dumped sources = the GCam 9.6 blocks from MSL's lib, unchanged, plus `kDefSqrtColorSpace`.
+
+**Emulation with the phone's exact blocks and uniforms** (`tools/x217sim/t_real.py`, flat window of the 15:42 RAW):
+native and our guide both pick x / y kernel orientations 50 / 50 and the merge output is isotropic. The fault does
+not reproduce on Mesa → phone-side (Mali). Our guide is the only Sabre shader with dynamically indexed local arrays
+(`vec2 P[8]; float Z[8]`).
+
+**241:** GR1 = GCam's guide + our quad merge (marker brings ours back).

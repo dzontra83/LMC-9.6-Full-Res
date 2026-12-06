@@ -3,22 +3,22 @@
 GCam **LMC 9.6** patched for the **vivo X300 Ultra**: full 50 MP quad-sensor RAW through GCam's HDR+ (main and tele),
 with four 50 MP modes in the panel's mode list.
 
-> **Continuing in a new chat?** Read the latest handoff: [`docs/X96_240_HANDOFF.md`](docs/X96_240_HANDOFF.md).
+> **Continuing in a new chat?** Read the latest handoff: [`docs/X96_241_HANDOFF.md`](docs/X96_241_HANDOFF.md).
 
-## Current build: X96_240
+## Current build: X96_241
 
-[`rebuild/X96_240/`](rebuild/X96_240/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
+[`rebuild/X96_241/`](rebuild/X96_241/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
 the owner signs it. It requires the exact owner-supplied 174 APK (not in the repo).
 
 ```sh
-cd rebuild/X96_240
-HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_240.dex
-python3 tyck.py classes5_240.dex && python3 refck.py classes5_240.dex
-python3 sysz_run.py build_x96_240.py rebuilt_174.apk XENIUS_X96_240_UNSIGNED.apk
+cd rebuild/X96_241
+HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_241.dex
+python3 tyck.py classes5_241.dex && python3 refck.py classes5_241.dex
+python3 sysz_run.py build_x96_241.py rebuilt_174.apk XENIUS_X96_241_UNSIGNED.apk
 ```
 
 The native lib build command, expected hashes and tests are in the handoff and in
-[`rebuild/X96_240/README.md`](rebuild/X96_240/README.md).
+[`rebuild/X96_241/README.md`](rebuild/X96_241/README.md).
 
 ### 50 MP modes (panel mode list)
 
@@ -40,16 +40,16 @@ The native lib build command, expected hashes and tests are in the handoff and i
 | 229 | Stock GCam AF on the tele in the dark |
 
 Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). Switches: every change has a marker file
-(`x96_*.txt`); the list is in [`rebuild/X96_240/MARKERS.md`](rebuild/X96_240/MARKERS.md).
+(`x96_*.txt`); the list is in [`rebuild/X96_241/MARKERS.md`](rebuild/X96_241/MARKERS.md).
 
 ## Repository layout
 
 | Path | |
 |---|---|
-| `rebuild/X96_240` | current 9.6 build (sources, patches, tests, native lib source) |
+| `rebuild/X96_241` | current 9.6 build (sources, patches, tests, native lib source) |
 | `rebuild/X96_174` | 9.6 baseline (owner: works fine), exact 173 ↔ 174 chain |
 | `rebuild/history/` | READMEs of every 9.6 build since 185, and older notes |
-| `docs/` | handoffs (latest: X96_240), reviews, traces, RAW analysis (`X96_240_RAW_ANALYSIS.md`) |
+| `docs/` | handoffs (latest: X96_241), reviews, traces, RAW analysis (`X96_241_RAW_ANALYSIS.md`) |
 | `tools/` | dex tooling and analysis scripts |
 | **Legacy (8.3)** | `rebuild/P*`, `history/`, `payloads/`, `scripts/`, the `XENIUS_P2x/P30_*_SOURCE.zip` files |
 

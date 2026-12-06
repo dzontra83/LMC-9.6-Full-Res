@@ -1,3 +1,14 @@
+# X96_241 — update (2026-12-06 15:55)
+
+- **Current build: X96_241** (`rebuild/X96_241/`), APK `77f4eb2a…`, untested. = 240 with **GCam's own guide in GR1**
+  (our quad guide behind `x96_gr1guide241_on.txt`).
+- 240 marker set (15:42–15:47, log `ea15f0e2`): only "our guide off" removes the streaks (1.67 → 1.00) and the lace is
+  clearly sharper; details `docs/X96_239_RAW_ANALYSIS.md` §6. Capture: crop_offset 0,0; GCam's
+  `covariance_parameters1.z = −31` (round flat-area kernel never used); all three programs built with
+  `SQRT_COLOR_SPACE`; dumped sources = GCam 9.6 blocks unchanged.
+- Next: owner compares GR1 (241) with GR3 in daylight and dark (`streak.py`, `detail_any.py`, 2× crops). Optional:
+  array-free rewrite of our guide (Mali suspect) behind the `_on` marker.
+
 # X96_240 — handoff (2026-12-06 15:20, Europe/Belgrade)
 
 Everything in `X96_239_HANDOFF.md` (below, kept as is) still holds; this section is what changed.

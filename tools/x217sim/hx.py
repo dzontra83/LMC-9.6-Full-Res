@@ -1,6 +1,6 @@
 import sys, os, ctypes, numpy as np
 os.environ.setdefault('X217_GCAM','/home/claude/msl/glsl')   # GCam blocks extracted locally, never committed
-sys.path.insert(0,'/home/claude/lmc-9.6-full-res/rebuild/X96_239/tools/x217')
+sys.path.insert(0,'/home/claude/lmc-9.6-full-res/rebuild/X96_240/tools/x217')
 from glh import *
 lib=ctypes.CDLL('/tmp/libx217host.so')
 lib.x217_rewrite.restype=ctypes.c_long
@@ -9,7 +9,7 @@ fl=ctypes.c_int.in_dll(lib,'x236_flags')
 def crw(src, flags=0):
     fl.value=flags; b=src.encode(); out=ctypes.create_string_buffer(len(b)+40000); w=ctypes.c_int()
     m=lib.x217_rewrite(b,len(b),out,len(out),0,ctypes.byref(w)); return (out.raw[:m].decode() if m>0 else src), w.value
-hdr="#version 320 es\n"+blk('kExtensionTextureGather')+blk('kDefAndroid')+blk('kDefQuadBayer')+blk('kDefBayerRggb')+blk('kDefCopy16BitExtractedBayerTex')+blk('kTypePrecision')+blk('kUniformTexSize')
+hdr="#version 320 es\n"+blk('kExtensionTextureGather')+blk('kDefAndroid')+blk('kDefQuadBayer')+blk('kDefBayerRggb')+blk('kDefSqrtColorSpace')+blk('kDefCopy16BitExtractedBayerTex')+blk('kTypePrecision')+blk('kUniformTexSize')
 EXT=program(hdr+blk('kExtractBayerUniforms')+blk('kVaryingTexCoord')+blk('kOutputFragColor')+blk('kExtractBayerFunctions')+blk('kExtractBayerEntryPoint'))
 def extract(raw, crop=(0,0)):
     H,W=raw.shape
