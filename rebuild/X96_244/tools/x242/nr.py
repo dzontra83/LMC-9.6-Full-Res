@@ -58,8 +58,8 @@ def noise_sig(rgb):
         if not have[k]: sig[k] = sig[np.argmin(np.where(have, np.abs(np.arange(8) - k), 99))]
     return np.maximum(sig, 0.3)
 
-def nr(img, luma=0.6, chroma=1.0, flags=1 | 2 | 8, hfac=0.8, T=8.0, strip=512, passes=None):
-    if passes is None: passes = 7 if flags & 32 else 5
+def nr(img, luma=0.6, chroma=1.0, flags=1 | 2 | 8, hfac=0.8, T=8.0, strip=512, passes=None, neut=(0.0, 0.0, 0.0)):
+    if passes is None: passes = 5
     h, w, _ = img.shape; lw, lh = w // 4, h // 4
     rgba = np.concatenate([img, np.full((h, w, 1), 255, np.uint8)], -1)
     sig = noise_sig(img.astype(np.float32))
@@ -98,7 +98,7 @@ def nr(img, luma=0.6, chroma=1.0, flags=1 | 2 | 8, hfac=0.8, T=8.0, strip=512, p
         p = P[4]; gl.glUseProgram(p); bindtex(p, 0, 'src', st); bindtex(p, 1, 'ylum', yl); bindtex(p, 2, 'lden', lden); bindtex(p, 3, 'lorg', lorg)
         gl.glBindImageTexture(0, ds, 0, 0, 0, 0x88B9, 0x8058)
         gl.glUniform4i(u(p, 'geo'), top, sh, y0, flags); gl.glUniform4f(u(p, 'str'), F(luma), F(chroma), F(T), F(hfac))
-        gl.glUniform1fv(u(p, 'sig'), 8, (F * 8)(*sig))
+        gl.glUniform1fv(u(p, 'sig'), 8, (F * 8)(*sig)); gl.glUniform3f(u(p, 'neut'), F(neut[0]), F(neut[1]), F(neut[2]))
         gl.glDispatchCompute((w + 15) // 16, (sh + 15) // 16, 1); gl.glMemoryBarrier(0xFFFFFFFF)
         gl.glFramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, ds, 0)
         gl.glReadPixels(0, 0, w, sh, 0x1908, 0x1401, out[y0:y0 + sh].ctypes.data_as(ctypes.c_void_p))

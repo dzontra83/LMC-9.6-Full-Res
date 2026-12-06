@@ -9,7 +9,7 @@
  * highlight fix, read back, write into the image. Any failure before the first write returns < 0 and the caller runs the
  * CPU path; a later failure returns the pixels written so far (-1000 - stage marks it in x242_st).
  * x242_st: 0 rc, 1 ms, 2 strips, 3 luma Q8, 4 chroma Q8, 5..12 sigma x100 per bin, 13 context (1 surfaceless, 2 pbuffer),
- * 14 priority granted, 15 failed stage, 16 GL error */
+ * 14 priority granted, 15 failed stage, 16 GL error, 17 neutral pull x100 (X96_244) */
 #include "x242_glsl.h"
 typedef void *X242P;
 int x242_st[24];
@@ -22,7 +22,7 @@ static struct {
     GLuint (*csh)(GLenum); PFN_SS ss; void (*cc)(GLuint); PFN_GSIV giv; PFN_GSIL gil; GLuint (*cpr)(void); void (*ash)(GLuint, GLuint);
     void (*lnk)(GLuint); void (*gpiv)(GLuint, GLenum, GLint *); void (*dsh)(GLuint); void (*use)(GLuint); GLint (*gul)(GLuint, const char *);
     void (*u1i)(GLint, GLint); void (*u2i)(GLint, GLint, GLint); void (*u4i)(GLint, GLint, GLint, GLint, GLint); void (*u2f)(GLint, float, float);
-    void (*u4f)(GLint, float, float, float, float); void (*u1fv)(GLint, GLsizei, const float *);
+    void (*u4f)(GLint, float, float, float, float); void (*u3f)(GLint, float, float, float); void (*u1fv)(GLint, GLsizei, const float *);
     void (*gtx)(GLsizei, GLuint *); void (*dtx)(GLsizei, const GLuint *); void (*btx)(GLenum, GLuint); void (*tst)(GLenum, GLsizei, GLenum, GLsizei, GLsizei);
     void (*tsi)(GLenum, GLint, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, const void *); void (*tpi)(GLenum, GLenum, GLint); void (*atx)(GLenum);
     void (*bit)(GLuint, GLuint, GLint, unsigned char, GLint, GLenum, GLenum); void (*dc)(GLuint, GLuint, GLuint); void (*mb)(unsigned);
@@ -62,7 +62,7 @@ static int x242_resolve(void) {
     X242_F(giv, "glGetShaderiv"); X242_F(gil, "glGetShaderInfoLog"); X242_F(cpr, "glCreateProgram"); X242_F(ash, "glAttachShader");
     X242_F(lnk, "glLinkProgram"); X242_F(gpiv, "glGetProgramiv"); X242_F(dsh, "glDeleteShader"); X242_F(use, "glUseProgram");
     X242_F(gul, "glGetUniformLocation"); X242_F(u1i, "glUniform1i"); X242_F(u2i, "glUniform2i"); X242_F(u4i, "glUniform4i");
-    X242_F(u2f, "glUniform2f"); X242_F(u4f, "glUniform4f"); X242_F(u1fv, "glUniform1fv"); X242_F(gtx, "glGenTextures");
+    X242_F(u2f, "glUniform2f"); X242_F(u3f, "glUniform3f"); X242_F(u4f, "glUniform4f"); X242_F(u1fv, "glUniform1fv"); X242_F(gtx, "glGenTextures");
     X242_F(dtx, "glDeleteTextures"); X242_F(btx, "glBindTexture"); X242_F(tst, "glTexStorage2D"); X242_F(tsi, "glTexSubImage2D");
     X242_F(tpi, "glTexParameteri"); X242_F(atx, "glActiveTexture"); X242_F(bit, "glBindImageTexture");
     if (x239_dc) X.dc = x239_dc; else { X242_F(dc, "glDispatchCompute"); }                       /* 239 hook: original */
@@ -194,7 +194,7 @@ static void x242_up(GLuint t, const unsigned char *p, int w, int y0, int n, int 
     X.tsi(0x0DE1, 0, 0, 0, w, n, 0x1907, 0x1401, tmp);
 }
 /* returns pixels changed (>= 0); < 0 = nothing written (caller runs the CPU path); -1000 - stage after a partial write */
-int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strength, int luma, int flags) {
+int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strength, int luma, int flags, int wpu, int wpv) {
     for (int i = 0; i < 24; i++) x242_st[i] = 0;
     long long t0 = x242_now();
     if ((w & 3) || (h & 3) || w < 64 || h < 64) return x242_st[0] = -1;
@@ -211,6 +211,7 @@ int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
     GLuint P1 = (GLuint)(u64x)X.prog[0], P2 = (GLuint)(u64x)X.prog[1], P3 = (GLuint)(u64x)X.prog[2], P4 = (GLuint)(u64x)X.prog[3];
     GLuint lo = x242_tex(lw, lh, 0x881A, 1), a1 = x242_tex(lw, lh, 0x881A, 1), a2 = x242_tex(lw, lh, 0x881A, 1), fb = 0;
     X.gfb(1, &fb); X.bfb(0x8D40, fb);
+    if (!(wpu || wpv)) flags &= ~(32 | 64);                                              /* X96_244: no white point -> no pull */
     int do_c = (flags & 1) != 0, fl = flags & (2 | 8);
     if (!do_c) fl &= ~8;
     float cs_ = do_c ? strength / 256.0f : 0.0f, T = (flags & 8) ? 8.0f : 8.0f * strength / 256.0f, ls = luma / 256.0f;
@@ -247,6 +248,7 @@ int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
         X.use(P4); x242_bind(P4, 0, "src", st); x242_bind(P4, 1, "ylum", yl); x242_bind(P4, 2, "lden", a1); x242_bind(P4, 3, "lorg", lo);
         X.bit(0, ds, 0, 0, 0, 0x88B9, 0x8058);
         X.u4i(X.gul(P4, "geo"), top, sh, y0, fl); X.u4f(X.gul(P4, "str"), ls, cs_, T, 1.0f); X.u1fv(X.gul(P4, "sig"), 8, sig);
+        X.u3f(X.gul(P4, "neut"), wpu / 1000.0f, wpv / 1000.0f, (flags & 64) ? 0.75f : (flags & 32) ? 0.5f : 0.0f);   /* X96_244 */
         X.dc((GLuint)(w + 15) / 16, (GLuint)(sh + 15) / 16, 1); X.mb(0xFFFFFFFFu);
         X.ftx(0x8D40, 0x8CE0, 0x0DE1, ds, 0); X.psi(0x0D05, 4);
         X.rp(0, 0, w, sh, 0x1908, 0x1401, tmp);
@@ -261,6 +263,7 @@ int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
     }
     X.bfb(0x8D40, 0); X.dfb(1, &fb); X.dtx(1, &lo); X.dtx(1, &a1); X.dtx(1, &a2);
     x242_leave(); x217_free(tmp, tb);
+    x242_st[17] = (flags & 64) ? 75 : (flags & 32) ? 50 : 0;
     x242_st[1] = (int)(x242_now() - t0); x242_st[3] = luma; x242_st[4] = do_c ? strength : 0;
     for (int b = 0; b < 8; b++) x242_st[5 + b] = (int)(sig[b] * 100.0f + 0.5f);
     return x242_st[0] = changed;

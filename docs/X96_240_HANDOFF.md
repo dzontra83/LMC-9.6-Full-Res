@@ -1,3 +1,11 @@
+# X96_244 — update (2026-12-06 19:25)
+
+- **Current build: X96_244** (`rebuild/X96_244/`), APK `43fb34e9…`, untested (243 untested too). = 243 + opt-in
+  neutral dark whites (`x96_neutral244_on.txt` 0.5, `_strong` 0.75; GPU path).
+- Highlight recovery: measurement protocol only (ZSL lamp with / without `x96_bento189_off.txt`, plus HDR+e).
+- ER on the GPU: CPU baseline runs on the host (`tools/er_host/`, X96_136 quad.c from history, 2.8 s / frame
+  single-threaded). Next session: GLSL passes A / M / C, compare on the four RAW scenes, then integrate.
+
 # X96_243 — update (2026-12-06 19:10)
 
 - **Current build: X96_243** (`rebuild/X96_243/`), APK `e333ea3a…`, untested. = 242 + HDR+e in good light (requested ISO

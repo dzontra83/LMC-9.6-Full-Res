@@ -232,6 +232,10 @@ static inline int c212_cl(int v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
  * Stats for the log in c213_vals[30..36]: dU@32, dV@32, dU@64, dV@64 (x16 levels), neutral samples, reference samples, on;
  * X96_219: [37], [38] = reference hue (B-Y)/Y, (R-Y)/Y x1000 (GR1 / GR3 white-point comparison). */
 static int c213_vals[48];
+#ifdef X96_HOSTTEST
+static int c213_wp_force, c213_wp_u, c213_wp_v;
+void c213_set_wp_test(int u, int v) { c213_wp_force = 1; c213_wp_u = u; c213_wp_v = v; }   /* host test: white point for X96_244 */
+#endif
 static void c213_tint(unsigned char *p, int w, int h, int xs, int ys, int cs) {
     long long su[32], sv[32], sy[32]; int n[32];
     for (int i = 0; i < 32; i++) { su[i] = sv[i] = sy[i] = 0; n[i] = 0; }
@@ -301,8 +305,8 @@ static void c213_tint(unsigned char *p, int w, int h, int xs, int ys, int cs) {
         }
     }
 }
-__attribute__((weak)) int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strength, int luma, int flags) {
-    (void)p; (void)w; (void)h; (void)xs; (void)ys; (void)cs; (void)strength; (void)luma; (void)flags; return -99;   /* x217gl.c has the real one */
+__attribute__((weak)) int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strength, int luma, int flags, int wpu, int wpv) {
+    (void)p; (void)w; (void)h; (void)xs; (void)ys; (void)cs; (void)strength; (void)luma; (void)flags; (void)wpu; (void)wpv; return -99;   /* x217gl.c has the real one */
 }
 int c212_gpu;   /* X96_242: last GPU rc (or 0 when the GPU path was not asked for) */
 __attribute__((weak)) int x242_st[24];   /* x217gl.c has the real one */
@@ -322,8 +326,13 @@ int c212_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
     /* X96_242: flags & 16 = GPU path, bits 8-15 = luma NR strength (Q8). The GPU does chroma NR (same algorithm),
      * luma NLM and the highlight fix; a failure before anything was written falls back to the CPU path below. */
     int luma = (flags >> 8) & 255; c212_gpu = 0;
-    if ((flags & 16) && (do_nr || luma > 0)) {
-        int r = x242_run(p, w, h, xs, ys, cs, strength, luma, flags & 15);
+    /* X96_244: flags & 32 / 64 = pull dark near-neutral pixels towards grey (0.5 / 0.75, GPU path, needs the 213 white point) */
+#ifdef X96_HOSTTEST
+    if (c213_wp_force) { c213_vals[37] = c213_wp_u; c213_vals[38] = c213_wp_v; c213_wp_force = 0; }
+#endif
+    int neut = (flags & (32 | 64)) && (flags & 4) && (c213_vals[37] || c213_vals[38]);
+    if ((flags & 16) && (do_nr || luma > 0 || neut)) {
+        int r = x242_run(p, w, h, xs, ys, cs, strength, luma, flags & (15 | 32 | 64), neut ? c213_vals[37] : 0, neut ? c213_vals[38] : 0);
         c212_gpu = r;
         if (r >= 0) return r;
         if (r <= -1000) return 0;                                        /* partly written: keep it, no CPU pass */

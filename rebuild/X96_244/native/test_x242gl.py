@@ -22,6 +22,7 @@ def res(name):
 cres = RES(res)
 lib.x242_test_set.argtypes = [RES]; lib.x242_test_set(cres)
 lib.c212_run.argtypes = [ctypes.c_void_p] + [ctypes.c_int] * 7
+lib.c213_set_wp_test.argtypes = [ctypes.c_int] * 2
 st = (ctypes.c_int * 24).in_dll(lib, 'x242_st'); gpu = ctypes.c_int.in_dll(lib, 'c212_gpu')
 ok = fails = 0
 def check(d, c):
@@ -70,6 +71,17 @@ check(f'xs 4 + padded rows = plain RGB result (max diff {np.abs(op.astype(int) -
 hl = np.full((256, 256, 3), 100, np.uint8); hl[100:140, 100:140] = (240, 236, 240)
 r4, oh = run(hl, 0, 16 | 1 | 2 | (64 << 8))
 check(f'pale magenta highlight 240/236/240 -> {tuple(oh[120, 120])} on the GPU', tuple(oh[120, 120]) == (240, 240, 240))
+# X96_244: neutral pull of dark near-neutral pixels (white point forced through the test hook; tint flag 4 needed)
+warm = np.zeros((256, 256, 3), np.uint8); warm[:] = (48, 40, 30); warm[:, 128:] = (60, 30, 30)    # warm grey | red object
+lib.c213_set_wp_test(-272, 141)
+r6, on = run(warm, 0, 16 | 4 | 32 | (0 << 8)); n6 = st[17]
+lib.c213_set_wp_test(-272, 141)
+r7, of_ = run(warm, 0, 16 | 4 | (0 << 8))
+Yw = lambda x: (77 * x[..., 0].astype(int) + 150 * x[..., 1] + 29 * x[..., 2]) // 256
+check(f'neutral 0.5: warm grey {tuple(warm[5, 5])} -> {tuple(on[5, 5])}, red object {tuple(warm[5, 200])} -> {tuple(on[5, 200])}, luma kept, stat {n6}',
+      n6 == 50 and abs(int(on[5, 5, 0]) - int(on[5, 5, 2])) < abs(48 - 30) * 0.7 and abs(int(Yw(on)[5, 5]) - int(Yw(warm)[5, 5])) <= 1
+      and tuple(on[5, 200]) == tuple(warm[5, 200]))
+check(f'neutral off (no flag 32 / 64): GPU path not taken (gpu {gpu.value}), warm grey unchanged', gpu.value == 0 and (of_[5, 5] == warm[5, 5]).all())
 # GPU unavailable -> CPU fallback
 nores = RES(lambda n: None); lib.x242_test_set(nores)
 r5, of = run(img, 160, 16 | 1);

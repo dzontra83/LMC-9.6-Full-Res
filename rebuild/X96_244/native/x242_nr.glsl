@@ -69,6 +69,7 @@ layout(rgba8, binding = 0) writeonly uniform highp image2D dst;   // strip witho
 uniform ivec4 geo;                         // x: halo rows above, y: output rows, z: full-res y of the first output row, w: flags
 uniform vec4 str;                          // x: luma strength 0..1, y: chroma strength 0..1, z: coring T, w: NLM h factor
 uniform float sig[8];                      // luma noise sigma per 32-level brightness bin
+uniform vec3 neut;                         // X96_244: x (B-Y)/Y, y (R-Y)/Y of the scene white point, z pull 0..1 (0 = off)
 shared float tile[24 * 24];
 float L(ivec2 q) { return tile[q.y * 24 + q.x]; }
 void main() {
@@ -115,6 +116,13 @@ void main() {
     if (yc < 12.0) nuv *= yc / 12.0;
   }
   vec2 d = (nuv - uv0) * sp;                  // dU, dV
+  if (neut.z > 0.0) {                         // X96_244: dark near-neutral pixels (hue close to the scene's warm white
+    vec2 f = uv0 + d;                         //   point) pulled towards grey, fading out from luma 30 to 90
+    float w = clamp((90.0 - yc) / 60.0, 0.0, 1.0);
+    float dist = abs(f.x - yc * neut.x) + abs(f.y - yc * neut.y), tol = 3.0 + 0.15 * yc;
+    float near = clamp(1.0 - (dist - tol) / (0.5 * tol), 0.0, 1.0);   // coloured objects (beyond 1.5 tol) untouched
+    d = f * (1.0 - neut.z * w * near) - uv0;
+  }
   float dY = yn - y;
   vec3 r = vec3(c.r + d.y + dY, c.g + dY - (77.0 * d.y + 29.0 * d.x) / 150.0, c.b + d.x + dY);
   r = clamp(floor(r + 0.5), 0.0, 255.0);
