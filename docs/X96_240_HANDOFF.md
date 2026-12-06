@@ -1,3 +1,12 @@
+# X96_250 — update (2026-12-06 21:15)
+
+- **Current build: X96_250**, APK `3c08c473…`, untested. = 249 + local WB strong (1.0) by default when the viewfinder ISO
+  is ≥ 3200 and ≤ 0.05 % of the frame reaches luma 200 (no light source); `x96_wb247_off.txt` disables, `_strong` /
+  `_on` force 1.0 / 0.7 anywhere. Owner 21:02: "only where there is no light source, really low light".
+- 245 lamp test (20:58–20:59): shoulder working on the lamp shot (levels 245–254 kept, lamp ring visible); the wall
+  hotspot shot had p99.9 = 255, stretch not run, blown area is GCam's tone. 245 considered OK pending owner comment.
+- Next: owner check of 250 default in the dark and that lit scenes are untouched; 243 daylight still open; ER on GPU.
+
 # X96_249 — update (2026-12-06 20:55)
 
 - **Current build: X96_249**, APK `451fc7a9…`, untested. = 248 with the local WB grid measured from luma 6 (was 12),

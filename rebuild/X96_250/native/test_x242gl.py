@@ -101,6 +101,13 @@ check(f'local WB 1.0 ({tl} tiles): warm {tuple(two[100, 100])} -> {tuple(o2[100,
       and abs(int(Yi(o2)[100, 100]) - int(Yi(two)[100, 100])) <= 1 and abs(int(Yi(o2)[100, 1900]) - int(Yi(two)[100, 1900])) <= 1)
 dk = np.zeros((512, 512, 3), np.uint8); dk[:] = (6, 5, 5); r11, o3 = run(dk, 0, 16 | (100 << 16))
 check(f'local WB: an all-dark frame (nothing measured) is left alone: share {st[21]}, {tuple(o3[5, 5])}', st[21] == 0 and (o3 == dk).all())
+# X96_250: automatic shift (flag 128): applied in a dark frame, skipped when > 0.05 % of the samples reach luma 200
+r12, o4 = run(two, 0, 16 | 128 | (100 << 16)); b4 = st[23]; s4 = st[18]
+lit = two.copy(); lit[100:300, 100:300] = (250, 250, 245); r13, o5 = run(lit, 0, 16 | 128 | (100 << 16)); b5 = st[23]; s5 = st[18]
+check(f'auto WB: dark frame shifted (bright share {b4}/10000, shift {s4}, warm -> {tuple(o4[1000, 100])}); lamp in frame skipped (bright {b5}, shift {s5}, warm {tuple(o5[1000, 100])})',
+      b4 == 0 and s4 == 100 and (o4 == o2).all() and b5 > 5 and s5 == 0 and tuple(o5[1000, 100]) == tuple(two[1000, 100]))
+r14, o6 = run(lit, 0, 16 | (100 << 16))
+check(f'marker (no flag 128) ignores the light source: warm -> {tuple(o6[1000, 100])}, shift {st[18]}', st[18] == 100 and tuple(o6[1000, 100]) != tuple(two[1000, 100]))
 # GPU unavailable -> CPU fallback
 nores = RES(lambda n: None); lib.x242_test_set(nores)
 r5, of = run(img, 160, 16 | 1);

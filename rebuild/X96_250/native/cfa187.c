@@ -332,7 +332,7 @@ int c212_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
 #endif
     int neut = ((flags & (32 | 64)) && (flags & 4) && (c213_vals[37] || c213_vals[38])) || (flags & 0xff0000);   /* X96_247: bits 16-23 = WB shift x100 (own cast measurement) */
     if ((flags & 16) && (do_nr || luma > 0 || neut)) {
-        int r = x242_run(p, w, h, xs, ys, cs, strength, luma, flags & (15 | 32 | 64 | 0xff0000), neut ? c213_vals[37] : 0, neut ? c213_vals[38] : 0);
+        int r = x242_run(p, w, h, xs, ys, cs, strength, luma, flags & (15 | 32 | 64 | 128 | 0xff0000), neut ? c213_vals[37] : 0, neut ? c213_vals[38] : 0);
         c212_gpu = r;
         if (r >= 0) return r;
         if (r <= -1000) return 0;                                        /* partly written: keep it, no CPU pass */

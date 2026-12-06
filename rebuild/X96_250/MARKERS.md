@@ -18,8 +18,9 @@ phone. Classes:
 | x96_gpulow235_off.txt | 235: GCam GL contexts keep default GPU priority (234 behaviour) | keep |
 | x96_gpusplit239_off.txt | 239: GCam's large off-screen draws run as one GPU job each (238 behaviour) | keep |
 | x96_gr1guide240_off.txt | 240: GR1 with GCam's guide tensor — default since 241, marker has no effect | retire? |
-| x96_wb247_on.txt | 247/248: white balance towards neutral, measured per area (248), 0.7 (GPU pass) | keep |
-| x96_wb247_strong.txt | 247/248: same, 1.0 (fully neutral on lit surfaces) | keep |
+| x96_wb247_on.txt | 247/248: white balance towards neutral, measured per area (248), 0.7 at any ISO (GPU pass) | keep |
+| x96_wb247_strong.txt | 247/248: same, 1.0 at any ISO, also with a light source in the frame | keep |
+| x96_wb247_off.txt | 250: no WB shift (250 default: 1.0 at viewfinder ISO >= 3200 without a light source in the frame) | keep |
 | x96_hlshoulder245_off.txt | 245: libtbin's original highlight stretch (clips above p99.9) | keep |
 | x96_neutral244_on.txt | 244: dark near-neutral pixels pulled towards grey, 0.5 (GPU path) | keep |
 | x96_neutral244_strong.txt | 244: same, 0.75 | keep |

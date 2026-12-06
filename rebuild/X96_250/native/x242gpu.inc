@@ -163,7 +163,7 @@ static void x242_sig(const unsigned char *p, int w, int h, int xs, int ys, int c
  * (0 = no measurement). X96_249: owner 20:42 (strong best, a little pink left on the dim left marble, luma ~10): those
  * pixels were below the old floor, so their tiles took the warm wall's correction from the neighbours. */
 #define X248_G 32
-static int x248_grid(const unsigned char *p, int w, int h, int xs, int ys, int cs, float *gu, float *gv, int *gw_, int *gh_, int *tile, int *cu, int *cv, int *used) {
+static int x248_grid(const unsigned char *p, int w, int h, int xs, int ys, int cs, float *gu, float *gv, int *gw_, int *gh_, int *tile, int *cu, int *cv, int *used, int *bright) {
     static float lg[256]; static int lgi;
     if (!lgi) {                                                                         /* no libm here: ln by halving + atanh series */
         for (int i = 0; i < 256; i++) {
@@ -176,7 +176,8 @@ static int x248_grid(const unsigned char *p, int w, int h, int xs, int ys, int c
     int T = 512; while ((w + T - 1) / T > X248_G || (h + T - 1) / T > X248_G) T += 128;
     int gw = (w + T - 1) / T, gh = (h + T - 1) / T, nt = gw * gh;
     u64x hb = (u64x)nt * 2 * 181 * sizeof(unsigned);
-    unsigned *hist = (unsigned *)x217_alloc(hb), tot = 0, n = 0;
+    unsigned *hist = (unsigned *)x217_alloc(hb), tot = 0, n = 0, nb = 0;
+    *bright = 0;
     if (!hist) return 0;
     for (u64x i = 0; i < (u64x)nt * 2 * 181; i++) hist[i] = 0;
     static unsigned tn[X248_G * X248_G], ts[X248_G * X248_G];
@@ -186,6 +187,7 @@ static int x248_grid(const unsigned char *p, int w, int h, int xs, int ys, int c
         for (int x = 2; x < w; x += 4, q += 4 * (u64x)xs) {
             int R = q[0], G = q[cs], B = q[2 * cs], t = ty * gw + x / T; ts[t]++; tot++;
             int Y = (77 * R + 150 * G + 29 * B + 128) >> 8;
+            if (Y >= 200) nb++;                                                            /* X96_250 light-source test */
             if (Y < 6 || Y > 200) continue;
             float u = lg[B] - lg[G], v = lg[R] - lg[G];
             if (u <= -90.0f || u >= 90.0f || v <= -90.0f || v >= 90.0f) continue;
@@ -205,6 +207,7 @@ static int x248_grid(const unsigned char *p, int w, int h, int xs, int ys, int c
         if (wt[t] > wmax) wmax = wt[t];
     }
     x217_free(hist, hb);
+    *bright = tot ? (int)((u64x)nb * 10000 / tot) : 0;
     *gw_ = gw; *gh_ = gh; *tile = T; *used = k; *cu = *cv = 0;
     int share = tot ? (int)((u64x)n * 1000 / tot) : 0;
     if (!k || n * 20 < tot) return 0;                                                  /* < 5 % of the frame: off */
@@ -277,9 +280,13 @@ int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
     static float wgu[X248_G * X248_G], wgv[X248_G * X248_G], wgp[X248_G * X248_G * 2];
     int wgw = 1, wgh = 1, wT = 512;
     if (wck > 0) {
-        int cu, cv, used = 0;
-        x242_st[21] = x248_grid(p, w, h, xs, ys, cs, wgu, wgv, &wgw, &wgh, &wT, &cu, &cv, &used);
+        int cu, cv, used = 0, bright = 0;
+        x242_st[21] = x248_grid(p, w, h, xs, ys, cs, wgu, wgv, &wgw, &wgh, &wT, &cu, &cv, &used, &bright);
         if (!x242_st[21]) wck = 0;
+        /* X96_250: the automatic (no-marker) shift only for really dark frames without a light source: off when more than
+         * 0.05 % of the samples reach luma 200 (owner 21:02; dark tile shots 0.000 %, lamp / lit-wall shots 1.8-3.9 %) */
+        if ((flags & 128) && bright > 5) wck = 0;
+        x242_st[23] = bright;
         x242_st[19] = cu; x242_st[20] = cv; x242_st[22] = used;
         for (int i = 0; i < wgw * wgh; i++) { wgp[2 * i] = wgu[i]; wgp[2 * i + 1] = wgv[i]; }
     }
