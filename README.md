@@ -9,7 +9,8 @@ with four 50 MP modes in the panel's mode list.
 
 X96_253: ER frames run their per-shot statistics and finishing passes on all worker threads instead of one (same
 output; `Download/x96_pfin253_off.txt` → one thread). The remosaic runs on the GPU by default since X96_252
-(`x96_ergpu252_off.txt` → CPU); low-light white balance on viewfinder exposure time × ISO since X96_251 rev 2.
+(`x96_ergpu252_off.txt` → CPU); low-light white balance on viewfinder exposure time × ISO since X96_251 rev 2. Rev 4: less memory held between
+shots (GPU bands of 256 rows, ~32 MB instead of ~120 MB; output buffers GCam gives back can be reclaimed by the system).
 
 [`rebuild/X96_253/`](rebuild/X96_253/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
 the owner signs it. It requires the exact owner-supplied 174 APK (not in the repo).

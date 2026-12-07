@@ -21,7 +21,9 @@ static struct {
 } XE;
 static X242P x251_sd, x251_sc, x251_sdr, x251_srd;
 /* X96_253 rev 3: textures / buffers / framebuffer kept between frames (same width): the first frame of a shot used to pay
-   for allocating ~120 MB of GPU memory; freed and made again only when the width changes or on an error */
+   for allocating ~120 MB of GPU memory; freed and made again only when the width changes or on an error.
+   Rev 4: bands of 256 rows (X251_B), so the kept textures take ~32 MB instead of ~120 MB (the owner's camera was
+   killed when a second ER shot started while the first was still processing) */
 static struct { int w; GLuint ts, tc, tg, tm, to, bq, bt, fb; } XR;
 static void x251_free(void) {
     if (!XR.w) return;
@@ -73,7 +75,7 @@ static void x251_leave_(void) {
     else X.emc(X.dpy, 0, 0, 0);
 }
 #ifndef X251_B
-#define X251_B 1024
+#define X251_B 256
 #endif
 __attribute__((visibility("default"))) int x251_er_gpu(const unsigned short *src, int rsw, int w, int h, int black,
                                                        const float *qt, const int *tb, unsigned short *dst, int dsw) {

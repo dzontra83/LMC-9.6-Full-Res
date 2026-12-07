@@ -51,12 +51,13 @@ static void nz_measure(const u16* d, int w, int h) {
     } else nz_puts(&o, "noise nofit");
     *o = 0;
 }
-/* log (bl_fix line): ' ergpu=rc,ms,ok/frames[,err][ chk=ndiff/maxdiff]'; rc 1 = off (x96_ergpu252_off.txt) */
+/* log (bl_fix line): ' ergpu=rc,ms,ok/frames[,err][ chk=ndiff/maxdiff] pool=busy/made'; rc 1 = off (x96_ergpu252_off.txt) */
 static void q_gpu_log(char** o) {
     if (q_grc == 1 && !q_gfr) return;
     nz_puts(o, " ergpu="); nz_puti(o, q_grc); nz_puts(o, ","); nz_puti(o, q_gms); nz_puts(o, ","); nz_puti(o, q_gok); nz_puts(o, "/"); nz_puti(o, q_gfr);
     if (q_gerr) { nz_puts(o, ","); nz_puti(o, q_gerr); }
     if (q_gndiff >= 0) { nz_puts(o, " chk="); nz_puti(o, q_gndiff); nz_puts(o, "/"); nz_puti(o, q_gmaxd); }
+    nz_puts(o, " pool="); nz_puti(o, q_inuse()); nz_puts(o, "/"); nz_puti(o, q_mapped());   /* X96_253 rev 4: busy / made */
     if (q_gwms != -2) { nz_puts(o, " warm="); nz_puti(o, q_gwrc); nz_puts(o, ","); nz_puti(o, q_gwms); q_gwms = -2; }   /* X96_253, once */
     q_gfr = 0; q_gok = 0; q_gerr = 0; q_gndiff = -1; q_gmaxd = -1;
 }

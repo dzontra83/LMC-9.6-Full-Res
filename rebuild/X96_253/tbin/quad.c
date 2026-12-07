@@ -58,6 +58,27 @@ static int q_release(const void* p) {
     return 0;
 }
 static int q_inuse(void) { int n = 0; for (int i = 0; i < QPOOL; ++i) n += q_busy[i]; return n; }
+/* X96_253 rev 4: a buffer GCam gives back (N.r) keeps its pages but marks them MADV_FREE while the slot is still ours:
+   the kernel may take them when memory runs short (the next use then gets fresh zero pages; every frame writes the
+   whole buffer, padding included) instead of killing the camera; no pressure = the same pages, no cost */
+#ifdef HOST_TEST
+int q_lazy_calls;
+static void q_lazyfree(void* p, i64 n) { (void)p; (void)n; ++q_lazy_calls; }
+#else
+static void q_lazyfree(void* p, i64 n) {
+    register long x0 __asm__("x0") = (long)p; register long x1 __asm__("x1") = n; register long x2 __asm__("x2") = 8;
+    register long x8 __asm__("x8") = 233;                  /* madvise(p, n, MADV_FREE) */
+    __asm__ volatile("svc 0" : "+r"(x0) : "r"(x1), "r"(x2), "r"(x8) : "memory");
+}
+#endif
+static int q_release_lazy(const void* p) {
+    for (int i = 0; i < QPOOL; ++i) if (q_pool[i] && q_pool[i] == p) {
+        if (q_busy[i]) q_lazyfree(q_pool[i], (i64)OW * OH * 2);   /* before the slot can be handed out again */
+        __atomic_store_n(&q_busy[i], 0, __ATOMIC_SEQ_CST); return 1;
+    }
+    return 0;
+}
+static int q_mapped(void) { int n = 0; for (int i = 0; i < QPOOL; ++i) n += q_pool[i] != 0; return n; }
 /* one conversion at a time (the remosaic state is global): taken in quad_start, dropped in tbin_finish */
 static int q_lock;
 static volatile int q_doneD4;

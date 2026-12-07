@@ -332,7 +332,7 @@ __attribute__((visibility("default"))) jobject Java_TemporalBinning_00024N_a(JNI
 __attribute__((visibility("default"))) int Java_TemporalBinning_00024N_r(JNIEnv* env, jobject cls, jobject buf) {
     GetAddr addr = (GetAddr)(*env)[230];
     void* p = buf ? addr(env, buf) : 0;
-    if (p) q_release(p);
+    if (p) q_release_lazy(p);                        /* X96_253 rev 4 */
     return q_inuse();
 }
 /* N.n(frames, K x 10): a 50 MP burst of that many frames starts (P246 merge) */

@@ -46,6 +46,25 @@ ddda82a556e048a7b87b5cf8855fb10678eb38b1378c4b05127916b6d5caf8bd.
   and its output, touched only by the warm-up), helper as rev 2. APK `XENIUS_X96_253_REV3_UNSIGNED.apk` SHA-256
   27f5dbac49ab888d70cc6edaeb6fe2044f1ce36e6245ceb519eb542c21995ced.
 
+## Owner test of rev 3 (08:11) and rev 4
+
+- Rev 3 worked: first ER frame's GPU call 147 ms (was 769), `warm=0,29`.
+- The camera was killed when the owner took a second ER shot while the first was still processing (preview shown):
+  the log stops mid-shot and the camera process restarts 6 s later. No crash line in our log, so most likely the
+  system ran short of memory (GCam's merge of shot 1 + shot 2's 50 MP frames + ours). Rev 3 added ~120 MB of GPU
+  band textures kept for the whole session; the 100 MB output buffers GCam gives back stay mapped as well.
+- **Rev 4 (same image):**
+  - `x251er.inc`: bands of 256 rows (`X251_B`, was 1024): the kept textures take ~32 MB instead of ~120 MB.
+    `test_x251.py` 10/10 bit-exact (24 bands), and with 1000-row bands (partial last band) exact too.
+  - libtbin: a buffer GCam gives back (`N.r`) is marked `MADV_FREE` while the slot is still ours
+    (`q_release_lazy`): the kernel can take those pages when memory runs short instead of killing the camera; with no
+    pressure the same pages are reused at no cost (every frame writes the whole buffer, padding included).
+    libtbin's own releases are unchanged.
+  - Log: the `ergpu=` part of the bl line gets ` pool=busy/made` (output buffers in use / ever made).
+  - `host_tbin_gpu` 10/10 (adds the give-back check), `host_pfin` GPU vs CPU frames identical. DEX and helper as
+    rev 2. libtbin `03d68ab9c6f3…`, libx96cfa187 `4ff0b2106f4a…`. APK `XENIUS_X96_253_REV4_UNSIGNED.apk`
+    SHA-256 3eeadef248bcebb93e77a8b308456105b7a60092102352ffd5b465e377f23879.
+
 ## Change (libtbin only; `tbin/pfin.h`, `tbin/finish.h`)
 
 - `q_autoqsc` → `q_aq_rows` per region row on the workers (q_rem phase S, before QSC / GPU); `N.q` returns at once.

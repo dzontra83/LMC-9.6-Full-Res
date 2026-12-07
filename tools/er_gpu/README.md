@@ -32,7 +32,8 @@ pixel** (max difference 0, borders included). llvmpipe timings mean nothing (CPU
 - `../../rebuild/X96_253/native/x251er.inc` + `test_x251.py`: the native driver in libx96cfa187 (own EGL context), 9
   checks (bit-exact on two dumps, padding untouched, caller's context restored, bad geometry refused).
 - `host_tbin_gpu.c`: the rebuilt libtbin (`../../rebuild/X96_253/tbin`, HOST_TEST) calling the driver, 4 worker threads:
-  single-frame and pre-merge paths, denoise off / on, GPU off / on / check mode — **6/6 identical to the CPU**.
+  single-frame and pre-merge paths, denoise off / on, GPU off / on / check mode — **6/6 identical to the CPU** (X96_253
+  rev 4: + warm-up and the pool give-back check).
 
       cc -O2 -I../../rebuild/X96_253/tbin -o /tmp/host_tbin_gpu host_tbin_gpu.c -ldl -lpthread -lm
       EGL_PLATFORM=surfaceless /tmp/host_tbin_gpu RAW16_a RAW16_b        # needs /tmp/libx251host.so (test_x251.py)

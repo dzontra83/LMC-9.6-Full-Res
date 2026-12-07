@@ -65,5 +65,11 @@ int main(int argc, char** argv) {
         snprintf(t, sizeof t, "premerge check dn=%d: rc %d, ok %d/%d, chk %lld differ / max %d", k, r2, q_gok, q_gfr, q_gndiff, q_gmaxd);
         cmp(t, cpu, gpu); if (q_gndiff != 0 || q_gok != 2) { printf("FAIL check stats\n"); ++fails; } q_gok = q_gfr = 0; q_gndiff = -1;
     }
+    /* X96_253 rev 4: a buffer GCam gives back (N.r) is marked MADV_FREE while still ours; libtbin's own releases are not */
+    { int u0 = q_inuse(), c0 = q_lazy_calls; void* p1 = q_acquire(); q_release(p1); int c1 = q_lazy_calls; void* p2 = q_acquire();
+      int r = q_release_lazy(p2), c2 = q_lazy_calls, again = q_release_lazy(p2), c3 = q_lazy_calls, bogus = q_release_lazy(f1);
+      int good = p1 && p2 == p1 && c1 == c0 && r == 1 && c2 == c0 + 1 && again == 1 && c3 == c2 && !bogus && q_inuse() == u0;
+      printf("%s pool give-back: lazy free on N.r only (%d), not twice, other buffers ignored; busy %d, made %d\n", good ? "PASS" : "FAIL", c2 - c0, q_inuse(), q_mapped());
+      fails += !good; }
     printf("%d failed\n", fails); return fails != 0;
 }
