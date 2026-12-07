@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# Repackage owner-supplied X96_174 APK into X96_256: classes.dex (Lila.B hook + 184 onRescore fix + Lila.L gyro), classes4.dex
+# Repackage owner-supplied X96_174 APK into X96_257: classes.dex (Lila.B hook + 184 onRescore fix + Lila.L gyro), classes4.dex
 # (X96_217 OptionsButton mode list, patch_dex217.py), classes5.dex (helper 221)
 # the stored, 16 KiB-aligned lib/arm64-v8a/libx96cfa187.so and (X96_251) lib/arm64-v8a/libtbin.so rebuilt from tbin/
-# (X96_136 sources + the ER-on-GPU hook, GPL-3.0; X96_252: GPU by default; X96_253: per-shot passes on the worker threads, GPU warm-up). Helper: + patch253.py, patch254.py, patch255.py (main ZSL longer shutter in every 50 MP mode, night-NR timing log), patch256.py (bright-area NR log). Helper DEX: classes5_256.dex. Unsigned; owner signs.
+# (X96_136 sources + the ER-on-GPU hook, GPL-3.0; X96_252: GPU by default; X96_253: per-shot passes on the worker threads, GPU warm-up). Helper: + patch253.py, patch254.py, patch255.py (main ZSL longer shutter in every 50 MP mode, night-NR timing log), patch256.py (bright-area NR log), patch257.py (50 MP warm-up after the camera opens). Helper DEX: classes5_257.dex. Unsigned; owner signs.
 # python3 sysz_run.py build_x96_239.py /path/to/174.apk output.apk   (after patch_dex205.py, patch_dex217.py and helper_gen.py)
 import sys, zipfile, struct, hashlib, zlib, copy
 from pathlib import Path
@@ -11,10 +11,10 @@ base,out=map(Path,sys.argv[1:3]); d=Path(__file__).resolve().parent
 # X96_247+: the build refuses a helper DEX that fails the register / reference-class checks (223 rev 1 crashed at start)
 import subprocess
 for chk in ('tyck.py','refck.py'):
- r=subprocess.run([sys.executable,str(d/chk),str(d/'classes5_256.dex')],capture_output=True,text=True)
+ r=subprocess.run([sys.executable,str(d/chk),str(d/'classes5_257.dex')],capture_output=True,text=True)
  print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else chk)
  assert r.returncode==0,(chk,r.stdout[-2000:])
-new={'classes.dex':(d/'classes_205.dex').read_bytes(),'classes4.dex':(d/'classes4_217.dex').read_bytes(),'classes5.dex':(d/'classes5_256.dex').read_bytes(),
+new={'classes.dex':(d/'classes_205.dex').read_bytes(),'classes4.dex':(d/'classes4_217.dex').read_bytes(),'classes5.dex':(d/'classes5_257.dex').read_bytes(),
      'lib/arm64-v8a/libtbin.so':(d/'libtbin.so').read_bytes()}
 TB=new['lib/arm64-v8a/libtbin.so']; assert TB[:4]==b'\x7fELF' and TB[18]==183,'libtbin.so: aarch64 ELF expected'
 LIB='lib/arm64-v8a/libx96cfa187.so'; AFTER='lib/arm64-v8a/libx96shadow154.so'; libb=(d/'libx96cfa187.so').read_bytes()
@@ -24,7 +24,7 @@ for k,b in new.items():
  if not k.endswith('.dex'): continue
  assert hashlib.sha1(b[32:]).digest()==b[12:32],k
  assert struct.unpack_from('<I',b,8)[0]==zlib.adler32(b[12:])&0xffffffff,k
-dex=Dex(str(d/'classes5_256.dex')); nmethods=0
+dex=Dex(str(d/'classes5_257.dex')); nmethods=0
 for mi,off in dex.code.items():
  regs,ins,outs,tries,_,n=struct.unpack_from('<HHHHII',dex.b,off); w=struct.unpack_from('<%dH'%n,dex.b,off+16); i=0; nmethods+=1
  while i<n:
