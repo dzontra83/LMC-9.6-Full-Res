@@ -3,7 +3,7 @@
 Base: X96_250 (`../history/X96_250.md`, device-checked). Owner: "Start on ER on GPU", "Ok, build man".
 
 The 50 MP ER remosaic (libtbin `quad.c` mode 0: QSC, pass A green, pass M moments, pass C colour) can run on the GPU.
-**Off unless `Download/x96_ergpu251_on.txt` exists**; without it the camera behaves exactly as 250. Same output as
+**Off unless `Download/x96_ergpu251_on.txt` exists**; without it the camera behaves as 250 except the automatic WB fix (rev 2, below). Same output as
 the CPU on every pixel on Mesa (see Tests); on the phone's GPU, float division / rounding may differ — the check
 marker measures that.
 
@@ -16,6 +16,26 @@ marker measures that.
 Log (the `bl R/Gr/Gb/B` line of the burst noise text): ` ergpu=<rc>,<ms of the last frame>,<ok>/<frames>[,<stage*100000+GL error>][ chk=<pixels differing>/<max diff>]`.
 rc 0 ok; −101 libx96cfa187 not found in the process, −102 export not found; −1 GPU busy; −2 geometry; −3…−8 EGL;
 −10…−13 shader compile (pass 1…4); −21…−23 GL error (setup, dispatch, readback). No `ergpu=` with the marker absent.
+
+## Rev 2 — automatic white balance only in really dark scenes (owner 06:42)
+
+Owner (rev 1 test, tele, bathroom with the light on): GPU remosaic faster, but the pictures came out cold / grey: the 250
+automatic WB shift ran in a lit room. Cause: 250 switched it on at viewfinder ISO ≥ 3200, and the tele reaches ISO
+3200–5100 in ordinary room light (30–40 ms). Rev 2 (`patch251.py`, helper) uses the scene light instead: viewfinder
+exposure time × ISO at the shutter ≥ 400 ISO·s (`freeze212` now also freezes the ET as `X96SVET251`).
+
+| scene (owner's logs) | viewfinder | ET × ISO | auto WB |
+|---|---|---|---|
+| dark tiles / kitchen (248–250 tests) | 80 ms × 12800 | 1024 | on (as wanted) |
+| lit bathroom, tele (251 test) | 30–40 ms × 3169–5113 | 95–205 | off (was on) |
+| lamp / lit wall (lamp test) | 20 ms × 475–677 | 9–14 | off |
+
+NIGHT_RGB log line: ` vfETxISO=<ISO·s>` (−1 when a marker decided or no ET was known). Markers unchanged.
+The remosaic itself was fine: `ergpu=0` on all 90 frames (115–315 ms each, single-frame path, so no `chk=`), no band
+seams (column / row steps at the 1024-row band edges like the rest of the frame), clean 100 % detail.
+Tests: `test_251.py` 61 (adds 15 scene / marker cases incl. the 400 boundary, live-ET fallback, freeze212 ET);
+`test_237` 56, `test_241` 15, `test_243` 8, `test_245` 5; tyck / refck 209 / 0. Helper `1b4d7fe8cc4b…`, DEX `056b8cfbadac…`.
+APK `XENIUS_X96_251_REV2_UNSIGNED.apk` SHA-256 fee22e7916ccc25e24d876e44c17fa1db2258cdc3da8e0d865b9e000d03b57e5.
 
 ## How
 
@@ -49,9 +69,10 @@ rc 0 ok; −101 libx96cfa187 not found in the process, −102 export not found; 
 - `clang --target=aarch64-linux-android29 -O3 -fPIC -ffreestanding -fno-builtin -nostdlib -shared -fuse-ld=lld -fvisibility=hidden -Wl,-soname,libtbin.so -Wl,-z,now -Wl,--hash-style=both -s -o libtbin.so tbin/tbin.c`
   → `1f741c641d91…` (244128 bytes, 0 imports, 17 JNI exports). The same flags on the unmodified X96_136 sources
   reproduce X96_136's `a19f977c…` byte for byte.
-- Helper DEX unchanged (`classes5_250.dex`, 64a8725d7a1c…).
+- Helper: `python3 patch251.py` on the 250 helper (64a8725d7a1c…) → 1b4d7fe8cc4b…, then
+  `HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_251.dex` (rev 1 used the 250 DEX unchanged).
 - `python3 sysz_run.py build_x96_251.py rebuilt_174.apk XENIUS_X96_251_UNSIGNED.apk`
-  → SHA-256 bb410dc9a5fd4210d58202fb88f093b6c29245270aa70b456ae3188205f9b4f6 (unsigned); changed: classes.dex,
+  → rev 2 SHA-256 fee22e79… (rev 1: bb410dc9a5fd4210d58202fb88f093b6c29245270aa70b456ae3188205f9b4f6) (unsigned); changed: classes.dex,
   classes4.dex, classes5.dex, lib/arm64-v8a/libtbin.so (deflated, as in the base); added libx96cfa187.so (stored).
 
 ## Owner test

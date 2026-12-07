@@ -2583,7 +2583,7 @@ def build():
     a.t21(0x22,3,tSB); a.inv(0x70,sbi,[3]); app(a,3,2,'X96_214 RAW_DUMP saved Download/'); a.inv(0x6e,sbs,[3,6]); app(a,3,2,' bytes='); a.inv(0x6e,sbI,[3,11])
     app(a,3,2,' ms='); a.inv(0x6e,sbI,[3,0]); app(a,3,2,' (16-bit LE, 10-bit samples, black 64; q1 quad Bayer, q0 Bayer; m 0 ER 1 SR 2 GR)'); a.inv(0x6e,sbt,[3]); a.mro(3); a.inv(0x71,lg,[3])
     a.t21(0x22,3,tSB); a.inv(0x70,sbi,[3]); app(a,3,2,'X96_214 RAW_DUMP meta')
-    for key in ('X96ZET','X96ZISO','X96VET','X96VISO','X96SVISO212'):
+    for key in ('X96ZET','X96ZISO','X96VET','X96VISO','X96SVISO212','X96SVET251'):
         app(a,3,2,' '+key+'='); a.cs(2,S(key)); a.inv(0x72,mget,[8,2]); a.mro(1); a.inv(0x6e,sbo,[3,1])
     app(a,3,2,' hdrE='); a.inv(0x71,g.M(ME,'he200','()Z'),[]); a.mr(1); a.inv(0x6e,sbI,[3,1]); a.inv(0x6e,sbt,[3]); a.mro(3); a.inv(0x71,lg,[3])
     a.L('r'); a.L('t1'); a.raw(0x0e)
@@ -2620,7 +2620,9 @@ def build():
     w=a.done(); code_probe213=(21,5,6,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
     # X96_212: freeze212(): viewfinder ISO at the shutter, X96VISO -> X96SVISO212 (read by crg212 when the shot is processed)
     a=A(); a.L('t0'); a.inv(0x71,getp,[]); a.mro(0); a.cs(1,S('X96VISO')); a.inv(0x72,mget,[0,1]); a.mro(2); a.b21(0x38,2,'r')
-    a.cs(1,S('X96SVISO212')); a.inv(0x72,mput,[0,1,2]); a.L('r'); a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d); a.raw(0x0e)
+    a.cs(1,S('X96SVISO212')); a.inv(0x72,mput,[0,1,2]); a.L('r')
+    a.cs(1,S('X96VET')); a.inv(0x72,mget,[0,1]); a.mro(2); a.b21(0x38,2,'r2'); a.cs(1,S('X96SVET251')); a.inv(0x72,mput,[0,1,2])   # X96_251
+    a.L('r2'); a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d); a.raw(0x0e)
     w=a.done(); code_freeze212=(3,0,3,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
     # X96_212: crg212(J data, I w, I h, I xs, I ys, I cs, I ch) on GCam's final RGB (params v14:v15, v16..v21) -> night level s.
     # s = (viewfinder ISO at the shutter - 800) * 256 / 2400 in 0..256 (0 with x96_ray212_off.txt); native c(): flags 1 chroma NR
@@ -2655,11 +2657,20 @@ def build():
     # X96_247: white balance towards neutral for the measured cast (bits 16-23 = shift x100), strong 80 before on 50; X96_248: 100 / 70 (local shift)
     # X96_250: x96_wb247_off.txt -> none; no marker -> 100 | 128 (automatic: native skips it with a light source in the frame)
     #   when the viewfinder ISO (v12) >= 3200
+    # X96_251: the automatic case needs viewfinder ET x ISO >= 400 ISO*s (frozen at the shutter), not ISO >= 3200
+    a.raw(0x12|11<<8|0xf<<12)                                                                  # v11 = -1 (log; kept in X96VEXP251, v11 is reused)
     a.cs(9,S('x96_wb247_off.txt')); a.inv(0x71,flag154,[9]); a.mr(9); a.b21(0x39,9,'wb2247')
     a.cs(9,S('x96_wb247_strong.txt')); a.inv(0x71,flag154,[9]); a.mr(9); a.b21(0x38,9,'wb1247'); a.raw(0x15|9<<8,100); a.raw(0xb6|8<<8|9<<12); a.go('wb2247')
     a.L('wb1247'); a.cs(9,S('x96_wb247_on.txt')); a.inv(0x71,flag154,[9]); a.mr(9); a.b21(0x38,9,'wb3250'); a.raw(0x15|9<<8,70); a.raw(0xb6|8<<8|9<<12); a.go('wb2247')
-    a.L('wb3250'); a.c16(9,3200); a.b22(0x34,12,9,'wb2247'); a.raw(0x15|9<<8,100); a.raw(0xb6|8<<8|9<<12); a.raw(0xd6|8<<8|8<<12,128)
-    a.L('wb2247')
+    a.L('wb3250'); a.cs(1,S('X96SVET251')); a.inv(0x72,mget,[10,1]); a.mro(2); a.iof(3,2,tLNG); a.b21(0x39,3,'et251')
+    a.cs(1,S('X96VET')); a.inv(0x72,mget,[10,1]); a.mro(2); a.iof(3,2,tLNG); a.b21(0x38,3,'wb2247')
+    a.L('et251'); a.t21(0x1f,2,tLNG); a.inv(0x6e,llv,[2]); a.mrw(4)                        # v4:v5 = ET ns
+    a.raw(0x81|6<<8|12<<12); a.raw(0xbd|4<<8|6<<12)                                           # v4:v5 = ET ns x ISO (v12)
+    a.raw(0x04|0<<8|4<<12); a.raw(0x17|2<<8,1000000000&0xffff,1000000000>>16); a.raw(0xbe|0<<8|2<<12); a.raw(0x84|11<<8|0<<12)   # v11 = ISO*s
+    a.raw(0x18|6<<8,400000000000&0xffff,(400000000000>>16)&0xffff,(400000000000>>32)&0xffff,0)   # 400 ISO*s in ns
+    a.raw(0x31|3<<8,4|6<<8); a.b21(0x3a,3,'wb2247')                                           # ET x ISO < 400: no shift
+    a.raw(0x15|9<<8,100); a.raw(0xb6|8<<8|9<<12); a.raw(0xd6|8<<8|8<<12,128)
+    a.L('wb2247'); a.inv(0x71,g.M(INT,'valueOf','(I)'+INT),[11]); a.mro(1); a.cs(2,S('X96VEXP251')); a.inv(0x72,mput,[10,2,1])   # X96_251 log
     a.cs(9,S('x96_neutral244_strong.txt')); a.inv(0x71,flag154,[9]); a.mr(9); a.b21(0x38,9,'nt1244'); a.raw(0xde|8<<8,8|64<<8); a.go('nogpu242')
     a.L('nt1244'); a.cs(9,S('x96_neutral244_on.txt')); a.inv(0x71,flag154,[9]); a.mr(9); a.b21(0x38,9,'nogpu242'); a.raw(0xde|8<<8,8|32<<8)
     a.L('nogpu242'); a.b21(0x38,8,'ret')
@@ -2668,7 +2679,7 @@ def build():
     a.invr(0x77,c212n,0,9); a.mr(9)
     a.inv(0x71,nano212,[]); a.mrw(0); a.raw(0xbc|0<<8|10<<12); a.raw(0x17|10<<8,1000000&65535,1000000>>16); a.raw(0xbe|0<<8|10<<12); a.raw(0x84|2<<8|0<<12)
     a.t21(0x22,0,tSB); a.inv(0x70,sbi,[0]); app(a,0,1,'X96_212 NIGHT_RGB s='); a.inv(0x6e,sbI,[0,13]); app(a,0,1,' flags='); a.inv(0x6e,sbI,[0,8])
-    app(a,0,1,' viewfinderISO='); a.inv(0x6e,sbI,[0,12]); app(a,0,1,' changed='); a.inv(0x6e,sbI,[0,9]); app(a,0,1,' ms='); a.inv(0x6e,sbI,[0,2])
+    app(a,0,1,' viewfinderISO='); a.inv(0x6e,sbI,[0,12]); app(a,0,1,' vfETxISO='); a.inv(0x71,getp,[]); a.mro(3); a.cs(1,S('X96VEXP251')); a.inv(0x72,mget,[3,1]); a.mro(1); a.inv(0x6e,sbo,[0,1]); app(a,0,1,' changed='); a.inv(0x6e,sbI,[0,9]); app(a,0,1,' ms='); a.inv(0x6e,sbI,[0,2])
     app(a,0,1,' (flags 1 chroma NR, 2 pink highlight fix, 4 shadow tint, 8 deep-shadow chroma NR)'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
     a.cs(0,S('X96_213 TINT dU32 dV32 dU64 dV64 (x1/16 level) neutral ref applied, white point (B-Y)/Y (R-Y)/Y x1000:')); a.c16(1,30); a.c16(2,9); a.inv(0x71,g.M(ME,'dlog213','('+STR+'II)V'),[0,1,2])
     a.c16(1,24); a.inv(0x71,g.M('LX96Cfa187;','n','(I)I'),[1]); a.mr(1); a.b21(0x38,1,'ret')   # X96_242: GPU path asked for

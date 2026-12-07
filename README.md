@@ -7,15 +7,16 @@ with four 50 MP modes in the panel's mode list.
 
 ## Current build: X96_251
 
-X96_251 adds an opt-in ER remosaic on the GPU (`Download/x96_ergpu251_on.txt`); without the marker it is X96_250.
+X96_251 adds an opt-in ER remosaic on the GPU (`Download/x96_ergpu251_on.txt`). Rev 2: the automatic low-light white
+balance now needs viewfinder exposure time × ISO ≥ 400 ISO·s (250's ISO ≥ 3200 also fired in lit rooms on the tele).
 
 [`rebuild/X96_251/`](rebuild/X96_251/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
 the owner signs it. It requires the exact owner-supplied 174 APK (not in the repo).
 
 ```sh
 cd rebuild/X96_251
-HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_250.dex
-python3 tyck.py classes5_250.dex && python3 refck.py classes5_250.dex
+HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_251.dex
+python3 tyck.py classes5_251.dex && python3 refck.py classes5_251.dex
 python3 sysz_run.py build_x96_251.py rebuilt_174.apk XENIUS_X96_251_UNSIGNED.apk
 ```
 
