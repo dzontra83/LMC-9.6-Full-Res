@@ -44,7 +44,7 @@ raw = np.zeros((64, 8192), np.uint16); dst = np.zeros((64, 8192), np.uint16); qt
 check('w not a multiple of 8 refused', lib.x251_er_gpu(raw.ctypes.data, 8192, 8156, 64, 64, qt.ctypes.data, E.tapbuf.ctypes.data, dst.ctypes.data, 8192) == -2)
 # no current context on the calling thread: still works, and leaves none current
 egl.eglMakeCurrent.argtypes = [ctypes.c_void_p] * 4; egl.eglMakeCurrent(E.dpy, None, None, None)
-raw = (np.random.default_rng(1).integers(64, 1000, (512, 8192))).astype(np.uint16)
+raw = np.full((6144, 8192), 64, np.uint16); raw[:512] = np.random.default_rng(1).integers(64, 1000, (512, 8192))   # full-height buffer: the reference copies padding rows
 ref = np.empty((512, 512), np.uint16); qq = np.empty(3 * 4 * 24 * 32, np.float32)
 E.ref.er_ref(raw.ctypes.data, 512, 512, None, None, ref.ctypes.data, qq.ctypes.data, 0)
 dst = np.zeros((512, 8192), np.uint16)

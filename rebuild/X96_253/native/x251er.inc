@@ -20,6 +20,14 @@ static struct {
     void (*bbb)(GLenum, GLuint, GLuint); void (*dbf)(GLsizei, const GLuint *);
 } XE;
 static X242P x251_sd, x251_sc, x251_sdr, x251_srd;
+/* X96_253 rev 3: textures / buffers / framebuffer kept between frames (same width): the first frame of a shot used to pay
+   for allocating ~120 MB of GPU memory; freed and made again only when the width changes or on an error */
+static struct { int w; GLuint ts, tc, tg, tm, to, bq, bt, fb; } XR;
+static void x251_free(void) {
+    if (!XR.w) return;
+    X.bfb(0x8D40, 0); X.dfb(1, &XR.fb); XE.dbf(1, &XR.bq); XE.dbf(1, &XR.bt);
+    X.dtx(1, &XR.ts); X.dtx(1, &XR.tc); X.dtx(1, &XR.tg); X.dtx(1, &XR.tm); X.dtx(1, &XR.to); XR.w = 0;
+}
 static volatile int x251_busy;
 static void x251_leave_(void);
 static GLuint x251_prog(int pass) {
@@ -73,22 +81,28 @@ __attribute__((visibility("default"))) int x251_er_gpu(const unsigned short *src
     if (!__atomic_compare_exchange_n(&x251_busy, &z, 1, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) return x251_st[0] = -1;
     x251_st[6]++; x251_st[4] = 0; x251_st[5] = 0; x251_st[2] = 0;
     long long t0 = x242_now();
-    if (!src) {                                    /* X96_253: warm-up only (context + the 4 programs), nothing drawn */
-        int rc = x251_enter(); if (rc >= 0) x251_leave_();
-        x251_st[3] = XE.minor; x251_st[4] = rc < 0 ? rc : 0; x251_st[1] = (int)(x242_now() - t0); x251_busy = 0;
-        return x251_st[0] = rc < 0 ? rc : 0;
+    if (!src) {                                    /* X96_253 rev 3: warm-up = the whole pipeline once on a blank 8160 x 64 strip:
+                                                      context, programs, the band textures at full size, first dispatches */
+        static unsigned short ws[8160 * 64], wd[8160 * 64]; static float wq[3 * 4 * 24 * 32]; static int wt[16 + 1024 * 4];
+        for (int i = 0; i < 3 * 4 * 24 * 32; i++) wq[i] = 1.f;
+        src = ws; rsw = 8160; w = 8160; h = 64; black = 64; qt = wq; tb = wt; dst = wd; dsw = 8160;
     }
     if (w < 64 || h < 64 || (w & 7) || (h & 3) || (dsw & 7) || rsw < w || dsw < w) { x251_busy = 0; return x251_st[0] = -2; }
     int rc = x251_enter();
     if (rc < 0) { x251_busy = 0; x251_st[4] = rc; return x251_st[0] = rc; }
     x251_st[3] = XE.minor;
     const int B = X251_B, H = h, W = w, bh = (h + 1) / 2, mw = ((w + 1) / 2 + 1) / 2;
-    GLuint ts = x242_tex(W, B + 32, 0x8234, 0), tc = x242_tex(W, B + 32, 0x8236, 0), tg = x242_tex(W, B + 20, 0x8236, 0);
-    GLuint tm = x242_tex(mw, B / 2 + 10, 0x8814, 0), to = x242_tex(W / 8, B, 0x8D70, 0);
-    GLuint bq = 0, bt = 0, fb = 0; int stage = 0;
-    XE.gbf(1, &bq); XE.bbf(0x90D2, bq); XE.bfd(0x90D2, 3 * 4 * 24 * 32 * 4, qt, 0x88E4);
-    XE.gbf(1, &bt); XE.bbf(0x90D2, bt); XE.bfd(0x90D2, (16 + 1024 * 4) * 4, tb, 0x88E4);
-    X.gfb(1, &fb); X.bfb(0x8D40, fb); X.ftx(0x8D40, 0x8CE0, 0x0DE1, to, 0);
+    int stage = 0;
+    if (XR.w != W) {
+        x251_free();
+        XR.ts = x242_tex(W, B + 32, 0x8234, 0); XR.tc = x242_tex(W, B + 32, 0x8236, 0); XR.tg = x242_tex(W, B + 20, 0x8236, 0);
+        XR.tm = x242_tex(mw, B / 2 + 10, 0x8814, 0); XR.to = x242_tex(W / 8, B, 0x8D70, 0);
+        XE.gbf(1, &XR.bq); XE.gbf(1, &XR.bt); X.gfb(1, &XR.fb); XR.w = W;
+    }
+    GLuint ts = XR.ts, tc = XR.tc, tg = XR.tg, tm = XR.tm, to = XR.to, bq = XR.bq, bt = XR.bt, fb = XR.fb;
+    XE.bbf(0x90D2, bq); XE.bfd(0x90D2, 3 * 4 * 24 * 32 * 4, qt, 0x88E4);
+    XE.bbf(0x90D2, bt); XE.bfd(0x90D2, (16 + 1024 * 4) * 4, tb, 0x88E4);
+    X.bfb(0x8D40, fb); X.ftx(0x8D40, 0x8CE0, 0x0DE1, to, 0);
     if ((x251_st[5] = (int)X.ge())) { stage = 1; goto fail; }
     GLuint P1 = XE.prog[0], P2 = XE.prog[1], P3 = XE.prog[2], P4 = XE.prog[3];
     for (int y0 = 0; y0 < H; y0 += B) {
@@ -117,14 +131,12 @@ __attribute__((visibility("default"))) int x251_er_gpu(const unsigned short *src
         if ((x251_st[5] = (int)X.ge())) { stage = 3; goto fail; }
         x251_st[2]++;
     }
-    X.bfb(0x8D40, 0); X.dfb(1, &fb); XE.dbf(1, &bq); XE.dbf(1, &bt);
-    X.dtx(1, &ts); X.dtx(1, &tc); X.dtx(1, &tg); X.dtx(1, &tm); X.dtx(1, &to);
+    X.bfb(0x8D40, 0);
     x251_leave_();
     x251_st[1] = (int)(x242_now() - t0); x251_busy = 0;
     return x251_st[0] = 0;
 fail:
-    X.bfb(0x8D40, 0); X.dfb(1, &fb); XE.dbf(1, &bq); XE.dbf(1, &bt);
-    X.dtx(1, &ts); X.dtx(1, &tc); X.dtx(1, &tg); X.dtx(1, &tm); X.dtx(1, &to);
+    x251_free();
     x251_leave_();
     x251_st[4] = stage; x251_st[1] = (int)(x242_now() - t0); x251_busy = 0;
     return x251_st[0] = -20 - stage;

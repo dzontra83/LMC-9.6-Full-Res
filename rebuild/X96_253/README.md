@@ -30,6 +30,22 @@ test_251 61, 237 / 241 / 243 / 245 pass; tyck / refck 209 / 0. Helper `a942cbc2d
 `06c685fdc934…`, libx96cfa187 `c2237cccf7bc…`. APK `XENIUS_X96_253_REV2_UNSIGNED.apk` SHA-256
 ddda82a556e048a7b87b5cf8855fb10678eb38b1378c4b05127916b6d5caf8bd.
 
+## Owner test of rev 2 (07:46) and rev 3
+
+- ER: `warm=0,6` — the warm-up ran but took 6 ms (the phone caches compiled shaders), and the first frame still cost
+  1149 ms (GPU call 769 ms vs ~150 later, + ~380 ms CPU): first use of ~120 MB of band textures (made and freed every
+  frame until now) and page faults on the fresh 100 MB output pool buffer. First ER shot 14.7 s, second 13.4 s.
+- GR1 with `x96_gpusplit239_off.txt`: 12.2 s; with `x96_gpulow235_off.txt` too: 12.5 s (252, both on: 11.8 s). Frames
+  in 1.7 s, GCam 9.6–10.0 s after the last frame: GCam's Sabre merge itself; 235 / 239 cost no measurable time, so
+  they stay on (smooth viewfinder) and the owner can delete the two markers.
+- **Rev 3:** the GPU driver keeps its textures, buffers and framebuffer between frames (rebuilt only when the width
+  changes or after an error); the warm-up runs the whole GPU pipeline once on a blank 8160 × 64 strip (textures at
+  full size, every program dispatched) and libtbin touches the first output pool buffer's pages. `test_x251.py` 10
+  (adds the width change; fixed the test's own 512-row buffer, which the reference read past), `host_tbin_gpu` 9/9,
+  host_pfin GPU images identical. libtbin `e7bce73e36c2…`, libx96cfa187 `562a40e7f89a…` (2.3 MB .bss: the blank strip
+  and its output, touched only by the warm-up), helper as rev 2. APK `XENIUS_X96_253_REV3_UNSIGNED.apk` SHA-256
+  27f5dbac49ab888d70cc6edaeb6fe2044f1ce36e6245ceb519eb542c21995ced.
+
 ## Change (libtbin only; `tbin/pfin.h`, `tbin/finish.h`)
 
 - `q_autoqsc` → `q_aq_rows` per region row on the workers (q_rem phase S, before QSC / GPU); `N.q` returns at once.

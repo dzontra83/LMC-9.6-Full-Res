@@ -113,8 +113,9 @@ static int q_gpu_run(u16* out, int osw) {
     q_gms = (int)(q_gnow() - t0); q_grc = rc; ++q_gfr; if (!rc) ++q_gok; else if (q_gstf) q_gerr = q_gstf(4) * 100000 + q_gstf(5);
     return rc;
 }
-/* X96_253: N.w with no job running (a thread the helper starts when a 50 MP ER session opens): create the GPU
-   context and compile the programs once, so the first ER frame does not pay for it. Same off marker as the GPU path. */
+/* X96_253: N.w with no job running (a thread the helper starts when a 50 MP ER session opens): rev 2 created the GPU
+   context and programs; rev 3 also runs the GPU pipeline once on a blank strip (band textures allocated at full size,
+   kept by the driver lib) and touches the first output pool buffer. Same off marker as the GPU path. */
 static volatile int q_gwarm; static int q_gwrc = 1, q_gwms = -1;
 static void q_gpu_warm(void) {
     int z = 0;
@@ -124,8 +125,11 @@ static void q_gpu_warm(void) {
     q_gfn = (q_gfn_t)q_gtest_fn;
 #endif
     if (!q_gfn) { q_u64 b = q_gbase(); if (b) { q_gfn = (q_gfn_t)q_gsym(b, "x251_er_gpu"); q_gstf = (q_gstat_t)q_gsym(b, "x251_er_stat"); } }
-    if (!q_gfn) { q_gwrc = -101; return; }
-    i64 t0 = q_gnow(); q_gwrc = q_gfn(0, 0, 0, 0, 0, 0, 0, 0, 0); q_gwms = (int)(q_gnow() - t0);
+    i64 t0 = q_gnow();
+    /* rev 3: the first frame's output buffer (pool slot) gets its pages now, not during the first frame's remosaic */
+    { void* pb = q_acquire(); if (pb) { volatile char* c = (volatile char*)pb; for (i64 o = 0; o < (i64)OW * OH * 2; o += 4096) c[o] = 0; q_release(pb); } }
+    if (!q_gfn) { q_gwrc = -101; q_gwms = (int)(q_gnow() - t0); return; }
+    q_gwrc = q_gfn(0, 0, 0, 0, 0, 0, 0, 0, 0); q_gwms = (int)(q_gnow() - t0);   /* rev 3: full pipeline on a blank strip */
 }
 /* single-frame path (q_rem): 1 = the GPU did QSC .. pass C for this frame */
 static int q_gpu_claim(void) {
