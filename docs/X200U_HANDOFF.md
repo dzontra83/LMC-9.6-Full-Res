@@ -125,7 +125,16 @@ session (X300 way, no session switch)? 12 tests on main (camera 3, 8192x6144, fo
 8160x6144, mode 1): RawR's separate-photo-session baseline, then viewfinder + full-size RAW in one session with key 40,
 key 33 = 2 (RawR's `vivoFullSizeVcf`), forceSensorMode as a session parameter, a GPU_DATA_BUFFER reader and a binned
 RAW16 viewfinder. Logs configure / frames / still timing, a 2x2-quad test and corner means, saves 512x512 centre crops.
-Build: `python3 mkprobe2.py` -> `X200PROBE2_UNSIGNED.apk` (package com.xenius.camprobe2). No results yet.
+Build: `python3 mkprobe2.py` -> `X200PROBE2_UNSIGNED.apk` (package com.xenius.camprobe2).
+Result (tester 11:07, V2454A PD2454B_A_17.2.13.4.W10): photo-only session with a CPU-readable 50 MP RAW16 reader
+-> onConfigureFailed in 2 ms; the same with GPU_DATA_BUFFER -> configured in 191 ms, 8192x6144 still in 304 ms (no
+pixel check possible). After that every open of camera 3 / 5 failed ('unknown device') to the end of the run, so the
+one-session tests never ran. Keys at start: key1=2 key33=2 key40=0; key33 read -1 after the first 50 MP session.
+
+**Probe v3 (`mkprobe3.py`, `native/x200p.c`, `GUIDE3.md`)**: all 50 MP readers GPU_DATA_BUFFER; pixel check by
+locking the HardwareBuffer for CPU in libx200p.so (quad test, corner means, 512x512 crop; host-tested on synthetic
+Bayer / quad data); gate given back only after onClosed; waits up to 20 s for the camera to be listed again before each
+test; one-session tests first (main T1-T5, tele T7-T8), photo-only controls T6 / T9. Package com.xenius.camprobe3.
 
 ## Data received (not in the repo)
 - The owner sent `dumpsys media.camera` (UTF-16), `getprop`, and the `/odm/etc/camera` + `/vendor/etc/camera`
