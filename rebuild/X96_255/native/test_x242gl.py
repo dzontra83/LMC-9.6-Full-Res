@@ -23,7 +23,7 @@ cres = RES(res)
 lib.x242_test_set.argtypes = [RES]; lib.x242_test_set(cres)
 lib.c212_run.argtypes = [ctypes.c_void_p] + [ctypes.c_int] * 7
 lib.c213_set_wp_test.argtypes = [ctypes.c_int] * 2
-st = (ctypes.c_int * 24).in_dll(lib, 'x242_st'); gpu = ctypes.c_int.in_dll(lib, 'c212_gpu')
+st = (ctypes.c_int * 32).in_dll(lib, 'x242_st'); gpu = ctypes.c_int.in_dll(lib, 'c212_gpu')
 ok = fails = 0
 def check(d, c):
     global ok, fails
