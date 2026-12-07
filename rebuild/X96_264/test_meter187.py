@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Host execution of the generated X96_191 Bento ultrashort bytecode (not Android/ART).
+"""Host execution of the generated X96_187 meter187 bytecode (not Android/ART).
 
 A small Dalvik interpreter runs Lacquire;->bracket149 -> zsl186 (and the real valid149, vf158, teleExp158 from the
 same DEX) against mocked Properties / clock / builder, for ZSL (he()=false) scenarios. Checks which request is
@@ -9,7 +9,7 @@ import re, sys
 from pathlib import Path
 here = Path(__file__).resolve().parent; sys.path.insert(0, str(here))
 from dex import Dex
-d = Dex(sys.argv[1] if len(sys.argv) > 1 else str(here / 'classes5_199.dex'))
+d = Dex(sys.argv[1] if len(sys.argv) > 1 else str(here / 'classes5_187.dex'))
 METHODS = {}
 for mi in d.code:
     name = d.mname(mi); text = d.dis(mi); head = text.splitlines()[0]
@@ -58,7 +58,7 @@ def run(w, mname, args):
             R[r[0]] = int(a.split(', ')[1])
         elif op == 'instance-of':
             t = a.split(', ')[2]; o = R[r[1]]
-            R[r[0]] = int({'Ljava/lang/Long;': isinstance(o, Long), 'Ljava/lang/Integer;': isinstance(o, Integer), 'Lprw;': isinstance(o, Prw), 'Landroid/hardware/camera2/CaptureRequest;': True}[t])
+            R[r[0]] = int({'Ljava/lang/Long;': isinstance(o, Long), 'Ljava/lang/Integer;': isinstance(o, Integer), 'Lprw;': isinstance(o, Prw)}[t])
         elif op == 'check-cast': pass
         elif op == 'iget-object': R[r[0]] = getattr(R[r[1]], a.split('->')[1].split(':')[0])
         elif op == 'sget-object': R[r[0]] = a.split('->')[1].split(':')[0]
@@ -67,17 +67,14 @@ def run(w, mname, args):
         elif op == 'sub-long': R[r[0]] = R[r[1]] - R[r[2]]
         elif op == 'cmp-long': x, y = R[r[1]], R[r[2]]; R[r[0]] = (x > y) - (x < y)
         elif op == 'sub-long/2addr': R[r[0]] = R[r[0]] - R[r[1]]
-        elif op == 'shr-long/2addr': R[r[0]] = R[r[0]] >> R[r[1]]   # X96_191
-        elif op == 'add-long/2addr': R[r[0]] = R[r[0]] + R[r[1]]
         elif op == 'mul-long/2addr': R[r[0]] = R[r[0]] * R[r[1]]
         elif op == 'int-to-long': R[r[0]] = R[r[1]]
         elif op == 'add-int/lit8': R[r[0]] = R[r[1]] + int(a.split(', ')[2])
-        elif op == 'new-instance': R[r[0]] = [] if 'StringBuilder' in a else {} if 'ConcurrentHashMap' in a else object()
+        elif op == 'new-instance': R[r[0]] = [] if 'StringBuilder' in a else set() if 'HashSet' in a else object()
         elif op.startswith('if-'):
             cond = op[3:]; x = R[r[0]]
             if cond.endswith('z'):
-                nul = (x is None or (isinstance(x, int) and not isinstance(x, bool) and x == 0) or x is False)
-                c = {'eqz': lambda: nul, 'nez': lambda: not nul, 'ltz': lambda: x < 0, 'gtz': lambda: x > 0, 'lez': lambda: x <= 0, 'gez': lambda: x >= 0}[cond]()
+                c = {'eqz': lambda: not x, 'nez': lambda: bool(x), 'ltz': lambda: x < 0, 'gtz': lambda: x > 0, 'lez': lambda: x <= 0, 'gez': lambda: x >= 0}[cond]()
             else:
                 y = R[r[1]]; c = {'eq': lambda: x is y or x == y, 'ne': lambda: not (x is y or x == y), 'lt': lambda: x < y, 'gt': lambda: x > y, 'le': lambda: x <= y, 'ge': lambda: x >= y}[cond]()
             if c: pc = tgt(a); continue
@@ -89,26 +86,7 @@ def run(w, mname, args):
         pc = nxt[pc]
 
 def call(w, sig, v):
-    if 'stopRepeating' in sig: w.stops = getattr(w, 'stops', 0) + 1; return None
-    if 'LX96V;->ri()' in sig: w.ris = getattr(w, 'ris', 0) + 1; return None
-    if sig.startswith('LX96V;->') and '()LX96V;' in sig: return object()
     if 'Lacquire;->on()' in sig: return int(w.on50)
-    if 'Lacquire;->map148(' in sig: w.mapped.append((v[0], v[1])); return None
-    if 'Ljava/util/Iterator;->hasNext' in sig: return int(v[0][1] < len(v[0][0]))
-    if 'Ljava/util/Iterator;->next' in sig: x = v[0][0][v[0][1]]; v[0][1] += 1; return x
-    if 'ConcurrentLinkedQueue;->iterator' in sig: return [list(v[0]), 0]
-    if 'ConcurrentLinkedQueue;->remove' in sig:
-        if v[1] in v[0]: v[0].remove(v[1]); return 1
-        return 0
-    if 'ConcurrentLinkedQueue;->poll' in sig: return v[0].pop(0) if v[0] else None
-    if 'ConcurrentHashMap;-><init>' in sig: return None
-    if 'ConcurrentHashMap;->containsKey' in sig: return int(int(v[1]) in v[0])
-    if 'ConcurrentHashMap;->put' in sig: v[0][int(v[1])] = v[2]; return None
-    if 'Lpng;->d()' in sig: return v[0].ts
-    if 'Lprw;->d()' in sig: return v[0].ts
-    if 'SystemClock;->elapsedRealtime' in sig: return w.now_ms
-    if 'CaptureResult;->get' in sig: return v[0].get(v[1])
-    if 'CaptureRequest$Builder;->set' in sig: v[0].vals[v[1]] = v[2]; return None
     if sig.startswith('Lacquire;->'):
         m = sig.split('->')[1].split('(')[0]
         if m == 'flag154': return int(v[0] in w.markers)
@@ -153,52 +131,32 @@ def call(w, sig, v):
     if 'StringBuilder;->append' in sig: v[0].append(str(v[1])); return v[0]
     if 'StringBuilder;->toString' in sig: return ''.join(v[0])
     raise AssertionError('unmocked ' + sig)
-# ---------------- X96_199 paced-capture gate (accept150) ----------------
-class Img:
-    def __init__(s, ts): s.ts = ts
-_call199 = call
-def call(w, sig, v):
-    if 'Landroid/media/Image;->getWidth' in sig: return 8192
-    if 'Landroid/media/Image;->getHeight' in sig: return 6144
-    if 'Landroid/media/Image;->getTimestamp' in sig: return v[0].ts
-    if 'Ljava/lang/Long;->valueOf' in sig: return Long(v[0])
-    if 'Ljava/lang/Integer;->valueOf' in sig: return Integer(v[0])
-    if 'Ljava/lang/Integer;->intValue' in sig: return int(v[0])
-    if 'ConcurrentLinkedQueue;-><init>' in sig: return None
-    if 'ConcurrentLinkedQueue;->offer' in sig: v[0].append(v[1]); return 1
-    if 'ConcurrentLinkedQueue;->size' in sig: return len(v[0])
-    if 'Lpng;-><init>' in sig: return None
-    if 'CameraCaptureSession;->capture(' in sig: w.caps += 1; return 1
-    return _call199(w, sig, v)
-g_Integer = Integer
-def w199(lost=0, paced=None, n=8, he=False, markers=()):
-    props = {'X96Q': [], 'X96RC': Integer(20), 'X96N': Integer(n), 'X96S': 'ses', 'X96REQ': 'req', 'X96CB148': 'cb', 'X96H': 'h'}
-    if lost: props['X96LOST199'] = Integer(lost)
-    if paced is not None: props['X96PACED199'] = Integer(paced)
-    w = World(props, markers=set(markers), he=he); w.mode, w.on50, w.t, w.calls, w.mapped, w.now_ms = 2, True, 0, [], [], 0; w.caps = 0; return w
+
+
+class Buf(bytearray):
+    ro = False; direct = True
+class Plane:
+    def __init__(s, ps=2, rs=8160, h=3064, ro=False, direct=True): s.ps, s.rs, s.buf = ps, rs, Buf(rs * h); s.buf.ro, s.buf.direct = ro, direct
+class Prw:
+    def __init__(s, w=4080, h=3064, fmt=32, ts=123, planes=None): s.w, s.h, s.fmt, s.ts = w, h, fmt, ts; s.planes = planes if planes is not None else [Plane(rs=2 * w if w <= 4096 else 2 * w, h=h)]
+def meter(prw, mode=2, on50=True, cam='3', markers=(), props=None):
+    w = World(dict(X96CAM=cam, **(props or {})), markers=markers); w.mode, w.on50, w.t, w.calls = mode, on50, 0, []
+    run(w, 'meter187', [prw]); return w
 n = 0
-def check(desc, c):
-    global n; assert c, desc; n += 1
-w = w199(); run(w, 'accept150', [Img(1)])
-check('ZSL no loss: no paced capture, X96N kept', w.caps == 0 and int(w.props['X96N']) == 8 and any('skipped (X96_199' in l for l in w.logs))
-w = w199(lost=2); run(w, 'accept150', [Img(1)])
-check('ZSL 2 lost: paced capture, PACED=1, N-1', w.caps == 1 and int(w.props['X96PACED199']) == 1 and int(w.props['X96N']) == 7)
-w = w199(lost=2, paced=2); run(w, 'accept150', [Img(1)])
-check('ZSL 2 lost, 2 replaced: skip', w.caps == 0)
-w = w199(he=True); run(w, 'accept150', [Img(1)])
-check('HDR+E unchanged: paced capture', w.caps == 1 and int(w.props['X96N']) == 7 and 'X96PACED199' not in w.props)
-w = w199(markers={'x96_pace199_off.txt'}); run(w, 'accept150', [Img(1)])
-check('rollback marker: 197 pacing', w.caps == 1 and int(w.props['X96N']) == 7)
-w = w199(n=0, lost=3); run(w, 'accept150', [Img(1)])
-check('X96N exhausted: nothing', w.caps == 0)
-w = w199(); run(w, 'lost199', []); run(w, 'lost199', [])
-check('lost199 counts', int(w.props['X96LOST199']) == 2)
-# X96_210: legacy (12) / 16-frame initial bursts keep their paced captures; 20-frame bursts keep the 199 gate
-w = w199(); w.props['X96INIT210'] = g_Integer(12); run(w, 'accept150', [Img(1)])
-check('210: UW legacy initial 12 ZSL: paced capture sent', w.caps == 1 and int(w.props['X96N']) == 7)
-w = w199(); w.props['X96INIT210'] = g_Integer(16); run(w, 'accept150', [Img(1)])
-check('210: initial 16 ZSL: paced capture sent', w.caps == 1)
-w = w199(); w.props['X96INIT210'] = g_Integer(20); run(w, 'accept150', [Img(1)])
-check('210: initial 20 ZSL, no loss: skipped (199)', w.caps == 0)
-w = w199(); run(w, 'init210', [12]); check('210: init210 stores X96INIT210', int(w.props['X96INIT210']) == 12)
-print(n, 'X96_199/210 pace gate checks PASS')
+def check(desc, cond):
+    global n; assert cond, desc; n += 1
+w = meter(Prw()); check('GR main 12 MP: native call', w.calls == [(0x7000, None, 4080, 3064, 8160, 0)] and any('X96_187 GR_METER standard->quad ts=123 4080x3064 rs=8160 rc=1 ns=1000' == l for l in w.logs))
+f = Prw(); w = World(dict(X96CAM='3')); w.mode, w.on50, w.t, w.calls = 2, True, 0, []
+run(w, 'meter187', [f]); run(w, 'meter187', [f]); check('same frame twice: permuted once', len(w.calls) == 1 and any('already in quad order' in l for l in w.logs))
+for desc, kw, prw in [('ER', dict(mode=0), Prw()), ('SR', dict(mode=1), Prw()), ('12 MP mode', dict(on50=False), Prw()), ('front', dict(cam='1'), Prw()),
+                      ('no camera', dict(cam=None), Prw()), ('RAW10', {}, Prw(fmt=37)),
+                      ('50 MP frame', {}, Prw(w=8192, h=6144)), ('tele 50 MP frame', {}, Prw(w=8160, h=6144)), ('two planes', {}, Prw(planes=[Plane(), Plane()])),
+                      ('pixel stride 1', {}, Prw(planes=[Plane(ps=1)])), ('short buffer', {}, Prw(planes=[Plane(rs=8160, h=100)])), ('read-only buffer', {}, Prw(planes=[Plane(ro=True)])), ('heap buffer', {}, Prw(planes=[Plane(direct=False)]))]:
+    if kw.get('cam', 'x') is None:
+        w = World({}); w.mode, w.on50, w.t, w.calls = 2, True, 0, []; run(w, 'meter187', [prw])
+    else: w = meter(prw, **kw)
+    check(desc + ': no permutation', w.calls == [])
+w = World({}); w.mode, w.on50, w.t, w.calls = 2, True, 0, []; run(w, 'meter187', ['not a frame']); check('non-Lprw ignored', w.calls == [] and not w.logs)
+for cam in ('4', '5', '9'):
+    w = meter(Prw(), cam=cam); check('rear ' + cam + ' permuted', len(w.calls) == 1)
+print(n, 'meter187 execution checks PASS')

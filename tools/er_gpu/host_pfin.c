@@ -1,4 +1,4 @@
-/* X96_253 host test: the single-frame ER path with the per-shot passes on the worker threads (rebuild/X96_263/tbin,
+/* X96_253 host test: the single-frame ER path with the per-shot passes on the worker threads (rebuild/X96_264/tbin,
    NEWVER) against the X96_252 sources (single-thread q_autoqsc / q_geq / nz_measure / bl_fix). Each build writes the
    final frame (after N.f's steps) and the log text of every frame; the shell compares them (cmp).
    GPL-3.0 (libtbin sources: Ed / RawR, LICENSE-RAWR).

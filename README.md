@@ -5,7 +5,9 @@ with four 50 MP modes in the panel's mode list.
 
 > **Continuing in a new chat?** Read the latest handoff: [`docs/X96_240_HANDOFF.md`](docs/X96_240_HANDOFF.md).
 
-## Current build: X96_263
+## Current build: X96_264
+
+X96_264: unused spare 50 MP frames of an HDR+e shot are released as soon as GCam has all its frames (about 300 MB sooner, `x96_spare264_off.txt` -> off); obsolete code and old experiment markers removed (MARKERS.md lists what is still read).
 
 X96_263: 262's wait ran on GCam's shot thread and stalled the previous shot (z32), so it is gone; 260's HDR+e frame cut is back as the default, only below 3000 MB free (a first shot keeps every frame; `x96_framecut263_off.txt` -> no cut).
 
@@ -27,18 +29,18 @@ output; `Download/x96_pfin253_off.txt` → one thread). The remosaic runs on the
 (`x96_ergpu252_off.txt` → CPU); low-light white balance on viewfinder exposure time × ISO since X96_251 rev 2. Rev 4: less memory held between
 shots (GPU bands of 256 rows, ~32 MB instead of ~120 MB; output buffers GCam gives back can be reclaimed by the system).
 
-[`rebuild/X96_263/`](rebuild/X96_263/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
+[`rebuild/X96_264/`](rebuild/X96_264/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
 the owner signs it. It requires the exact owner-supplied 174 APK (not in the repo).
 
 ```sh
-cd rebuild/X96_263
+cd rebuild/X96_264
 HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_260.dex
 python3 tyck.py classes5_260.dex && python3 refck.py classes5_260.dex
-python3 sysz_run.py build_x96_263.py rebuilt_174.apk XENIUS_X96_263_UNSIGNED.apk
+python3 sysz_run.py build_x96_264.py rebuilt_174.apk XENIUS_X96_264_UNSIGNED.apk
 ```
 
 The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0), expected hashes and tests are in
-[`rebuild/X96_263/README.md`](rebuild/X96_263/README.md) and [`rebuild/history/X96_262.md`](rebuild/history/X96_262.md).
+[`rebuild/X96_264/README.md`](rebuild/X96_264/README.md) and [`rebuild/history/X96_263.md`](rebuild/history/X96_263.md).
 
 ### 50 MP modes (panel mode list)
 
@@ -67,7 +69,7 @@ The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0),
 | 229 | Stock GCam AF on the tele in the dark |
 
 Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). Switches: every change has a marker file
-(`x96_*.txt`); the list is in [`rebuild/X96_263/MARKERS.md`](rebuild/X96_263/MARKERS.md).
+(`x96_*.txt`); the list is in [`rebuild/X96_264/MARKERS.md`](rebuild/X96_264/MARKERS.md).
 
 ## Repository layout
 

@@ -9,7 +9,7 @@ import re, sys
 from pathlib import Path
 here = Path(__file__).resolve().parent; sys.path.insert(0, str(here))
 from dex import Dex
-d = Dex(sys.argv[1] if len(sys.argv) > 1 else str(here / 'classes5_199.dex'))
+d = Dex(sys.argv[1] if len(sys.argv) > 1 else str(here / 'classes5_201.dex'))
 METHODS = {}
 for mi in d.code:
     name = d.mname(mi); text = d.dis(mi); head = text.splitlines()[0]
@@ -153,58 +153,49 @@ def call(w, sig, v):
     if 'StringBuilder;->append' in sig: v[0].append(str(v[1])); return v[0]
     if 'StringBuilder;->toString' in sig: return ''.join(v[0])
     raise AssertionError('unmocked ' + sig)
-# ---------------- X96_199 paced-capture gate (accept150) ----------------
-class Img:
-    def __init__(s, ts): s.ts = ts
-_call199 = call
+# ---------------- X96_192 ----------------
+_call = call
 def call(w, sig, v):
-    if 'Landroid/media/Image;->getWidth' in sig: return 8192
-    if 'Landroid/media/Image;->getHeight' in sig: return 6144
-    if 'Landroid/media/Image;->getTimestamp' in sig: return v[0].ts
-    if 'Ljava/lang/Long;->valueOf' in sig: return Long(v[0])
-    if 'Ljava/lang/Integer;->valueOf' in sig: return Integer(v[0])
-    if 'Ljava/lang/Integer;->intValue' in sig: return int(v[0])
-    if 'ConcurrentLinkedQueue;-><init>' in sig: return None
-    if 'ConcurrentLinkedQueue;->offer' in sig: v[0].append(v[1]); return 1
-    if 'ConcurrentLinkedQueue;->size' in sig: return len(v[0])
-    if 'Lpng;-><init>' in sig: return None
-    if 'CameraCaptureSession;->capture(' in sig: w.caps += 1; return 1
-    return _call199(w, sig, v)
-g_Integer = Integer
-def w199(lost=0, paced=None, n=8, he=False, markers=()):
-    props = {'X96Q': [], 'X96RC': Integer(20), 'X96N': Integer(n), 'X96S': 'ses', 'X96REQ': 'req', 'X96CB148': 'cb', 'X96H': 'h'}
-    if lost: props['X96LOST199'] = Integer(lost)
-    if paced is not None: props['X96PACED199'] = Integer(paced)
-    w = World(props, markers=set(markers), he=he); w.mode, w.on50, w.t, w.calls, w.mapped, w.now_ms = 2, True, 0, [], [], 0; w.caps = 0; return w
+    if 'GcamModuleJNI;->ShotParams_bento' in sig: w.jni.append((sig.split('->')[1].split('(')[0], v[0], v[2], v[3])); return None
+    return _call(w, sig, v)
+_run = run
+class SP:
+    def __init__(s): s.a = 0xABC
 n = 0
-def check(desc, c):
-    global n; assert c, desc; n += 1
-w = w199(); run(w, 'accept150', [Img(1)])
-check('ZSL no loss: no paced capture, X96N kept', w.caps == 0 and int(w.props['X96N']) == 8 and any('skipped (X96_199' in l for l in w.logs))
-w = w199(lost=2); run(w, 'accept150', [Img(1)])
-check('ZSL 2 lost: paced capture, PACED=1, N-1', w.caps == 1 and int(w.props['X96PACED199']) == 1 and int(w.props['X96N']) == 7)
-w = w199(lost=2, paced=2); run(w, 'accept150', [Img(1)])
-check('ZSL 2 lost, 2 replaced: skip', w.caps == 0)
-w = w199(he=True); run(w, 'accept150', [Img(1)])
-check('HDR+E unchanged: paced capture', w.caps == 1 and int(w.props['X96N']) == 7 and 'X96PACED199' not in w.props)
-w = w199(markers={'x96_pace199_off.txt'}); run(w, 'accept150', [Img(1)])
-check('rollback marker: 197 pacing', w.caps == 1 and int(w.props['X96N']) == 7)
-w = w199(n=0, lost=3); run(w, 'accept150', [Img(1)])
-check('X96N exhausted: nothing', w.caps == 0)
-w = w199(); run(w, 'lost199', []); run(w, 'lost199', [])
-check('lost199 counts', int(w.props['X96LOST199']) == 2)
-# X96_210: legacy (12) / 16-frame initial bursts keep their paced captures; 20-frame bursts keep the 199 gate
-w = w199(); w.props['X96INIT210'] = g_Integer(12); run(w, 'accept150', [Img(1)])
-check('210: UW legacy initial 12 ZSL: paced capture sent', w.caps == 1 and int(w.props['X96N']) == 7)
-w = w199(); w.props['X96INIT210'] = g_Integer(16); run(w, 'accept150', [Img(1)])
-check('210: initial 16 ZSL: paced capture sent', w.caps == 1)
-w = w199(); w.props['X96INIT210'] = g_Integer(20); run(w, 'accept150', [Img(1)])
-check('210: initial 20 ZSL, no loss: skipped (199)', w.caps == 0)
-w = w199(); run(w, 'init210', [12]); check('210: init210 stores X96INIT210', int(w.props['X96INIT210']) == 12)
-w = w199(); w.props['X96INIT210'] = g_Integer(20); w.props['X96ZP222'] = g_Integer(1); run(w, 'accept150', [Img(1)])
-check('222: GR ZSL above initial: paced capture without loss', w.caps == 1 and int(w.props['X96N']) == 7)
-w = w199(); w.props['X96INIT210'] = g_Integer(20); w.props['X96ZP222'] = g_Integer(0); run(w, 'accept150', [Img(1)])
-check('222: flag 0: 199 gate as before', w.caps == 0)
-w = w199(n=0); w.props['X96ZP222'] = g_Integer(1); run(w, 'accept150', [Img(1)])
-check('222: on-demand budget used up: nothing', w.caps == 0)
-print(n, 'X96_199/210/222 pace gate checks PASS')
+def check(desc, cond):
+    global n; assert cond, desc; n += 1
+def w192(markers=(), he=False, mode=2):
+    w = World({}, markers=markers, he=he); w.jni = []; w.mode = mode; return w
+# iget-wide support (patch the interpreter by wrapping code tables): replace iget-wide with a synthetic iget-object
+for k, (name, regs, ins, code) in list(METHODS.items()):
+    for pc, (op, a) in list(code.items()):
+        if op == 'iget-wide': code[pc] = ('iget-object', a)
+sp = SP()
+w = w192(); run(w, 'bento192', [sp])
+check('bento193 ON by default (no marker)', len(w.jni) == 2)
+w = w192(he=True); run(w, 'bento192', [sp])
+check('bento192 off in HDR+E', w.jni == [])
+w = w192(markers={'x96_bento_force_off193.txt'}); run(w, 'bento192', [sp]); check('off marker disables', w.jni == [])
+w = w192(); run(w, 'bento192', [sp])
+check('bento192 ZSL: enabled then force_apply, both true on cPtr', w.jni == [('ShotParams_bento_enabled_set', 0xABC, sp, 1), ('ShotParams_bento_force_apply_set', 0xABC, sp, 1)])
+check('bento192 log', any('X96_192 BENTO_FORCE ZSL' in l for l in w.logs))
+check('tcr192 ZSL default on', run(w192(), 'tcr192', []) == 1)
+check('tcr192 HDR+E off', run(w192(he=True), 'tcr192', []) == 0)
+# X96_264: x96_tcr_legacy182.txt retired
+# structure: apply hook calls bento192 right before zs; virt153 j / a reference tcr192
+txt = {d.mname(mi): d.dis(mi) for mi in d.code}
+ap = [t for nm, t in txt.items() if nm.startswith('Lacquire;->apply(')][0]
+i1 = ap.find('Lacquire;->bento192('); i2 = ap.find('Lacquire;->zs(')
+check('apply: bento192 before zs', 0 < i1 < i2)
+jm = [t for nm, t in txt.items() if nm.endswith('->j()Lpic;') and not nm.startswith('Lpro;')]
+check('wrapper j() uses tcr192 + new Lpic', any('tcr192' in t and 'new-instance' in t and 'Lpic;' in t for t in jm))
+am = [t for nm, t in txt.items() if '->a(Landroid/hardware/camera2/CaptureResult$Key;)Ljava/lang/Object;' in nm and 'tcr192' in t]
+check('wrapper a() has dynamic levels / noise profile behind tcr192', am and all(k in am[0] for k in ('SENSOR_DYNAMIC_BLACK_LEVEL', 'SENSOR_DYNAMIC_WHITE_LEVEL', 'SENSOR_NOISE_PROFILE')))
+for m in (0, 1):
+    w = w192(mode=m); run(w, 'bento192', [sp]); check('bento off in ER/SR mode %d' % m, w.jni == [])
+    check('tcr192 off in ER/SR mode %d' % m, run(w192(mode=m), 'tcr192', []) == 0)
+for m in (0, 1):
+    w = w192(mode=m, markers={'x96_bento_ersr201_on.txt'}); run(w, 'bento192', [sp]); check('264: x96_bento_ersr201_on retired, ER/SR mode %d stays off' % m, w.jni == [])
+    w = w192(mode=m, markers={'x96_bento_ersr201_on.txt'}, he=True); run(w, 'bento192', [sp]); check('201 marker: HDR+E still off %d' % m, w.jni == [])
+    check('201: TCR still off in ER/SR %d' % m, run(w192(mode=m, markers={'x96_bento_ersr201_on.txt'}), 'tcr192', []) == 0)
+print(n, 'X96_201 bento-force / native TCR checks PASS')

@@ -1,21 +1,10 @@
 #!/usr/bin/env python3
-"""Host execution of X96_261 on the Dalvik interpreter of test_200.py: warm257 opt-in (test_257 cases with the on marker),
-crash261 (crash report copied once to Download/x96_crash_<pid>.pb) and exit259 calling crash261 per record.
+"""Host execution of X96_261 on the Dalvik interpreter of test_200.py: crash261 (crash report copied once to Download/x96_crash_<pid>.pb) and exit259 calling crash261 per record.
 Usage: python3 test_261.py [classes5_261.dex]"""
 import re, sys
 from pathlib import Path
 here = Path(__file__).resolve().parent
 dexp = sys.argv[1] if len(sys.argv) > 1 else str(here / 'classes5_261.dex')
-# part 1: the 257 cases, now with Download/x96_warm257_on.txt present; without it nothing is sent
-t = (here / 'test_257.py').read_text()
-t = t.replace("markers=set(markers)", "markers=set(markers) | ({'x96_warm257_on.txt'} - set(NOON))", 1)
-t = t.replace("def world(cam='3', on=True, markers=(), extra=None):", "NOON = set()\ndef world(cam='3', on=True, markers=(), extra=None):", 1)
-t = t.replace("w3, _ = world(markers={'x96_warm257_off.txt'})", "NOON = {'x96_warm257_on.txt'}; w3, _ = world(); NOON = set()", 1)
-t = t.replace("check('off marker: nothing sent'", "check('X96_261: no x96_warm257_on.txt (default): nothing sent'", 1)
-t = t.replace("print(n, 'X96_257 checks PASS')", "print(n, 'X96_257 checks PASS (261 opt-in)')")
-assert t.count('NOON') == 4, t.count('NOON')
-sys.argv = [sys.argv[0], dexp]
-exec(compile(t, 'test_257_on', 'exec'), {'__file__': str(here / 'test_257.py'), '__name__': 't257'})
 # part 2: crash261 / exit259
 src = (here / 'test_200.py').read_text().split('# ---------------- X96_199')[0]
 src = src.replace("        elif op == 'check-cast': pass\n",

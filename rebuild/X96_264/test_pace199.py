@@ -9,7 +9,7 @@ import re, sys
 from pathlib import Path
 here = Path(__file__).resolve().parent; sys.path.insert(0, str(here))
 from dex import Dex
-d = Dex(sys.argv[1] if len(sys.argv) > 1 else str(here / 'classes5_200.dex'))
+d = Dex(sys.argv[1] if len(sys.argv) > 1 else str(here / 'classes5_199.dex'))
 METHODS = {}
 for mi in d.code:
     name = d.mname(mi); text = d.dis(mi); head = text.splitlines()[0]
@@ -60,7 +60,6 @@ def run(w, mname, args):
             t = a.split(', ')[2]; o = R[r[1]]
             R[r[0]] = int({'Ljava/lang/Long;': isinstance(o, Long), 'Ljava/lang/Integer;': isinstance(o, Integer), 'Lprw;': isinstance(o, Prw), 'Landroid/hardware/camera2/CaptureRequest;': True}[t])
         elif op == 'check-cast': pass
-        elif op == 'NOOP': pass
         elif op == 'iget-object': R[r[0]] = getattr(R[r[1]], a.split('->')[1].split(':')[0])
         elif op == 'sget-object': R[r[0]] = a.split('->')[1].split(':')[0]
         elif op.split('/')[0] in ('move-object', 'move-wide', 'move'): R[r[0]] = R[r[1]]
@@ -171,6 +170,7 @@ def call(w, sig, v):
     if 'Lpng;-><init>' in sig: return None
     if 'CameraCaptureSession;->capture(' in sig: w.caps += 1; return 1
     return _call199(w, sig, v)
+g_Integer = Integer
 def w199(lost=0, paced=None, n=8, he=False, markers=()):
     props = {'X96Q': [], 'X96RC': Integer(20), 'X96N': Integer(n), 'X96S': 'ses', 'X96REQ': 'req', 'X96CB148': 'cb', 'X96H': 'h'}
     if lost: props['X96LOST199'] = Integer(lost)
@@ -187,23 +187,17 @@ w = w199(lost=2, paced=2); run(w, 'accept150', [Img(1)])
 check('ZSL 2 lost, 2 replaced: skip', w.caps == 0)
 w = w199(he=True); run(w, 'accept150', [Img(1)])
 check('HDR+E unchanged: paced capture', w.caps == 1 and int(w.props['X96N']) == 7 and 'X96PACED199' not in w.props)
-w = w199(markers={'x96_pace199_off.txt'}); run(w, 'accept150', [Img(1)])
-check('rollback marker: 197 pacing', w.caps == 1 and int(w.props['X96N']) == 7)
+# X96_264: x96_pace199_off.txt retired (no rollback case)
 w = w199(n=0, lost=3); run(w, 'accept150', [Img(1)])
 check('X96N exhausted: nothing', w.caps == 0)
 w = w199(); run(w, 'lost199', []); run(w, 'lost199', [])
 check('lost199 counts', int(w.props['X96LOST199']) == 2)
-# ---------------- X96_200 he200 ----------------
-class JBool:
-    def __init__(s, v): s.v = v
-_call200 = call
-def call(w, sig, v):
-    if 'Boolean;->booleanValue' in sig: return int(v[0].v)
-    return _call200(w, sig, v)
-w = w199(he=True); check('he200 without stored: live he()', run(w, 'he200', []) == 1)
-w = w199(he=True); w.props['X96HE200'] = JBool(False); check('he200 stored ZSL wins over live HDR+E', run(w, 'he200', []) == 0)
-w = w199(he=False); w.props['X96HE200'] = JBool(True); check('he200 stored HDR+E', run(w, 'he200', []) == 1)
-txt = {d.mname(mi): d.dis(mi) for mi in d.code}
-check('rg uses he200', any('he200' in t and 'X96_154 SHADOW_CURVE' in t for t in txt.values()))
-check('begin150 stores X96HE200', any("'X96HE200'" in t and 'X96_150 BEGIN' in t for t in txt.values()))
-print(n, 'X96_200 checks PASS')
+# X96_210: legacy (12) / 16-frame initial bursts keep their paced captures; 20-frame bursts keep the 199 gate
+w = w199(); w.props['X96INIT210'] = g_Integer(12); run(w, 'accept150', [Img(1)])
+check('210: UW legacy initial 12 ZSL: paced capture sent', w.caps == 1 and int(w.props['X96N']) == 7)
+w = w199(); w.props['X96INIT210'] = g_Integer(16); run(w, 'accept150', [Img(1)])
+check('210: initial 16 ZSL: paced capture sent', w.caps == 1)
+w = w199(); w.props['X96INIT210'] = g_Integer(20); run(w, 'accept150', [Img(1)])
+check('210: initial 20 ZSL, no loss: skipped (199)', w.caps == 0)
+w = w199(); run(w, 'init210', [12]); check('210: init210 stores X96INIT210', int(w.props['X96INIT210']) == 12)
+print(n, 'X96_199/210 pace gate checks PASS')
