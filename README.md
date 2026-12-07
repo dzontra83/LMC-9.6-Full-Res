@@ -5,12 +5,14 @@ with four 50 MP modes in the panel's mode list.
 
 > **Continuing in a new chat?** Read the latest handoff: [`docs/X96_240_HANDOFF.md`](docs/X96_240_HANDOFF.md).
 
-## Current build: X96_260
+## Current build: X96_261
+
+X96_261: the 50 MP warm-up (257) is off by default (it stalled the camera on quick app switches: `x96_warm257_on.txt` → on); a crash report from Android is saved to `Download/x96_crash_<pid>.pb` after a native crash.
 
 X96_260: memory guard: fewer HDR+e frames and a short wait when a 50 MP shot starts with little free memory (the app was killed for LOW_MEMORY on quick shots).
 X96_259: logs how the previous run ended (Android exit reason), free memory at every 50 MP burst and the 50 MP reader errors.
 X96_258: crash and freeze diagnostics: a crash writes its stack, and failed shots / crashes add this app's logcat to `x96.txt`.
-X96_257: one 50 MP warm-up request after the camera opens, against the rare first-shot freeze (`x96_warm257_off.txt` → off).
+X96_257: one 50 MP warm-up request after the camera opens, against the rare first-shot freeze (off by default since 261).
 X96_256: night NR is gentler on bright areas, so faint marks stay (`x96_nrbright256_off.txt` → off).
 X96_255: the longer ZSL shutter runs in every 50 MP mode (ER, SR, GR3, GR1); night NR overlaps CPU and GPU work
 (same image, faster) and logs its stage timings.
@@ -21,18 +23,18 @@ output; `Download/x96_pfin253_off.txt` → one thread). The remosaic runs on the
 (`x96_ergpu252_off.txt` → CPU); low-light white balance on viewfinder exposure time × ISO since X96_251 rev 2. Rev 4: less memory held between
 shots (GPU bands of 256 rows, ~32 MB instead of ~120 MB; output buffers GCam gives back can be reclaimed by the system).
 
-[`rebuild/X96_260/`](rebuild/X96_260/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
+[`rebuild/X96_261/`](rebuild/X96_261/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
 the owner signs it. It requires the exact owner-supplied 174 APK (not in the repo).
 
 ```sh
-cd rebuild/X96_260
+cd rebuild/X96_261
 HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_260.dex
 python3 tyck.py classes5_260.dex && python3 refck.py classes5_260.dex
-python3 sysz_run.py build_x96_260.py rebuilt_174.apk XENIUS_X96_260_UNSIGNED.apk
+python3 sysz_run.py build_x96_261.py rebuilt_174.apk XENIUS_X96_261_UNSIGNED.apk
 ```
 
 The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0), expected hashes and tests are in
-[`rebuild/X96_260/README.md`](rebuild/X96_260/README.md) and [`rebuild/history/X96_259.md`](rebuild/history/X96_259.md).
+[`rebuild/X96_261/README.md`](rebuild/X96_261/README.md) and [`rebuild/history/X96_260.md`](rebuild/history/X96_260.md).
 
 ### 50 MP modes (panel mode list)
 
@@ -61,7 +63,7 @@ The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0),
 | 229 | Stock GCam AF on the tele in the dark |
 
 Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). Switches: every change has a marker file
-(`x96_*.txt`); the list is in [`rebuild/X96_260/MARKERS.md`](rebuild/X96_260/MARKERS.md).
+(`x96_*.txt`); the list is in [`rebuild/X96_261/MARKERS.md`](rebuild/X96_261/MARKERS.md).
 
 ## Repository layout
 

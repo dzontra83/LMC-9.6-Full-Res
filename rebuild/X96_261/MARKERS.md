@@ -17,7 +17,7 @@ phone. Classes:
 | x96_zslslow254_off.txt | 254 / 255: main ZSL keeps GCam's short shutter in every 50 MP mode (no longer-shutter / lower-ISO swap) | keep |
 | x96_memguard260_off.txt | 260: no HDR+e frame cap / no wait for free memory before a 50 MP burst | keep |
 | x96_logcat258_off.txt | 258: no logcat dumps on failures / crashes (crash stack still written) | keep |
-| x96_warm257_off.txt | 257: no 50 MP warm-up request after the camera opens | keep |
+| x96_warm257_on.txt | 261: turn the 257 50 MP warm-up request back on (off by default since 261; `x96_warm257_off.txt` is no longer read) | keep |
 | x96_nrbright256_off.txt | 256 (native): full-strength luma NR on bright areas again (255 behaviour) | keep |
 | x96_nrprio255_on.txt | 255 (native): night-NR GPU context MEDIUM instead of LOW priority (camera restart) | test |
 | x96_mainev230_off.txt | 230: no main-camera ZSL EV offset (229 brightness) | keep |
