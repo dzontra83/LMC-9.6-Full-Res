@@ -25,17 +25,17 @@ pixel** (max difference 0, borders included). llvmpipe timings mean nothing (CPU
 
 ## Step 2: bands + phone build (X96_251, 2026-12-06; default since X96_252 after the owner's device test)
 
-- `../../rebuild/X96_257/native/x251_er.glsl`: the same four passes in row bands with halos (source / corrected rows
+- `../../rebuild/X96_258/native/x251_er.glsl`: the same four passes in row bands with halos (source / corrected rows
   ±16, green ±10, moment block rows ±4), output packed 8 pixels per rgba32ui texel and read back straight into the
   frame. `er_band.py` runs it with the phone driver's band plan, compiled as `#version 310 es` + OES_gpu_shader5 (the
   phone's context when 3.2 is not offered): bands of 512, 388 (odd) and 768 rows on three dumps, **0 pixels differ**.
-- `../../rebuild/X96_257/native/x251er.inc` + `test_x251.py`: the native driver in libx96cfa187 (own EGL context), 9
+- `../../rebuild/X96_258/native/x251er.inc` + `test_x251.py`: the native driver in libx96cfa187 (own EGL context), 9
   checks (bit-exact on two dumps, padding untouched, caller's context restored, bad geometry refused).
-- `host_tbin_gpu.c`: the rebuilt libtbin (`../../rebuild/X96_257/tbin`, HOST_TEST) calling the driver, 4 worker threads:
+- `host_tbin_gpu.c`: the rebuilt libtbin (`../../rebuild/X96_258/tbin`, HOST_TEST) calling the driver, 4 worker threads:
   single-frame and pre-merge paths, denoise off / on, GPU off / on / check mode — **6/6 identical to the CPU** (X96_253
   rev 4: + warm-up and the pool give-back check).
 
-      cc -O2 -I../../rebuild/X96_257/tbin -o /tmp/host_tbin_gpu host_tbin_gpu.c -ldl -lpthread -lm
+      cc -O2 -I../../rebuild/X96_258/tbin -o /tmp/host_tbin_gpu host_tbin_gpu.c -ldl -lpthread -lm
       EGL_PLATFORM=surfaceless /tmp/host_tbin_gpu RAW16_a RAW16_b        # needs /tmp/libx251host.so (test_x251.py)
 
 - The phone libtbin `e7bf3aa2…` = X96_136 `a19f977c…` + a hand NEON patch of `bl_fix` in `N.f` (per-row u32 tile sums,
