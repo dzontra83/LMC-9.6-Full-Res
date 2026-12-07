@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""X96_251 check: the banded GPU ER remosaic (rebuild/X96_262/native/x251_er.glsl) with the same band plan as the
+"""X96_251 check: the banded GPU ER remosaic (rebuild/X96_263/native/x251_er.glsl) with the same band plan as the
 native driver (x251er.inc), on Mesa, against the CPU reference (er_ref.so). GLSL compiled as '#version 310 es'
 (the phone's context), so precise comes from OES_gpu_shader5 as on the phone.
 Usage: python3 er_band.py [--band N] X96RAW_..._8192x6144_rs16384_q1_m3.raw16 [...]"""
@@ -7,7 +7,7 @@ import ctypes, os, sys, time, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import er_gpu as E                                    # context, helpers, reference, taps
 gl = E.gl; I = E.I; U = E.U
-SRC = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../rebuild/X96_262/native/x251_er.glsl')).read()
+SRC = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../rebuild/X96_263/native/x251_er.glsl')).read()
 def prog(p):
     s = gl.glCreateShader(0x91B9); src = ('#version 310 es\n#define ER_PASS %d\n' % p + SRC).encode()
     cs = ctypes.c_char_p(src); gl.glShaderSource(s, 1, ctypes.byref(cs), None); gl.glCompileShader(s)

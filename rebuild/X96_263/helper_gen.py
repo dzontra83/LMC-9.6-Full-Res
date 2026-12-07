@@ -2463,7 +2463,7 @@ def build():
     a.L('h'); a.raw(0x0e)
     w=a.done(); code_wait262=(14,0,2,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
     # fi(Object v0, Object v1): wait first, then the locked fire150
-    a=A(); a.inv(0x71,g.M(ME,'wait262','()V'),[]); a.inv(0x71,g.M(ME,'fiL262','('+OBJ+OBJ+')V'),[0,1]); a.raw(0x0e)
+    a=A(); a.inv(0x71,g.M(ME,'fiL262','('+OBJ+OBJ+')V'),[0,1]); a.raw(0x0e)   # X96_263: no wait on GCam's shot thread
     code_fi262=(2,2,2,a.done())
     # dump262(String why v13, long since v14/v15): this app's logcat since 'since' (ms, wall clock)
     RT2='Ljava/lang/Runtime;'; PROC2='Ljava/lang/Process;'; ISR2='Ljava/io/InputStreamReader;'; BR2='Ljava/io/BufferedReader;'
@@ -2493,7 +2493,7 @@ def build():
     # prev262(Object info v10, int index v11)
     AEI2='Landroid/app/ApplicationExitInfo;'
     a=A(); a.L('t0'); a.b21(0x39,11,'r')
-    a.cs(0,S('x96_logcat258_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'r')
+    a.cs(0,S('x96_prevlog262_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'r')   # X96_263: opt-in
     a.t21(0x1f,10,g.T(AEI2)); a.inv(0x6e,g.M(AEI2,'getReason','()I'),[10]); a.mr(0)
     for k in (1,4,5,6): a.c4(1,k); a.b22(0x32,0,1,'go')
     a.go('r')
@@ -2560,7 +2560,7 @@ def build():
     w=a.done(); code_wait260=(9,0,2,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
     # X96_260: cap260(I n v8)I: HDR+e frames by free memory
     a=A(); a.raw(0x01|0<<8|8<<12); a.L('t0')
-    a.cs(1,S('x96_framecut262_on.txt')); a.inv(0x71,flag154,[1]); a.mr(1); a.b21(0x38,1,'r')   # X96_262: opt-in
+    a.cs(1,S('x96_framecut263_off.txt')); a.inv(0x71,flag154,[1]); a.mr(1); a.b21(0x39,1,'r')   # X96_263: default on again
     a.inv(0x71,MV,[]); a.mr(2); a.b21(0x3a,2,'r')
     a.c16(3,3000); a.b22(0x35,2,3,'r'); a.c16(4,12); a.c16(3,2000); a.b22(0x35,2,3,'cp'); a.c16(4,8)
     a.L('cp'); a.b22(0x37,8,4,'r'); a.raw(0x01|0<<8|4<<12)

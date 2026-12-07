@@ -16,8 +16,10 @@ phone. Classes:
 | x96_teleev231_off.txt | 231 / 232: no tele ZSL EV offset | keep |
 | x96_zslslow254_off.txt | 254 / 255: main ZSL keeps GCam's short shutter in every 50 MP mode (no longer-shutter / lower-ISO swap) | keep |
 | x96_memguard260_off.txt | 260 only; no longer read since 262 | delete |
-| x96_framecut262_on.txt | 262: bring back 260's HDR+e frame cut (12 / 8 frames when free memory is low); default off, all planned frames kept | optional |
-| x96_wait262_off.txt | 262: do not wait for the previous shot's frames before a 50 MP burst | keep |
+| x96_framecut262_on.txt | 262 only; no longer read since 263 | delete |
+| x96_framecut263_off.txt | 263: no HDR+e frame cut when free memory is low (every frame; risk of a low-memory kill on quick shots) | optional |
+| x96_wait262_off.txt | 262 only; the wait is not called since 263 | delete |
+| x96_prevlog262_on.txt | 263: log the previous run's logcat after it ended by itself / crashed | optional |
 | x96_logcat258_off.txt | 258: no logcat dumps on failures / crashes (crash stack still written) | keep |
 | x96_warm257_on.txt | 261: turn the 257 50 MP warm-up request back on (off by default since 261; `x96_warm257_off.txt` is no longer read) | keep |
 | x96_nrbright256_off.txt | 256 (native): full-strength luma NR on bright areas again (255 behaviour) | keep |
