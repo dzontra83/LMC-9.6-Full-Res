@@ -166,3 +166,20 @@ test; one-session tests first (main T1-T5, tele T7-T8), photo-only controls T6 /
   1. 50 MP burst capability (HDR+ needs 12–30 frames: timing and memory);
   2. whether `Image.getPlanes()` reads the GPU_DATA_BUFFER frame (the probes lock the HardwareBuffer natively);
   3. the UW camera.
+
+## Probe v5 result (2026-12-07 22:23)
+- **Main burst: works.** All 12 of 12 frames arrived held open: the first at 603 ms, then one every ~40 ms (all in
+  1.0 s). Free memory went 7766 → 6989 MB with 12 held (about 65 MB each counted).
+- **Tele burst (8160×6144, mode 1): stalled.** Only 3 of 12 arrived (603 / 684 / 724 ms), then nothing within 20 s.
+- **UW burst (camera 4, mode 0): stalled the same way.** 4 of 12 arrived.
+  - Likely cause: a small HAL buffer pool for those streams while the frames are held.
+  - To test next: release or copy each frame at once, and log `onCaptureFailed`.
+- **Java `Image.getPlanes()` works on every lens.**
+  - Main: row stride 16384, centre mean 274, the same as native.
+  - Tele: row stride 16320 (8160 px, no padding), mean 260, the same as native.
+  - UW: mean 299, the same as native.
+  - So the port can read frames the way the X300U build does; no native lock is needed.
+- **UW mode 0 = full-resolution Bayer, already remosaiced by the HAL.** It has a clean 2-pixel CFA period
+  (phases 291 / 378 / 378 / 146) and no 2×2 quad structure, like SR on the X300U, and it isn't upscaled.
+- Main and tele: 2×2 quad confirmed again. The tele is perfectly even inside each block; the main's blocks differ
+  by about 3 %, which our auto-QSC handles.
