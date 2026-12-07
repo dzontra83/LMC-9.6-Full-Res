@@ -50,3 +50,9 @@ policy, 186 plan). HDR+E is unchanged. After 212 / 209, for ZSL on the main came
 
 GR1 in daylight, same scene as Ray. The log should show `X96_254 GR1 ZSL longer shutter …`; EXIF should read about
 1/43–1/30 s at ISO 50–100. Compare grain with Ray and with GR3; check moving things for blur.
+
+## Owner results (2026-12-07)
+
+- 15:08: GR1 ZSL longer shutter "good".
+- 15:39: quick second ER shot while the first is still processing (253 rev 4 memory fix, in this build) "Works": no
+  camera restart.
