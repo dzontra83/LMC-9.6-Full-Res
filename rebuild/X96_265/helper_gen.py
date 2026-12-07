@@ -1967,8 +1967,7 @@ def build():
 
     # X96_161: deterministic dry-run of real clamp function; never changes actual plan/request.
     probe161=g.M(ME,'probe161','()V')
-    a=A(); a.L('t0'); a.L('t1'); a.L('ret'); a.raw(0x0e)   # X96_264: clamp probe marker retired
-    a.L('h'); a.raw(0x0d); a.raw(0x0e); w=a.done(); code_probe161=(3,0,3,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
+    a=A(); a.raw(0x0e); code_probe161=(1,0,0,a.done())   # X96_265: clamp probe retired, no try (264: empty try -> VerifyError)
     # X96_187: GR metering frame standard -> quad pixel order (native, in place). Param v19 = Object (Lprw).
     PRWa=g.M(PRW,'a','()I'); PRWb=g.M(PRW,'b','()I'); PRWc=g.M(PRW,'c','()I'); PRWd=g.M(PRW,'d','()J')
     HS187='Ljava/util/HashSet;'; tHS187=g.T(HS187); BU187=g.M('Lcom/google/googlex/gcam/BufferUtils;','a','(Ljava/nio/Buffer;)J')
