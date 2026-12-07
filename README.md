@@ -3,7 +3,7 @@
 GCam **LMC 9.6** patched for the **vivo X300 Ultra**: full 50 MP quad-sensor RAW through GCam's HDR+ (main and tele),
 with four 50 MP modes in the panel's mode list.
 
-> **Continuing in a new chat?** Read the latest handoff: [`docs/X96_240_HANDOFF.md`](docs/X96_240_HANDOFF.md).
+> **Continuing in a new chat?** Read the latest handoff: [`docs/X96_265_HANDOFF.md`](docs/X96_265_HANDOFF.md).
 
 ## Current build: X96_265
 
@@ -77,10 +77,10 @@ Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). S
 
 | Path | |
 |---|---|
-| `rebuild/X96_250` | current 9.6 build (sources, patches, tests, native lib source) |
+| `rebuild/X96_265` | current 9.6 build (sources, patches, tests, native lib source) |
 | `rebuild/X96_174` | 9.6 baseline (owner: works fine), exact 173 ↔ 174 chain |
 | `rebuild/history/` | READMEs of every 9.6 build since 185, and older notes |
-| `docs/` | handoffs (latest: X96_240_HANDOFF.md, top sections per build), reviews, traces, RAW analysis (`X96_239_RAW_ANALYSIS.md`) |
+| `docs/` | handoffs (latest: X96_265_HANDOFF.md), reviews, traces, RAW analysis (`X96_239_RAW_ANALYSIS.md`) |
 | `tools/` | dex tooling and analysis scripts |
 | **Legacy (8.3)** | `rebuild/P*`, `history/`, `payloads/`, `scripts/`, the `XENIUS_P2x/P30_*_SOURCE.zip` files |
 

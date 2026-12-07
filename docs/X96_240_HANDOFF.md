@@ -1,3 +1,5 @@
+> **Superseded** by [X96_265 handoff](X96_265_HANDOFF.md) — kept for history (240–250).
+
 # ER on GPU — step 1 (2026-12-06 21:45)
 
 - `tools/er_gpu/`: GLES 3.2 compute port of libtbin quad.c mode 0 (QSC, pass A green, M moments, C colour line; RawR

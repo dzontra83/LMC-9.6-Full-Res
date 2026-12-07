@@ -1,0 +1,185 @@
+# Hand-off — X96_265 (state 2026-12-07 21:15)
+
+Read this first when continuing in a new chat. It supersedes [X96_240_HANDOFF.md](X96_240_HANDOFF.md), which is kept
+for the history of 240–250. Per-build notes are in [`rebuild/history/`](../rebuild/history/) (`X96_NNN.md`). The
+switches are listed in [`rebuild/X96_265/MARKERS.md`](../rebuild/X96_265/MARKERS.md).
+
+## Project in one paragraph
+This is an LMC 9.6 GCam port for the **vivo X300 Ultra** (V2547A, SM8850, Android 17) that shoots **50 MP through
+HDR+**. There are four 50 MP modes in the panel's mode list:
+
+| Mode | What it does |
+|---|---|
+| **ER** | quad RAW remosaiced by Ed's (RawR) Detail port before GCam |
+| **SR** | vivo-remosaiced Bayer |
+| **GR3** | quad RAW to GCam as RAW10, merge 3 |
+| **GR1** | quad RAW16 to GCam's Sabre merge, with our quad-corrected shaders |
+
+Patching is done without apktool: Python edits the DEX bytecode in place, and a hand assembler generates the helper
+DEX `classes5.dex`. Two native libs come with it: `libtbin.so` (ER remosaic, pre-merge, finish steps, GPU ER) and
+`libx96cfa187.so` (GL hooks, Sabre quad shaders, night NR, WB).
+
+## Rules agreed with the owner
+- Answer in **English**.
+- Builds are **unsigned**; the owner signs them. Output name: `XENIUS_X96_NNN_UNSIGNED.apk`.
+- The owner gave standing permission to push:
+  - push with `git push -q origin HEAD:main`;
+  - afterwards run `git remote set-url origin https://github.com/dzontra83/LMC-9.6-Full-Res` (the repo moved).
+- **Never commit:**
+  - APKs, keys, logs, photos;
+  - vivo / J0qZ libraries, `.so` and `.dex` files;
+  - MSL code, or GCam's extracted GLSL.
+- When using `git add -A`, unstage these from the build folder: `classes*.dex`, `libtbin.so`, `libx96cfa187.so`,
+  `rebuilt_174.apk`. Simpler: add only the paths you mean.
+- Credits:
+  - **Ed / RawR** code is GPL-3.0 (`rebuild/X96_265/LICENSE-RAWR`); tbin is GPL-3.0.
+  - MSL, Ray and juhana are credited for **ideas only**. No MSL code.
+- Commit messages end with:
+  - `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
+  - `Claude-Session: …`
+- Owner preferences:
+  - GCam's look, and fewer frames rather than losing the merge.
+  - Keep 30 frames where it is safe.
+  - Don't touch tele exposure unless asked.
+- Don't build blind on guessed specs: probe first (the owner agreed: "fair enough").
+- `git reset --hard` is blocked by the session's command check. Undo folder moves with `git mv`.
+
+## Current build: X96_265 (HEAD b6268f8 + docs 1cace02, 4f0182c)
+- Helper `helper_gen.py` hash `fb34c86009f3`; helper DEX `classes5_265.dex` `3eee2decf864`, 221 methods.
+- The base APK `rebuilt_174.apk` (X96_174, sha256 `6ba7adaf…`) is the owner's file. It sits in the local build
+  folder only and is never committed; **ask the owner to upload it** in a new session.
+- **265:** 264's `probe161` kept an empty try range, which gave a VerifyError and a crash at start. 265 fixes it.
+  `test_265.py` (a try-range validator) now runs in the build next to `tyck.py` / `refck.py`.
+- **264:**
+  - Spare 50 MP frames are released as soon as GCam has taken all it needs (`spare264`, after `take150`).
+  - A big cleanup: about 25 obsolete experiment markers are folded into their defaults, and the 257 warm-up and the
+    260 / 262 waits are removed.
+- **263:**
+  - `fi()` never waits on GCam's shot thread. It is GCam's serial executor; blocking it deadlocked the next shot.
+  - The 260 HDR+e frame cut applies only when free memory is below 3000 MB (`x96_framecut263_off.txt` disables it).
+- **261:** a crash report saver (reasons 4/5/6 → `Download/x96_crash_<pid>.pb`). The 50 MP warm-up is opt-in
+  (`x96_warm257_on.txt`).
+- Owner status: 265 starts and shoots. After a dirty install, **swipe the app away once** (the first shots otherwise
+  run low on memory).
+
+### Build chain (new build N+1 from N)
+```bash
+cd rebuild
+git mv X96_265 X96_266                       # folder carries the current sources
+cp X96_266/README.md history/X96_265.md      # archive the old README
+cd X96_266 && git mv build_x96_265.py build_x96_266.py
+sed -i 's/classes5_265.dex/classes5_266.dex/; s/into X96_265/into X96_266/' build_x96_266.py   # + patch-list text
+# write patch266.py (asserts the previous helper_gen.py hash, rep() edits), then:
+python3 patch266.py helper_gen.py
+HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_266.dex
+python3 sysz_run.py build_x96_266.py rebuilt_174.apk /tmp/XENIUS_X96_266_UNSIGNED.apk   # runs tyck / refck / test_265
+```
+Then update `README.md` (build), `MARKERS.md`, the top-level `README.md` table, and the paths in
+`tools/er_gpu/{host_pfin.c,README.md,host_tbin_gpu.c,er_band.py}`. Then commit, push, and send the APK.
+
+Native libs (only when native code changes; commands in `rebuild/history/X96_251.md` / `X96_253.md`):
+
+    clang --target=aarch64-linux-android29 -O3 -fPIC -ffreestanding -fno-builtin -nostdlib -shared -fuse-ld=lld \
+      -fvisibility=hidden -Wl,-soname,libtbin.so -Wl,-z,now -Wl,--hash-style=both -s -o libtbin.so tbin/tbin.c
+    cd native && python3 gen_x217_glsl.py && clang … -o ../libx96cfa187.so cfa187.c     # see X96_251.md line 67
+
+### Hand-assembler pitfalls (each one cost a build)
+- `A()` ops:
+  - control: `.L`, `.go`, `.b21`, `.b22`;
+  - calls: `.inv`, `.mr`, `.mro`, `.mrw`;
+  - constants: `.cs`, `.c4` (−8..7 only), `.c16`;
+  - other: `.t21`, `.iof`, `.raw`.
+- Method tuples are `(regs, ins, outs, words[, tries])`.
+- **A try range of length 0 is rejected by ART** (264). An emptied method must drop its try.
+- A trailing `# comment` inside a `rep()` replacement string can comment out the rest of a generated line (262).
+- Patches insert CODE after `code_balET254=bal254(True); code_balISO254=bal254(False)`, so newer code comes before
+  older definitions. New methods are registered in the big method list next to `crash261`.
+- The test interpreter is `test_200.py`. `METHODS[name] = (name, regs, ins, code)`, with code a dict
+  pc → (op, a). It doesn't model exceptions. Its step limit is 10000; raise it for long loops.
+- GCam threading: `fi()` runs on GCam's serial shot executor (`ila.B` → ldj/ldm/ktx). **Never block there.**
+- Frames handed to GCam are held until its merge ends.
+- The 50 MP reader: `ImageReader(8192, 6144, RAW_SENSOR, 32, usage 1<<24 GPU_DATA_BUFFER)`, 96 MB per frame,
+  10-bit (black 64, white 1023).
+- Frame counts:
+  - HDR+e: GCam takes exactly X96PSZ frames.
+  - ZSL: plan 2, but GCam takes 17 (`max_burst_size`, fixed when the pipeline is created). **No per-shot ZSL frame cut
+    is possible.**
+
+## Findings this session (2026-12-07), all pushed
+
+| Topic | Result | Where |
+|---|---|---|
+| Rawr remosaic update | Rawr's Detail is unchanged since #128/#139, which we already have. The newer #164 gain field, #166 disparity and #169 thin stage were measured on 4 main dumps: small metric gains, no visible gain, artifacts at clipped edges / high ISO, ≥ 1 s CPU. **Not ported.** Open: UW (2×2 OCL), which needs UW dumps | `tools/analysis/rawr_quad_ab/` |
+| Sabre "Zero copy not supported … stride(1)" | All 118 errors in 4 logs are **GR1 shots** (the only Sabre mode). GCam gets its own camera frame with its real HardwareBuffer; libgcastartup leaves the RAW16 frame's buffer description empty, so Sabre falls back. Not caused by us; the only lever (reader usage flags) is risky. **Left as is** | `tools/analysis/sabre_zero_copy.md` |
+| Oppo X9 Ultra recipe (from Ray / MSL) | Known keys: session-only `com.oplus.is.sdk.camera.package`=1 (byte) and `com.oplus.is.from.extension`=1 (int32); `com.qti.sensorbps.mode_index` int32 (modes 13/5/8/25 for physical cameras 2/3/4/5); `org.quic.camera2.sensormode.info.SensorModeTable`; RAW10 8160×6128 main / 8192×6144 others; white 1023. **No blind build**; it needs a probe on a tester's phone | this file |
+
+### Earlier context still relevant
+- Memory:
+  - 50 MP bursts are capped by free memory (260 / 263).
+  - The 32-slot reader, and frames are released early (264).
+  - The owner wants 30 frames kept in ZSL and HDR+e where safe.
+- The ER remosaic runs on the GPU by default (252); `tools/er_gpu/README.md` covers the bit-exact checks.
+- Sensors:
+  - main: LYT-901 200 MP QQBC; 50 MP is a 2×2-binned quad with DCG.
+  - tele: HP0 200 MP.
+  - UW: LYT-818 50 MP, 2×2 OCL.
+- Rawr's X300U profile (D/H/L lenses) is the reference for vendor keys: H lenses use
+  `vivo.control.ai_highresolution`=1, ProRaw 2, pro mode 1, scenery 5, ui 74.
+
+## X200 Ultra side track (separate phone, tester's V2454A)
+Base doc: [X200U_HANDOFF.md](X200U_HANDOFF.md). Probes live in `tools/x200u_probe/` (`mkprobe*.py`, `native/`,
+`GUIDE*.md`).
+
+**Probe v3 results (2026-12-07 21:00):**
+- The 50 MP reader must use GPU_DATA_BUFFER; a CPU-readable one is refused. A native lib locks it for reading.
+- **Tele (camera 5, 8160×6144, `forceSensorMode`=1):** true **2×2 quad**, and it works **beside the viewfinder**
+  (T7: 30 viewfinder frames in 1.5 s, still in 665 ms), as well as photo-only.
+- `forceSensorMode` as a **session parameter** gives CAMERA_ERROR (3) every time. Use it **on the still request
+  only**.
+- VCF (key33=2) makes no difference.
+- A binned RAW16 viewfinder next to the 50 MP stream fails to configure.
+- **Main (camera 3, 8192×6144, mode 4):** the frame arrives, but the 512×512 centre crop is 1023 in every pixel and
+  the corners are near black (65–76). This happened in all three runs, viewfinder or not, so it can't be read yet.
+
+**Probe v4 is built and sent** (`mkprobe4.py`, `native/x200p4.c`, `GUIDE4.md`; APK not committed; commit 4f0182c).
+It runs 6 tests:
+
+| T | Test |
+|---|---|
+| 1 | main mode 4 with AE warm-up on YUV |
+| 2 | main manual 10 ms ISO 100 |
+| 3 | main beside the viewfinder |
+| 4 | main without `forceSensorMode` |
+| 5 | main plain |
+| 6 | tele reference |
+
+Each test logs the capture result (exposure, ISO, AE state) and whole-frame stats. It saves an 8×8 preview
+`x200probe4_T<n>_cam<c>_preview1024x768.raw` (1020×768 for the tele; rows packed, u16 LE) and a best-tile
+512×512 crop with the quad test.
+
+**Next:** analyse the owner's v4 output. View the preview with numpy (`reshape(768, pw)`); `prow` is the means.
+- If the main frame is a valid quad, an X200U build can use: main mode 4 / tele mode 1 on the still request only,
+  key40=1 before open, GPU_DATA_BUFFER reader.
+- If the main frame is broken in mode 4, try other sensor modes or Rawr's X200U values (`forceSensorMode` on still,
+  `separatePhotoSession`, `keepTemplateEntries`).
+
+## Open items / next steps (priority)
+1. **X200U probe v4 results** (owner will send `x200probe4.txt` + `.raw`): decide the main's 50 MP path.
+2. **UW remosaic test:** the owner sets `x96_rawdump214_on.txt`, takes close-focus UW ER shots, and sends `X96RAW_*`.
+   Run `tools/analysis/rawr_quad_ab` (set the QSC bit and the UW size) to see whether Rawr's #166 disparity helps
+   on the 2×2 OCL UW.
+3. Optional:
+   - an X9 Ultra probe (the recipe above);
+   - a noise-model calibration probe.
+4. Keep watching `x96.txt` logs for:
+   - memory kills (`x96_crash_*.pb`);
+   - first-shot freezes;
+   - the frame-cut log `X96_260 MEM avail=… HDR+e frames A -> B`.
+
+## Useful local paths (session workspace only, not in the repo)
+- Rawr upstream: `/home/claude/upstream/rawr` (GPL-3.0). Re-clone it in a new session if the A/B is needed.
+- Owner RAW dumps: `/home/claude/data/z1|z3|z4/X96RAW_*_id3_*.raw16` (main only; re-request them if the workspace is
+  gone).
+- For RE of GCam: extract `lib/arm64-v8a/libgcastartup.so` and `classes*.dex` from `rebuilt_174.apk`. Then use
+  `tools/dex/dex.py` (`Dex`, `.dis`, `.xrefs`) and `llvm-objdump`. Scanners for ADRP+ADD string xrefs and BL targets
+  are about 20 lines of Python; see the Sabre note for the addresses.
