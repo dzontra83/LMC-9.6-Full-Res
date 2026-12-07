@@ -44,6 +44,8 @@ DEX `classes5.dex`. Two native libs come with it: `libtbin.so` (ER remosaic, pre
 - Don't build blind on guessed specs: probe first (the owner agreed: "fair enough").
 - `git reset --hard` is blocked by the session's command check. Undo folder moves with `git mv`.
 
+> **Update 2026-12-07 21:55:** current build is **X96_266** = 265 + stock noise profile logged once per shot (`rebuild/X96_266/README.md` has the first ISO noise fit and the next-series instructions; script `tools/analysis/noise/iso_series_fit.py`). The noise-model work replaces open item 3. Paths below say X96_265: the folder is now `rebuild/X96_266`.
+
 ## Current build: X96_265 (HEAD b6268f8 + docs 1cace02, 4f0182c)
 - Helper `helper_gen.py` hash `fb34c86009f3`; helper DEX `classes5_265.dex` `3eee2decf864`, 221 methods.
 - The base APK `rebuilt_174.apk` (X96_174, sha256 `6ba7adaf…`) is the owner's file. It sits in the local build

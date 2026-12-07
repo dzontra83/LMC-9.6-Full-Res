@@ -1,8 +1,8 @@
-/* X96_251 host test of the libtbin hook (rebuild/X96_265/tbin, HOST_TEST) with the native GPU driver
+/* X96_251 host test of the libtbin hook (rebuild/X96_266/tbin, HOST_TEST) with the native GPU driver
    (/tmp/libx251host.so, Mesa): single-frame and pre-merge paths, GPU off (x96_ergpu252_off.txt) / on (default) / check,
    outputs compared.
    GPL-3.0 (libtbin sources: Ed / RawR, LICENSE-RAWR).
-   cc -O2 -I../../rebuild/X96_265/tbin -o /tmp/host_tbin_gpu host_tbin_gpu.c -ldl -lpthread
+   cc -O2 -I../../rebuild/X96_266/tbin -o /tmp/host_tbin_gpu host_tbin_gpu.c -ldl -lpthread
    EGL_PLATFORM=surfaceless /tmp/host_tbin_gpu RAW16_a RAW16_b */
 #include <stdio.h>
 #include <stdlib.h>

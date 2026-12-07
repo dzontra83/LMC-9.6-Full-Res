@@ -763,6 +763,11 @@ def build():
         a.L('nzn' + sfx); a.raw(0xd8 | 4 << 8, 4 | 1 << 8); a.go('nzl' + sfx)
         a.L('nzd' + sfx); a.cs(6, S('X96NL')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.b21(0x39, 7, 'nzq' + sfx); a.inv(0x72, mput, [5, 6, 6])
         a.cs(0, S(msg)); a.inv(0x71, lg, [0])
+        a.iof(1, 14, tOA); a.b21(0x38, 1, 'pf266' + sfx); a.raw(0x07 | 1 << 8 | 14 << 12); a.t21(0x1f, 1, tOA)   # X96_266
+        a.t21(0x22, 0, tSB); a.inv(0x70, sbi, [0]); app(a, 0, 6, 'X96_266 stock noise profile requestedISO=')
+        a.cs(6, S('X96RISO')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.inv(0x6e, sbo, [0, 7])
+        app(a, 0, 6, ' (S, O per CFA channel, normalized to white - black): '); a.inv(0x71, ats, [1]); a.mro(1); a.inv(0x6e, sbs, [0, 1])
+        a.inv(0x6e, sbt, [0]); a.mro(0); a.inv(0x71, lg, [0]); a.L('pf266' + sfx)
         a.L('nzq' + sfx); a.raw(0x11 | 3 << 8)
     if int(os.environ.get('ZSLNOISE', '1')):
         # HDR+e: original 0.50/0.50; all 50MP ZSL (GR/SR/ER): intermediate 0.40/0.25.
@@ -772,7 +777,13 @@ def build():
         a.cs(6, S('X96RISO')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.iof(6, 7, tINTc); a.b21(0x38, 6, 'nzs211'); a.t21(0x1f, 7, tINTc); a.inv(0x6e, ivl, [7]); a.mr(7)
         a.c16(6, 800); a.b22(0x34, 7, 6, 'nzs211')
         a.cs(6, S('X96NL')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.b21(0x39, 7, 'nzr'); a.inv(0x72, mput, [5, 6, 6])
-        a.cs(0, S('X96_211 ZSL noise model stock (dark: requested ISO >= 800)')); a.inv(0x71, lg, [0]); a.go('nzr')
+        a.cs(0, S('X96_211 ZSL noise model stock (dark: requested ISO >= 800)')); a.inv(0x71, lg, [0])
+        a.iof(1, 14, tOA); a.b21(0x38, 1, 'pf266z'); a.raw(0x07 | 1 << 8 | 14 << 12); a.t21(0x1f, 1, tOA)   # X96_266
+        a.t21(0x22, 0, tSB); a.inv(0x70, sbi, [0]); app(a, 0, 6, 'X96_266 stock noise profile requestedISO=')
+        a.cs(6, S('X96RISO')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.inv(0x6e, sbo, [0, 7])
+        app(a, 0, 6, ' (S, O per CFA channel, normalized to white - black): '); a.inv(0x71, ats, [1]); a.mro(1); a.inv(0x6e, sbs, [0, 1])
+        a.inv(0x6e, sbt, [0]); a.mro(0); a.inv(0x71, lg, [0]); a.L('pf266z')
+        a.go('nzr')
         a.L('nzs211')
         nzloop('154', (47186, 34078, 20971, 16344), (23593, 49807, 10485, 16332), 'X96_154 ZSL noise S x0.38 O x0.22 (experimental)')
         a.go('nzr')
