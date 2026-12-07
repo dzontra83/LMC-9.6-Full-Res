@@ -293,7 +293,7 @@ GSURF = M(IR, 'getSurface', '()' + SURF); CREQ = M(CD, 'createCaptureRequest', '
 SETK = M(CRB, 'set', '(' + CRK + OBJ + ')V'); BUILD = M(CRB, 'build', '()' + CRQ); POLL = M(LBQ, 'poll', '(J' + TU + ')' + OBJ)
 MS = F(TU, 'MILLISECONDS', TU)
 def flag(a, bit, skip, t=0):      # if (fl & bit) == 0 goto skip (uses v t)
-    ig(a, 0x52, t, 15, 'fl'); a.raw(0xdd | t << 8, t | bit << 8); a.b21(0x38, t, skip)
+    ig(a, 0x52, t, 15, 'fl'); a.raw(0xd5 | t << 8 | t << 12, bit); a.b21(0x38, t, skip)   # and-int/lit16 (v4: bits up to 128)
 def setkey_on_builder(a, b):      # builder v b: set(key, Integer.valueOf(sm)); uses v2, v3
     ig(a, 0x54, 2, 15, 'key'); ig(a, 0x52, 3, 15, 'sm'); a.inv(0x71, IVO, [3]); a.mro(3); a.inv(0x6e, SETK, [b, 2, 3])
 a = A(); a.L('t0')
@@ -457,7 +457,7 @@ a.inv(0x6e, M(SB, 'toString', '()' + STR), [4]); a.mro(4); a.inv(0x6e, SAVEB, [1
 logc(a, '\n   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): ', 0, 14); a.inv(0x6e, LOG, [14, 4])
 a.L('r'); a.L('t1'); a.raw(0x0e)
 a.L('h'); a.raw(0x0d | 0 << 8); logc(a, ' [native check error: ', 1, 14); a.inv(0x6e, LOGO, [14, 0]); logc(a, ']', 1, 14); a.raw(0x0e)
-w_ = a.done(); c_anahb = (16, 2, 4, w_, [(a.lab['t0'], a.lab['t1'] - a.lab['t0'], a.lab['h'])])
+w_ = a.done(); c_anahb = (16, 2, 5, w_, [(a.lab['t0'], a.lab['t1'] - a.lab['t0'], a.lab['h'])])
 # loadNat(): v2 this
 a = A(); a.L('t0'); a.cs(0, S('x200p')); a.inv(0x71, M('Ljava/lang/System;', 'loadLibrary', '(' + STR + ')V'), [0])
 a.c4(0, 1); ip(a, 0x59, 0, 2, 'nat'); logc(a, '\nnative lib loaded', 0, 2); a.L('t1'); a.raw(0x0e)
@@ -539,6 +539,18 @@ g.cls(P, ACT, 0x1, [('<init>', '()V', 0x10001, c_pinit)],
       [('onCreate', '(Landroid/os/Bundle;)V', 0x4, c_create), ('onRequestPermissionsResult', '(I[' + STR + '[I)V', 0x1, c_perm),
        ('go', '()V', 0x1, c_go)], ifields=[('tv', TV)])
 dex = g.build()
+import struct
+sys.path.insert(0, os.path.join(HERE, '../../rebuild/X96_266')); from dex import Dex as _Dex, FMT as _FMT, LEN as _LEN
+open('/tmp/x200p4_chk.dex', 'wb').write(dex); _d = _Dex('/tmp/x200p4_chk.dex')
+for _mi, _off in _d.code.items():
+    _r, _i, _o, _t, _, _n = struct.unpack_from('<HHHHII', _d.b, _off); _w = struct.unpack_from('<%dH' % _n, _d.b, _off + 16); _k = 0
+    while _k < _n:
+        _op = _w[_k] & 255
+        if _op == 0 and _w[_k] in (0x100, 0x200, 0x300): break
+        _c = _w[_k] >> 12 if 0x6e <= _op <= 0x72 or _op == 0x24 else _w[_k] >> 8 if 0x74 <= _op <= 0x78 or _op == 0x25 else 0
+        assert _c <= _o, ('outs too small', _d.mname(_mi), _k, _c, _o)
+        _k += _LEN[_FMT[_op]]
+print('outs scan PASS', len(_d.code), 'methods')
 import subprocess
 NAT = os.path.join(HERE, 'native'); STUB = '/tmp/x200stub'; os.makedirs(STUB, exist_ok=True); T29 = '--target=aarch64-linux-android29'
 for lib, src in (('libandroid.so', 'stub_android.c'), ('libnativewindow.so', 'stub_nativewindow.c')):
