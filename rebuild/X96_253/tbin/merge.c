@@ -535,12 +535,7 @@ static void mg_finish(void) {
    weighted sum; the result goes to frame 0 and to a kept copy, and every later frame of the burst just gets the
    copy (N.q -> copy job). All frames HDR+ receives are identical -> its merge is a no-op. */
 static volatile int nz_have_reset; static int pm_lastjob;
-#ifndef HOST_TEST
-static void nz_measure(const u16* d, int w, int h); static void nz_reset(void);
-#else
-static void nz_measure(const u16* d, int w, int h) { (void)d; (void)w; (void)h; }
-static void nz_reset(void) {}
-#endif
+static void nz_measure(const u16* d, int w, int h); static void nz_reset(void);   /* finish.h (X96_253: host too) */
 #define PM_MAXPH 256
 #ifndef PM_SHMIN
 #define PM_SHMIN 90

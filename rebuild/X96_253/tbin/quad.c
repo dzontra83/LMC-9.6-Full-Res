@@ -454,13 +454,21 @@ static void q_dn4(int by0, int by1) {          /* back to block res: add the fil
    colour's frame average. */
 static float q_aq_s[3][4][QSC_GY][QSC_GX]; static int q_aq_n[3][QSC_GY][QSC_GX];
 static volatile int q_aq_dev;                       /* largest |inverse gain - 1| of the last frame, x 10000 (log) */
-static int q_autoqsc(const u16* src, int rsw, int w, int h, int black) {
+/* X96_253: split so the per-shot statistics can run on the worker threads (q_rem phase S): q_aq_clear, then
+   q_aq_rows for every region row (any order, any thread: each writes only its own region row, and its block rows
+   are added in the same order as before), then q_aq_final. q_autoqsc = the three in sequence (identical result). */
+static void q_aq_clear(void) {
     for (int k = 0; k < 3; ++k) for (int y = 0; y < QSC_GY; ++y) for (int x = 0; x < QSC_GX; ++x) {
         q_aq_n[k][y][x] = 0; for (int p = 0; p < 4; ++p) q_aq_s[k][p][y][x] = 0.f;
     }
-    int hb = h >> 1, wb = w >> 1; double gs[3][4]; i64 gn[3] = {0, 0, 0}, gall = 0;
-    for (int by = 2; by < hb - 2; ++by) {
+}
+static void q_aq_rows(const u16* src, int rsw, int w, int h, int black, int rr) {
+    int hb = h >> 1, wb = w >> 1;
+    int b0 = (int)((i64)rr * hb / QSC_GY) - 1, b1 = (int)((i64)(rr + 1) * hb / QSC_GY) + 2;
+    if (b0 < 2) b0 = 2; if (b1 > hb - 2) b1 = hb - 2;
+    for (int by = b0; by < b1; ++by) {
         const u16* r0 = src + (i64)(2 * by) * rsw; const u16* r1 = r0 + rsw; int ry = by * QSC_GY / hb;
+        if (ry != rr) continue;
         for (int bx = 2; bx < wb - 2; ++bx) {
             int x = 2 * bx; float a = (float)(r0[x] - black), b = (float)(r0[x + 1] - black), c = (float)(r1[x] - black), d = (float)(r1[x + 1] - black);
             float mx = a > b ? a : b; if (c > mx) mx = c; if (d > mx) mx = d;
@@ -472,6 +480,9 @@ static int q_autoqsc(const u16* src, int rsw, int w, int h, int black) {
             ++q_aq_n[k][ry][rx];
         }
     }
+}
+static int q_aq_final(void) {
+    double gs[3][4]; i64 gn[3] = {0, 0, 0}, gall = 0;
     double ga[4] = {0, 0, 0, 0};
     for (int k = 0; k < 3; ++k) {
         for (int p = 0; p < 4; ++p) gs[k][p] = 0;
@@ -503,14 +514,22 @@ static int q_autoqsc(const u16* src, int rsw, int w, int h, int black) {
     }
     q_aq_dev = dev; return 1;
 }
+static int q_autoqsc(const u16* src, int rsw, int w, int h, int black) {
+    q_aq_clear();
+    for (int r = 0; r < QSC_GY; ++r) q_aq_rows(src, rsw, w, h, black, r);
+    return q_aq_final();
+}
 #include "ergpu.h"                                 /* X96_251: ER on the GPU (opt-in) */
+/* X96_253: quad_start asks (q_aq_defreq) for the auto-QSC statistics to run on the workers (q_rem phase S) */
+static int q_aq_defreq, q_aq_defer; static volatile int q_aq_next, q_aq_done, q_aq_fin; static int q_aq_black;
+static void pf_maybe(void);
 /* prepare: returns 0 or an error */
 static int quad_prepare(const u16* src, int rs, int w, int h, u16* dst, int black) {
     /* w: bits 0-15 width, 16-17 mode, 18 QSC (UW table), 19-22 focus weight 0..15 (0 infinity .. 15 >= 2.48 dpt) */
     int mode = (w >> 16) & 3, qsc = (w >> 18) & 1; float fw = (float)((w >> 19) & 15) / 15.f;
     qj.dnc = (float)((w >> 23) & 7) * 0.1f; qj.dnl = (float)((w >> 26) & 7) * 0.05f; if (mode == 1) qj.dnc = qj.dnl = 0;
     if (mode == 2) { qsc = 0; qj.dnc = qj.dnl = 0; }   /* P297: vivo-remosaiced Bayer: no quad correction / denoise */
-    w &= 0xffff; qj.mode = mode; qj.qsc = 0;
+    w &= 0xffff; qj.mode = mode; qj.qsc = 0; q_aq_defer = 0;
     if (w > OW || h > OH || w < 16 || h < 16 || (w & 3) || (h & 3)) return 20;
     if (mode != 2)
     /* guard: the HAL may ignore forceSensorMode and send a normal (remosaiced) Bayer frame.
@@ -549,7 +568,11 @@ static int quad_prepare(const u16* src, int rs, int w, int h, u16* dst, int blac
         __atomic_store_n(&qj.nextQ, 0, __ATOMIC_SEQ_CST); __atomic_store_n(&qj.doneQ, 0, __ATOMIC_SEQ_CST);
     }
     else if (Q_AUTOQSC && mode == 0) {             /* X96_046: main / tele (the pre-merge schedules P_QSC for mode 0) */
-        if (!q_autoqsc(src, rs / 2, w, h, black)) { for (int k = 0; k < 3; ++k) for (int p = 0; p < 4; ++p) for (int y = 0; y < QSC_GY; ++y) for (int x = 0; x < QSC_GX; ++x) q_qtab[k][p][y][x] = 1.f; q_aq_dev = 0; }
+        if (q_aq_defreq) {                         /* X96_253: statistics on the workers (q_rem phase S) */
+            q_aq_clear(); q_aq_defer = 1; q_aq_black = black;
+            __atomic_store_n(&q_aq_next, 0, __ATOMIC_SEQ_CST); __atomic_store_n(&q_aq_done, 0, __ATOMIC_SEQ_CST); __atomic_store_n(&q_aq_fin, 0, __ATOMIC_SEQ_CST);
+        }
+        else if (!q_autoqsc(src, rs / 2, w, h, black)) { for (int k = 0; k < 3; ++k) for (int p = 0; p < 4; ++p) for (int y = 0; y < QSC_GY; ++y) for (int x = 0; x < QSC_GX; ++x) q_qtab[k][p][y][x] = 1.f; q_aq_dev = 0; }
         if (q_corr_cap < need) { q_corr = (u16*)q_mmap(need * 2); if (!q_corr) { q_corr_cap = 0; return 22; } q_corr_cap = need; }
         qj.qsc = 1; qj.osrc = src; qj.orsw = rs / 2;
         __atomic_store_n(&qj.nextQ, 0, __ATOMIC_SEQ_CST); __atomic_store_n(&qj.doneQ, 0, __ATOMIC_SEQ_CST);
@@ -610,45 +633,63 @@ static void q_qscrow(int y0, int y1) {
 #define Q_GEQ 1
 #endif
 static volatile int q_geq_mx;                       /* largest |d| x 100 of the last frame (log) */
-static void q_geq(void) {
-    int w = qj.w, h = qj.h; u16* d = qj.dst; if (!d || w < 64 || h < 64) return;
-    enum { GX = 32, GY = 24 };
-    static double sd[GY][GX]; static int sn[GY][GX]; static float off[GY][GX];
-    for (int y = 0; y < GY; ++y) for (int x = 0; x < GX; ++x) { sd[y][x] = 0; sn[y][x] = 0; }
-    int cw = w >> 1, ch = h >> 1; double ts = 0; i64 tn = 0;
-    for (int cy = 1; cy < ch - 1; ++cy) {
-        const u16* r0 = d + (i64)(2 * cy) * OW; const u16* r1 = r0 + OW; int ry = cy * GY / ch;
-        double rs[GX]; int rn[GX]; for (int i = 0; i < GX; ++i) { rs[i] = 0; rn[i] = 0; }
+/* X96_253: split for the worker threads (finish phases, pfin.h): q_geq_clear, q_geq_rows per region row (each writes
+   its own region row; sums of integers, so the totals do not depend on the order), q_geq_final (table; 0 = too few
+   cells, nothing to apply), q_geq_apply per cell-row range (the dither generator advances exactly 2 steps per cell,
+   so a row's start state is a jump ahead from the frame seed). q_geq = the four in sequence (identical result). */
+enum { QG_GX = 32, QG_GY = 24 };
+static double q_gsd[QG_GY][QG_GX]; static int q_gsn[QG_GY][QG_GX]; static float q_goff[QG_GY][QG_GX];
+static void q_geq_clear(void) { for (int y = 0; y < QG_GY; ++y) for (int x = 0; x < QG_GX; ++x) { q_gsd[y][x] = 0; q_gsn[y][x] = 0; } }
+static void q_geq_rows(int rr) {
+    int w = qj.w, h = qj.h; const u16* d = qj.dst; int cw = w >> 1, ch = h >> 1;
+    int c0 = (int)((i64)rr * ch / QG_GY) - 1, c1 = (int)((i64)(rr + 1) * ch / QG_GY) + 2;
+    if (c0 < 1) c0 = 1; if (c1 > ch - 1) c1 = ch - 1;
+    for (int cy = c0; cy < c1; ++cy) {
+        const u16* r0 = d + (i64)(2 * cy) * OW; const u16* r1 = r0 + OW; int ry = cy * QG_GY / ch;
+        if (ry != rr) continue;
+        double rs[QG_GX]; int rn[QG_GX]; for (int i = 0; i < QG_GX; ++i) { rs[i] = 0; rn[i] = 0; }
         for (int cx = 1; cx < cw - 1; ++cx) {
             int gr = r0[2 * cx + 1], gb = r1[2 * cx]; if (gr >= 1000 || gb >= 1000) continue;
             int df = gr - gb, m = (gr + gb) >> 1; int lim = (m >> 4) + 6; if (df > lim || df < -lim) continue;
-            int rx = cx * GX / cw; rs[rx] += df; rn[rx]++;
+            int rx = cx * QG_GX / cw; rs[rx] += df; rn[rx]++;
         }
-        for (int i = 0; i < GX; ++i) { sd[ry][i] += rs[i]; sn[ry][i] += rn[i]; ts += rs[i]; tn += rn[i]; }
+        for (int i = 0; i < QG_GX; ++i) { q_gsd[ry][i] += rs[i]; q_gsn[ry][i] += rn[i]; }
     }
-    if (tn < 100000) return;
-    float g = (float)(ts / (double)tn); float raw[GY][GX];
-    for (int y = 0; y < GY; ++y) for (int x = 0; x < GX; ++x) raw[y][x] = sn[y][x] >= 2000 ? (float)(sd[y][x] / sn[y][x]) : g;
+}
+static int q_geq_final(void) {
+    double ts = 0; i64 tn = 0;
+    for (int y = 0; y < QG_GY; ++y) for (int x = 0; x < QG_GX; ++x) { ts += q_gsd[y][x]; tn += q_gsn[y][x]; }   /* integer-valued: exact */
+    if (tn < 100000) return 0;
+    float g = (float)(ts / (double)tn); float raw[QG_GY][QG_GX];
+    for (int y = 0; y < QG_GY; ++y) for (int x = 0; x < QG_GX; ++x) raw[y][x] = q_gsn[y][x] >= 2000 ? (float)(q_gsd[y][x] / q_gsn[y][x]) : g;
     int mx = 0;
-    for (int y = 0; y < GY; ++y) for (int x = 0; x < GX; ++x) {
+    for (int y = 0; y < QG_GY; ++y) for (int x = 0; x < QG_GX; ++x) {
         float s2 = 0, ws = 0;
         for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) {
-            int yy = y + j, xx = x + i; if (yy < 0 || yy >= GY || xx < 0 || xx >= GX) continue;
+            int yy = y + j, xx = x + i; if (yy < 0 || yy >= QG_GY || xx < 0 || xx >= QG_GX) continue;
             float wt = (i || j) ? 0.5f : 1.f; s2 += wt * raw[yy][xx]; ws += wt;
         }
-        float v = s2 / ws; if (v > 4.f) v = 4.f; if (v < -4.f) v = -4.f; off[y][x] = v;
+        float v = s2 / ws; if (v > 4.f) v = 4.f; if (v < -4.f) v = -4.f; q_goff[y][x] = v;
         int a = (int)((v < 0 ? -v : v) * 100.f); if (a > mx) mx = a;
     }
-    q_geq_mx = mx;
-    unsigned int rng = 0x2545F491u;
-    for (int cy = 0; cy < ch; ++cy) {
-        float yy = ((float)cy + 0.5f) * GY / (float)ch - 0.5f; if (yy < 0) yy = 0; if (yy > GY - 1) yy = GY - 1;
-        int y0 = (int)yy; if (y0 > GY - 2) y0 = GY - 2; float fy = yy - (float)y0;
-        float col[GX]; for (int i = 0; i < GX; ++i) col[i] = 0.5f * (off[y0][i] + fy * (off[y0 + 1][i] - off[y0][i]));
+    q_geq_mx = mx; return 1;
+}
+static unsigned q_lcg_jump(unsigned s, i64 n) {        /* n steps of s = s * 1664525 + 1013904223 */
+    unsigned am = 1, cm = 0, ab = 1664525u, cb = 1013904223u;
+    while (n) { if (n & 1) { cm = ab * cm + cb; am = ab * am; } cb = ab * cb + cb; ab = ab * ab; n >>= 1; }
+    return am * s + cm;
+}
+static void q_geq_apply(int cy0, int cy1) {
+    int w = qj.w, h = qj.h; u16* d = qj.dst; int cw = w >> 1, ch = h >> 1;
+    for (int cy = cy0; cy < cy1 && cy < ch; ++cy) {
+        unsigned int rng = q_lcg_jump(0x2545F491u, (i64)2 * cw * cy);
+        float yy = ((float)cy + 0.5f) * QG_GY / (float)ch - 0.5f; if (yy < 0) yy = 0; if (yy > QG_GY - 1) yy = QG_GY - 1;
+        int y0 = (int)yy; if (y0 > QG_GY - 2) y0 = QG_GY - 2; float fy = yy - (float)y0;
+        float col[QG_GX]; for (int i = 0; i < QG_GX; ++i) col[i] = 0.5f * (q_goff[y0][i] + fy * (q_goff[y0 + 1][i] - q_goff[y0][i]));
         u16* r0 = d + (i64)(2 * cy) * OW; u16* r1 = r0 + OW;
         for (int cx = 0; cx < cw; ++cx) {
-            float xx = ((float)cx + 0.5f) * GX / (float)cw - 0.5f; if (xx < 0) xx = 0; if (xx > GX - 1) xx = GX - 1;
-            int x0 = (int)xx; if (x0 > GX - 2) x0 = GX - 2; float hd = col[x0] + (xx - (float)x0) * (col[x0 + 1] - col[x0]);
+            float xx = ((float)cx + 0.5f) * QG_GX / (float)cw - 0.5f; if (xx < 0) xx = 0; if (xx > QG_GX - 1) xx = QG_GX - 1;
+            int x0 = (int)xx; if (x0 > QG_GX - 2) x0 = QG_GX - 2; float hd = col[x0] + (xx - (float)x0) * (col[x0 + 1] - col[x0]);
             rng = rng * 1664525u + 1013904223u; float u1 = (float)(rng >> 8) * (1.f / 16777216.f);
             rng = rng * 1664525u + 1013904223u; float u2 = (float)(rng >> 8) * (1.f / 16777216.f);
             int gr = r0[2 * cx + 1], gb = r1[2 * cx];
@@ -656,6 +697,13 @@ static void q_geq(void) {
             if (gb < 1000) { int o = (int)((float)gb + hd + u2); r1[2 * cx] = (u16)(o < 0 ? 0 : o); }
         }
     }
+}
+static void q_geq(void) {
+    int w = qj.w, h = qj.h; u16* d = qj.dst; if (!d || w < 64 || h < 64) return;
+    q_geq_clear();
+    for (int r = 0; r < QG_GY; ++r) q_geq_rows(r);
+    if (!q_geq_final()) return;
+    q_geq_apply(0, h >> 1);
 }
 /* quad binning (high ISO): each 2x2 same-colour block -> its mean (4-pixel average, half the noise), one grid per
    colour at the block centres; the Bayer output samples its colour's grid bilinearly (a 12.5 MP image, upsampled to
@@ -711,8 +759,25 @@ static void q_copy(int y0, int y1) {
         for (int x = 0; x < qj.w; ++x) d[x] = s[x];
     }
 }
+static void q_aq_finish(void) {                    /* X96_253: once, after phase S (as quad_prepare did) */
+    if (!q_aq_final()) { for (int k = 0; k < 3; ++k) for (int p = 0; p < 4; ++p) for (int y = 0; y < QSC_GY; ++y) for (int x = 0; x < QSC_GX; ++x) q_qtab[k][p][y][x] = 1.f; q_aq_dev = 0; }
+}
+static void q_aq_sync(void) {                      /* X96_253: deferred, but no workers phase S will run (pre-merge) */
+    if (!q_aq_defer) return;
+    for (int r = 0; r < QSC_GY; ++r) q_aq_rows(qj.osrc, qj.orsw, qj.w, qj.h, q_aq_black, r);
+    q_aq_finish(); q_aq_defer = 0;
+}
+static void q_wait(volatile int* c, int n);
 static void q_rem(void) {
     int nb = qj.nbands, b;
+    if (q_aq_defer) {                              /* X96_253 phase S: auto-QSC statistics per region row */
+        while ((b = __atomic_fetch_add(&q_aq_next, 1, __ATOMIC_SEQ_CST)) < QSC_GY) {
+            q_aq_rows(qj.osrc, qj.orsw, qj.w, qj.h, q_aq_black, b); __atomic_fetch_add(&q_aq_done, 1, __ATOMIC_SEQ_CST);
+        }
+        q_wait(&q_aq_done, QSC_GY);
+        { int z = 0; if (__atomic_compare_exchange_n(&q_aq_fin, &z, 1, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) { q_aq_finish(); __atomic_store_n(&q_aq_fin, 2, __ATOMIC_SEQ_CST); } }
+        q_wait(&q_aq_fin, 2);
+    }
     if (q_gpu_claim()) return;                     /* X96_251: QSC .. pass C done on the GPU */
     if (qj.qsc) {
         while ((b = __atomic_fetch_add(&qj.nextQ, 1, __ATOMIC_SEQ_CST)) < nb) {
@@ -785,7 +850,7 @@ static void q_wait(volatile int* c, int n) {
 static void quad_work(void) {
     int nb = qj.nbands, b;
     q_rem();
-    if (qj.mode == 1 || (qj.dnc <= 0 && qj.dnl <= 0)) return;
+    if (qj.mode == 1 || (qj.dnc <= 0 && qj.dnl <= 0)) { pf_maybe(); return; }
     q_wait(&qj.doneC, nb);
     while ((b = __atomic_fetch_add(&qj.nextD1, 1, __ATOMIC_SEQ_CST)) < nb) {
         int y0 = b * QB, y1 = y0 + QB > qj.h ? qj.h : y0 + QB;
@@ -806,5 +871,6 @@ static void quad_work(void) {
         int y0 = b * QB, y1 = y0 + QB > qj.h ? qj.h : y0 + QB;
         q_dn4(y0 / 2, y1 / 2); __atomic_fetch_add(&q_doneD4, 1, __ATOMIC_SEQ_CST);     /* P246: merge waits for it */
     }
+    pf_maybe();                                    /* X96_253 */
 }
 #undef RAW

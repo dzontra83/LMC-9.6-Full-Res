@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-# Repackage owner-supplied X96_174 APK into X96_252: classes.dex (Lila.B hook + 184 onRescore fix + Lila.L gyro), classes4.dex
+# Repackage owner-supplied X96_174 APK into X96_253: classes.dex (Lila.B hook + 184 onRescore fix + Lila.L gyro), classes4.dex
 # (X96_217 OptionsButton mode list, patch_dex217.py), classes5.dex (helper 221)
 # the stored, 16 KiB-aligned lib/arm64-v8a/libx96cfa187.so and (X96_251) lib/arm64-v8a/libtbin.so rebuilt from tbin/
-# (X96_136 sources + the ER-on-GPU hook, GPL-3.0; X96_252: GPU by default). Helper DEX: X96_250 + patch251.py (auto WB on viewfinder ET x ISO). Unsigned; owner signs.
+# (X96_136 sources + the ER-on-GPU hook, GPL-3.0; X96_252: GPU by default; X96_253: per-shot passes on the worker threads). Helper DEX: X96_250 + patch251.py (auto WB on viewfinder ET x ISO). Unsigned; owner signs.
 # python3 sysz_run.py build_x96_239.py /path/to/174.apk output.apk   (after patch_dex205.py, patch_dex217.py and helper_gen.py)
 import sys, zipfile, struct, hashlib, zlib, copy
 from pathlib import Path

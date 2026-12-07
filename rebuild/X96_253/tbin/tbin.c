@@ -18,6 +18,8 @@ static inline int clampi(int v, int lo, int hi) { return v < lo ? lo : (v > hi ?
 #include "quad.c"
 #include "merge.c"
 #include "defringe.h"                 /* X96_093 */
+#include "finish.h"                   /* X96_253: noise statistics + black-level fix (host too) */
+#include "pfin.h"                     /* X96_253: per-shot finishing passes on the worker threads */
 /* X96_119 highlight stretch on GCam's final luma: GCam 9.6 rolls highlights off below white (p99.9 ~205..230 where 8.3
    gives 240..255, same raw). Luma p99.9 (every 4th px) in 150..239 -> soft knee at 128 (48 wide), then slope g so
    p99.9 lands at 245; g <= 1.35. Night / no-highlight scenes (p99.9 < 150) untouched. */
@@ -150,15 +152,18 @@ void tbin_work(void) { if (tj.ok) { if (tj.quad) { if (pm.job) pm_work(); else {
 int quad_start(const u16* src, int rs, int w, int h, u16* dst) {
     if (!q_take()) return 22;
     tj.ok = 0; tj.quad = 1;
-    int rc = quad_prepare(src, rs, w, h, dst, 64); if (rc) { tj.quad = 0; q_drop(); return rc; }
+    q_aq_defreq = 1; int rc = quad_prepare(src, rs, w, h, dst, 64); q_aq_defreq = 0;   /* X96_253: statistics on the workers */
+    if (rc) { tj.quad = 0; q_drop(); return rc; }
     if (!pm_start(src, dst, w)) mg_frame(dst);     /* P247 pre-merge / copy; P246 last-frame merge */
+    else q_aq_sync();                              /* X96_253: pre-merge / copy job: table now, as before */
+    pf_plan();                                     /* X96_253 */
     tj.ok = 1; return 0;
 }
 
 /* step 3: after all workers returned: blend + stretch, in place (descending rows: every source row used by
    dest row y is <= y, and the binned image sits top-left in dst) */
 int tbin_finish(void) {
-    if (tj.quad) { int ok = tj.ok; if (ok && Q_GEQ && qj.mode == 0 && !pm.job) q_geq(); pm_lastjob = 0; if (pm.job) pm_finish(); mg_finish(); tj.ok = 0; tj.quad = 0; q_drop(); return ok ? 0 : 1; }
+    if (tj.quad) { int ok = tj.ok; if (ok && Q_GEQ && qj.mode == 0 && !pm.job && !pf.did) q_geq(); pm_lastjob = 0; if (pm.job) pm_finish(); mg_finish(); tj.ok = 0; tj.quad = 0; q_drop(); return ok ? 0 : 1; }
     if (!tj.ok) return 4;
     const u16* src = tj.src; int sw = tj.sw, sh = tj.sh, t256 = tj.t256; u16* dst = tj.dst;
     int bw = tj.bw, bh = tj.bh, rsw = tj.rs / 2;
@@ -346,126 +351,10 @@ __attribute__((visibility("default"))) void Java_TemporalBinning_00024N_w(JNIEnv
 /* ---- burst noise measurement (log only): consecutive frames of a burst, green (x+y odd) samples of 32x32 blocks on a
    128 px grid; per block the mean and the temporal difference variance var(cur - prev) / 2; per signal bin the 25th
    percentile (flat, static blocks); weighted fit var = S x + O in GCam / Camera2 units (x = (v - 64) / 959, var / 959^2) ---- */
-#define NB_GX 64
-#define NB_GY 48
-#define NZ_N 512
-static u16 nz_prev[NB_GX * NB_GY * NZ_N];
-static int nz_have, nz_frames; static i64 nz_prevsum;
-static char nz_txt[800];
-static float nz_m[NB_GX * NB_GY], nz_v[NB_GX * NB_GY];
-static void nz_puti(char** p, i64 v) { char t[24]; int n = 0; if (v < 0) { *(*p)++ = '-'; v = -v; } do { t[n++] = (char)('0' + v % 10); v /= 10; } while (v); while (n) *(*p)++ = t[--n]; }
-static void nz_puts(char** p, const char* s) { while (*s) *(*p)++ = *s++; }
-static void nz_reset(void) { nz_have = 0; }
-static void nz_measure(const u16* d, int w, int h) {
-    char* o = nz_txt; nz_txt[0] = 0;
-    int nb = 0; i64 tot = 0;
-    for (int by = 0; by < NB_GY; ++by) for (int bx = 0; bx < NB_GX; ++bx) {
-        int x0 = bx * 128 + 48, y0 = by * 128 + 48; if (x0 + 32 > w || y0 + 32 > h) continue;
-        u16* pv = nz_prev + (i64)(by * NB_GX + bx) * NZ_N; int k = 0; i64 s = 0, sd = 0, sd2 = 0; int clip = 0;
-        for (int y = 0; y < 32; ++y) for (int x = (y & 1) ^ 1; x < 32; x += 2) {
-            int v = d[(i64)(y0 + y) * OW + x0 + x]; if (v >= 1000) clip = 1;
-            s += v; int df = v - pv[k]; sd += df; sd2 += (i64)df * df; pv[k] = (u16)v; ++k;
-        }
-        tot += s;
-        if (nz_have && !clip) { float m = (float)s / k, md = (float)sd / k; nz_m[nb] = m; nz_v[nb] = ((float)sd2 / k - md * md) * 0.5f; ++nb; }
-    }
-    int was = nz_have; i64 ps = nz_prevsum; nz_prevsum = tot; nz_have = 1;
-    if (!was) { nz_frames = 1; nz_puts(&o, "noise first"); *o = 0; return; }
-    if (ps <= 0 || (tot - ps) * 10 > ps || (ps - tot) * 10 > ps) { nz_frames = 1; nz_puts(&o, "noise newburst"); *o = 0; return; }
-    ++nz_frames;
-    /* 12 signal bins over x in (0, 1) (log spaced from 0.004), 25th percentile of the variance in each */
-    double sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; int used = 0;
-    for (int b = 0; b < 12; ++b) {
-        float lo = 0.004f, hi = 0.004f; for (int i = 0; i < b; ++i) lo *= 1.6f; hi = lo * 1.6f;
-        static float tmp[NB_GX * NB_GY]; int n = 0; double xs = 0;
-        for (int i = 0; i < nb; ++i) { float x = (nz_m[i] - 64.f) / 959.f; if (x >= lo && x < hi) { tmp[n++] = nz_v[i]; xs += x; } }
-        if (n < 6) continue;
-        int q = n / 4; /* partial selection of the q-th smallest */
-        { int lo2 = 0, hi2 = n - 1;                                  /* quickselect: tmp[q] = q-th smallest */
-          while (lo2 < hi2) { float pv2 = tmp[(lo2 + hi2) >> 1]; int i = lo2, j = hi2;
-            while (i <= j) { while (tmp[i] < pv2) ++i; while (tmp[j] > pv2) --j; if (i <= j) { float t = tmp[i]; tmp[i] = tmp[j]; tmp[j] = t; ++i; --j; } }
-            if (q <= j) hi2 = j; else if (q >= i) lo2 = i; else break; } }
-        double x = xs / n, y = 1.045 * tmp[q] / (959.0 * 959.0)   /* 25th pct of a 512-sample variance ~ 0.957 of the mean */, wgt = n / (y * y + 1e-18);
-        sw += wgt; sx += wgt * x; sy += wgt * y; sxx += wgt * x * x; sxy += wgt * x * y; ++used;
-        if (used <= 12) { nz_puts(&o, used == 1 ? "noise bins" : ""); nz_puts(&o, " "); nz_puti(&o, (i64)(x * 1000)); nz_puts(&o, ":"); nz_puti(&o, (i64)(y * 1e9)); }
-    }
-    if (used >= 2) {
-        double den = sw * sxx - sx * sx, S = den != 0 ? (sw * sxy - sx * sy) / den : 0, O = (sy - S * sx) / sw;
-        nzS = S; nzO = O; nzfit = S > 0 && O > -1e-3;                    /* P246: the merge's noise model */
-        nz_puts(&o, " | fit S="); nz_puti(&o, (i64)(S * 1e9)); nz_puts(&o, "e-9 O="); nz_puti(&o, (i64)(O * 1e9)); nz_puts(&o, "e-9 frames=");
-        nz_puti(&o, nz_frames);
-    } else nz_puts(&o, "noise nofit");
-    *o = 0;
-}
 typedef jobject (*NewStrUTF)(JNIEnv*, const char*);
 /* N.s(): the last burst noise line */
 __attribute__((visibility("default"))) jobject Java_TemporalBinning_00024N_s(JNIEnv* env, jobject cls) {
     return ((NewStrUTF)(*env)[167])(env, nz_txt);
-}
-/* N.f(): finish -> rc | source mean << 8 | output mean << 20 */
-/* log (bl_fix line): ' ergpu=rc,ms,ok/frames[,err][ chk=ndiff/maxdiff]'; rc 1 = off (x96_ergpu252_off.txt) */
-static void q_gpu_log(char** o) {
-    if (q_grc == 1 && !q_gfr) return;
-    nz_puts(o, " ergpu="); nz_puti(o, q_grc); nz_puts(o, ","); nz_puti(o, q_gms); nz_puts(o, ","); nz_puti(o, q_gok); nz_puts(o, "/"); nz_puti(o, q_gfr);
-    if (q_gerr) { nz_puts(o, ","); nz_puti(o, q_gerr); }
-    if (q_gndiff >= 0) { nz_puts(o, " chk="); nz_puti(o, q_gndiff); nz_puts(o, "/"); nz_puti(o, q_gmaxd); }
-    q_gfr = 0; q_gok = 0; q_gerr = 0; q_gndiff = -1; q_gmaxd = -1;
-}
-
-#ifndef BLFIX
-#define BLFIX 1
-#endif
-#define BL_T 64
-static float bl_m[(OW / BL_T) * (OH / BL_T)][4]; static float bl_l[(OW / BL_T) * (OH / BL_T)];
-static void bl_fix(u16* d) {
-    char* o = nz_txt; while (*o) ++o; if (o > nz_txt + 720) o = nz_txt + 720;
-    /* X96_053D: active area only (qj.w x qj.h, e.g. 8160 x 6144 on tele): the padding columns at the right edge hold
-       ~20 DN dummy data and pulled the estimate to -22 DN (053C log: every shot 'kept'). */
-    int aw = qj.w > 0 && qj.w <= OW ? qj.w : OW, ah = qj.h > 0 && qj.h <= OH ? qj.h : OH;
-    int gx = aw / BL_T, gy = ah / BL_T, n = 0;
-    for (int ty = 0; ty < gy; ++ty) for (int tx = 0; tx < gx; ++tx) {
-        i64 sm[4] = { 0, 0, 0, 0 };
-        for (int y = 0; y < BL_T; ++y) { const u16* r = d + (i64)(ty * BL_T + y) * OW + tx * BL_T; int c0 = (y & 1) << 1;
-            unsigned s0 = 0, s1 = 0;                     /* X96_251: per-row 32-bit sums (same totals; was hand-patched NEON) */
-            for (int x = 0; x < BL_T; x += 2) { s0 += r[x]; s1 += r[x + 1]; }
-            sm[c0] += s0; sm[c0 + 1] += s1; }
-        float k = 1.f / (BL_T * BL_T / 4);
-        for (int c = 0; c < 4; ++c) bl_m[n][c] = (float)sm[c] * k;
-        bl_l[n] = bl_m[n][0] + bl_m[n][1] + bl_m[n][2] + bl_m[n][3]; ++n;
-    }
-    int want = n / 100; if (want < 8) want = 8;
-    double acc[4] = { 0, 0, 0, 0 }; float lsum = 0.f;
-    for (int i = 0; i < want; ++i) { int b = 0; for (int j = 1; j < n; ++j) if (bl_l[j] < bl_l[b]) b = j;
-        for (int c = 0; c < 4; ++c) acc[c] += bl_m[b][c]; lsum += bl_l[b]; bl_l[b] = 1e30f; }
-    float dl[4]; int ok = lsum / want <= 4 * 64 + 8;
-    for (int c = 0; c < 4; ++c) { dl[c] = (float)(acc[c] / want) - 64.f; if (dl[c] < -1.f || dl[c] > 3.f) ok = 0; }
-    nz_puts(&o, " | bl R/Gr/Gb/B x100="); for (int c = 0; c < 4; ++c) { nz_puti(&o, (i64)(dl[c] * 100.f)); nz_puts(&o, c < 3 ? "/" : ""); }
-    nz_puts(&o, ok ? " fixed" : " kept"); q_gpu_log(&o); *o = 0;
-    if (!ok) return;
-    int ip[4]; for (int c = 0; c < 4; ++c) ip[c] = dl[c] > 0.f ? (int)(dl[c] * 65536.f + 0.5f) : 0;
-    unsigned rng = 0x9e3779b9u;
-    /* X96_251: 4 pixels at a time where all 4 take a dither step (both colours on, none clipped): the LCG jumped 1..4
-       steps ahead per lane; else the scalar step. Same sequence and output as the scalar loop (the phone's library had
-       this as a hand-written NEON patch). */
-    typedef unsigned bv4 __attribute__((vector_size(16)));
-    const bv4 A = {1664525u, 1664525u * 1664525u, 1664525u * 1664525u * 1664525u, 1664525u * 1664525u * 1664525u * 1664525u};
-    const bv4 C = {1013904223u, 1013904223u * (1664525u + 1u), 1013904223u * (1664525u * 1664525u + 1664525u + 1u),
-                   1013904223u * (1664525u * 1664525u * 1664525u + 1664525u * 1664525u + 1664525u + 1u)};
-    for (int y = 0; y < OH; ++y) { u16* r = d + (i64)y * OW; int c0 = (y & 1) << 1;
-        int i0 = ip[c0], i1 = ip[c0 + 1], both = i0 && i1, x = 0;
-        if (both) for (; x + 4 <= OW; x += 4) {
-            if (r[x] >= 1023 || r[x + 1] >= 1023 || r[x + 2] >= 1023 || r[x + 3] >= 1023) {
-                for (int k = 0; k < 4; ++k) { int c = c0 + ((x + k) & 1); int v = r[x + k]; if (v >= 1023) continue;
-                    rng = rng * 1664525u + 1013904223u; int sub = (ip[c] + (int)(rng >> 16)) >> 16;
-                    int ov = v - sub; r[x + k] = (u16)(ov < 0 ? 0 : ov); }
-                continue;
-            }
-            bv4 rv = A * rng + C; rng = rv[3];
-            for (int k = 0; k < 4; ++k) { int sub = ((k & 1 ? i1 : i0) + (int)(rv[k] >> 16)) >> 16; int ov = (int)r[x + k] - sub; r[x + k] = (u16)(ov < 0 ? 0 : ov); }
-        }
-        for (; x < OW; ++x) { int c = c0 + (x & 1); if (!ip[c]) continue; int v = r[x]; if (v >= 1023) continue;
-            rng = rng * 1664525u + 1013904223u; int sub = (ip[c] + (int)(rng >> 16)) >> 16;
-            int ov = v - sub; r[x] = (u16)(ov < 0 ? 0 : ov); } }
 }
 #ifndef WB_R
 #define WB_R 1.f
@@ -489,13 +378,14 @@ __attribute__((visibility("default"))) int Java_TemporalBinning_00024N_f(JNIEnv*
             for (int x = y & 1; x < OW; x += 2) { int v = r[x]; if (v >= 1023 || v <= 64) continue;
                 int o = 64 + (int)(((long long)(v - 64) * g + 32768) >> 16); r[x] = (u16)(o > 1022 ? 1022 : o); } }
     }
-    if (tj_was_quad && !pm_lastjob) nz_measure(d, w, h);
+    int pfd = pf.did; pf.did = 0;                  /* X96_253: workers did geq, noise statistics, log text and bl_fix */
+    if (tj_was_quad && !pm_lastjob && !pfd) nz_measure(d, w, h);
     if (mg_txt[0]) { char* o = nz_txt; while (*o) ++o; nz_puts(&o, " | "); for (const char* m = mg_txt; *m && o < nz_txt + sizeof(nz_txt) - 1; ) *o++ = *m++; *o = 0; mg_txt[0] = 0; }
     /* X96_052/053: black-level fix (after the noise stats, so its log line survives) (per-frame mode). Purple / lifted shadows on 9.6 night shots: the real pedestal of
        the 50 MP frame sits above the 64 GCam assumes, and the WB gains turn that into a magenta cast (same as P336
        on 8.3). Estimate it from the darkest 1 % of 64x64 tiles per RGGB channel and subtract it when the scene really
        has near-black areas (each offset -1 .. +3 DN, darkest tiles within 8 DN of black). */
-    if (BLFIX && tj_was_quad && !pm_lastjob) bl_fix(d);
+    if (BLFIX && tj_was_quad && !pm_lastjob && !pfd) bl_fix(d);
     i64 dsum = 0;
     for (int y = 8; y < OH; y += 131) for (int x = 8; x < OW; x += 127) dsum += d[(i64)y * OW + x];
     int dmean = (int)(dsum / ((i64)((OH - 8 + 130) / 131) * ((OW - 8 + 126) / 127)));

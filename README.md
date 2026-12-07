@@ -5,23 +5,24 @@ with four 50 MP modes in the panel's mode list.
 
 > **Continuing in a new chat?** Read the latest handoff: [`docs/X96_240_HANDOFF.md`](docs/X96_240_HANDOFF.md).
 
-## Current build: X96_252
+## Current build: X96_253
 
-X96_252: the 50 MP ER remosaic runs on the GPU by default (`Download/x96_ergpu252_off.txt` → CPU); with X96_251 rev 2's
-low-light white balance rule (viewfinder exposure time × ISO ≥ 400 ISO·s).
+X96_253: ER frames run their per-shot statistics and finishing passes on all worker threads instead of one (same
+output; `Download/x96_pfin253_off.txt` → one thread). The remosaic runs on the GPU by default since X96_252
+(`x96_ergpu252_off.txt` → CPU); low-light white balance on viewfinder exposure time × ISO since X96_251 rev 2.
 
-[`rebuild/X96_252/`](rebuild/X96_252/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
+[`rebuild/X96_253/`](rebuild/X96_253/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
 the owner signs it. It requires the exact owner-supplied 174 APK (not in the repo).
 
 ```sh
-cd rebuild/X96_252
+cd rebuild/X96_253
 HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_251.dex
 python3 tyck.py classes5_251.dex && python3 refck.py classes5_251.dex
-python3 sysz_run.py build_x96_252.py rebuilt_174.apk XENIUS_X96_252_UNSIGNED.apk
+python3 sysz_run.py build_x96_253.py rebuilt_174.apk XENIUS_X96_253_UNSIGNED.apk
 ```
 
 The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0), expected hashes and tests are in
-[`rebuild/X96_252/README.md`](rebuild/X96_252/README.md).
+[`rebuild/X96_253/README.md`](rebuild/X96_253/README.md).
 
 ### 50 MP modes (panel mode list)
 
@@ -43,7 +44,7 @@ The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0),
 | 229 | Stock GCam AF on the tele in the dark |
 
 Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). Switches: every change has a marker file
-(`x96_*.txt`); the list is in [`rebuild/X96_252/MARKERS.md`](rebuild/X96_252/MARKERS.md).
+(`x96_*.txt`); the list is in [`rebuild/X96_253/MARKERS.md`](rebuild/X96_253/MARKERS.md).
 
 ## Repository layout
 
