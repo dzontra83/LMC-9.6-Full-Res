@@ -147,7 +147,7 @@ int tbin_prepare(const u16* src, int rs, int sw, int sh, u16* dst, int black, in
 }
 
 /* step 2: on every worker thread and on the caller */
-void tbin_work(void) { if (tj.ok) { if (tj.quad) { if (pm.job) pm_work(); else { quad_work(); mg_work(); } } else nb_work(); } }
+void tbin_work(void) { if (tj.ok) { if (tj.quad) { if (pm.job) pm_work(); else { quad_work(); mg_work(); } } else nb_work(); } else q_gpu_warm(); }   /* X96_253: no job = GPU warm-up */
 /* native quad 50 MP (main camera, sensor mode 3) -> Bayer, same w/f thread protocol */
 int quad_start(const u16* src, int rs, int w, int h, u16* dst) {
     if (!q_take()) return 22;

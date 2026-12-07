@@ -11,7 +11,7 @@
  * src: original quad RAW (u16, rsw pixels per row), qt: [3][4][24][32] inverse gains of this shot (q_qtab),
  * tb: 16 tap counts + 1024 x (dbx, dby, sp bits, 0) (q_taps), dst: dsw pixels per row (multiple of 8).
  * Returns 0, or < 0 (nothing usable written: the caller runs the CPU passes). x251_st: 0 rc, 1 ms, 2 bands, 3 ES minor,
- * 4 failed stage, 5 GL error, 6 calls, 7 compile log length. */
+ * 4 failed stage, 5 GL error, 6 calls, 7 compile log length. X96_253: src == 0 -> warm-up only (EGL context + programs). */
 #include "x251_glsl.h"
 int x251_st[8];
 static struct {
@@ -73,6 +73,11 @@ __attribute__((visibility("default"))) int x251_er_gpu(const unsigned short *src
     if (!__atomic_compare_exchange_n(&x251_busy, &z, 1, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) return x251_st[0] = -1;
     x251_st[6]++; x251_st[4] = 0; x251_st[5] = 0; x251_st[2] = 0;
     long long t0 = x242_now();
+    if (!src) {                                    /* X96_253: warm-up only (context + the 4 programs), nothing drawn */
+        int rc = x251_enter(); if (rc >= 0) x251_leave_();
+        x251_st[3] = XE.minor; x251_st[4] = rc < 0 ? rc : 0; x251_st[1] = (int)(x242_now() - t0); x251_busy = 0;
+        return x251_st[0] = rc < 0 ? rc : 0;
+    }
     if (w < 64 || h < 64 || (w & 7) || (h & 3) || (dsw & 7) || rsw < w || dsw < w) { x251_busy = 0; return x251_st[0] = -2; }
     int rc = x251_enter();
     if (rc < 0) { x251_busy = 0; x251_st[4] = rc; return x251_st[0] = rc; }

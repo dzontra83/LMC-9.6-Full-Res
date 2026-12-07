@@ -57,6 +57,7 @@ static void q_gpu_log(char** o) {
     nz_puts(o, " ergpu="); nz_puti(o, q_grc); nz_puts(o, ","); nz_puti(o, q_gms); nz_puts(o, ","); nz_puti(o, q_gok); nz_puts(o, "/"); nz_puti(o, q_gfr);
     if (q_gerr) { nz_puts(o, ","); nz_puti(o, q_gerr); }
     if (q_gndiff >= 0) { nz_puts(o, " chk="); nz_puti(o, q_gndiff); nz_puts(o, "/"); nz_puti(o, q_gmaxd); }
+    if (q_gwms != -2) { nz_puts(o, " warm="); nz_puti(o, q_gwrc); nz_puts(o, ","); nz_puti(o, q_gwms); q_gwms = -2; }   /* X96_253, once */
     q_gfr = 0; q_gok = 0; q_gerr = 0; q_gndiff = -1; q_gmaxd = -1;
 }
 

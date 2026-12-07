@@ -46,6 +46,9 @@ int main(int argc, char** argv) {
     u16* a = rd(argv[1]); u16* b = rd(argv[2]); u16* f1 = malloc((size_t)8192 * 6144 * 2);
     memcpy(f1, b, (size_t)8192 * 6144 * 2);
     u16* cpu = malloc((size_t)OW * OH * 2); u16* gpu = malloc((size_t)OW * OH * 2);
+    /* X96_253: N.w with no job = GPU warm-up (once); a second call does nothing */
+    q_gtest_on = 1; tbin_work(); int w1 = q_gwrc, ms1 = q_gwms; tbin_work();
+    printf("%s warm-up: rc %d, %d ms; second call: rc %d (no repeat)\n", w1 == 0 && q_gwrc == 0 ? "PASS" : "FAIL", w1, ms1, q_gwrc); fails += w1 != 0;
     int dns[2] = {0, (3 << 23) | (2 << 26)};
     for (int k = 0; k < 2; ++k) {
         int dn = dns[k]; char t[160];

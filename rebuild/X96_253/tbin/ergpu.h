@@ -113,6 +113,20 @@ static int q_gpu_run(u16* out, int osw) {
     q_gms = (int)(q_gnow() - t0); q_grc = rc; ++q_gfr; if (!rc) ++q_gok; else if (q_gstf) q_gerr = q_gstf(4) * 100000 + q_gstf(5);
     return rc;
 }
+/* X96_253: N.w with no job running (a thread the helper starts when a 50 MP ER session opens): create the GPU
+   context and compile the programs once, so the first ER frame does not pay for it. Same off marker as the GPU path. */
+static volatile int q_gwarm; static int q_gwrc = 1, q_gwms = -1;
+static void q_gpu_warm(void) {
+    int z = 0;
+    if (!__atomic_compare_exchange_n(&q_gwarm, &z, 1, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) return;
+    if (q_gmarker("/storage/emulated/0/Download/x96_ergpu252_off.txt")) { q_gwrc = 2; return; }
+#ifdef HOST_TEST
+    q_gfn = (q_gfn_t)q_gtest_fn;
+#endif
+    if (!q_gfn) { q_u64 b = q_gbase(); if (b) { q_gfn = (q_gfn_t)q_gsym(b, "x251_er_gpu"); q_gstf = (q_gstat_t)q_gsym(b, "x251_er_stat"); } }
+    if (!q_gfn) { q_gwrc = -101; return; }
+    i64 t0 = q_gnow(); q_gwrc = q_gfn(0, 0, 0, 0, 0, 0, 0, 0, 0); q_gwms = (int)(q_gnow() - t0);
+}
 /* single-frame path (q_rem): 1 = the GPU did QSC .. pass C for this frame */
 static int q_gpu_claim(void) {
     if (!q_greq) return 0;

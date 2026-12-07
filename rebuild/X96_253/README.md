@@ -11,6 +11,25 @@ frame after the other (17 frames ≈ 6.5 s). Per frame (`X96_163 ER_STAGE_MS`, p
 on one thread: in setup the per-shot auto-QSC statistics over every 2 × 2 block (`q_autoqsc`), in finish the green
 equilibration (`q_geq`) and the black-level fix (`bl_fix`: tile sums + dither). Host, one thread: 155 / 90–110 / ~100 ms.
 
+## Owner test of rev 1 (07:33)
+
+Same scene as 252's ER shot: **229 ms per frame (was 424), 17 frames in 3.5 s (6.5 s), shutter → JPEG 12.3 s (16.7 s)**.
+Setup per frame 0–1 ms (was ~150), N.f 0 ms (was ~80–150). The first ER shot after opening the camera: 16.2 s, its first
+frame 1.5 s (GPU context + shader compile). Spikes of ~200 ms on 3 of 17 frames = the `X96_213 RAW_PROBE`, which runs
+only with log level Full / `x96_diag_on.txt`. GR1 vs GR3 (252 log): frames in 1.8 / 1.6 s, then GCam 9.3 / 5.9 s;
+during GR1's merge all 6 GCam contexts ran at LOW priority (235) and 66 large draws were split into 720 strips (239).
+
+## Rev 2 — GPU warm-up when an ER session opens
+
+`patch253.py` (helper): at the 50 MP session's `+RAW16 8192x6144` point, in ER mode (quick_save 0), once per app run
+(property `X96WARM253`): start one `TemporalBinning$W` thread. libtbin: `N.w` with no job running = `q_gpu_warm`
+(once; skipped with `x96_ergpu252_off.txt`) → `x251_er_gpu(0, …)` = EGL context + the 4 programs, nothing drawn. A frame
+that arrives while it runs takes the CPU. Log: the first `ergpu=` line gets ` warm=<rc>,<ms>` (rc 1 / ms −1: no
+warm-up happened). Tests: `test_x251.py` (warm-up call), `host_tbin_gpu.c` 9 (warm-up once), host_pfin images identical;
+test_251 61, 237 / 241 / 243 / 245 pass; tyck / refck 209 / 0. Helper `a942cbc2d866…`, DEX `27b1193a6fb1…`, libtbin
+`06c685fdc934…`, libx96cfa187 `c2237cccf7bc…`. APK `XENIUS_X96_253_REV2_UNSIGNED.apk` SHA-256
+ddda82a556e048a7b87b5cf8855fb10678eb38b1378c4b05127916b6d5caf8bd.
+
 ## Change (libtbin only; `tbin/pfin.h`, `tbin/finish.h`)
 
 - `q_autoqsc` → `q_aq_rows` per region row on the workers (q_rem phase S, before QSC / GPU); `N.q` returns at once.
@@ -29,7 +48,7 @@ equilibration (`q_geq`) and the black-level fix (`bl_fix`: tile sums + dither). 
   steps and the log text, 4 frames each (noise statistics across frames, 'kept' and 'fixed' black level), threads
   1 / 8 / 4 / 3, denoise off / on, GPU off / on: **16 / 16 frames identical** (image and log).
 - `host_tbin_gpu.c` 8/8 (pre-merge with frame 0's table computed in `N.q` as before, GPU / check mode, off marker).
-- Helper DEX and libx96cfa187 unchanged (251 rev 2).
+- Rev 1: helper DEX and libx96cfa187 unchanged (251 rev 2); rev 2 see above.
 
 ## Build
 

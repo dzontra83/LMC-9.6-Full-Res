@@ -38,6 +38,8 @@ for i, p in enumerate(sys.argv[1:]):
     check('  padding columns / rows untouched', (dst[:, W:] == 0xABCD).all() and (dst[H:] == 0xABCD).all())
     check('  caller\'s context current again', egl.eglGetCurrentContext() == cur)
 check(f'context reused across calls (calls {st[6]})', st[6] == len(sys.argv) - 1)
+rc = lib.x251_er_gpu(None, 0, 0, 0, 0, None, None, None, 0)
+check(f'warm-up call (no frame): rc {rc}, context reused, caller context kept', rc == 0 and egl.eglGetCurrentContext() == cur)
 raw = np.zeros((64, 8192), np.uint16); dst = np.zeros((64, 8192), np.uint16); qt = np.ones(3 * 4 * 24 * 32, np.float32)
 check('w not a multiple of 8 refused', lib.x251_er_gpu(raw.ctypes.data, 8192, 8156, 64, 64, qt.ctypes.data, E.tapbuf.ctypes.data, dst.ctypes.data, 8192) == -2)
 # no current context on the calling thread: still works, and leaves none current
