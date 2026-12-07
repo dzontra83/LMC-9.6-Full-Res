@@ -5,8 +5,9 @@ with four 50 MP modes in the panel's mode list.
 
 > **Continuing in a new chat?** Read the latest handoff: [`docs/X96_240_HANDOFF.md`](docs/X96_240_HANDOFF.md).
 
-## Current build: X96_259
+## Current build: X96_260
 
+X96_260: memory guard: fewer HDR+e frames and a short wait when a 50 MP shot starts with little free memory (the app was killed for LOW_MEMORY on quick shots).
 X96_259: logs how the previous run ended (Android exit reason), free memory at every 50 MP burst and the 50 MP reader errors.
 X96_258: crash and freeze diagnostics: a crash writes its stack, and failed shots / crashes add this app's logcat to `x96.txt`.
 X96_257: one 50 MP warm-up request after the camera opens, against the rare first-shot freeze (`x96_warm257_off.txt` → off).
@@ -20,18 +21,18 @@ output; `Download/x96_pfin253_off.txt` → one thread). The remosaic runs on the
 (`x96_ergpu252_off.txt` → CPU); low-light white balance on viewfinder exposure time × ISO since X96_251 rev 2. Rev 4: less memory held between
 shots (GPU bands of 256 rows, ~32 MB instead of ~120 MB; output buffers GCam gives back can be reclaimed by the system).
 
-[`rebuild/X96_259/`](rebuild/X96_259/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
+[`rebuild/X96_260/`](rebuild/X96_260/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
 the owner signs it. It requires the exact owner-supplied 174 APK (not in the repo).
 
 ```sh
-cd rebuild/X96_259
-HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_259.dex
-python3 tyck.py classes5_259.dex && python3 refck.py classes5_259.dex
-python3 sysz_run.py build_x96_259.py rebuilt_174.apk XENIUS_X96_259_UNSIGNED.apk
+cd rebuild/X96_260
+HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_260.dex
+python3 tyck.py classes5_260.dex && python3 refck.py classes5_260.dex
+python3 sysz_run.py build_x96_260.py rebuilt_174.apk XENIUS_X96_260_UNSIGNED.apk
 ```
 
 The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0), expected hashes and tests are in
-[`rebuild/X96_259/README.md`](rebuild/X96_259/README.md) and [`rebuild/history/X96_258.md`](rebuild/history/X96_258.md).
+[`rebuild/X96_260/README.md`](rebuild/X96_260/README.md) and [`rebuild/history/X96_259.md`](rebuild/history/X96_259.md).
 
 ### 50 MP modes (panel mode list)
 
@@ -45,6 +46,7 @@ The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0),
 
 | Build | Change |
 |---|---|
+| 260 | memory guard: HDR+e frames capped by free memory, wait for memory before a 50 MP burst |
 | 259 | exit reason of the previous run, free memory per burst, reader error text |
 | 258 | crash handler + logcat dumps on failed shots / crashes |
 | 257 | 50 MP warm-up request after the camera opens (rare first-shot freeze) |
@@ -59,7 +61,7 @@ The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0),
 | 229 | Stock GCam AF on the tele in the dark |
 
 Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). Switches: every change has a marker file
-(`x96_*.txt`); the list is in [`rebuild/X96_259/MARKERS.md`](rebuild/X96_259/MARKERS.md).
+(`x96_*.txt`); the list is in [`rebuild/X96_260/MARKERS.md`](rebuild/X96_260/MARKERS.md).
 
 ## Repository layout
 
