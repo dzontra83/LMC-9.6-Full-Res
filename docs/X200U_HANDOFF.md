@@ -120,6 +120,13 @@ over several shots. After that comes the normal build-and-test loop (burst, ER, 
 
 Probe v2 (forced capture attempts) was started and dropped once RawR's recipe was known.
 
+**Probe v2 (2026-12-07, `mkprobe2.py`, `GUIDE2.md`)**: does the X200U give the 50 MP quad RAW in the viewfinder's
+session (X300 way, no session switch)? 12 tests on main (camera 3, 8192x6144, forceSensorMode 4) and tele (camera 5,
+8160x6144, mode 1): RawR's separate-photo-session baseline, then viewfinder + full-size RAW in one session with key 40,
+key 33 = 2 (RawR's `vivoFullSizeVcf`), forceSensorMode as a session parameter, a GPU_DATA_BUFFER reader and a binned
+RAW16 viewfinder. Logs configure / frames / still timing, a 2x2-quad test and corner means, saves 512x512 centre crops.
+Build: `python3 mkprobe2.py` -> `X200PROBE2_UNSIGNED.apk` (package com.xenius.camprobe2). No results yet.
+
 ## Data received (not in the repo)
 - The owner sent `dumpsys media.camera` (UTF-16), `getprop`, and the `/odm/etc/camera` + `/vendor/etc/camera`
   listing.
