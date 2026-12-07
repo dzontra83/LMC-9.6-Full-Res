@@ -39,6 +39,7 @@ def call(w, sig, v):
     if 'File;-><init>' in sig: v[0]['path'] = v[1] + '/' + v[2]; return None
     if 'File;->exists' in sig: return int(v[0]['path'] in w.files)
     if 'getReason' in sig: return v[0].reason
+    if 'ApplicationExitInfo;->getTimestamp' in sig: return -10**9   # X96_262 prev262: old record, no logcat dump
     if 'getPid' in sig: return v[0].pid
     if 'getTraceInputStream' in sig:
         w.asked.append(v[0].pid); return Ins(v[0].data) if v[0].data is not None else None
