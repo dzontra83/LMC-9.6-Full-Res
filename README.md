@@ -5,8 +5,9 @@ with four 50 MP modes in the panel's mode list.
 
 > **Continuing in a new chat?** Read the latest handoff: [`docs/X96_240_HANDOFF.md`](docs/X96_240_HANDOFF.md).
 
-## Current build: X96_255
+## Current build: X96_256
 
+X96_256: night NR is gentler on bright areas, so faint marks stay (`x96_nrbright256_off.txt` → off).
 X96_255: the longer ZSL shutter runs in every 50 MP mode (ER, SR, GR3, GR1); night NR overlaps CPU and GPU work
 (same image, faster) and logs its stage timings.
 X96_254: GR1 ZSL on the main camera uses a longer shutter (up to 1/30 s) at lower ISO (down to 50), same brightness:
@@ -16,18 +17,18 @@ output; `Download/x96_pfin253_off.txt` → one thread). The remosaic runs on the
 (`x96_ergpu252_off.txt` → CPU); low-light white balance on viewfinder exposure time × ISO since X96_251 rev 2. Rev 4: less memory held between
 shots (GPU bands of 256 rows, ~32 MB instead of ~120 MB; output buffers GCam gives back can be reclaimed by the system).
 
-[`rebuild/X96_255/`](rebuild/X96_255/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
+[`rebuild/X96_256/`](rebuild/X96_256/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
 the owner signs it. It requires the exact owner-supplied 174 APK (not in the repo).
 
 ```sh
-cd rebuild/X96_255
-HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_255.dex
-python3 tyck.py classes5_255.dex && python3 refck.py classes5_255.dex
-python3 sysz_run.py build_x96_255.py rebuilt_174.apk XENIUS_X96_255_UNSIGNED.apk
+cd rebuild/X96_256
+HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_256.dex
+python3 tyck.py classes5_256.dex && python3 refck.py classes5_256.dex
+python3 sysz_run.py build_x96_256.py rebuilt_174.apk XENIUS_X96_256_UNSIGNED.apk
 ```
 
 The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0), expected hashes and tests are in
-[`rebuild/X96_255/README.md`](rebuild/X96_255/README.md) and [`rebuild/history/X96_254.md`](rebuild/history/X96_254.md).
+[`rebuild/X96_256/README.md`](rebuild/X96_256/README.md) and [`rebuild/history/X96_255.md`](rebuild/history/X96_255.md).
 
 ### 50 MP modes (panel mode list)
 
@@ -41,6 +42,7 @@ The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0),
 
 | Build | Change |
 |---|---|
+| 256 | gentler luma NR on bright areas (faint marks kept); GR colour checked: no mode difference |
 | 255 | longer ZSL shutter in every 50 MP mode; night NR pipelined (same image) + stage timings |
 | 254 | GR1 main ZSL: longer shutter (≤ 1/30 s), lower ISO (≥ 50), same brightness |
 | 238 | Manual-shutter shots use the ISO of GCam's long (manual) plan frame |
@@ -51,7 +53,7 @@ The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0),
 | 229 | Stock GCam AF on the tele in the dark |
 
 Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). Switches: every change has a marker file
-(`x96_*.txt`); the list is in [`rebuild/X96_255/MARKERS.md`](rebuild/X96_255/MARKERS.md).
+(`x96_*.txt`); the list is in [`rebuild/X96_256/MARKERS.md`](rebuild/X96_256/MARKERS.md).
 
 ## Repository layout
 

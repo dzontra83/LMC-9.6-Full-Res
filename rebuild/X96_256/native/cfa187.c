@@ -309,11 +309,11 @@ __attribute__((weak)) int x242_run(unsigned char *p, int w, int h, int xs, int y
     (void)p; (void)w; (void)h; (void)xs; (void)ys; (void)cs; (void)strength; (void)luma; (void)flags; (void)wpu; (void)wpv; return -99;   /* x217gl.c has the real one */
 }
 int c212_gpu;   /* X96_242: last GPU rc (or 0 when the GPU path was not asked for) */
-__attribute__((weak)) int x242_st[32];   /* x217gl.c has the real one */
+__attribute__((weak)) int x242_st[33];   /* x217gl.c has the real one */
 /* X96_242 JNI n(I i): i < 24 -> GPU stats (x242gpu.inc), 24 -> last GPU rc of c212_run (0: GPU path not taken),
- * X96_255: 25..32 -> stats 24..31 (stage timings) */
+ * X96_255: 25..32 -> stats 24..31 (stage timings); X96_256: 33 -> stat 32 (bright-area NR) */
 __attribute__((visibility("default"))) int Java_X96Cfa187_n(void *env, void *cls, int i) {
-    (void)env; (void)cls; return i == 24 ? c212_gpu : (i >= 0 && i < 24) ? x242_st[i] : (i > 24 && i <= 32) ? x242_st[i - 1] : 0;
+    (void)env; (void)cls; return i == 24 ? c212_gpu : (i >= 0 && i < 24) ? x242_st[i] : (i > 24 && i <= 33) ? x242_st[i - 1] : 0;
 }
 int c212_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strength, int flags) {
     if (!p) return -1;

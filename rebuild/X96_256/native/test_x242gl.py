@@ -23,7 +23,7 @@ cres = RES(res)
 lib.x242_test_set.argtypes = [RES]; lib.x242_test_set(cres)
 lib.c212_run.argtypes = [ctypes.c_void_p] + [ctypes.c_int] * 7
 lib.c213_set_wp_test.argtypes = [ctypes.c_int] * 2
-st = (ctypes.c_int * 32).in_dll(lib, 'x242_st'); gpu = ctypes.c_int.in_dll(lib, 'c212_gpu')
+st = (ctypes.c_int * 33).in_dll(lib, 'x242_st'); gpu = ctypes.c_int.in_dll(lib, 'c212_gpu')
 ok = fails = 0
 def check(d, c):
     global ok, fails
@@ -108,6 +108,22 @@ check(f'auto WB: dark frame shifted (bright share {b4}/10000, shift {s4}, warm -
       b4 == 0 and s4 == 100 and (o4 == o2).all() and b5 > 5 and s5 == 0 and tuple(o5[1000, 100]) == tuple(two[1000, 100]))
 r14, o6 = run(lit, 0, 16 | (100 << 16))
 check(f'marker (no flag 128) ignores the light source: warm -> {tuple(o6[1000, 100])}, shift {st[18]}', st[18] == 100 and tuple(o6[1000, 100]) != tuple(two[1000, 100]))
+# X96_256: gentler luma NR on bright areas keeps faint marks (off switch = old behaviour); dark areas unchanged
+rng = np.random.default_rng(5); hh, ww = 512, 512
+base = np.zeros((hh, ww), np.float32); base[:, :256] = 210.0; base[:, 256:] = 60.0
+marks = np.zeros((hh, ww), np.float32)
+for k in range(8): marks[40 + 60 * k:44 + 60 * k, :] = 2.5                 # faint 4-px stripes, +2.5 levels
+im = np.clip(base + marks + rng.normal(0, 2.0, (hh, ww)), 0, 255)[..., None].repeat(3, -1).round().astype(np.uint8)
+def contrast(o, x0, x1):
+    y = o[..., 1].astype(np.float32); on = np.concatenate([y[40 + 60 * k:44 + 60 * k, x0:x1] for k in range(8)]).mean()
+    off = np.concatenate([y[50 + 60 * k:90 + 60 * k, x0:x1] for k in range(7)]).mean(); return on - off
+bo = ctypes.c_int.in_dll(lib, 'x242_test_brightoff')
+bo.value = 1; r0, o0 = run(im, 0, 1 | 16 | (200 << 8)); f0 = st[32]
+bo.value = 0; r1, o1 = run(im, 0, 1 | 16 | (200 << 8)); f1 = st[32]
+c0, c1, ci = contrast(o0, 20, 236), contrast(o1, 20, 236), contrast(im, 20, 236)
+d0, d1 = contrast(o0, 276, 492), contrast(o1, 276, 492)
+check(f'bright-area NR (256): faint marks at luma 210 {ci:.2f} -> {c0:.2f} old / {c1:.2f} new; dark side identical ({d0:.2f} / {d1:.2f}); stat {f0} / {f1}',
+      f0 == 0 and f1 == 1 and c1 > c0 + 0.3 and (o0[:, 260:] == o1[:, 260:]).all())
 # GPU unavailable -> CPU fallback
 nores = RES(lambda n: None); lib.x242_test_set(nores)
 r5, of = run(img, 160, 16 | 1);

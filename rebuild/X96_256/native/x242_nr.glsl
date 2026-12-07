@@ -100,7 +100,10 @@ void main() {
       ws += w; a += w * L(q); wmax = max(wmax, w);
     }
     wmax = max(wmax, 1e-3);
-    yn = y + str.x * ((a + wmax * y) / (ws + wmax) - y);
+    // X96_256: half strength on bright areas (luma 96 -> 192), where faint marks are about as strong as the noise and the
+    //   NLM wiped them (owner vs RawR, 08:11); shadows and mid-tones unchanged. Flag 16 (off: x96_nrbright256_off.txt).
+    float kb = (geo.w & 16) != 0 ? 1.0 - 0.5 * smoothstep(96.0, 192.0, y) : 1.0;
+    yn = y + str.x * kb * ((a + wmax * y) / (ws + wmax) - y);
   }
   // chroma (X96_212 step 3): low-res centre of cell k sits at full-res pixel 4k + 1.5
   vec2 lsz = vec2(textureSize(lden, 0));

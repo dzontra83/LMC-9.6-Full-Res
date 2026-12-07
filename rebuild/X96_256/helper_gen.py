@@ -2721,8 +2721,8 @@ def build():
     app(a,0,1,' (flags 1 chroma NR, 2 pink highlight fix, 4 shadow tint, 8 deep-shadow chroma NR)'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
     a.cs(0,S('X96_213 TINT dU32 dV32 dU64 dV64 (x1/16 level) neutral ref applied, white point (B-Y)/Y (R-Y)/Y x1000:')); a.c16(1,30); a.c16(2,9); a.inv(0x71,g.M(ME,'dlog213','('+STR+'II)V'),[0,1,2])
     a.c16(1,24); a.inv(0x71,g.M('LX96Cfa187;','n','(I)I'),[1]); a.mr(1); a.b21(0x38,1,'ret')   # X96_242: GPU path asked for
-    a.cs(0,S('X96_242 GPU_NR rc ms strips luma chroma (Q8) | luma sigma x100 per 32-level bin x8 | ctx (1 surfaceless, 2 pbuffer) priority failed-stage GL-error neutral-pull x100 | X96_248 local WB shift x100, global cast ln(B/G) ln(R/G) x1000, share x1000, tiles | X96_250 luma >= 200 share x10000 (auto WB off above 5) | rc again | X96_255 ms: floors context low-res-upload a-trous+sigma+grid strips (upload wait write-back) (rc < 0: CPU path used):'))
-    a.c4(1,0); a.c16(2,33); a.inv(0x71,g.M(ME,'dlog242','('+STR+'II)V'),[0,1,2])
+    a.cs(0,S('X96_242 GPU_NR rc ms strips luma chroma (Q8) | luma sigma x100 per 32-level bin x8 | ctx (1 surfaceless, 2 pbuffer) priority failed-stage GL-error neutral-pull x100 | X96_248 local WB shift x100, global cast ln(B/G) ln(R/G) x1000, share x1000, tiles | X96_250 luma >= 200 share x10000 (auto WB off above 5) | rc again | X96_255 ms: floors context low-res-upload a-trous+sigma+grid strips (upload wait write-back) | X96_256 bright-area NR gentler (rc < 0: CPU path used):'))
+    a.c4(1,0); a.c16(2,34); a.inv(0x71,g.M(ME,'dlog242','('+STR+'II)V'),[0,1,2])
     a.L('ret'); a.L('t1'); a.raw(0x0f|13<<8)
     a.L('z'); a.c4(13,0); a.raw(0x0f|13<<8)
     a.L('h'); a.raw(0x0d|0<<8); a.inv(0x6e,ots,[0]); a.mro(0); a.cs(1,S('X96_212 NIGHT_RGB failed: ')); a.inv(0x6e,g.M(STR,'concat','('+STR+')'+STR),[1,0]); a.mro(1); a.inv(0x71,lg,[1]); a.c4(13,0); a.raw(0x0f|13<<8)

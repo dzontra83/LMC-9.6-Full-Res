@@ -14,10 +14,13 @@
  * x242_st: 0 rc, 1 ms, 2 strips, 3 luma Q8, 4 chroma Q8, 5..12 sigma x100 per bin, 13 context (1 surfaceless, 2 pbuffer),
  * 14 priority granted, 15 failed stage, 16 GL error, 17 neutral pull x100 (X96_244), 18 white-balance shift x100, 19 / 20 cast (B-Y)/Y (R-Y)/Y x1000, 21 share used x1000 (X96_247),
  * X96_255 ms: 24 noise floors, 25 context, 26 low-res means (upload), 27 a-trous + sigma + WB grid, 28 strips total,
- * 29 of which upload, 30 waiting for the GPU, 31 writing back */
+ * 29 of which upload, 30 waiting for the GPU, 31 writing back; X96_256: 32 gentler bright-area luma NR on (1) / off (0) */
 #include "x242_glsl.h"
 typedef void *X242P;
-int x242_st[32];
+int x242_st[33];
+#ifdef X96_HOSTTEST
+int x242_test_brightoff;
+#endif
 static struct {
     int init, kind, prio; X242P dpy, ctx, surf, prog[4];
     X242P (*gcd)(void); X242P (*gcc)(void); X242P (*gcs)(int); X242P (*gd)(X242P); unsigned (*ei)(X242P, int *, int *);
@@ -296,7 +299,7 @@ static int x242_wb(unsigned char *p, int w, int y0, int n, int xs, int ys, int c
 }
 /* returns pixels changed (>= 0); < 0 = nothing written (caller runs the CPU path); -1000 - stage after a partial write */
 int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strength, int luma, int flags, int wpu, int wpv) {
-    for (int i = 0; i < 32; i++) x242_st[i] = 0;
+    for (int i = 0; i < 33; i++) x242_st[i] = 0;
     long long t0 = x242_now(), u = x242_us(), tup = 0, twait = 0, twb = 0;
     if ((w & 3) || (h & 3) || w < 64 || h < 64) return x242_st[0] = -1;
     int lw = w / 4, lh = h / 4, wrote = 0, changed = 0, stage = 0;
@@ -319,6 +322,13 @@ int x242_run(unsigned char *p, int w, int h, int xs, int ys, int cs, int strengt
     if (!(wpu || wpv)) flags &= ~(32 | 64);                                              /* X96_244: no white point -> no pull */
     int do_c = (flags & 1) != 0, fl = flags & (2 | 8);
     if (!do_c) fl &= ~8;
+#ifndef X96_HOSTTEST
+    /* X96_256: gentler luma NR on bright areas unless Download/x96_nrbright256_off.txt exists */
+    if (x217_sc(48, -100, (long)"/storage/emulated/0/Download/x96_nrbright256_off.txt", 0, 0, 0, 0) != 0) fl |= 16;
+#else
+    if (!x242_test_brightoff) fl |= 16;
+#endif
+    x242_st[32] = (fl & 16) ? 1 : 0;
     float cs_ = do_c ? strength / 256.0f : 0.0f, T = (flags & 8) ? 8.0f : 8.0f * strength / 256.0f, ls = luma / 256.0f;
     /* 1: low-res means */
     stage = 1;

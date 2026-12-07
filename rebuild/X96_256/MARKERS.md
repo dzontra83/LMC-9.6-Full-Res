@@ -15,6 +15,7 @@ phone. Classes:
 | x96_rawdump214_on.txt | RAW dump of a frame | keep |
 | x96_teleev231_off.txt | 231 / 232: no tele ZSL EV offset | keep |
 | x96_zslslow254_off.txt | 254 / 255: main ZSL keeps GCam's short shutter in every 50 MP mode (no longer-shutter / lower-ISO swap) | keep |
+| x96_nrbright256_off.txt | 256 (native): full-strength luma NR on bright areas again (255 behaviour) | keep |
 | x96_nrprio255_on.txt | 255 (native): night-NR GPU context MEDIUM instead of LOW priority (camera restart) | test |
 | x96_mainev230_off.txt | 230: no main-camera ZSL EV offset (229 brightness) | keep |
 | x96_gpulow235_off.txt | 235: GCam GL contexts keep default GPU priority (234 behaviour) | keep |
