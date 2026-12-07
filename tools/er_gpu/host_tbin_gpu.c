@@ -1,7 +1,8 @@
-/* X96_251 host test of the libtbin hook (rebuild/X96_251/tbin, HOST_TEST) with the native GPU driver
-   (/tmp/libx251host.so, Mesa): single-frame and pre-merge paths, GPU off / on / check, outputs compared.
+/* X96_251 host test of the libtbin hook (rebuild/X96_252/tbin, HOST_TEST) with the native GPU driver
+   (/tmp/libx251host.so, Mesa): single-frame and pre-merge paths, GPU off (x96_ergpu252_off.txt) / on (default) / check,
+   outputs compared.
    GPL-3.0 (libtbin sources: Ed / RawR, LICENSE-RAWR).
-   cc -O2 -I../../rebuild/X96_251/tbin -o /tmp/host_tbin_gpu host_tbin_gpu.c -ldl -lpthread
+   cc -O2 -I../../rebuild/X96_252/tbin -o /tmp/host_tbin_gpu host_tbin_gpu.c -ldl -lpthread
    EGL_PLATFORM=surfaceless /tmp/host_tbin_gpu RAW16_a RAW16_b */
 #include <stdio.h>
 #include <stdlib.h>
@@ -49,9 +50,11 @@ int main(int argc, char** argv) {
     for (int k = 0; k < 2; ++k) {
         int dn = dns[k]; char t[160];
         q_gtest_on = 0; int r1 = single(a, cpu, dn);
+        if (q_gfr) { printf("FAIL GPU ran with the off marker\n"); ++fails; } else printf("PASS off marker: no GPU call\n");
         q_gtest_on = 1; int r2 = single(a, gpu, dn);
         snprintf(t, sizeof t, "single dn=%d: rc %d/%d gpu rc %d ok %d/%d", k, r1, r2, q_grc, q_gok, q_gfr); cmp(t, cpu, gpu); q_gok = q_gfr = 0;
         q_gtest_on = 0; r1 = premerge(a, f1, cpu, dn);
+        if (q_gfr) { printf("FAIL GPU ran with the off marker (premerge)\n"); ++fails; }
         q_gtest_on = 1; r2 = premerge(a, f1, gpu, dn);
         snprintf(t, sizeof t, "premerge dn=%d: rc %d/%d gpu rc %d ok %d/%d (%s)", k, r1, r2, q_grc, q_gok, q_gfr, mg_txt); cmp(t, cpu, gpu); q_gok = q_gfr = 0;
         q_gtest_chk = 1; r2 = premerge(a, f1, gpu, dn); q_gtest_chk = 0;

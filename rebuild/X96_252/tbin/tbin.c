@@ -403,7 +403,7 @@ __attribute__((visibility("default"))) jobject Java_TemporalBinning_00024N_s(JNI
     return ((NewStrUTF)(*env)[167])(env, nz_txt);
 }
 /* N.f(): finish -> rc | source mean << 8 | output mean << 20 */
-/* log (bl_fix line): ' ergpu=rc,ms,ok/frames[,err][ chk=ndiff/maxdiff]'; rc 1 = off (no marker) */
+/* log (bl_fix line): ' ergpu=rc,ms,ok/frames[,err][ chk=ndiff/maxdiff]'; rc 1 = off (x96_ergpu252_off.txt) */
 static void q_gpu_log(char** o) {
     if (q_grc == 1 && !q_gfr) return;
     nz_puts(o, " ergpu="); nz_puti(o, q_grc); nz_puts(o, ","); nz_puti(o, q_gms); nz_puts(o, ","); nz_puti(o, q_gok); nz_puts(o, "/"); nz_puti(o, q_gfr);

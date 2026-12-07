@@ -5,23 +5,23 @@ with four 50 MP modes in the panel's mode list.
 
 > **Continuing in a new chat?** Read the latest handoff: [`docs/X96_240_HANDOFF.md`](docs/X96_240_HANDOFF.md).
 
-## Current build: X96_251
+## Current build: X96_252
 
-X96_251 adds an opt-in ER remosaic on the GPU (`Download/x96_ergpu251_on.txt`). Rev 2: the automatic low-light white
-balance now needs viewfinder exposure time × ISO ≥ 400 ISO·s (250's ISO ≥ 3200 also fired in lit rooms on the tele).
+X96_252: the 50 MP ER remosaic runs on the GPU by default (`Download/x96_ergpu252_off.txt` → CPU); with X96_251 rev 2's
+low-light white balance rule (viewfinder exposure time × ISO ≥ 400 ISO·s).
 
-[`rebuild/X96_251/`](rebuild/X96_251/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
+[`rebuild/X96_252/`](rebuild/X96_252/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
 the owner signs it. It requires the exact owner-supplied 174 APK (not in the repo).
 
 ```sh
-cd rebuild/X96_251
+cd rebuild/X96_252
 HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_251.dex
 python3 tyck.py classes5_251.dex && python3 refck.py classes5_251.dex
-python3 sysz_run.py build_x96_251.py rebuilt_174.apk XENIUS_X96_251_UNSIGNED.apk
+python3 sysz_run.py build_x96_252.py rebuilt_174.apk XENIUS_X96_252_UNSIGNED.apk
 ```
 
 The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0), expected hashes and tests are in
-[`rebuild/X96_251/README.md`](rebuild/X96_251/README.md).
+[`rebuild/X96_252/README.md`](rebuild/X96_252/README.md).
 
 ### 50 MP modes (panel mode list)
 
@@ -43,7 +43,7 @@ The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0),
 | 229 | Stock GCam AF on the tele in the dark |
 
 Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). Switches: every change has a marker file
-(`x96_*.txt`); the list is in [`rebuild/X96_251/MARKERS.md`](rebuild/X96_251/MARKERS.md).
+(`x96_*.txt`); the list is in [`rebuild/X96_252/MARKERS.md`](rebuild/X96_252/MARKERS.md).
 
 ## Repository layout
 

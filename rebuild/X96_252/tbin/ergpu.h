@@ -1,5 +1,5 @@
 /* X96_251: ER remosaic on the GPU - libtbin side (included in quad.c before quad_prepare). GPL-3.0 (LICENSE-RAWR).
-   Opt-in: Download/x96_ergpu251_on.txt. Mode 0 frames with the QSC stage (main / tele 50 MP) send QSC + passes A, M, C
+   X96_252: on by default (251: opt-in with Download/x96_ergpu251_on.txt); Download/x96_ergpu252_off.txt -> CPU. Mode 0 frames with the QSC stage (main / tele 50 MP) send QSC + passes A, M, C
    to x251_er_gpu in libx96cfa187.so (same process; found through /proc/self/maps and its ELF dynamic symbols, since
    this lib is freestanding and has no dlsym). Bit-exact with the CPU passes on Mesa; on the phone the GPU's float
    division / exp may round differently, so Download/x96_ergpu251_check.txt (pre-merge path) runs the GPU into a scratch
@@ -35,7 +35,7 @@ static i64 q_gnow(void) { long ts[2] = {0, 0}; q_svc(113, 1, (long)ts, 0, 0); re
 #ifdef HOST_TEST
 int q_gtest_on, q_gtest_chk; void* q_gtest_fn;          /* host test: markers and the driver come from the test */
 static int q_gfind(const char* s, i64 n, const char* w);
-static int q_gmarker(const char* p) { int n = 0; while (p[n]) ++n; return q_gfind(p, n, "check") >= 0 ? q_gtest_chk : q_gtest_on; }
+static int q_gmarker(const char* p) { int n = 0; while (p[n]) ++n; return q_gfind(p, n, "check") >= 0 ? q_gtest_chk : q_gfind(p, n, "_off") >= 0 ? !q_gtest_on : q_gtest_on; }
 #else
 static int q_gmarker(const char* p) { return q_svc(48, -100, (long)p, 0, 0) == 0; }      /* faccessat F_OK */
 #endif
@@ -88,7 +88,7 @@ static void* q_gsym(q_u64 base, const char* want) {
 static void q_gpu_plan(int black) {
     q_greq = 0; q_gdone = 0; __atomic_store_n(&q_gst, 0, __ATOMIC_SEQ_CST); __atomic_store_n(&q_gchkp, 0, __ATOMIC_SEQ_CST);
     if (qj.mode != 0 || !qj.qsc || (qj.w & 7)) return;
-    if (!q_gmarker("/storage/emulated/0/Download/x96_ergpu251_on.txt")) { q_grc = 1; return; }
+    if (q_gmarker("/storage/emulated/0/Download/x96_ergpu252_off.txt")) { q_grc = 1; return; }   /* X96_252: GPU by default */
     q_gchk = q_gmarker("/storage/emulated/0/Download/x96_ergpu251_check.txt");
 #ifdef HOST_TEST
     q_gfn = (q_gfn_t)q_gtest_fn;
