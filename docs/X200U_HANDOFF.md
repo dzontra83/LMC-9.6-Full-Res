@@ -145,3 +145,24 @@ test; one-session tests first (main T1-T5, tele T7-T8), photo-only controls T6 /
   - `persist.vendor.camera.sensor0..6`.
 - RawR source (`rawr-debug.zip`, the owner's copy of Ed's repo): profiles in
   `app/src/main/cpp/camera/profiles/vivo_x200_ultra.json`, details in `docs/vivo-fullres.md`.
+
+## Probe v4 result (2026-12-07 22:04, tester's V2454A)
+- **Main (camera 3, 8192×6144, `forceSensorMode`=4): a valid 2×2 quad.**
+  - Exposure is normal: auto 10 ms, ISO 222; the centre is about 280 DN and the corners about 170 (vignetting);
+    nothing is clipped.
+  - Inside each 2×2 block the pixels differ by about 3 %, and neighbouring blocks differ by about 2.5×.
+  - Manual 10 ms / ISO 100 is honoured.
+  - The camera works beside the viewfinder (37 viewfinder frames in 1.5 s, still in 482 ms) and in a photo-only
+    session.
+  - The v3 "all 1023" centre was a bright scene, not bad data.
+- **Without the `forceSensorMode` key, no 8192×6144 frame arrives at all** (T4: none within 8 s).
+- Tele (camera 5, 8160×6144, mode 1): quad again, auto 11 ms, ISO 800.
+- Recipe confirmed for both lenses:
+  - set key40=1 before opening the camera;
+  - put `vivo.control.forceSensorMode` (main 4, tele 1) **on the still request only**;
+  - use a RAW16 8192×6144 / 8160×6144 reader with GPU_DATA_BUFFER usage;
+  - a 1920×1440 viewfinder in the same session is fine.
+- Still open before a port:
+  1. 50 MP burst capability (HDR+ needs 12–30 frames: timing and memory);
+  2. whether `Image.getPlanes()` reads the GPU_DATA_BUFFER frame (the probes lock the HardwareBuffer natively);
+  3. the UW camera.
