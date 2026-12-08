@@ -204,3 +204,11 @@ test; one-session tests first (main T1-T5, tele T7-T8), photo-only controls T6 /
 - **Pattern:** only the first 50 MP session of a run completes a burst (v5 T1, v7 T1).
 - **Probe v8** (`mkprobe8.py`, `GUIDE8.md`; A = main first, B = `ORDER=tele`, tele first) fires 3 bursts per
   session.
+
+## Probe v8 result (2026-12-08 11:53)
+- **Even the first session failed:** A main 4/12, B tele 3/12.
+- **A stalled burst closes the session:** the next burst threw "Session has been closed".
+- **Keys at start were key1=0 key33=-1.** The good first sessions (v5, v7) started with key1=2/1 and key33=2, the
+  state the vivo camera leaves behind.
+- **Probe v9** (`mkprobe9.py`, `GUIDE9.md`) dumps every vivo key 0–127 before and after each session and sets key 1
+  (2 / 1). The owner runs it once cold (after a reboot) and once warm (after a vivo-camera 50 MP photo).
