@@ -244,3 +244,7 @@ Each test logs the capture result (exposure, ISO, AE state) and whole-frame stat
 - Confirmed by the owner (2026-12-08 19:11): on that user's phone ONLY the first shot after opening the camera is soft;
   all later shots are fine. That matches the 273 stand-in (it only covers the first burst after a start). Start with
   fix 3 above (silent discarded 50 MP warm-up capture when the 50 MP mode opens, then drop the stand-in).
+- User's x96.txt (2026-12-08, phone clock UTC-3) confirms it: 12:57:37 X96_272 RETRY (no 50 MP frame 2 s into the
+  shot), 12:57:38 HAL "fatal error (4)" on camera 3, 12:57:40 X96_273 stand-in -> the soft photo 125735834. The camera
+  app had died twice just before (12:57, SIGNALED / EXIT_SELF). Again at 13:02:43: "RETRY failed: Session has been
+  closed", then a stand-in. So on his phone the first 50 MP burst after a (re)start triggers a HAL fatal error 4.
