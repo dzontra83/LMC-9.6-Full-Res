@@ -44,6 +44,8 @@ DEX `classes5.dex`. Two native libs come with it: `libtbin.so` (ER remosaic, pre
 - Don't build blind on guessed specs: probe first (the owner agreed: "fair enough").
 - `git reset --hard` is blocked by the session's command check. Undo folder moves with `git mv`.
 
+> **Update 2026-12-08 07:50:** current build **X96_272** (`rebuild/X96_272`). Colour settled at 271 (owner: acceptable). New problem: a 50 MP burst sometimes delivers nothing (first shot, also after a clean force stop); 12 MP stand-ins in GR1 then crash GCam natively. 272 resubmits the burst once after 2 s. Still open: a safe stand-in (12 MP frame enlarged 2x into a 50 MP quad buffer) and the cause of the stall.
+>
 > **Update 2026-12-08 07:20:** current build **X96_271** (`rebuild/X96_271`). Colour: owner keeps the look "in the middle" (between stock and RawR). 270 matrix change had no effect (GCam uses its own calibration). 271 gives GCam black 64 for 50 MP frames (`x96_black271_off.txt`) against the orange ER / GR3 shadows, and logs the camera's dynamic black / white levels.
 >
 > **Update 2026-12-08 07:05:** current build **X96_270** (`rebuild/X96_270`): 50 MP frames had an identity COLOR_CORRECTION_TRANSFORM, now they get the 12 MP frame's matrix (`x96_ccm270_off.txt`); black is exactly 64 (covered-lens dump), so the ER black estimate is off (`x96_blfix270_on.txt`). Waiting for the owner's A/B against the vivo stock camera.
