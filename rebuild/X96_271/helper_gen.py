@@ -3098,6 +3098,14 @@ def build():
     app(a,8,9,' enhanced='); a.inv(0x71,g.M(ME,'he','()Z'),[]); a.mr(9); a.inv(0x6e,sbz,[8,9])
     for key in ('COLOR_CORRECTION_GAINS','COLOR_CORRECTION_TRANSFORM'):   # X96_269: the original 12 MP frame's AWB
         app(a,8,9,' orig'+key+'='); a.raw(0x62|9<<8,g.Fd(C153,key,CRK)); a.inv(0x72,proa,[12,9]); a.mro(9); a.inv(0x6e,sbo,[8,9])
+    for who,reg,inv_ in (('',5,'r'),('orig',12,'o')):   # X96_271: black / white level as GCam's frame metadata gets them
+        for key in ('SENSOR_DYNAMIC_BLACK_LEVEL','SENSOR_DYNAMIC_WHITE_LEVEL'):
+            app(a,8,9,' '+who+key+'='); a.raw(0x62|9<<8,g.Fd(C153,key,CRK))
+            if inv_=='r': a.inv(0x6e,get153,[5,9])
+            else: a.inv(0x72,proa,[12,9])
+            a.mro(9)
+            if key=='SENSOR_DYNAMIC_BLACK_LEVEL': a.t21(0x1f,9,g.T('[F')); a.inv(0x71,g.M('Ljava/util/Arrays;','toString','([F)'+STR),[9]); a.mro(9)
+            a.inv(0x6e,sbo,[8,9])
     for key in ('SENSOR_EXPOSURE_TIME','SENSOR_SENSITIVITY','SENSOR_FRAME_DURATION','SENSOR_ROLLING_SHUTTER_SKEW','LENS_FOCUS_DISTANCE','COLOR_CORRECTION_GAINS','COLOR_CORRECTION_TRANSFORM','STATISTICS_OIS_DATA_MODE'):   # X96_269: + TRANSFORM
         app(a,8,9,' '+key+'='); a.raw(0x62|9<<8,g.Fd(C153,key,CRK)); a.inv(0x6e,get153,[5,9]); a.mro(9); a.inv(0x6e,sbo,[8,9])
     app(a,8,9,' LSC_present='); a.raw(0x62|9<<8,g.Fd(C153,'STATISTICS_LENS_SHADING_CORRECTION_MAP',CRK)); a.inv(0x6e,get153,[5,9]); a.mro(9); a.b21(0x38,9,'lscnone154'); a.c4(9,1); a.go('lsclog154'); a.L('lscnone154'); a.c4(9,0); a.L('lsclog154'); a.inv(0x6e,sbz,[8,9])
@@ -3115,6 +3123,12 @@ def build():
     a=A(); a.L('t0'); a.b21(0x38,5,'fallback')
     a.raw(0x62|0<<8,g.Fd(C153,'COLOR_CORRECTION_TRANSFORM',CRK)); a.inv(0x6e,oeq,[0,5]); a.mr(1); a.b21(0x38,1,'ccm270')   # X96_270
     a.cs(0,S('x96_ccm270_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'fallback'); a.L('ccm270')   # X96_270: 12 MP frame's matrix
+    a.raw(0x62|0<<8,g.Fd(C153,'SENSOR_DYNAMIC_BLACK_LEVEL',CRK)); a.inv(0x6e,oeq,[0,5]); a.mr(1); a.b21(0x38,1,'bl271')   # X96_271
+    a.cs(0,S('x96_black271_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'bl271')
+    a.c4(1,4); a.raw(0x23|0<<8|1<<12,g.T('[F')); a.raw(0x15|2<<8,0x4280)   # new float[4]; v2 = 64.0f
+    for i_ in range(4): a.c4(3,i_); a.raw(0x4b|2<<8,0|3<<8)   # aput v2, v0[v3]
+    a.raw(0x11|0<<8)   # return [64, 64, 64, 64]
+    a.L('bl271')
     for key in actual_keys:
         a.raw(0x62|0<<8,g.Fd(C153,key,CRK)); a.inv(0x6e,oeq,[0,5]); a.mr(1); a.b21(0x39,1,'actual')
     a.inv(0x71,g.M(ME,'tcr192','()Z'),[]); a.mr(0); a.b21(0x38,0,'motionkeys182')   # X96_192 (182 port)
