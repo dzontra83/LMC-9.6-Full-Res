@@ -192,3 +192,15 @@ test; one-session tests first (main T1-T5, tele T7-T8), photo-only controls T6 /
   only tests with vivo key 33 = 2. The camera resets it to -1 after the first 50 MP session.
 - Probe v7 (`tools/x200u_probe/mkprobe7.py`, `GUIDE7.md`) sets key 33 = 2 before every test, with one main control
   without it.
+
+## Probe v7 result (2026-12-08 11:26)
+- **T1 main with key 33 = 2: 12/12**, no failures (567–970 ms).
+- **Every later test stalled:**
+  - T2 main without key 33: 4 frames.
+  - Tele with key 33: 3 and 3 frames.
+  - UW with key 33: 5 frames.
+  - Main with key 33, held: 5 frames.
+- So key 33 is not the cause. The camera was unlisted for 12 s after T1.
+- **Pattern:** only the first 50 MP session of a run completes a burst (v5 T1, v7 T1).
+- **Probe v8** (`mkprobe8.py`, `GUIDE8.md`; A = main first, B = `ORDER=tele`, tele first) fires 3 bursts per
+  session.
