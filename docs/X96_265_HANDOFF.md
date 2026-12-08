@@ -232,3 +232,12 @@ Each test logs the capture result (exposure, ISO, AE state) and whole-frame stat
   blocky, with no real 50 MP detail: most likely the 273 stand-in (12 MP doubled into the quad layout) was used for the
   first burst after a start. Ideas: save stand-in shots as 12 MP (or tag them in the file name), or discard the
   stand-in once the real 50 MP burst works. Check x96.txt for X96SB273 at that time to confirm.
+- **Planned real fix for the first-shot failure (replaces the 273 stand-in; not built):**
+  1. Confirm the cause on the X300U first: record a logcat during a failing first 50 MP burst and look for
+     `Fatal signal 6` in `vendor.qti.camera.provider` / `CamX::CNodeImpl::PostPipelineCreate`. On the X200U that
+     crash happens whenever ANY other stream sits next to the 50 MP RAW16 stream (probe v11).
+  2. If it is the same crash: on the shutter, close GCam's viewfinder session, open a photo session with the 50 MP
+     RAW16 reader only (session-parameter sensor-mode key), take the burst, hand the frames to GCam, reopen the
+     viewfinder. No stand-in, no crash, real 50 MP every time.
+  3. If it is not: warm up the HAL with one silent, discarded 50 MP capture when the 50 MP mode opens, so the first
+     user burst is never the HAL's first; keep 272's retry; drop the 273 stand-in (or save it as 12 MP, never upscaled).
