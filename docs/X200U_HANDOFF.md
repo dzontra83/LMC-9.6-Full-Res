@@ -237,3 +237,13 @@ test; one-session tests first (main T1-T5, tele T7-T8), photo-only controls T6 /
   RawR also runs a 12 MP viewfinder session (RAW16 4096x3072 + YUV 320x240) before the photo session.
 - Probe v11 (`tools/x200u_probe/mkprobe11.py`, GUIDE11.md): RAW16-only 50 MP session, a variant with the 12 MP viewfinder
   session first, tele/UW, and the RAW+YUV setup as a control.
+
+## Probe v11 result (2026-12-08 18:56): SOLVED
+
+- RAW16-only 50 MP session: 12/12 frames, 0 failures, no HAL crash on main (T1, T5), main after a 12 MP viewfinder
+  session (T2), tele (T3) and UW (T4). Frames ~40 ms apart (~25 fps).
+- Control T6 (RAW16 + 640x480 YUV in the same session): 6 frames, then the HAL abort in PostPipelineCreate (logcat
+  18:56:57.535), the only crash of the run.
+- Cause: ANY extra stream next to the 50 MP RAW16 stream crashes the vivo/CamX HAL. Port rule: on the shutter, close the
+  viewfinder session and open a photo session with the 50 MP RAW16 reader ONLY (GPU_DATA_BUFFER usage), key1=1 key33=2
+  key40=1, forceSensorMode (main 4, tele 1, UW 0) as session parameter and on the request; then reopen the viewfinder.
