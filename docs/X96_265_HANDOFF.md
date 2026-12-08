@@ -228,3 +228,7 @@ Each test logs the capture result (exposure, ISO, AE state) and whole-frame stat
   -4 EV option.
 - X200U: see `docs/X200U_HANDOFF.md` (probe v11 solved the 50 MP burst: RAW16-only photo session).
 - Build chain, rules and commit trailer: see the sections above and `rebuild/X96_281/README.md`.
+- **Open item: soft first shot (user photo IMG_20261208_125735834, GR1, 6144x8192).** 100% crops look smeared and
+  blocky, with no real 50 MP detail: most likely the 273 stand-in (12 MP doubled into the quad layout) was used for the
+  first burst after a start. Ideas: save stand-in shots as 12 MP (or tag them in the file name), or discard the
+  stand-in once the real 50 MP burst works. Check x96.txt for X96SB273 at that time to confirm.
