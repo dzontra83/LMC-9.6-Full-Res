@@ -44,6 +44,8 @@ DEX `classes5.dex`. Two native libs come with it: `libtbin.so` (ER remosaic, pre
 - Don't build blind on guessed specs: probe first (the owner agreed: "fair enough").
 - `git reset --hard` is blocked by the session's command check. Undo folder moves with `git mv`.
 
+> **Update 2026-12-08 14:05:** current build **X96_276**: opt-in highlight colour rebuild (tbin/hl276.h, N.hl; x96_hl276_on.txt or the Experimental list) on GR frames and ER quad input. Host test on the 11:22 lamp dump: core B/G 0.75 -> 0.31. X200U: v9 again shows only the first 50 MP session of a run completing a burst; waiting for the second (warm/cold) run.
+>
 > **Update 2026-12-08 13:05:** current build **X96_275**. Owner wants every colour correction off by default: 250 automatic WB (grey ER portrait in front of an orange curtain) and 213 shadow tint are now opt-in (x96_wb250_auto.txt, x96_tint213_on.txt). New Experimental button in the 50 MP mode dialog: checklist of the colour switches + RAW dump, stored as LMC prefs x96x_<marker>; marker153 = file OR pref. 270 CCM / 271 black stay on.
 >
 > **Update 2026-12-08 09:45:** current build **X96_274**. 273 device result: no crash, stand-in built; but the failed shot froze ~20 s (4 s wait per frame) and the picture came out magenta/blotchy (likely forced Bento boosting a stand-in planned as ultrashort). 274 returns stand-ins at once. Failure pattern so far: first shot of a new process / right after quick restarts (09:27 after a LOW_MEMORY kill, tele).

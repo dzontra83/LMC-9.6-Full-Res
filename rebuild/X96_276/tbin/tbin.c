@@ -518,3 +518,17 @@ __attribute__((visibility("default"))) int Java_TemporalBinning_00024N_u(JNIEnv*
     }
     return 0;
 }
+
+#include "hl276.h"
+/* X96_276 N.hl(buf, rowStride, w, h): highlight colour rebuild on a 50 MP quad RAW16 frame, in place (hl276.h). */
+__attribute__((visibility("default"))) int Java_TemporalBinning_00024N_hl(JNIEnv* env, jobject cls, jobject buf, int rs, int w, int h) {
+    GetAddr addr = (GetAddr)(*env)[230]; GetCap cap = (GetCap)(*env)[231];
+    (void)cls;
+    unsigned char* b = buf ? (unsigned char*)addr(env, buf) : 0;
+    if (!b || w <= 0 || h <= 0 || cap(env, buf) < (i64)rs * (h - 1) + (i64)w * 2) return -1;
+    static volatile char lk;                                         /* hl276 uses static work arrays */
+    while (__atomic_test_and_set(&lk, __ATOMIC_ACQUIRE)) { }
+    int rc = hl_run(b, rs, w, h);
+    __atomic_clear(&lk, __ATOMIC_RELEASE);
+    return rc;
+}
