@@ -212,3 +212,16 @@ test; one-session tests first (main T1-T5, tele T7-T8), photo-only controls T6 /
   state the vivo camera leaves behind.
 - **Probe v9** (`mkprobe9.py`, `GUIDE9.md`) dumps every vivo key 0–127 before and after each session and sets key 1
   (2 / 1). The owner runs it once cold (after a reboot) and once warm (after a vivo-camera 50 MP photo).
+
+## Logcat 2026-12-08 18:05 (RawR + probe v9)
+- **RawR took 20/20 50 MP frames** on the X200U, 33 ms apart.
+- **Its recipe:**
+  1. 12 MP viewfinder with key1=1, key33=2, key40=1.
+  2. On the shutter, the viewfinder session is closed and a separate photo session is configured: RAW16
+     8192x6144 only, maxImages 4, GPU_DATA_BUFFER.
+  3. `forceSensorMode` 4 is set as a session parameter and on the request.
+  4. Still requests: AE off, AF off, 24.8 ms at ISO 472, frame duration 33.3 ms.
+  5. One 20-request burst; each frame is copied (~10 ms) and released at once.
+- vivo's camera HAL logs nothing to logcat.
+- **Probe v10** (`mkprobe10.py`, `GUIDE10.md`) runs that recipe on main / tele / UW and drops one ingredient at a time
+  on the main.
