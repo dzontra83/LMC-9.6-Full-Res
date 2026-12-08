@@ -496,7 +496,7 @@ def build():
     a.inv(0x71, getp, []); a.mro(5); a.cs(6, S('X96ID')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.b21(0x38, 7, 'aer')
     a.cs(6, S('3')); a.inv(0x6e, oeq, [6, 7]); a.mr(8); a.b21(0x39, 8, 'he280')
     a.cs(6, S('5')); a.inv(0x6e, oeq, [6, 7]); a.mr(8); a.b21(0x38, 8, 'aer')
-    a.L('he280'); a.raw(0x16 | 0 << 8, 0); a.c4(9, 0); a.inv(0x71, g.M(ME, 'ev278', '(F)F'), [9]); a.mr(9); a.c4(8, 0); a.raw(0x2d | 8 << 8, 9 | 8 << 8); a.b21(0x38, 8, 'aer'); a.go('cv280')   # cmpl-float vs 0
+    a.L('he280'); a.raw(0x16 | 0 << 8, 0); a.c4(9, 0); a.inv(0x71, g.M(ME, 'ev278', '(F)F'), [9]); a.mr(9); a.c4(8, 0); a.raw(0x2d | 8 << 8, 9 | 8 << 8); a.b21(0x38, 8, 'aer'); a.raw(0x14 | 8 << 8, 0x999a, 0xbe99); a.raw(0xc6 | 9 << 8 | 8 << 12); a.go('cv280')   # X96_281: HDR+e -1.3   # cmpl-float vs 0
     a.L('nhe280')
     a.inv(0x71, getp, []); a.mro(5); a.cs(6, S('X96MANUALNS')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.b21(0x38, 7, 'nm237')   # X96_237: manual shutter -> no offset
     a.cs(6, S('x96_manualev237_keep.txt')); a.inv(0x71, flag154, [6]); a.mr(8); a.b21(0x38, 8, 'aer')
@@ -2420,9 +2420,14 @@ def build():
     a.inv(0x72,g.M(PRW,'c','()I'),[9]); a.mr(6); a.inv(0x72,g.M(PRW,'b','()I'),[9]); a.mr(7)
     a.inv(0x71,g.M(NCL,'lf','('+BB+'III)I'),[4,5,6,7]); a.mr(8); a.b21(0x3a,8,'r')
     a.inv(0x71,ivo,[8]); a.mro(3); a.cs(2,S('X96HI278')); a.inv(0x72,mput,[1,2,3])
+    a.cs(2,S('X96LS278')); a.c4(4,0); a.c4(5,3); a.b22(0x35,8,5,'ls0'); a.inv(0x72,mget,[1,2]); a.mro(3); a.b21(0x38,3,'ls1')   # X96_281
+    a.t21(0x1f,3,tINTc); a.inv(0x6e,ivl,[3]); a.mr(4); a.L('ls1'); a.raw(0xd8|4<<8,4|1<<8)
+    a.L('ls0'); a.inv(0x71,ivo,[4]); a.mro(3); a.inv(0x72,mput,[1,2,3])
     a.L('r'); a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d|0<<8); a.raw(0x0e)
     w=a.done(); code_hp278=(10,1,4,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
-    # X96_278: ev278(F)F (p0 = v7) - -1.0 EV more while a clipped light source is in the viewfinder (hysteresis 10 / 3)
+    # X96_278/281: ev278(F)F (p0 = v11) - -1.0 EV while a clipped light source is in the viewfinder: ON at >= 10,
+    #   OFF only below 3 for >= 3 samples in a row (X96LS278) and >= 3 s after ON (X96HT278)
+    clk281 = g.M('Landroid/os/SystemClock;','elapsedRealtime','()J')
     a=A(); a.L('t0'); a.cs(0,S('x96_hp278_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'ret')
     a.inv(0x71,getp,[]); a.mro(0); a.cs(1,S('X96HI278')); a.inv(0x72,mget,[0,1]); a.mro(2); a.b21(0x38,2,'ret')
     a.t21(0x1f,2,tINTc); a.inv(0x6e,ivl,[2]); a.mr(2)
@@ -2430,14 +2435,18 @@ def build():
     a.L('st'); a.b21(0x39,4,'chkoff')
     a.c16(5,10); a.b22(0x34,2,5,'ret')
     a.c4(4,1); a.inv(0x71,ivo,[4]); a.mro(3); a.inv(0x72,mput,[0,1,3])
-    a.cs(3,S('X96_278 highlight priority ON: light source in the viewfinder (clipped share x1e5 >= 10), ZSL EV -1.0 more')); a.inv(0x71,lg,[3]); a.go('apply')
+    a.inv(0x71,clk281,[]); a.mrw(6); a.inv(0x71,lvo,[6,7]); a.mro(3); a.cs(1,S('X96HT278')); a.inv(0x72,mput,[0,1,3])
+    a.cs(3,S('X96_278 highlight priority ON: light source in the viewfinder (clipped share x1e5 >= 10), EV -1.0 more (HDR+e -1.3)')); a.inv(0x71,lg,[3]); a.go('apply')
     a.L('chkoff'); a.c4(5,3); a.b22(0x35,2,5,'apply')
-    a.c4(4,0); a.inv(0x71,ivo,[4]); a.mro(3); a.inv(0x72,mput,[0,1,3])
-    a.cs(3,S('X96_278 highlight priority OFF: no clipped light source (share x1e5 < 3)')); a.inv(0x71,lg,[3]); a.go('ret')
-    a.L('apply'); a.raw(0x15|5<<8,0xbf80); a.raw(0xc6|7<<8|5<<12)
-    a.L('ret'); a.L('t1'); a.raw(0x0f|7<<8)
-    a.L('h'); a.raw(0x0d|0<<8); a.raw(0x0f|7<<8)
-    w=a.done(); code_ev278=(8,1,3,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
+    a.cs(1,S('X96LS278')); a.inv(0x72,mget,[0,1]); a.mro(3); a.b21(0x38,3,'apply'); a.t21(0x1f,3,tINTc); a.inv(0x6e,ivl,[3]); a.mr(6); a.c4(5,3); a.b22(0x34,6,5,'apply')
+    a.cs(1,S('X96HT278')); a.inv(0x72,mget,[0,1]); a.mro(3); a.b21(0x38,3,'off'); a.t21(0x1f,3,tLNG); a.inv(0x6e,llv,[3]); a.mrw(8)
+    a.inv(0x71,clk281,[]); a.mrw(6); a.raw(0x9c|6<<8,6|8<<8); a.raw(0x16|8<<8,3000); a.raw(0x31|5<<8,6|8<<8); a.b21(0x3a,5,'apply')
+    a.L('off'); a.cs(1,S('X96HP278')); a.c4(4,0); a.inv(0x71,ivo,[4]); a.mro(3); a.inv(0x72,mput,[0,1,3])
+    a.cs(3,S('X96_278 highlight priority OFF: no clipped light source (share x1e5 < 3, 3 samples, ON >= 3 s)')); a.inv(0x71,lg,[3]); a.go('ret')
+    a.L('apply'); a.raw(0x15|5<<8,0xbf80); a.raw(0xc6|11<<8|5<<12)
+    a.L('ret'); a.L('t1'); a.raw(0x0f|11<<8)
+    a.L('h'); a.raw(0x0d|0<<8); a.raw(0x0f|11<<8)
+    w=a.done(); code_ev278=(12,1,4,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
 
     # X96_276: hl276(BB,rs,w,h)V - p0..p3 = v4..v7
     a=A(); a.L('t0'); a.cs(0,S('x96_hl276_on.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'r')
@@ -2846,7 +2855,7 @@ def build():
     a.inv(0x71,g.M('Lmod/Fix/Pref;','setKeyStringSync','('+STR+STR+')V'),[3,4])
     a.inv(0x71,getp,[]); a.mro(0); a.inv(0x72,g.M(MAP,'remove','('+OBJ+')'+OBJ),[0,2]); a.inv(0x71,flag154,[2])
     a.c4(5,1); a.raw(0x59|5<<8|6<<12,fEd)   # X96_279: changed
-    for k_ in ('X96HP278','X96HI278'): a.cs(5,S(k_)); a.inv(0x72,g.M(MAP,'remove','('+OBJ+')'+OBJ),[0,5])
+    for k_ in ('X96HP278','X96HI278','X96LS278','X96HT278'): a.cs(5,S(k_)); a.inv(0x72,g.M(MAP,'remove','('+OBJ+')'+OBJ),[0,5])
     a.cs(3,S('X96_275 experimental switch ')); a.inv(0x6e,g.M(STR,'concat','('+STR+')'+STR),[3,2]); a.mro(3)
     a.cs(5,S(' = ')); a.inv(0x6e,g.M(STR,'concat','('+STR+')'+STR),[3,5]); a.mro(3); a.inv(0x6e,g.M(STR,'concat','('+STR+')'+STR),[3,4]); a.mro(3); a.inv(0x71,lg,[3])
     a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d|0<<8); a.raw(0x0e)
