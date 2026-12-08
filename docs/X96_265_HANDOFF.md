@@ -44,6 +44,8 @@ DEX `classes5.dex`. Two native libs come with it: `libtbin.so` (ER remosaic, pre
 - Don't build blind on guessed specs: probe first (the owner agreed: "fair enough").
 - `git reset --hard` is blocked by the session's command check. Undo folder moves with `git mv`.
 
+> **Update 2026-12-08 15:10:** current build **X96_280**. 279 device-confirmed (switch on/off + restart works). 280: highlight priority also in HDR+e (-1.0 EV with a clipped lamp, else HDR+e untouched).
+>
 > **Update 2026-12-08 15:00:** current build **X96_279**. 278 device-confirmed (shot EV -1.36/-1.7 with a lamp). The EV offset only updates when GCam re-asks for the AE spec, so 279 restarts the camera when the Experimental checklist is closed after a change. test_279.py 17 checks.
 >
 > **Update 2026-12-08 14:45:** current build **X96_278**: opt-in highlight priority (RawR approach per the X200U owner: darker frames, tone-mapped up). 276 highlight rebuild looked wrong on the phone (left off, txt only). X200U: owner asked for adb logcat of probe v9 + one RawR 50 MP shot (RawR bursts work on his phone).

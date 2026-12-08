@@ -491,7 +491,13 @@ def build():
     a.iof(8, 14, tFLT); a.b21(0x38, 8, 'aer')
     # X96_230: main camera ZSL EV offset by scene light (the X96_076 -1.0 below stays off)
     a.inv(0x71, g.M(ME, 'on', '()Z'), []); a.mr(8); a.b21(0x38, 8, 'aer')
-    a.inv(0x71, g.M(ME, 'he', '()Z'), []); a.mr(8); a.b21(0x39, 8, 'aer')
+    a.inv(0x71, g.M(ME, 'he', '()Z'), []); a.mr(8); a.b21(0x38, 8, 'nhe280')
+    # X96_280: HDR+e - no curve, only 278's highlight priority (rear main 3 / tele 5)
+    a.inv(0x71, getp, []); a.mro(5); a.cs(6, S('X96ID')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.b21(0x38, 7, 'aer')
+    a.cs(6, S('3')); a.inv(0x6e, oeq, [6, 7]); a.mr(8); a.b21(0x39, 8, 'he280')
+    a.cs(6, S('5')); a.inv(0x6e, oeq, [6, 7]); a.mr(8); a.b21(0x38, 8, 'aer')
+    a.L('he280'); a.raw(0x16 | 0 << 8, 0); a.c4(9, 0); a.inv(0x71, g.M(ME, 'ev278', '(F)F'), [9]); a.mr(9); a.c4(8, 0); a.raw(0x2d | 8 << 8, 9 | 8 << 8); a.b21(0x38, 8, 'aer'); a.go('cv280')   # cmpl-float vs 0
+    a.L('nhe280')
     a.inv(0x71, getp, []); a.mro(5); a.cs(6, S('X96MANUALNS')); a.inv(0x72, mget, [5, 6]); a.mro(7); a.b21(0x38, 7, 'nm237')   # X96_237: manual shutter -> no offset
     a.cs(6, S('x96_manualev237_keep.txt')); a.inv(0x71, flag154, [6]); a.mr(8); a.b21(0x38, 8, 'aer')
     a.L('nm237')
@@ -510,6 +516,7 @@ def build():
     a.L('te231'); a.inv(0x71, g.M(ME, 'evt231', '(J)F'), [0, 1]); a.mr(9)
     a.L('cv231')
     a.inv(0x71, g.M(ME, 'ev278', '(F)F'), [9]); a.mr(9)   # X96_278: highlight priority
+    a.L('cv280')
     a.t21(0x1f, 14, tFLT); a.inv(0x6e, fltv, [14]); a.mr(8); a.raw(0xa6 | 10 << 8, 8 | 9 << 8)
     a.inv(0x71, g.M(FLTc, 'valueOf', '(F)' + FLTc), [10]); a.mro(14)
     a.raw(0x15 | 8 << 8, 0x42c8); a.raw(0xa8 | 8 << 8, 8 | 9 << 8); a.inv(0x71, g.M('Ljava/lang/Math;', 'round', '(F)I'), [8]); a.mr(8)
