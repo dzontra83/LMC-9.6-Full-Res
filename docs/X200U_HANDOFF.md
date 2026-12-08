@@ -183,3 +183,12 @@ test; one-session tests first (main T1-T5, tele T7-T8), photo-only controls T6 /
   (phases 291 / 378 / 378 / 146) and no 2×2 quad structure, like SR on the X300U, and it isn't upscaled.
 - Main and tele: 2×2 quad confirmed again. The tele is perfectly even inside each block; the main's blocks differ
   by about 3 %, which our auto-QSC handles.
+
+## Probe v6 result (2026-12-08 10:50)
+- Every burst stalled: tele 6 / 2 / 4, UW 4 / 4, main 4 of 12, with `onCaptureFailed` (reason 0) for 1–5 frames.
+  The main had managed 12/12 in v5.
+- Closing each frame on arrival didn't help, and neither did no viewfinder (T3). Free memory was 5.5–6.4 GB.
+- The only complete burst (v5 T1) and the best v6 burst (T1, 6 frames) were each the first test of their run, the
+  only tests with vivo key 33 = 2. The camera resets it to -1 after the first 50 MP session.
+- Probe v7 (`tools/x200u_probe/mkprobe7.py`, `GUIDE7.md`) sets key 33 = 2 before every test, with one main control
+  without it.
