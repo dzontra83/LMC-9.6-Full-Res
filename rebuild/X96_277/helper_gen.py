@@ -2772,13 +2772,7 @@ def build():
     w=a.done(); code_mode217=(9,1,4,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
 
     # X96_275: LX96E; - 'Experimental' checklist (DialogInterface.OnClickListener + OnMultiChoiceClickListener)
-    EXP275 = [('x96_wb250_auto.txt', 'Auto white balance in dark scenes (250)'),
-              ('x96_wb247_on.txt', 'White balance shift 0.7 (247)'),
-              ('x96_wb247_strong.txt', 'White balance shift 1.0 (247)'),
-              ('x96_tint213_on.txt', 'Shadow tint fix (213)'),
-              ('x96_neutral244_on.txt', 'Neutral dark whites (244)'),
-              ('x96_tint268_on.txt', 'Green tint fix (268)'),
-              ('x96_hl276_on.txt', 'Highlight colour rebuild (276)'),
+    EXP275 = [('x96_wb250_auto.txt', 'Auto white balance in dark scenes (250)'),   # X96_277: list trimmed
               ('x96_rawdump214_on.txt', 'RAW dump to Download (214)')]
     MCL = 'Landroid/content/DialogInterface$OnMultiChoiceClickListener;'; DLG = 'Landroid/app/Dialog;'
     a=A(); a.inv(0x70,g.M(OBJ,'<init>','()V'),[0]); a.raw(0x0e); c_e_init=(1,1,1,a.done())
@@ -3147,6 +3141,8 @@ def build():
     # Preserve GCam's request/shot identities, slot order, metering and geometry. Only same-generation exact join.
     # X96_275: p0 = v5; file in Download (old semantics, exception = present) OR LMC pref x96x_<name> == 1
     a=A(); a.L('t0'); a.cs(0,S('Download')); a.inv(0x71,pubdir,[0]); a.mro(0); a.t21(0x22,1,tFILE); a.inv(0x70,finit,[1,0,5]); a.inv(0x6e,g.M(FILE,'exists','()Z'),[1]); a.mr(0); a.L('t1'); a.b21(0x39,0,'yes')
+    for nm_ in ('x96_wb250_auto.txt', 'x96_rawdump214_on.txt'): a.cs(1,S(nm_)); a.inv(0x6e,g.M(STR,'equals','('+OBJ+')Z'),[1,5]); a.mr(0); a.b21(0x39,0,'t2')   # X96_277: app prefs only for listed switches
+    a.go('t3')
     a.L('t2'); a.cs(1,S('x96x_')); a.inv(0x6e,g.M(STR,'concat','('+STR+')'+STR),[1,5]); a.mro(1); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[1]); a.mr(0)
     a.c4(2,1); a.b22(0x32,0,2,'yes'); a.L('t3'); a.c4(0,0); a.raw(0x0f)
     a.L('yes'); a.c4(0,1); a.raw(0x0f)
