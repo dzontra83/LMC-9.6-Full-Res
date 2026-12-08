@@ -213,3 +213,18 @@ Each test logs the capture result (exposure, ISO, AE state) and whole-frame stat
 - For RE of GCam: extract `lib/arm64-v8a/libgcastartup.so` and `classes*.dex` from `rebuilt_174.apk`. Then use
   `tools/dex/dex.py` (`Dex`, `.dis`, `.xrefs`) and `llvm-objdump`. Scanners for ADRP+ADD string xrefs and BL targets
   are about 20 lines of Python; see the Sabre note for the addresses.
+
+## State at 2026-12-08 19:00 (end of this session)
+
+- **Latest X300U build: X96_281** (`rebuild/X96_281`, commit 0ade486). Highlight priority (278, Experimental switch,
+  off by default) holds without flapping; HDR+e gets -1.3 EV when it is active. Experimental list (LX96E, from the 50 MP
+  mode dialog): Auto WB in dark scenes (250), Highlight priority (278), RAW dump (214). Every colour correction is off by
+  default.
+- **Open item: ER sharpness.** The owner finds ER too sharp. Proposal (not built): ER-only Sabre sharpness x0.8 by
+  default plus an Experimental switch, using the existing Sabre table rescale (native t(), sq217/sh219 path). Sharpness
+  addresses in J0qZ96x.so: 0x33eac40 (per-ISO coefficient, lib_SharpCoeff_key), 0x33ec11c (global sharpening),
+  0x3883a74 (SabreDetail fmov #1.0). The owner has not picked x0.8 or x0.7 yet.
+- Rejected: 276 highlight rebuild ("way off"). Bento: forced only in GR3 ZSL; `x96_bento16_on197.txt` is an untested
+  -4 EV option.
+- X200U: see `docs/X200U_HANDOFF.md` (probe v11 solved the 50 MP burst: RAW16-only photo session).
+- Build chain, rules and commit trailer: see the sections above and `rebuild/X96_281/README.md`.
