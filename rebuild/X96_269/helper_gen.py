@@ -1784,12 +1784,14 @@ def build():
     for r_, f_ in ((5, 'width'), (6, 'height'), (7, 'x_stride'), (8, 'y_stride'), (9, 'c_stride'), (10, 'channels')):
         a.inv(0x71, g.M(J, 'InterleavedReadViewU8_' + f_, '(J' + IV + ')I'), [0, 1, 2]); a.mr(r_)
     a.c16(11, DFS)
+    a.cs(2, S('x96_tint268_on.txt')); a.inv(0x71, flag154, [2]); a.mr(2); a.b21(0x38, 2, 'nt268'); a.raw(0xd6 | 11 << 8 | 11 << 12, 256); a.L('nt268')   # X96_268
     a.invr(0x77, g.M(NCL, 'y', '(JIIIIIII)I'), 3, 9); a.mr(0)
     a.t21(0x22, 1, tSB); a.inv(0x70, sbi, [1]); app(a, 1, 2, 'X96_123 final RGB: defringe s=' + str(DFS) + ' cells=')
     a.inv(0x6e, g.M(SB, 'append', '(I)' + SB), [1, 0]); app(a, 1, 2, ' ')
     a.inv(0x6e, g.M(SB, 'append', '(I)' + SB), [1, 5]); app(a, 1, 2, 'x'); a.inv(0x6e, g.M(SB, 'append', '(I)' + SB), [1, 6])
     app(a, 1, 2, ' ch='); a.inv(0x6e, g.M(SB, 'append', '(I)' + SB), [1, 10])
     app(a, 1, 2, ' | highlight stretch p99.9*1000+new='); a.inv(0x71, g.M(NCL, 'h', '()I'), []); a.mr(0); a.inv(0x6e, g.M(SB, 'append', '(I)' + SB), [1, 0])
+    app(a, 1, 2, ' | X96_268 tint x1000='); a.inv(0x71, g.M(NCL, 't', '()I'), []); a.mr(0); a.inv(0x6e, g.M(SB, 'append', '(I)' + SB), [1, 0])   # X96_268
     a.inv(0x6e, sbt, [1]); a.mro(1); a.inv(0x71, lg, [1])
     a.invr(0x77, g.M(ME, 'crg212', '(JIIIIII)I'), 3, 8); a.mr(11); a.inv(0x71, g.M(ME, 'sqlog217', '()V'), [])   # X96_212: night chroma NR + pink highlight fix, v11 = night level
     # X96_154: independent mild shadow-only curve, applied after existing RGB hook.
@@ -3094,7 +3096,9 @@ def build():
     for f,key in ((cET,' origET='),(cISO,' origISO=')):
         app(a,8,9,key); a.raw(0x62|9<<8,f); a.inv(0x72,proa,[12,9]); a.mro(9); a.inv(0x6e,sbo,[8,9])
     app(a,8,9,' enhanced='); a.inv(0x71,g.M(ME,'he','()Z'),[]); a.mr(9); a.inv(0x6e,sbz,[8,9])
-    for key in ('SENSOR_EXPOSURE_TIME','SENSOR_SENSITIVITY','SENSOR_FRAME_DURATION','SENSOR_ROLLING_SHUTTER_SKEW','LENS_FOCUS_DISTANCE','COLOR_CORRECTION_GAINS','STATISTICS_OIS_DATA_MODE'):
+    for key in ('COLOR_CORRECTION_GAINS','COLOR_CORRECTION_TRANSFORM'):   # X96_269: the original 12 MP frame's AWB
+        app(a,8,9,' orig'+key+'='); a.raw(0x62|9<<8,g.Fd(C153,key,CRK)); a.inv(0x72,proa,[12,9]); a.mro(9); a.inv(0x6e,sbo,[8,9])
+    for key in ('SENSOR_EXPOSURE_TIME','SENSOR_SENSITIVITY','SENSOR_FRAME_DURATION','SENSOR_ROLLING_SHUTTER_SKEW','LENS_FOCUS_DISTANCE','COLOR_CORRECTION_GAINS','COLOR_CORRECTION_TRANSFORM','STATISTICS_OIS_DATA_MODE'):   # X96_269: + TRANSFORM
         app(a,8,9,' '+key+'='); a.raw(0x62|9<<8,g.Fd(C153,key,CRK)); a.inv(0x6e,get153,[5,9]); a.mro(9); a.inv(0x6e,sbo,[8,9])
     app(a,8,9,' LSC_present='); a.raw(0x62|9<<8,g.Fd(C153,'STATISTICS_LENS_SHADING_CORRECTION_MAP',CRK)); a.inv(0x6e,get153,[5,9]); a.mro(9); a.b21(0x38,9,'lscnone154'); a.c4(9,1); a.go('lsclog154'); a.L('lscnone154'); a.c4(9,0); a.L('lsclog154'); a.inv(0x6e,sbz,[8,9])
     a.inv(0x6e,sbt,[8]); a.mro(9); a.inv(0x71,lg,[9]); a.raw(0x11|7<<8)
@@ -3227,7 +3231,7 @@ def build():
     # TemporalBinning$N: libtbin natives (JNI names Java_TemporalBinning_00024N_*), loads libtbin.so
     loadl = g.M('Ljava/lang/System;', 'loadLibrary', '(' + STR + ')V')
     a = A(); a.cs(0, S('tbin')); a.inv(0x71, loadl, [0]); a.raw(0x000e); code_cl = (1, 0, 1, a.done())
-    g.cls(NCL, OBJ, 0x1, [('<clinit>', '()V', 0x10008, code_cl), ('n', '(II)V', 0x109, None), ('p', '(' + BB + 'I)I', 0x109, None), ('x', '(JIIIIJIIIIII)I', 0x109, None),
+    g.cls(NCL, OBJ, 0x1, [('<clinit>', '()V', 0x10008, code_cl), ('n', '(II)V', 0x109, None), ('p', '(' + BB + 'I)I', 0x109, None), ('x', '(JIIIIJIIIIII)I', 0x109, None), ('t', '()I', 0x109, None),
                           ('q', '(' + BB + 'III' + BB + ')I', 0x109, None), ('a', '()' + BB, 0x109, None),
                           ('r', '(' + BB + ')I', 0x109, None), ('w', '()V', 0x109, None), ('f', '()I', 0x109, None),
                           ('s', '()' + STR, 0x109, None), ('c', '(' + BB + 'III)I', 0x109, None), ('k', '(' + BB + 'III)I', 0x109, None), ('h', '()I', 0x109, None), ('y', '(JIIIIIII)I', 0x109, None)])

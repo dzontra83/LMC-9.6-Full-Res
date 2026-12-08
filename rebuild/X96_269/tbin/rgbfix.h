@@ -7,9 +7,12 @@
    Full range BT.601 in 8 bits. Returns cells changed; hs_last as N.h(). */
 static inline int rf_y(int r, int g, int b) { return (77 * r + 150 * g + 29 * b + 128) >> 8; }
 static inline unsigned char rf_c(int v) { return (unsigned char)(v < 0 ? 0 : v > 255 ? 255 : v); }
+#include "tint268.h"                  /* X96_268 */
 static int rgb_run(unsigned char* p, int w, int h, int xs, int ys, int cs, int nc, int strength) {
-    hs_last = 0;
+    hs_last = 0; rf_tint_last = 0;
     if (!p || w < 32 || h < 32 || nc < 3 || xs < 3 * cs) return -1;
+    if (strength & 256) rf_tint(p, w, h, xs, ys, cs);   /* X96_268: bit 8 = green tint removal (helper: unless x96_tint268_off.txt) */
+    strength &= 255;
     int cw = w / 2, ch = h / 2;
     if ((i64)cw * ch > DF_MAXC) return -2;
     if (!df_y) { df_y = (unsigned char*)q_mmap(DF_MAXC); df_a = (unsigned char*)q_mmap(DF_MAXC); df_b = (unsigned char*)q_mmap(DF_MAXC); df_m = (unsigned char*)q_mmap(DF_MAXC); }

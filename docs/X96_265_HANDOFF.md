@@ -44,6 +44,8 @@ DEX `classes5.dex`. Two native libs come with it: `libtbin.so` (ER remosaic, pre
 - Don't build blind on guessed specs: probe first (the owner agreed: "fair enough").
 - `git reset --hard` is blocked by the session's command check. Undo folder moves with `git mv`.
 
+> **Update 2026-12-08 06:55:** current build **X96_269** (folder `rebuild/X96_269`): colour diagnosis. RAW is warm, the green-yellow comes from GCam colour processing; 269 logs the colour matrices. Next: render the RAW dumps with the logged gains and matrix, plus a covered-lens dump for the true black. 268 tint removal is opt-in.
+>
 > **Update 2026-12-07 22:45:** current build is **X96_267** = 266 + ZSL noise profile scaled to the 50 MP frame ISO (default on, `x96_noiseiso267_off.txt`); see `rebuild/X96_267/README.md`. Folder is now `rebuild/X96_267`. X200U: probe v6 sent, results pending (continue tomorrow).
 >
 > **Update 2026-12-07 21:55:** current build is **X96_266** = 265 + stock noise profile logged once per shot (`rebuild/X96_266/README.md` has the first ISO noise fit and the next-series instructions; script `tools/analysis/noise/iso_series_fit.py`). The noise-model work replaces open item 3. Paths below say X96_265: the folder is now `rebuild/X96_266`.

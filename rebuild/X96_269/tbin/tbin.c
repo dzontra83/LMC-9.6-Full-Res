@@ -493,3 +493,4 @@ __attribute__((visibility("default"))) int Java_TemporalBinning_00024N_y(JNIEnv*
 }
 /* N.h(): X96_119 last highlight stretch: p99.9 * 1000 + new p99.9 (0 = not applied) */
 __attribute__((visibility("default"))) int Java_TemporalBinning_00024N_h(JNIEnv* env, jobject cls) { (void)env; (void)cls; return hs_last; }
+__attribute__((visibility("default"))) int Java_TemporalBinning_00024N_t(JNIEnv* env, jobject cls) { (void)env; (void)cls; return rf_tint_last; }   /* X96_268 */
