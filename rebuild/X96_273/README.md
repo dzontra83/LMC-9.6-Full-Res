@@ -1,39 +1,51 @@
-# X96_272 — 50 MP burst sent again once when nothing arrives
+# X96_273 — 50 MP stand-in instead of a 12 MP frame (crash fix)
 
-Base: X96_271 (`../history/X96_271.md`). The colour stays as in 271 (owner 07:21: "acceptable, better than stock").
+Base: X96_272 (`../history/X96_272.md`).
 
-## Problem (owner 07:21 / 07:42)
+## Problem (owner 09:04 / 09:16; crashes 08:52:55 and 09:01:47; log `a64be1b5`)
 
-This happened after a clean force stop, so it isn't the dirty-install case.
+- **08:52 (GR3, first shot after two quick activity restarts):** the 50 MP burst was submitted at 08:52:39.633.
+  The camera HAL reported a fatal error 0.27 s later (`Camera device 3 error 4`), and the device was closed.
+  272's retry failed with "CameraDevice was already closed".
+- **09:01:** after the burst the HAL delivered nothing more, viewfinder included. The retry was sent, then the
+  requests failed after about 6 s.
+- In both cases GCam then got 12 MP frames in place of 50 MP ones. GCam's static metadata says 8192x6144, so its
+  native code read the 4080x3064 RAW buffer as 50 MP.
+- Tombstone 22812: the fault is one page past dmabuf `FWK_EXT_32_4080x3064`. Tombstone 2907: same pc
+  (`libgcastartup.so` +0x5eed18), just past another buffer. The 07:17 crash (`x96_crash_1005`) followed the same
+  stand-in path.
 
-- **07:17:31:** the first GR1 ZSL shot submitted its 28-frame 50 MP `captureBurst` (3.0 GB free). Nothing came
-  back for 12 s: no frames, no `onCaptureFailed`, no lost buffers.
-- GCam got 12 MP stand-ins, one per 4 s wait.
-- **07:17:45:** the activity restarted and the rest of the shot was filled with stand-ins.
-- **07:17:46:** GCam's native code crashed (SIGSEGV in `GcamTasks`; one frame in `libgcastartup.so`, no symbols).
-- In the new process, the next shot had frames 0.5 s after its burst (3.1 GB free).
-- The owner says it is happening more often.
+## Change
 
-## Change (`patch272.py`)
+- **`patch273.py`:**
+  - On the "no 50 MP frame in 3 s" path, `sb273` turns the 12 MP stand-in into a 50 MP one.
+  - Once per shot, a direct 8192x6144 RAW16 buffer is filled by `N.u` from the 12 MP frame.
+  - Every stand-in of the shot is an `X96U`: timestamp, metadata and close come from its own 12 MP frame. It reports
+    8192x6144 (c() = width, b() = height, crop 0,0-8192,6144) and has the 2x buffer as its plane (`X96P`, 16384-byte
+    rows).
+  - The buffer is dropped with the shot (`X96SB273` in the per-shot clear list).
+  - On any failure (no memory, native rc != 0) the old behaviour is kept and logged.
+  - Normal shots never reach this code. Nothing runs on the viewfinder path.
+- **`tbin/tbin.c` `N.u`:**
+  - Each source pixel becomes a 2x2 block. A Bayer frame doubled this way is a quad-Bayer frame of the same CFA order.
+  - The block is centred at an offset that is a multiple of 4 (4080x3064 → offset 16,8; 4080x3072 → 16,0), and
+    borders are filled from the nearest source of the same phase.
+  - Levels are unchanged: the 12 MP frames are 10-bit with black about 64 and white 1023, like the 50 MP ones.
+  - Host test: 0 phase errors for both sizes. libtbin `76a0f379b4e8`.
 
-- `fire150` keeps the shot's burst list and session (`X96BL272`, `X96SES272`).
-- When GCam waits for a 50 MP frame and the wait has run 2 s, `retry272()` resubmits the same burst with the shot's
-  callback and handler, if:
-  - no 50 MP frame of the shot was taken yet (`X96TAKEN264` absent), and
-  - no retry was done for this shot (`X96RT272`).
-- It runs at most once per shot; the keys are cleared with the shot.
-- Normal shots never reach it, since their first frame arrives at about 0.5–0.7 s.
-- No `abortCaptures`, so the viewfinder isn't flushed. Nothing runs on the viewfinder path.
-- Log: `X96_272 RETRY: …`, followed by `X96_259 MEM at retry272: avail=…`.
+Known limits:
 
-If the retried burst also delivers nothing, the shot falls back to 12 MP stand-ins as before. The crash from
-stand-ins in a GR1 shot isn't fixed here; the planned fix is a stand-in enlarged 2× into a 50 MP quad buffer.
+- The picture from a failed shot is only a 12 MP image enlarged 2x.
+- In ER mode the shared buffer can be processed more than once, which can make that picture's colours look wrong.
+- If the 50 MP shot is supposed to come from the tele with a different CFA, colours may also be off.
+- The aim is no crash. The cause of the HAL failure is still open: it was a first shot after quick restarts, at
+  2.8 and 2.1 GB free.
 
 ## Build
 
 ```
-python3 patch268.py helper_gen.py; python3 patch269.py helper_gen.py; python3 patch270.py helper_gen.py; python3 patch271.py helper_gen.py   # from X96_267
-python3 patch272.py helper_gen.py      # c3a9d0089e40 -> 2ce83536d2a1
-HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_272.dex    # 407475713cd2
-python3 sysz_run.py build_x96_272.py rebuilt_174.apk XENIUS_X96_272_UNSIGNED.apk   # ecd98d89d508…
+python3 patch272.py helper_gen.py; python3 patch273.py helper_gen.py   # 2ce83536d2a1 -> d74253951179
+clang --target=aarch64-linux-android29 -O3 -fPIC -ffreestanding -fno-builtin -nostdlib -shared -fuse-ld=lld -fvisibility=hidden -Wl,-soname,libtbin.so -Wl,-z,now -Wl,--hash-style=both -s -o libtbin.so tbin/tbin.c   # 76a0f379b4e8
+HOLD=1 ZSLNOISE=1 DFS=0 TBLOG=0 python3 helper_gen.py classes5_273.dex    # cbed39c2800d
+python3 sysz_run.py build_x96_273.py rebuilt_174.apk XENIUS_X96_273_UNSIGNED.apk   # 0f9036c9f64b…
 ```

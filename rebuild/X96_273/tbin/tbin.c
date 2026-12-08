@@ -494,3 +494,27 @@ __attribute__((visibility("default"))) int Java_TemporalBinning_00024N_y(JNIEnv*
 /* N.h(): X96_119 last highlight stretch: p99.9 * 1000 + new p99.9 (0 = not applied) */
 __attribute__((visibility("default"))) int Java_TemporalBinning_00024N_h(JNIEnv* env, jobject cls) { (void)env; (void)cls; return hs_last; }
 __attribute__((visibility("default"))) int Java_TemporalBinning_00024N_t(JNIEnv* env, jobject cls) { (void)env; (void)cls; return rf_tint_last; }   /* X96_268 */
+
+/* X96_273 N.u(src, rowStride, w, h, dst): 50 MP stand-in from a 12 MP Bayer frame. Each pixel becomes a 2x2 block
+   (= the quad layout of the same CFA), placed in the 8192x6144 RAW16 buffer at an offset that is a multiple of 4
+   (keeps the quad phase); the border is filled from the nearest source rows / columns of the same phase. Levels are
+   unchanged (the 12 MP frames are 10-bit like the 50 MP ones). 0 = ok. */
+__attribute__((visibility("default"))) int Java_TemporalBinning_00024N_u(JNIEnv* env, jobject cls, jobject src, int rs, int w, int h, jobject dst) {
+    GetAddr addr = (GetAddr)(*env)[230]; GetCap cap = (GetCap)(*env)[231];
+    (void)cls;
+    const unsigned char* s = src ? (const unsigned char*)addr(env, src) : 0; u16* d = dst ? (u16*)addr(env, dst) : 0;
+    enum { DW = 8192, DH = 6144 };
+    static int xm[DW];
+    if (!s || !d) return 10;
+    if (cap(env, dst) < (i64)DW * DH * 2) return 11;
+    if (w < 8 || h < 8 || 2 * w > DW || 2 * h > DH || rs < w * 2) return 13;
+    if (cap(env, src) < (i64)rs * (h - 1) + (i64)w * 2) return 12;
+    int ow = 2 * w, oh = 2 * h, ox = ((DW - ow) / 2) & ~3, oy = ((DH - oh) / 2) & ~3;
+    for (int x = 0; x < DW; x++) { int sx = x - ox; while (sx < 0) sx += 4; while (sx >= ow) sx -= 4; xm[x] = sx >> 1; }
+    for (int y = 0; y < DH; y++) {
+        int sy = y - oy; while (sy < 0) sy += 4; while (sy >= oh) sy -= 4;
+        const u16* sr = (const u16*)(s + (i64)rs * (sy >> 1)); u16* dr = d + (i64)y * DW;
+        for (int x = 0; x < DW; x++) dr[x] = sr[xm[x]];
+    }
+    return 0;
+}
