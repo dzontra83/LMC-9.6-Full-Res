@@ -44,6 +44,8 @@ DEX `classes5.dex`. Two native libs come with it: `libtbin.so` (ER remosaic, pre
 - Don't build blind on guessed specs: probe first (the owner agreed: "fair enough").
 - `git reset --hard` is blocked by the session's command check. Undo folder moves with `git mv`.
 
+> **Update 2026-12-08 13:05:** current build **X96_275**. Owner wants every colour correction off by default: 250 automatic WB (grey ER portrait in front of an orange curtain) and 213 shadow tint are now opt-in (x96_wb250_auto.txt, x96_tint213_on.txt). New Experimental button in the 50 MP mode dialog: checklist of the colour switches + RAW dump, stored as LMC prefs x96x_<marker>; marker153 = file OR pref. 270 CCM / 271 black stay on.
+>
 > **Update 2026-12-08 09:45:** current build **X96_274**. 273 device result: no crash, stand-in built; but the failed shot froze ~20 s (4 s wait per frame) and the picture came out magenta/blotchy (likely forced Bento boosting a stand-in planned as ultrashort). 274 returns stand-ins at once. Failure pattern so far: first shot of a new process / right after quick restarts (09:27 after a LOW_MEMORY kill, tele).
 >
 > **Update 2026-12-08 09:30:** current build **X96_273** (`rebuild/X96_273`). Crashes 08:52 / 09:01 (log a64be1b5): after a failed 50 MP burst (HAL fatal error 4 / HAL stall) GCam read 12 MP stand-ins as 8192x6144 and ran off the buffer (tombstones: same pc, fault one page past FWK_EXT_32_4080x3064). 273 hands GCam a 50 MP stand-in (12 MP doubled into quad layout, N.u + X96U). Open: why the HAL fails on some first shots after quick restarts. JWB note: WB offset sets a fixed warm target (1.0 ~2700 K) and most of the strength; intensity scales it linearly (strength = intensity x weight(offset) x 0.05).
