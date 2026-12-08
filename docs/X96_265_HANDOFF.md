@@ -44,6 +44,8 @@ DEX `classes5.dex`. Two native libs come with it: `libtbin.so` (ER remosaic, pre
 - Don't build blind on guessed specs: probe first (the owner agreed: "fair enough").
 - `git reset --hard` is blocked by the session's command check. Undo folder moves with `git mv`.
 
+> **Update 2026-12-08 14:45:** current build **X96_278**: opt-in highlight priority (RawR approach per the X200U owner: darker frames, tone-mapped up). 276 highlight rebuild looked wrong on the phone (left off, txt only). X200U: owner asked for adb logcat of probe v9 + one RawR 50 MP shot (RawR bursts work on his phone).
+>
 > **Update 2026-12-08 14:15:** current build **X96_277**: Experimental list trimmed to auto WB (250) and RAW dump (214); other switches by txt only (old app ticks ignored).
 >
 > **Update 2026-12-08 14:05:** current build **X96_276**: opt-in highlight colour rebuild (tbin/hl276.h, N.hl; x96_hl276_on.txt or the Experimental list) on GR frames and ER quad input. Host test on the 11:22 lamp dump: core B/G 0.75 -> 0.31. X200U: v9 again shows only the first 50 MP session of a run completing a burst; waiting for the second (warm/cold) run.

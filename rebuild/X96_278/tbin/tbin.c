@@ -532,3 +532,18 @@ __attribute__((visibility("default"))) int Java_TemporalBinning_00024N_hl(JNIEnv
     __atomic_clear(&lk, __ATOMIC_RELEASE);
     return rc;
 }
+
+/* X96_278 N.lf(buf, rowStride, w, h): share of clipped samples (>= 1000 on 10-bit RAW16) in a viewfinder frame, every
+   4th pixel of every 4th row, x 100000 (light source in the frame). < 0 on bad arguments. */
+__attribute__((visibility("default"))) int Java_TemporalBinning_00024N_lf(JNIEnv* env, jobject cls, jobject buf, int rs, int w, int h) {
+    GetAddr addr = (GetAddr)(*env)[230]; GetCap cap = (GetCap)(*env)[231];
+    (void)cls;
+    const unsigned char* b = buf ? (const unsigned char*)addr(env, buf) : 0;
+    if (!b || w < 16 || h < 16 || rs < w * 2 || cap(env, buf) < (i64)rs * (h - 1) + (i64)w * 2) return -1;
+    i64 n = 0, c = 0;
+    for (int y = 0; y < h; y += 4) {
+        const u16* r = (const u16*)(b + (i64)rs * y);
+        for (int x = 0; x < w; x += 4) { n++; if (r[x] >= 1000) c++; }
+    }
+    return n ? (int)(c * 100000 / n) : 0;
+}
