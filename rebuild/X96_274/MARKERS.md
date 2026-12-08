@@ -1,4 +1,4 @@
-# X96 marker files (helper up to 273; native: 251 / 252 / 253 / 255 / 256)
+# X96 marker files (helper up to 274; native: 251 / 252 / 253 / 255 / 256)
 
 A marker is an empty file in Download whose name switches something away from the default. Since 264 every marker of an
 old experiment is gone from the code (owner 19:10 deleted all marker files; 'clean up obsolete things'), together with
