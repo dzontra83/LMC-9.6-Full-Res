@@ -241,3 +241,6 @@ Each test logs the capture result (exposure, ISO, AE state) and whole-frame stat
      viewfinder. No stand-in, no crash, real 50 MP every time.
   3. If it is not: warm up the HAL with one silent, discarded 50 MP capture when the 50 MP mode opens, so the first
      user burst is never the HAL's first; keep 272's retry; drop the 273 stand-in (or save it as 12 MP, never upscaled).
+- Confirmed by the owner (2026-12-08 19:11): on that user's phone ONLY the first shot after opening the camera is soft;
+  all later shots are fine. That matches the 273 stand-in (it only covers the first burst after a start). Start with
+  fix 3 above (silent discarded 50 MP warm-up capture when the 50 MP mode opens, then drop the stand-in).
