@@ -2811,15 +2811,22 @@ def build():
               ('x96_rawdump214_on.txt', 'RAW dump to Download (214)')]
     MCL = 'Landroid/content/DialogInterface$OnMultiChoiceClickListener;'; DLG = 'Landroid/app/Dialog;'
     a=A(); a.inv(0x70,g.M(OBJ,'<init>','()V'),[0]); a.raw(0x0e); c_e_init=(1,1,1,a.done())
-    a=A(); a.L('t0'); a.b21(0x38,10,'r'); a.iof(0,10,g.T(DLG)); a.b21(0x38,0,'r'); a.t21(0x1f,10,g.T(DLG))
+    fEm = g.Fd('LX96E;','m','I'); fEd = g.Fd('LX96E;','d','I')   # X96_279
+    a=A(); a.L('t0'); a.raw(0x52|0<<8|9<<12,fEm); a.b21(0x38,0,'open')
+    a.raw(0x52|0<<8|9<<12,fEd); a.b21(0x38,0,'dis')
+    a.cs(0,S('X96_279 experimental switches changed: camera restart (applies to the next shot)')); a.inv(0x71,lg,[0])
+    a.c4(0,1); a.raw(0x67|0<<8,g.Fd('Lmod/add;','camera_fast_restart','I')); a.inv(0x71,g.M('Lmod/add;','onRestart','()I'),[])
+    a.L('dis'); a.b21(0x38,10,'r'); a.inv(0x72,g.M('Landroid/content/DialogInterface;','dismiss','()V'),[10]); a.go('r')
+    a.L('open'); a.b21(0x38,10,'r'); a.iof(0,10,g.T(DLG)); a.b21(0x38,0,'r'); a.t21(0x1f,10,g.T(DLG))
     a.inv(0x6e,g.M(DLG,'getContext','()Landroid/content/Context;'),[10]); a.mro(1)
     a.t21(0x22,2,g.T(ADB)); a.c32(3,2132083138); a.inv(0x70,g.M(ADB,'<init>','(Landroid/content/Context;I)V'),[2,1,3])
-    a.cs(3,S('Experimental (from the next shot; a Download txt also turns it on)')); a.inv(0x6e,g.M(ADB,'setTitle','('+CSQ+')'+ADB),[2,3])
+    a.cs(3,S('Experimental (Done restarts the camera to apply; a Download txt also turns a switch on)')); a.inv(0x6e,g.M(ADB,'setTitle','('+CSQ+')'+ADB),[2,3])
     a.c16(3,len(EXP275)); a.raw(0x23|4<<8|3<<12,g.T('['+CSQ)); a.raw(0x23|5<<8|3<<12,g.T('[Z'))
     for i_,(nm_,lb_) in enumerate(EXP275):
         a.c4(6,i_); a.cs(7,S(lb_)); a.raw(0x4d|7<<8,4|6<<8); a.cs(7,S(nm_)); a.inv(0x71,flag154,[7]); a.mr(8); a.raw(0x4e|8<<8,5|6<<8)
     a.inv(0x6e,g.M(ADB,'setMultiChoiceItems','(['+CSQ+'[Z'+MCL+')'+ADB),[2,4,5,9])
-    a.cs(6,S('Done')); a.c4(7,0); a.inv(0x6e,g.M(ADB,'setPositiveButton','('+CSQ+DOCL+')'+ADB),[2,6,7])
+    a.c4(6,1); a.raw(0x59|6<<8|9<<12,fEm)   # X96_279: this instance now serves the checklist's Done
+    a.cs(6,S('Done')); a.inv(0x6e,g.M(ADB,'setPositiveButton','('+CSQ+DOCL+')'+ADB),[2,6,9])
     a.inv(0x6e,g.M(ADB,'show','()Landroid/app/AlertDialog;'),[2])
     a.L('r'); a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d|0<<8); a.raw(0x0e)
     w=a.done(); c_e_click=(12,3,4,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
@@ -2831,13 +2838,15 @@ def build():
     a.cs(4,S('1')); a.b21(0x39,9,'s'); a.cs(4,S('0')); a.L('s')
     a.inv(0x71,g.M('Lmod/Fix/Pref;','setKeyStringSync','('+STR+STR+')V'),[3,4])
     a.inv(0x71,getp,[]); a.mro(0); a.inv(0x72,g.M(MAP,'remove','('+OBJ+')'+OBJ),[0,2]); a.inv(0x71,flag154,[2])
+    a.c4(5,1); a.raw(0x59|5<<8|6<<12,fEd)   # X96_279: changed
+    for k_ in ('X96HP278','X96HI278'): a.cs(5,S(k_)); a.inv(0x72,g.M(MAP,'remove','('+OBJ+')'+OBJ),[0,5])
     a.cs(3,S('X96_275 experimental switch ')); a.inv(0x6e,g.M(STR,'concat','('+STR+')'+STR),[3,2]); a.mro(3)
     a.cs(5,S(' = ')); a.inv(0x6e,g.M(STR,'concat','('+STR+')'+STR),[3,5]); a.mro(3); a.inv(0x6e,g.M(STR,'concat','('+STR+')'+STR),[3,4]); a.mro(3); a.inv(0x71,lg,[3])
     a.L('t1'); a.raw(0x0e); a.L('h'); a.raw(0x0d|0<<8); a.raw(0x0e)
     w=a.done(); c_e_multi=(10,4,2,w,[(a.lab['t0'],a.lab['t1']-a.lab['t0'],a.lab['h'])])
     g.cls('LX96E;', OBJ, 0x1, [('<init>','()V',0x10001,c_e_init)],
           [('onClick','(Landroid/content/DialogInterface;I)V',0x1,c_e_click), ('onClick','(Landroid/content/DialogInterface;IZ)V',0x1,c_e_multi)],
-          ['Landroid/content/DialogInterface$OnClickListener;', MCL], [])
+          ['Landroid/content/DialogInterface$OnClickListener;', MCL], [('m','I'),('d','I')])
 
     # X96_217: merge217(ShotParams v7) - GR1 (50 MP, rear): merge_method_override 1 (Sabre), after LMC's merge_method_set
     SP217='Lcom/google/googlex/gcam/ShotParams;'
