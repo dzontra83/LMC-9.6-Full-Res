@@ -225,3 +225,15 @@ test; one-session tests first (main T1-T5, tele T7-T8), photo-only controls T6 /
 - vivo's camera HAL logs nothing to logcat.
 - **Probe v10** (`mkprobe10.py`, `GUIDE10.md`) runs that recipe on main / tele / UW and drops one ingredient at a time
   on the main.
+
+## Probe v10 + logcat 18:16 (2026-12-08)
+
+- All six v10 tests got 1-4 frames, then 3+ "capture failed reason=0" and a 20 s wait.
+- The logcat shows why: the vendor camera HAL (`vendor.qti.camera.provider-service_64`) aborts in
+  `CamX::CNodeImpl::PostPipelineCreate()` (ubsan out-of-bounds, via `DeferPipelineCreate`) about 5 ms after the 50 MP
+  session is configured, in every test. The v9 bursts in the 18:02 logcat crashed the same way. The earlier "stalls
+  after 2-9 frames" were most likely this crash too.
+- RawR never triggers it. Its photo session holds the RAW16 8192x6144 stream only; ours also held a 640x480 YUV stream.
+  RawR also runs a 12 MP viewfinder session (RAW16 4096x3072 + YUV 320x240) before the photo session.
+- Probe v11 (`tools/x200u_probe/mkprobe11.py`, GUIDE11.md): RAW16-only 50 MP session, a variant with the 12 MP viewfinder
+  session first, tele/UW, and the RAW+YUV setup as a control.
