@@ -3113,6 +3113,8 @@ def build():
     # Missing ordinary optional values fall back. Missing OIS data must NOT use stale preview motion.
     actual_keys=('SENSOR_TIMESTAMP','SENSOR_EXPOSURE_TIME','SENSOR_SENSITIVITY','SENSOR_FRAME_DURATION','SENSOR_ROLLING_SHUTTER_SKEW','LENS_FOCUS_DISTANCE','LENS_STATE','LENS_FOCUS_RANGE','LENS_APERTURE','LENS_FOCAL_LENGTH','LENS_OPTICAL_STABILIZATION_MODE','CONTROL_POST_RAW_SENSITIVITY_BOOST','COLOR_CORRECTION_GAINS','COLOR_CORRECTION_TRANSFORM','STATISTICS_LENS_SHADING_CORRECTION_MAP','BLACK_LEVEL_LOCK')
     a=A(); a.L('t0'); a.b21(0x38,5,'fallback')
+    a.raw(0x62|0<<8,g.Fd(C153,'COLOR_CORRECTION_TRANSFORM',CRK)); a.inv(0x6e,oeq,[0,5]); a.mr(1); a.b21(0x38,1,'ccm270')   # X96_270
+    a.cs(0,S('x96_ccm270_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'fallback'); a.L('ccm270')   # X96_270: 12 MP frame's matrix
     for key in actual_keys:
         a.raw(0x62|0<<8,g.Fd(C153,key,CRK)); a.inv(0x6e,oeq,[0,5]); a.mr(1); a.b21(0x39,1,'actual')
     a.inv(0x71,g.M(ME,'tcr192','()Z'),[]); a.mr(0); a.b21(0x38,0,'motionkeys182')   # X96_192 (182 port)

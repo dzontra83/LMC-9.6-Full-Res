@@ -44,6 +44,8 @@ DEX `classes5.dex`. Two native libs come with it: `libtbin.so` (ER remosaic, pre
 - Don't build blind on guessed specs: probe first (the owner agreed: "fair enough").
 - `git reset --hard` is blocked by the session's command check. Undo folder moves with `git mv`.
 
+> **Update 2026-12-08 07:05:** current build **X96_270** (`rebuild/X96_270`): 50 MP frames had an identity COLOR_CORRECTION_TRANSFORM, now they get the 12 MP frame's matrix (`x96_ccm270_off.txt`); black is exactly 64 (covered-lens dump), so the ER black estimate is off (`x96_blfix270_on.txt`). Waiting for the owner's A/B against the vivo stock camera.
+>
 > **Update 2026-12-08 06:55:** current build **X96_269** (folder `rebuild/X96_269`): colour diagnosis. RAW is warm, the green-yellow comes from GCam colour processing; 269 logs the colour matrices. Next: render the RAW dumps with the logged gains and matrix, plus a covered-lens dump for the true black. 268 tint removal is opt-in.
 >
 > **Update 2026-12-07 22:45:** current build is **X96_267** = 266 + ZSL noise profile scaled to the 50 MP frame ISO (default on, `x96_noiseiso267_off.txt`); see `rebuild/X96_267/README.md`. Folder is now `rebuild/X96_267`. X200U: probe v6 sent, results pending (continue tomorrow).

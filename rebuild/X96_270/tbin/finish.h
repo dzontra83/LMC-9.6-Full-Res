@@ -99,6 +99,10 @@ static int bl_decide(void) {
     float dl[4]; int ok = lsum / want <= 4 * 64 + 8;
     for (int c = 0; c < 4; ++c) { dl[c] = (float)(acc[c] / want) - 64.f; if (dl[c] < -1.f || dl[c] > 3.f) ok = 0; }
     nz_puts(&o, " | bl R/Gr/Gb/B x100="); for (int c = 0; c < 4; ++c) { nz_puti(&o, (i64)(dl[c] * 100.f)); nz_puts(&o, c < 3 ? "/" : ""); }
+    /* X96_270: covered-lens dump (owner 06:49, ISO 2399): black is 64.45 / 64.48 / 64.48 / 64.22, i.e. 64; the estimate
+       above reads scene light (06:49: +1.9 / +2.3 / +2.3 / +0.6 'fixed') and pulled more green than blue out of the ER
+       shadows. Off by default; Download/x96_blfix270_on.txt restores it. */
+    if (ok && !q_gmarker("/storage/emulated/0/Download/x96_blfix270_on.txt")) { nz_puts(&o, " off(270)"); q_gpu_log(&o); *o = 0; return 0; }
     nz_puts(&o, ok ? " fixed" : " kept"); q_gpu_log(&o); *o = 0;
     if (!ok) return 0;
     for (int c = 0; c < 4; ++c) bl_ip[c] = dl[c] > 0.f ? (int)(dl[c] * 65536.f + 0.5f) : 0;

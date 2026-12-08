@@ -1,4 +1,4 @@
-# X96 marker files (helper up to 269; native: 251 / 252 / 253 / 255 / 256)
+# X96 marker files (helper up to 270; native: 251 / 252 / 253 / 255 / 256)
 
 A marker is an empty file in Download whose name switches something away from the default. Since 264 every marker of an
 old experiment is gone from the code (owner 19:10 deleted all marker files; 'clean up obsolete things'), together with
@@ -12,6 +12,8 @@ still read.
 | x96_diag_on.txt | X96_213 RAW probe (224) | keep |
 | x96_rawdump214_on.txt | RAW dump of a frame | keep |
 | x96_teleev231_off.txt | 231 / 232: no tele ZSL EV offset | keep |
+| x96_ccm270_off.txt | 270: 50 MP frames keep their own (identity) colour matrix instead of the 12 MP frame's | keep |
+| x96_blfix270_on.txt | 270: ER black-level estimate applied again (off since the covered-lens dump showed black = 64) | keep |
 | x96_tint268_on.txt | 269: green-tint removal on the final RGB (268, opt-in) | keep |
 | x96_noiseiso267_off.txt | 267: ZSL noise profile stays at the viewfinder ISO (266 behaviour) instead of following the 50 MP frame ISO | keep |
 | x96_zslslow254_off.txt | 254 / 255: main ZSL keeps GCam's short shutter in every 50 MP mode (no longer-shutter / lower-ISO swap) | keep |
