@@ -251,3 +251,7 @@ Each test logs the capture result (exposure, ISO, AE state) and whole-frame stat
 - 2026-12-09 logs: HAL fatal error 4 at 15:09:47 (main, camera open 7.2 s) and 15:35:02 (TELE camera 5, open 5.6 s),
   each followed by 272 retry + 273 stand-in. Both on the first 50 MP shot within seconds of opening: the pattern holds
   and is not main-only. A second phone's x96.txt had no HAL errors (only EXIT_SELF / LOW_MEMORY exits).
+- **Recommended order (supersedes "start with fix 3" above):** 1) X300U probe like X200U v11 (RAW16-only 50 MP
+  session, main + tele, first burst right after open) to confirm the RAW-only session never triggers error 4;
+  2) if it holds, build the RAW-only photo session (fix 2); otherwise the silent warm-up (fix 3). Keep 272 retry and
+  273 stand-in as safety nets until the new path is proven.
