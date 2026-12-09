@@ -248,3 +248,6 @@ Each test logs the capture result (exposure, ISO, AE state) and whole-frame stat
   shot), 12:57:38 HAL "fatal error (4)" on camera 3, 12:57:40 X96_273 stand-in -> the soft photo 125735834. The camera
   app had died twice just before (12:57, SIGNALED / EXIT_SELF). Again at 13:02:43: "RETRY failed: Session has been
   closed", then a stand-in. So on his phone the first 50 MP burst after a (re)start triggers a HAL fatal error 4.
+- 2026-12-09 logs: HAL fatal error 4 at 15:09:47 (main, camera open 7.2 s) and 15:35:02 (TELE camera 5, open 5.6 s),
+  each followed by 272 retry + 273 stand-in. Both on the first 50 MP shot within seconds of opening: the pattern holds
+  and is not main-only. A second phone's x96.txt had no HAL errors (only EXIT_SELF / LOW_MEMORY exits).
