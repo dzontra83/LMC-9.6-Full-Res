@@ -264,3 +264,13 @@ Each test logs the capture result (exposure, ISO, AE state) and whole-frame stat
   2. Longer shutter in dim scenes (14 mm example: 4.9 ms, ISO 72, noisy).
   3. 2-px column stripe in 50 MP frames: even/odd column gain match per colour on each 50 MP frame before GCam
      (GR1 + ER; GR3 is binned and unaffected).
+- **Crashes 2026-12-09 14:54:53 and 15:13:56 (x96_crash_29613.pb / _25663.pb, owner's build):** both SIGSEGV
+  SEGV_MAPERR on the MAIN thread in OUR `libx96cfa187.so` (build id 3918f3ecef9e8919, same as rebuild/X96_281), at
+  rel pc 0x151dc and 0x193c8: `ldrb w8,[x0]; cmp w8,#0x7f` right after a helper returned a non-null pointer, i.e. it
+  checks an ELF magic byte at an address that is no longer mapped (fault addrs 0x7636db8000 / 0x7636981000, page
+  aligned). Both happen ~50-150 ms after a lens switch / camera reopen, right after a burst of six
+  `X96_116 GR (50 MP): merge 3 + Sabre MTK fix off (merge_method_set / RamPatcher)` calls in ~60 ms.
+  So the RamPatcher's memory scan (finding the GCam lib by its ELF header) races with a mapping going away.
+  Fix ideas: run the RamPatcher once per loaded lib (cache by base + build id) instead of on every call; find the lib
+  via dl_iterate_phdr (holds the loader lock) instead of /proc/self/maps; check readability before touching a page
+  (process_vm_readv / mincore / msync EFAULT) and skip it; never let the scan run while the camera is switching.
