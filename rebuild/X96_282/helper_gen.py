@@ -2675,7 +2675,7 @@ def build():
 
 
     # X96_219: sh219(I iso v5) - GR1 (50 MP) shot: with x96_gr1_sharpiso219_on.txt the Sabre sharpness factor from the
-    #   requested ISO (< 800 x1.15, 800-1599 x1.075, >= 1600 x1.0; native t()); logs the ISO, the factor and LMC's
+    #   requested ISO (X96_282: < 800 x1.10, 800-1599 x1.05, >= 1600 x1.0; native t()); logs the ISO, the factor and LMC's
     #   Sabre MTK fix setting (warm-shadow diagnostics).
     t219n=g.M('LX96Cfa187;','t','(II)I')
     a=A(); a.L('t0')
@@ -2685,11 +2685,11 @@ def build():
     a.cs(0,S('x96_sabresharp217_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'chk'); a.c4(3,-1); a.go('lg')
     a.L('chk')
     a.cs(0,S('x96_gr1_sharpiso219_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x39,0,'lg')   # rev 2: per-ISO is the default
-    a.c16(2,1150); a.c16(1,800); a.b22(0x34,5,1,'set'); a.c16(2,1075); a.c16(1,1600); a.b22(0x34,5,1,'set'); a.c16(2,1000)
+    a.c16(2,1100); a.c16(1,800); a.b22(0x34,5,1,'set'); a.c16(2,1050); a.c16(1,1600); a.b22(0x34,5,1,'set'); a.c16(2,1000)
     a.L('set'); a.c4(1,1); a.inv(0x71,t219n,[1,2]); a.mr(3)
     a.L('lg'); a.t21(0x22,4,tSB); a.inv(0x70,sbi,[4]); app(a,4,0,'X96_219 GR1 shot iso='); a.inv(0x6e,sbI,[4,5])
     app(a,4,0,' Sabre MTK fix='); a.cs(0,S('lib_merge3_sabre_fix_key')); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[0]); a.mr(0); a.inv(0x6e,sbI,[4,0])
-    a.b21(0x39,2,'opt'); a.b21(0x3a,3,'noff'); app(a,4,0,' | sharpness x1.15 from open (per-ISO off: x96_gr1_sharpiso219_off.txt)'); a.go('out')
+    a.b21(0x39,2,'opt'); a.b21(0x3a,3,'noff'); app(a,4,0,' | sharpness x1.10 from open (per-ISO off: x96_gr1_sharpiso219_off.txt)'); a.go('out')
     a.L('noff'); app(a,4,0,' | GR1 sharpness off (x96_sabresharp217_off.txt)'); a.go('out')
     a.L('opt'); app(a,4,0,' | per-ISO sharpness x'); a.inv(0x6e,sbI,[4,2]); app(a,4,0,'/1000, values changed: '); a.inv(0x6e,sbI,[4,3])
     a.L('out'); a.inv(0x6e,sbt,[4]); a.mro(0); a.inv(0x71,lg,[0])
@@ -2718,8 +2718,8 @@ def build():
     a.cs(0,S('quick_save')); a.inv(0x71,g.M('Lmod/Fix/Pref;','MenuValue','('+STR+')I'),[0]); a.mr(0); a.c4(2,3); a.b22(0x33,0,2,'sh')
     a.inv(0x71,g.M(ME,'on','()Z'),[]); a.mr(1); a.b21(0x38,1,'sh')
     a.cs(0,S('x96_sabresharp217_off.txt')); a.inv(0x71,flag154,[0]); a.mr(0); a.b21(0x38,0,'sh'); a.c4(1,0)
-    a.L('sh'); a.c16(2,1150); a.inv(0x71,t217n,[1,2]); a.mr(2); a.b21(0x38,2,'hk')     # GR1 (50 MP): Sabre sharpness x1.15, else restore
-    a.t21(0x22,0,tSB); a.inv(0x70,sbi,[0]); app(a,0,3,'X96_217 SABRE_SHARP '); a.b21(0x38,1,'shr'); app(a,0,3,'x1.15 (GR1) written to '); a.go('shn')
+    a.L('sh'); a.c16(2,1100); a.inv(0x71,t217n,[1,2]); a.mr(2); a.b21(0x38,2,'hk')     # GR1 (50 MP): Sabre sharpness x1.15, else restore
+    a.t21(0x22,0,tSB); a.inv(0x70,sbi,[0]); app(a,0,3,'X96_217 SABRE_SHARP '); a.b21(0x38,1,'shr'); app(a,0,3,'x1.10 (GR1) written to '); a.go('shn')
     a.L('shr'); app(a,0,3,'restored (not GR1): ')
     a.L('shn'); a.inv(0x6e,sbI,[0,2]); app(a,0,3,' of LMC Sabre Sharp Tuning L/Radius/Details 1-18 (54 values; < 0 = error)'); a.inv(0x6e,sbt,[0]); a.mro(0); a.inv(0x71,lg,[0])
     a.L('hk'); a.c4(1,1)

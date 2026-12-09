@@ -255,3 +255,7 @@ Each test logs the capture result (exposure, ISO, AE state) and whole-frame stat
   session, main + tele, first burst right after open) to confirm the RAW-only session never triggers error 4;
   2) if it holds, build the RAW-only photo session (fix 2); otherwise the silent warm-up (fix 3). Keep 272 retry and
   273 stand-in as safety nets until the new path is proven.
+- **X96_282 (2026-12-09 18:00):** GR1 Sabre boost x1.10 / x1.05 / x1.0 (was x1.15 / x1.075), all lenses. Open: 2-px
+  column stripe in 50 MP frames (even columns ~2/255 darker in flat dim areas, 14 mm shot): fix = per-frame even/odd
+  column gain match per colour on the 50 MP frame before GCam (GR1 + ER; GR3 binned, not affected). Owner also wants a
+  longer shutter in dim scenes (that shot: 4.9 ms ISO 72).
