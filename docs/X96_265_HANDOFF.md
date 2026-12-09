@@ -259,3 +259,12 @@ Each test logs the capture result (exposure, ISO, AE state) and whole-frame stat
   column stripe in 50 MP frames (even columns ~2/255 darker in flat dim areas, 14 mm shot): fix = per-frame even/odd
   column gain match per colour on the 50 MP frame before GCam (GR1 + ER; GR3 binned, not affected). Owner also wants a
   longer shutter in dim scenes (that shot: 4.9 ms ISO 72).
+- **2026-12-09 18:00, for the next builder (ChatGPT):** the owner has a ChatGPT-built v282 (cold-start hotfix 2) that
+  is NOT in this repo; the repo still ends at X96_281. A Claude X96_282 (Sabre x1.10) was pushed by mistake and
+  reverted. Requested changes to put into the next build on top of the owner's v282:
+  1. GR1 Sabre sharpness boost x1.10 on all lenses (now x1.15 below ISO 800, x1.075 for 800-1599; suggest x1.05 for
+     the middle tier). Code: helper_gen.py `a.c16(2,1150)` (two places, 217/219 per-ISO and the 'sh' path) and
+     `a.c16(2,1075)`; plus the log texts "x1.15".
+  2. Longer shutter in dim scenes (14 mm example: 4.9 ms, ISO 72, noisy).
+  3. 2-px column stripe in 50 MP frames: even/odd column gain match per colour on each 50 MP frame before GCam
+     (GR1 + ER; GR3 is binned and unaffected).
