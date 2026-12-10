@@ -81,3 +81,7 @@ hp278 (every 8th): share of pixels above ~60-70% of white (not clipped). Dayligh
 20-50% -> ramp to -0.5 EV, >50% -> -0.5 (tune on shots). Same hold/hysteresis as 281 to avoid flapping; apply the
 same way in ZSL and HDR+e and on all lenses (consistency rule); log it; Experimental switch, off by default until
 tested.
+
+### X96_292 device results and decision (2026-12-10)
+
+291 implemented the proposal but failed ART verification; 292 fixes the wide-register collision. Switch is opt-in, 65% usable RAW white threshold, daylight T <= 2e9, 20–50% share ramp to -0.5 EV. Log confirms sampling (34 measurements, max 5.353%, no activation). Two ISO50 50 MP overcast samples were acceptable at original -0.2 EV: ER p99 191, no clipped RGB channels; GR1 p99 225, 0.011% pixels with any clipped channel. Do not lower threshold on this evidence. Test bright white clouds / truly washed sky with switch off/on; only then consider multi-threshold diagnostics. See [X96_292_HANDOFF.md](X96_292_HANDOFF.md) for source and exact build hashes. The broader mode consistency plan is still open.

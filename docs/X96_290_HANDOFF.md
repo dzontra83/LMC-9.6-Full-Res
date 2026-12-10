@@ -1,5 +1,7 @@
 # Hand-off — X96_290 (2026-12-10)
 
+> **Latest update:** [X96_292_HANDOFF.md](X96_292_HANDOFF.md) supersedes the current-build status below. Keep this handoff for 282–290 history and native stability details.
+
 **Latest built APK: X96_290. Provisional device-tested fallback: X96_289. Latest checked-in full source baseline: X96_281.**
 X96_290 is a dedicated lens-switch native stability experiment, host-tested but not yet confirmed on the Vivo. Do not describe it as a device-confirmed fix. The owner has the unsigned APK and incremental source patch bundles in the Xenius Builds Library folder; binary APKs remain outside GitHub. The original text-only incremental source files are now archived under [`rebuild/X96_282-290/`](../rebuild/X96_282-290/), with each source blob hash verified against the original bundle.
 
