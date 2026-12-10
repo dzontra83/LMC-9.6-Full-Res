@@ -1,7 +1,7 @@
 # Hand-off — X96_290 (2026-12-10)
 
 **Latest built APK: X96_290. Provisional device-tested fallback: X96_289. Latest checked-in full source baseline: X96_281.**
-X96_290 is a dedicated lens-switch native stability experiment, host-tested but not yet confirmed on the Vivo. Do not describe it as a device-confirmed fix. The owner has the unsigned APK and incremental source patch bundles in the Xenius Builds Library folder; these binary APKs and post-281 patch bundles are not checked into GitHub as of this documentation commit.
+X96_290 is a dedicated lens-switch native stability experiment, host-tested but not yet confirmed on the Vivo. Do not describe it as a device-confirmed fix. The owner has the unsigned APK and incremental source patch bundles in the Xenius Builds Library folder; binary APKs remain outside GitHub. The original text-only incremental source files are now archived under [`rebuild/X96_282-290/`](../rebuild/X96_282-290/), with each source blob hash verified against the original bundle.
 
 ## Read first / project and rules
 
@@ -24,7 +24,7 @@ LMC 9.6 GCam port for Vivo X300 Ultra (SM8850, Android 17; V2547A / V2562 varian
 | X96_289 | `fbc91ab788a8b59029d4f59480900ecfcee5ce121ec1ced21f376868ab1312d7` |
 | X96_290 | `3d888ae996094ff01b1e7764e6657fcce394aa4cdd89a677c6ac45105ed3b560` |
 
-The 282+ chain was built outside this repository. The owner's 282 cold-start hotfix is NOT the reverted Claude 282. Exact parent 282 SHA256: `c33f8d1e5d90f184267d326a48ec5c32dfccef607f6508f809eb9ffd93aa0331`. Do not build from 281 and call it 290. Recover the actual 289 APK and `XENIUS_X96_290_SOURCE_PATCH.zip` from the owner/Library. That ZIP includes guard290.c, tramp290.S, guard290.ld, build290.py, build_x96_284.py, fake_gc.c, test290.py and build notes. Exact-parent rebuild:
+The 282+ chain was originally built outside this repository; the recovered incremental source files are now checked in under [`rebuild/X96_282-290/`](../rebuild/X96_282-290/). The owner's 282 cold-start hotfix is NOT the reverted Claude 282. Exact parent 282 SHA256: `c33f8d1e5d90f184267d326a48ec5c32dfccef607f6508f809eb9ffd93aa0331`. Do not build from 281 and call it 290. Recover the actual 289 APK and `XENIUS_X96_290_SOURCE_PATCH.zip` from the owner/Library. That ZIP includes guard290.c, tramp290.S, guard290.ld, build290.py, build_x96_284.py, fake_gc.c, test290.py and build notes. Exact-parent rebuild:
 
 ```sh
 python3 build290.py XENIUS_X96_289_UNSIGNED.apk XENIUS_X96_290_UNSIGNED.apk

@@ -13,7 +13,7 @@ including the ultrawide, with four 50 MP modes in the panel's mode list.
 
 290 preserves those image-quality improvements and hardens native patching: loader-based library discovery, scoped NOLOAD reference, readable-range validation, cache invalidation and a nonblocking concurrency guard. Initial Sabre table discovery moves to real capture time. No explicit Java switching flag yet. See the [current handoff](docs/X96_290_HANDOFF.md) for exact hashes, changes, tests, diagnostic codes and next steps.
 
-**Source status:** this repository's full checked-in build folder remains X96_281. X96_282–290 were built separately with incremental patches. The owner has the unsigned APKs and patch bundles; don't rebuild from 281 and label it 290. The exact 289 APK plus 290 source bundle are needed to reproduce 290. No APKs or extracted proprietary binaries are committed.
+**Source status:** this repository's full checked-in build folder remains X96_281. X96_282–290 were built separately with incremental patches, now archived as original source files in [`rebuild/X96_282-290/`](rebuild/X96_282-290/). The owner has the required unsigned APKs; don't rebuild from 281 and label it 290. The exact 289 APK plus the archived 290 source patch are needed to reproduce 290. No APKs or extracted proprietary binaries are committed.
 
 ### Historical build notes: X96_265 and earlier
 
