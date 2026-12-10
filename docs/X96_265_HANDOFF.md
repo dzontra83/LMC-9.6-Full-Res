@@ -1,5 +1,7 @@
 # Hand-off — X96_265 (state 2026-12-07 21:15)
 
+> **Superseded 2026-12-10:** read [X96_290_HANDOFF.md](X96_290_HANDOFF.md) for the latest APK, X96_289 fallback, post-281 history and remaining stability tests. The original notes below are retained as historical evidence.
+
 Read this first when continuing in a new chat. It supersedes [X96_240_HANDOFF.md](X96_240_HANDOFF.md), which is kept
 for the history of 240–250. Per-build notes are in [`rebuild/history/`](../rebuild/history/) (`X96_NNN.md`). The
 switches are listed in [`rebuild/X96_265/MARKERS.md`](../rebuild/X96_265/MARKERS.md).

@@ -1,11 +1,21 @@
 # Xenius-FullRes — LMC 9.6 GCam port, vivo X300 Ultra 50 MP
 
-GCam **LMC 9.6** patched for the **vivo X300 Ultra**: full 50 MP quad-sensor RAW through GCam's HDR+ (main and tele),
-with four 50 MP modes in the panel's mode list.
+GCam **LMC 9.6** patched for the **vivo X300 Ultra**: full 50 MP quad-sensor RAW through GCam's HDR+,
+including the ultrawide, with four 50 MP modes in the panel's mode list.
 
-> **Continuing in a new chat?** Read the latest handoff: [`docs/X96_265_HANDOFF.md`](docs/X96_265_HANDOFF.md).
+> **Continuing in a new chat?** Read the latest handoff: [`docs/X96_290_HANDOFF.md`](docs/X96_290_HANDOFF.md).
 
-## Current build: X96_265
+## Current build: X96_290
+
+**Latest APK: X96_290** — lens-switch stability hotfix (host validated; device testing pending).
+
+**Provisional stable fallback: X96_289** — device-confirmed improvement in UW GR1: adaptive RAW row + column correction before Sabre, unity sharpness, real 50 MP output in ZSL and HDR+e. In the owner's two test captures the horizontal pattern dropped by approximately 89–90% compared with 288 (indicative comparison, not matched exposure). All 37 frame corrections returned 255; no frame timeouts.
+
+290 preserves those image-quality improvements and hardens native patching: loader-based library discovery, scoped NOLOAD reference, readable-range validation, cache invalidation and a nonblocking concurrency guard. Initial Sabre table discovery moves to real capture time. No explicit Java switching flag yet. See the [current handoff](docs/X96_290_HANDOFF.md) for exact hashes, changes, tests, diagnostic codes and next steps.
+
+**Source status:** this repository's full checked-in build folder remains X96_281. X96_282–290 were built separately with incremental patches. The owner has the unsigned APKs and patch bundles; don't rebuild from 281 and label it 290. The exact 289 APK plus 290 source bundle are needed to reproduce 290. No APKs or extracted proprietary binaries are committed.
+
+### Historical build notes: X96_265 and earlier
 
 X96_265: fixes 264's crash at start (an emptied method kept an empty try range; ART rejected the helper class); the build now refuses such a DEX.
 
@@ -31,7 +41,7 @@ output; `Download/x96_pfin253_off.txt` → one thread). The remosaic runs on the
 (`x96_ergpu252_off.txt` → CPU); low-light white balance on viewfinder exposure time × ISO since X96_251 rev 2. Rev 4: less memory held between
 shots (GPU bands of 256 rows, ~32 MB instead of ~120 MB; output buffers GCam gives back can be reclaimed by the system).
 
-[`rebuild/X96_281/`](rebuild/X96_281/) — sources, patch chain, tests and build script. Output is an **unsigned** APK;
+[`rebuild/X96_281/`](rebuild/X96_281/) — historical checked-in source baseline, patch chain, tests and build script. The commands below are historical 265 instructions, not a 290 rebuild. Output is an **unsigned** APK;
 the owner signs it. It requires the exact owner-supplied 174 APK (not in the repo).
 
 ```sh
@@ -56,6 +66,15 @@ The native lib build commands (libx96cfa187, and libtbin from `tbin/`, GPL-3.0),
 
 | Build | Change |
 |---|---|
+| 290 | Lens-switch native stability hotfix: scoped loader reference, safe lookup and range checks; host-tested, device pending |
+| 289 | UW GR1 adaptive RAW row + column matching, unity sharpness retained; device-tested provisional fallback |
+| 288 | UW GR1 sharpness x1.00; reduced noise, horizontal pattern remains |
+| 287 | Fix 286 ART VerifyError (noise flag v12 instead of v11); same UW-only noise tune |
+| 286 | UW GR1 noise-model tuning (rejected: startup VerifyError) |
+| 285 | UW GR1 local RAW column correction (128×128 tiles), strong vertical stripe reduction |
+| 284 | Native outlined-atomic linkage repair, device capture restored |
+| 283 | GR1 x1.10/x1.05 sharpness, longer UW ZSL shutter, initial column gain matching |
+| 282 | Owner's cold-start hotfix: silent discarded warm-up, cooldown |
 | 281 | highlight priority holds (no ON/OFF flapping: OFF after 3 low samples and >= 3 s ON); HDR+e -1.3 EV |
 | 280 | highlight priority also in HDR+e (-1 EV with a lamp in view; no curve otherwise) |
 | 279 | Experimental switches apply at once (Done restarts the camera after a change) |
@@ -94,10 +113,10 @@ Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). S
 
 | Path | |
 |---|---|
-| `rebuild/X96_281` | current 9.6 build (sources, patches, tests, native lib source) |
+| `rebuild/X96_281` | latest checked-in full source baseline (not latest APK) |
 | `rebuild/X96_174` | 9.6 baseline (owner: works fine), exact 173 ↔ 174 chain |
-| `rebuild/history/` | READMEs of every 9.6 build since 185, and older notes |
-| `docs/` | handoffs (latest: X96_265_HANDOFF.md), reviews, traces, RAW analysis (`X96_239_RAW_ANALYSIS.md`) |
+| `rebuild/history/` | Historical per-build READMEs and older notes; 282–290 summarized in current handoff |
+| `docs/` | handoffs (latest: X96_290_HANDOFF.md), reviews, traces, RAW analysis (`X96_239_RAW_ANALYSIS.md`) |
 | `tools/` | dex tooling and analysis scripts |
 | **Legacy (8.3)** | `rebuild/P*`, `history/`, `payloads/`, `scripts/`, the `XENIUS_P2x/P30_*_SOURCE.zip` files |
 
