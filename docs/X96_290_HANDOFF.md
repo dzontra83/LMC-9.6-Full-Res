@@ -83,6 +83,10 @@ cc -shared -fPIC -O2 -DHOST_TEST guard290.c -o guard290_host.so -ldl
 python3 test290.py
 ```
 
+## Review follow-up (2026-12-10)
+
+See [X96_290_REVIEW.md](X96_290_REVIEW.md): original source archive committed and hash-verified, caller-level ER/NR fallback audit, additional host contention tests and log checker. Full normal source migration remains gated on 290 device verification. ER has an existing CPU remosaic fallback; NR CPU fallback is not equivalent to GPU-only luma/WB. Other-sensor stripe correction must be measured before widening the scope. No new APK in this review.
+
 ## Next session / acceptance tests
 
 1. Ask for X96_290's fresh x96.txt and any crash tombstone / Prop or logcat. Older log entries are historical: compare timestamps and APK/build identity. Do not assume 290 fixed crashes until verified.
