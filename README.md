@@ -3,12 +3,16 @@
 GCam **LMC 9.6** patched for the **vivo X300 Ultra**: full 50 MP quad-sensor RAW through GCam's HDR+,
 including the ultrawide, with four 50 MP modes in the panel's mode list.
 
-> **Continuing in a new chat?** Read the latest handoff: [`docs/X96_292_HANDOFF.md`](docs/X96_292_HANDOFF.md).
+> **Continuing in a new chat?** Read the latest AF handoff: [`docs/X96_305_HANDOFF.md`](docs/X96_305_HANDOFF.md).
 > **Next project:** [`docs/CONSISTENCY_PLAN.md`](docs/CONSISTENCY_PLAN.md) — same exposure/colour across GR1, GR3, ER.
 
-## Current build: X96_292
+## Current experimental build: X96_305
 
-**Latest APK: X96_292** — opt-in daylight bright-area EV correction, plus ART register-allocation hotfix for 291. Device launch and RAW sampler confirmed; nonzero EV activation still needs validation. Recent overcast JPEGs were correctly exposed at the existing −0.2 EV, so thresholds remain unchanged.
+**305** moves the 304 main RAW50 preview key40 switch into Experimental features (default OFF); actual 304 capture survived the one-shot switch, optical AF benefit remains inconclusive. 305 is static-validated, pending device testing. All original source archives 293–305, including failed builds, are in their respective `rebuild/X96_<number>/` folders. See [the new handoff](docs/X96_305_HANDOFF.md) for the complete test matrix and next steps. No proprietary APKs or raw user logs are committed.
+
+## Capture reference: X96_292
+
+**Reference APK: X96_292** — opt-in daylight bright-area EV correction, plus ART register-allocation hotfix for 291. Device launch and RAW sampler confirmed; nonzero EV activation still needs validation. Recent overcast JPEGs were correctly exposed at the existing −0.2 EV, so thresholds remain unchanged.
 
 **Provisional stable fallback: X96_289** — device-confirmed improvement in UW GR1: adaptive RAW row + column correction before Sabre, unity sharpness, real 50 MP output in ZSL and HDR+e. In the owner's two test captures the horizontal pattern dropped by approximately 89–90% compared with 288 (indicative comparison, not matched exposure). All 37 frame corrections returned 255; no frame timeouts.
 
@@ -119,7 +123,7 @@ Per-build notes: [`rebuild/history/`](rebuild/history/) (X96_185 … X96_237). S
 | `rebuild/X96_281` | latest checked-in full source baseline (not latest APK) |
 | `rebuild/X96_174` | 9.6 baseline (owner: works fine), exact 173 ↔ 174 chain |
 | `rebuild/history/` | Historical per-build READMEs and older notes; 282–290 summarized in current handoff |
-| `docs/` | handoffs (latest: X96_292_HANDOFF.md), reviews, traces, RAW analysis (`X96_239_RAW_ANALYSIS.md`) |
+| `docs/` | handoffs (latest: X96_305_HANDOFF.md), reviews, traces, RAW analysis (`X96_239_RAW_ANALYSIS.md`) |
 | `tools/` | dex tooling and analysis scripts |
 | **Legacy (8.3)** | `rebuild/P*`, `history/`, `payloads/`, `scripts/`, the `XENIUS_P2x/P30_*_SOURCE.zip` files |
 
