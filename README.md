@@ -3,10 +3,14 @@
 GCam **LMC 9.6** patched for the **vivo X300 Ultra**: full 50 MP quad-sensor RAW through GCam's HDR+,
 including the ultrawide, with four 50 MP modes in the panel's mode list.
 
-> **Continuing in a new chat?** Read the latest AF handoff: [`docs/X96_305_HANDOFF.md`](docs/X96_305_HANDOFF.md).
+> **Continuing in a new chat?** Read the latest handoff: [`docs/X96_310_HANDOFF.md`](docs/X96_310_HANDOFF.md).
 > **Next project:** [`docs/CONSISTENCY_PLAN.md`](docs/CONSISTENCY_PLAN.md) — same exposure/colour across GR1, GR3, ER.
 
-## Current experimental build: X96_305
+## Current working baseline: X96_310
+
+**310** is device-tested: correct active RAW geometry (306), no unsolicited warm-up (307), main automatic ZSL EV capped at −0.3 (308), and asynchronous AE stability guard with repaired ART register handling (310). 309 is rejected due to startup VerifyError. 308 is the fallback. The dedicated RAW50 session and landscape AF experiment remain unresolved; key40 stays enabled in 50 MP preview. See [detailed handoff](docs/X96_310_HANDOFF.md) for exact source and payload hashes, test evidence, limitations and rebuild instructions. Original source archives and extracted source for 306–310 are under `rebuild/X96_<number>/`, including the failed 309. No proprietary binaries or personal logs/photos committed.
+
+## Historical experimental build: X96_305
 
 **305** moves the 304 main RAW50 preview key40 switch into Experimental features (default OFF); actual 304 capture survived the one-shot switch, optical AF benefit remains inconclusive. 305 is static-validated, pending device testing. All original source archives 293–305, including failed builds, are in their respective `rebuild/X96_<number>/` folders. See [the new handoff](docs/X96_305_HANDOFF.md) for the complete test matrix and next steps. No proprietary APKs or raw user logs are committed.
 

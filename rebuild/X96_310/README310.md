@@ -1,0 +1,8 @@
+# X96_310 — repair 309 startup verifier regression
+
+Rebuilt from exact 308, SHA256 b1b94f9bb41f6fda3a8c552c03b0cff9f4fa9fac22ea6381f1503d6dc3fc76fc. 309 is rejected at startup by Android ART: acquire.apply(Object,Object) at code unit 0xE70 uses undefined v5 as a Map receiver. Latest crash report 2026-12-10 22:03:40/43; older hp278 errors in the accumulated report are unrelated. The reset at old CU3438 was at a join reached by non-session callbacks that have not initialized v5. Moved it to old CU3433 in the non-rear onConfigured branch; rear reset at CU3417 and camera-open reset CU382 remain. All are now after branch-local getProperties; unrelated callbacks no longer clear guard state. Internal property names retain 309 for minimum change; log messages identify 310.
+
+As in 309: automatic main 50MP ZSL only, two stable converged/locked samples within 15%, 550 ms freshness, 100 ms asynchronous poll, 2.5 s best-effort timeout; no warmup. The original shutter path is preserved on initial reflection failure. No change to 308 EV curve, native libraries, geometry, HDR+ or autofocus. Not tested on device; the desktop checks are not Android ART verification. A timeout can still expose incorrectly; hardware shutter paths not verified.
+
+Build: python build310.py /path/to/XENIUS_X96_308_UNSIGNED.apk /path/to/XENIUS_X96_310_UNSIGNED.apk
+Test: python check310.py /path/to/XENIUS_X96_310_UNSIGNED.apk; python replay309.py x96.txt (original 308 bad/good shot log). APK CRC, alignment, code relocation, method IDs, branch targets, invoke register bounds, local reset paths and model replay passed. APK SHA256 04a8cee92d811445a4810f5b3f116c97c9eea46d458ad0bf88fbaab1a09e0597.
