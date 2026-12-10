@@ -33,3 +33,41 @@ The image may still differ in detail/noise (that is what the modes are for), but
 
 Rules unchanged: see `docs/X96_290_HANDOFF.md` (no binaries in git, colour corrections off by default, don't change
 tele exposure unless asked, no blind builds).
+
+## Evidence collected 2026-12-10 (owner's X300U, X96_290)
+
+### GR1 vs GR3 vs ER, same scene (roof shots 10:26-10:27, all 8192x6144, ISO 50, ~1/700 s)
+
+| | GR1 | GR3 | ER |
+|---|---|---|---|
+| Fine detail (tile texture, moss) | most | close to GR1, slightly softer | smoothest |
+| Flat-sky noise (mean abs neighbour diff, 8-bit) | 1.87 | 0.96 | 1.38 |
+| Even/odd column stripe (8-bit) | 0.07 | 0.09 | 0.09 (stripe fix works in all three) |
+| Colour | neutral | cyan-green corners (corner RGB 133/148/155 vs GR1 142/146/156), bluer sky (173/179/197 vs 179/181/193) | neutral, matches GR1 |
+
+Verdict: GR1 = detail, GR3 = clean but has a colour cast (lens shading / AWB in the GR3 path), ER = middle; ER did not
+win on this scene. First fix candidate: GR3 corner cast.
+
+### GR1 -0.3 EV "too bright?" vs RawR (10:15, overcast, same scene)
+
+| | GR1 (-0.3 EV, UHDR on) | RawR MF11 |
+|---|---|---|
+| Exposure | 1/30 s, ISO 62 (ET x ISO 2.07) | 1/46 s, ISO 50 (1.08) -> GR1 captured ~0.9 EV more |
+| SDR base image mean / p99 | 107 / 216 | 85 / 167 |
+
+- GR1 is brighter in the SDR base image itself: longer exposure chosen by GCam AE plus HDR+ shadow lift; the -0.3 EV
+  only partly offsets it.
+- Both files carry an Ultra HDR gain map (MPF + hdrgm): on an HDR display the gallery brightens highlights (sky)
+  further, so on the phone it looks brighter than the numbers.
+- Test to separate them: same scene with UHDR off, and view the file on a non-HDR screen. Include UHDR on/off in the
+  step-1 test set.
+
+### Other notes from this session
+
+- Owner wants colour corrections off by default; "know what I get when I press the shutter" is the priority.
+- ChatGPT's X96_290 handoff reviewed (2026-12-10): good and honest. Gaps: 282-290 source bundles (their own scripts,
+  guard290.c, tramp290.S, tests) are not in git -> commit the source parts (no APKs/.so); 290 binary-patches
+  libx96cfa187.so although its source exists -> move the guard into source once 290 is device-confirmed; the
+  nonblocking guard can skip ER GPU / NR GPU work with rc -290 -> check ER shots for -290 in x96.txt; the local
+  row/column stripe fix (285/289) is UW GR1 only, main/tele use only 283's global column match.
+- X200U: probe v11 solved the 50 MP burst (RAW16-only photo session), see `docs/X200U_HANDOFF.md`.
