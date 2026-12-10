@@ -71,3 +71,13 @@ win on this scene. First fix candidate: GR3 corner cast.
   nonblocking guard can skip ER GPU / NR GPU work with rc -290 -> check ER shots for -290 in x96.txt; the local
   row/column stripe fix (285/289) is UW GR1 only, main/tele use only 283's global column match.
 - X200U: probe v11 solved the 50 MP burst (RAW16-only photo session), see `docs/X200U_HANDOFF.md`.
+
+### Owner 11:20: "scenes with a lot of sky need lower EV"
+
+Overcast shot (half the frame bright grey sky) came out with a near-white, washed sky. The daylight offset is a fixed
+-0.2 (main) / -0.1 (tele) whatever the frame holds; 278 only reacts to clipped point lights (share >= 1000 x1e5 of
+pixels at clip). Proposal: a "bright-area" term next to the T-based curve, computed from the same sampled RAW frames as
+hp278 (every 8th): share of pixels above ~60-70% of white (not clipped). Daylight only (T <= 2e9): share 0-20% -> 0,
+20-50% -> ramp to -0.5 EV, >50% -> -0.5 (tune on shots). Same hold/hysteresis as 281 to avoid flapping; apply the
+same way in ZSL and HDR+e and on all lenses (consistency rule); log it; Experimental switch, off by default until
+tested.
