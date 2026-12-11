@@ -12,7 +12,18 @@ Separate from the X300 Ultra work in [`HANDOFF.md`](HANDOFF_2026-12-04.md). The 
 > produced only 13 MP photos: ART rejected class `X2Switch` (VerifyError, missing check-cast) so the X200U path never ran.
 > **V2.1** fixes that one instruction — [README](../rebuild/X200U_V2_1/README_X200U_V21.md). V2.1 on device: session switch
 > and 17-frame burst submitted, then capture failed (libtbin.so would not load: outline-atomics helpers) and the app crashed
-> (executor shut down too early). **V2.2** fixes both (+ the same load problem in libx96cfa187.so). Awaiting device test.
+> (executor shut down too early). **V2.2** fixes both (+ the same load problem in libx96cfa187.so).
+> **V2.2 WORKS (owner, 2026-12-11 21:28, log x96_2):** main 50 MP — keys → RAW-only session → 17/17 frames copied in
+> 1.5 s → viewfinder restored → 17 exact result joins → HDR+ → 50 MP JPEG (~28 s shot-to-file). 3 JPEGs saved (2× main,
+> 1× tele), no crash.
+>
+> **Next (new session): merge the X200U path into the X300 line (324) — one app, phone model picks the path.**
+> Plan: extend reloc306 to import the X2* classes (from x200_switch_v21_gen.py output) into the 324 helper; hook
+> click/observe/closed/take as V2 does; gate on Build.MODEL V2454*; patched libtbin/libx96cfa187 approach not needed on
+> the 324 libs (324 libx96cfa187 has no outline-atomic imports) but libtbin x2copy/x2release must be added. Then X200U
+> calibration from test shots (main/tele/UW, dark, landscape AF), executor cleanup (V2.2 leaks one idle thread per shot),
+> stall watchdog for the session switch. X300 fixes 310/312/313/323 do not apply as-is (V2 bursts before GCam's replay;
+> no X300 keys sent).
 
 **Status (2026-11-30): investigation done, no X200U Xenius build exists yet.** The full-size RAW recipe is known and confirmed on
 a tester's phone (he runs RawR at 50 MP). The next step is the session-switch test build (see the end of this file).
