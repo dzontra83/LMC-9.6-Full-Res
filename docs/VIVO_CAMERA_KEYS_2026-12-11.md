@@ -21,3 +21,8 @@ Other AF/orientation-related request keys in stock: `vivo.control.af.ui.param` (
 `advance_fullsize = 1` with `ai_highresolution = 1` is the stock 50 MP preview state. Without it the HAL may run the
 preview in a mode/AF tuning that does not match the full-size path. Test as an Experimental switch, A/B in landscape.
 Next candidates: session `com.vivo.current_ui_module` (stock module id), `gyroID`.
+
+## Update (316 tested, 318)
+316 sent `advance_fullsize = 1` on device (log cb402716): preview AF still jumped (3.8 → 1.0 → 2.3 → 0.10 → 0.5 D). Not it.
+Stock re-submits the PREVIEW request with `android.jpeg.orientation` on every rotation (ImageRotationAddition); GCam never
+does. 318 tests that. Ruled out: laser data (result only), accelerometer/gyro JNI (panorama only).
