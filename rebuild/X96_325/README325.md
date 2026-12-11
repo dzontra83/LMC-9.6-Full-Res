@@ -28,3 +28,11 @@ Checks: methods equal; only fire150, warmInner282, two X96E onClick, marker153 c
 disassembly read; APK byte equality/alignment; reproducible.
 - classes5 `c794f3d7706930985b6e90943bece798625c427325e997d7de055b9009b6463d`
 - APK (unsigned) `45a74815d45b29a23e6a30c2e978648dea1540925fa000cc546d133a407e44ea`
+
+## Result (owner, 2026-12-11, log d3305020): item 6 REJECTED
+Three shots with item 6 on, all three `X96_324 STALL` → camera restart, no photo. After the still burst the HAL went
+completely silent (no RAW frames, no failures, preview results stopped within ~50 ms) — the same picture as the
+intermittent night stall. So the HAL's full-size still path needs `scenery.subfunction 5` / `uiSwitch_state 2` on the
+still request; stock Photo keys there are not an option. The watchdog (item 5 unticked) caught all three correctly.
+Since the intermittent stall also happened before 323 (log 8771d236, when session and stills both carried 5/2), the
+key mismatch is not its cause. Keep item 6 OFF.

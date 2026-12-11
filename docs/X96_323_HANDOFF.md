@@ -42,7 +42,7 @@ Details per build: `rebuild/X96_3xx/README3xx.md`; earlier context: [X96_311_HAN
    (time since open, memory, VF state, fallback reason all overlap with successful bursts).
    **324 built (owner OK):** watchdog — no answer within 5 s after the burst → log `X96_324 STALL` and restart the
    camera (LMC onRestart). Root cause still unknown; awaiting device test.
-2. **Still-request keys (switch built in 325, item 6):** `fire150` / `warmInner282` still send `scenery.subfunction 5` / `uiSwitch_state 2`. Proposed
+2. **Still-request keys — REJECTED in 325 (stock keys on stills → HAL never answers, 3/3 shots; keep 5/2):** `fire150` / `warmInner282` still send `scenery.subfunction 5` / `uiSwitch_state 2`. Proposed
    as an opt-in switch to match Photo values, then default if full-size stills stay fine.
 3. Send the fix to RawR (Ed) and Ray — text in LANDSCAPE_AF_FIX.md.
 4. Quality ideas list: [QUALITY_IDEAS.md](QUALITY_IDEAS.md); consistency results: [CONSISTENCY_RESULTS.md](CONSISTENCY_RESULTS.md).
