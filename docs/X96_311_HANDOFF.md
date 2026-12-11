@@ -1,6 +1,6 @@
 # X96_311 handoff — 11 December 2026
 
-> **313 (test build): retry limit 3 → 12** ([README313](../rebuild/X96_313/README313.md)), after a first-shot
+> **313 (current, device-checked): retry limit 3 → 12** ([README313](../rebuild/X96_313/README313.md)), after a first-shot
 > HDR+e ER picture came out magenta (12 MP stand-in skipped mode processing). 312 started fine on device.
 > **312:** HDR+e keeps GCam's plan when the sensor can deliver it. See
 > [README312](../rebuild/X96_312/README312.md). 311 stays the baseline until 312 passes the device test.
@@ -73,3 +73,10 @@ left 4–6 s after FIRE, while processing: screen lock, Home, settings. 3/3 JPEG
 0 failures, FM_MATCH 1.00. Processing finished in the background and the JPEG was written before/at resume.
 Not covered: volume key on main auto ZSL (where the AE guard applies; the guard hooks the on-screen
 ShutterButton click, so the hardware key may bypass it), lens switch while processing, real low memory.
+
+## 313 device check, 2026-12-11 10:01–10:06
+Four cold starts (force-stop/reopen), startup marker `… X96_312 HDR+e plan rule; X96_313 retry 12; NO WARMUP`, no
+crash. Three main HDR+e first shots: 3 failed frames (all resent), 0, 1 (resent); no NO_MATCH, no X96_273 stand-in,
+all JPEGs 8160×6128. The shot with 3 resends took ~16 s instead of ~8 s. All HDR+e plans were two-group brackets,
+so the 312 single-group rule has still not fired on device. Owner: "seems fine". 313 is the working build; 311 the
+fallback.
