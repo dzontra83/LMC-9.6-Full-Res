@@ -61,3 +61,10 @@ pause/resume between shots.
   the RAW50 cap: `FM_MATCH ratio` 1.45 main (80 ms/ISO 1750 → 127 ms/ISO 1600), 1.25 and 1.57 tele (→ 200 ms/ISO
   3200), i.e. +0.3 to +0.65 EV. All brighter scenes ratio 1.00.
 - Still untested: Home/lock or lens switch while a shot is processing, volume-key shutter, real low memory.
+
+## Stress test 3: volume key + interruptions, 2026-12-11 08:03 (311)
+Three tele HDR+e shots with the volume-up key (no `X96_144 UI shutter` line before them). Each time the app was
+left 4–6 s after FIRE, while processing: screen lock, Home, settings. 3/3 JPEGs (8160×6144), 20 RAW50 frames each,
+0 failures, FM_MATCH 1.00. Processing finished in the background and the JPEG was written before/at resume.
+Not covered: volume key on main auto ZSL (where the AE guard applies; the guard hooks the on-screen
+ShutterButton click, so the hardware key may bypass it), lens switch while processing, real low memory.
