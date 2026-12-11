@@ -23,8 +23,8 @@ frame (a main frame wrapped as 8192×6144, or UW as 8160×…). The unknown-ID f
 ## Next
 1. Owner: install 311, shoot UW GR1 (flat ceiling + detail), then one main and one tele as controls. Compare
    `PREP_MS` (310 UW ~530 ms/frame) and shot time; look for any visible difference vs 310 (there should be none).
-2. Still open from 310: AE guard 2.5 s timeout (needs a log where it fires), TC edge pixels in a RAW dump,
-   the stress test in [X96_310_HANDOFF](X96_310_HANDOFF.md), then [CONSISTENCY_PLAN](CONSISTENCY_PLAN.md).
+2. Still open from 310: the stress test; TC edges checked OK by owner; AE guard timeout to be watched during
+   the consistency plan. Then the rest of in [X96_310_HANDOFF](X96_310_HANDOFF.md), then [CONSISTENCY_PLAN](CONSISTENCY_PLAN.md).
 
 ## 311 device check, 2026-12-11 07:01–07:02
 Log 3,536 lines, SHA256 `b8ce251fccc13823815300d770e998936ff57242afea6636aa7ac87a50e9a952`; 3 JPEGs (not in git).

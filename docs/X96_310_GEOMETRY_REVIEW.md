@@ -55,7 +55,7 @@ bottom stripe and the need for the 215/216 edge fill.
      frame's own camera would be more robust. Looked at for 311 and deferred: see
      [X96_311_HANDOFF](X96_311_HANDOFF.md).
    - An unknown camera ID falls back to 8192×6144.
-   - TC edge pixels have not been checked in a RAW dump.
+   - ~~TC edge pixels have not been checked in a RAW dump.~~ Owner checked TC, fine (2026-12-11).
    - The RAW10 stride of 10200 is not 16-byte aligned. It works today, but watch for it if GPU
      paths are added.
 
