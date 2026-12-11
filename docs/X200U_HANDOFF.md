@@ -16,6 +16,8 @@ Separate from the X300 Ultra work in [`HANDOFF.md`](HANDOFF_2026-12-04.md). The 
 > **V2.2 WORKS (owner, 2026-12-11 21:28, log x96_2):** main 50 MP — keys → RAW-only session → 17/17 frames copied in
 > 1.5 s → viewfinder restored → 17 exact result joins → HDR+ → 50 MP JPEG (~28 s shot-to-file). 3 JPEGs saved (2× main,
 > 1× tele), no crash.
+> **All three lenses confirmed (log x96_3, 21:32):** main ×2, tele (camera 5), UW (camera 4) — each 17/17 frames copied
+> in ~1.4 s, viewfinder restored ~0.7 s later, JPEG written, no errors. V2.2 is the X200U reference build.
 >
 > **Next (new session): merge the X200U path into the X300 line (324) — one app, phone model picks the path.**
 > Plan: extend reloc306 to import the X2* classes (from x200_switch_v21_gen.py output) into the 324 helper; hook
