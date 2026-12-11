@@ -104,3 +104,27 @@ it isn't, and then never above the plan's exposure.
 | GR1 | 092821 | 100.0 | 1600 | 32.00 |  |  | -3.27 (-3.48) | +0.00 | 79 | 0.02 | 6.0 | 0.0 | – | plan:invalid_second; awb R1.77 B2.52 |
 | ER | 092950 | 100.0 | 1600 | 32.00 | -0.07 |  | -3.27 (-3.47) | +0.01 | 79 | 0.03 | 5.9 | 1.0 | – | plan:invalid_second; guard released 1305ms; awb R1.77 B2.50 |
 | GR3 | 092930 | 100.0 | 1600 | 32.00 | -0.07 |  | -3.27 (-3.46) | +0.01 | 79 | 0.03 | 6.4 | 0.9 | – | plan:invalid_second; awb R1.76 B2.51 |
+
+## UW, daylight (2026-12-11 14:18–14:20, tripod)
+
+Verdict: HDR+e GR1/GR3/ER match (≤0.08 EV, ΔE ≤ 1.7). ZSL: ER +0.14 EV, GR3 +0.23 EV (just over 1/6), ΔE ≤ 2.5,
+same AWB. The ZSL shots were taken in the order GR3 → GR1 → ER over 80 s; GR3 got the least total gain
+(ISO 133 × dgain 1.85 vs GR1 145 × 2.01, −0.24 EV) yet came out +0.23 EV brighter, i.e. the daylight was brighter
+then and AE only partly followed it. Read as light change, not a GR3 rendering difference; repeat the ZSL trio
+quickly if it needs proof. No UW-specific problem found.
+
+### uw · UW · HDR+e  (ref: GR1 141902603)
+
+| mode | time | ET ms | ISO | dgain | EV230 | FM | bright EV | ΔEV | p50 | clip % | shadow % | ΔE | corner | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GR1 | 141902 | 13.0 | 337 | 4.68 |  | 1.00 | -4.00 (-3.24) | +0.00 | 60 | 0.23 | 12.8 | 0.0 | – | awb R1.77 B2.09 |
+| ER | 142000 | 14.1 | 304 | 4.22 |  | 1.00 | -3.94 (-3.22) | +0.06 | 60 | 0.20 | 12.9 | 1.7 | – |  |
+| GR3 | 141850 | 13.6 | 335 | 4.65 |  | 1.00 | -3.92 (-3.22) | +0.08 | 62 | 0.11 | 12.7 | 0.4 | – |  |
+
+### uw · UW · ZSL  (ref: GR1 141919885)
+
+| mode | time | ET ms | ISO | dgain | EV230 | FM | bright EV | ΔEV | p50 | clip % | shadow % | ΔE | corner | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GR1 | 141919 | 33.3 | 145 | 2.01 |  |  | -3.76 (-3.12) | +0.00 | 69 | 0.26 | 9.0 | 0.0 | – | bento 8.0ms/ISO92; awb R1.78 B1.99 |
+| ER | 141940 | 33.3 | 138 | 1.92 |  | 1.00 | -3.62 (-3.03) | +0.14 | 73 | 0.23 | 7.7 | 1.8 | – | bento 8.0ms/ISO95; awb R1.74 B2.03 |
+| GR3 | 141838 | 33.3 | 133 | 1.85 |  |  | -3.53 (-3.00) | !+0.23 | 79 | 0.13 | 6.5 | 2.5 | – | bento 8.0ms/ISO95; awb R1.73 B2.02 |
