@@ -7,6 +7,8 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_325 (test build): Experimental items 5 (watchdog off) and 6 (stock Photo keys on 50 MP stills, opt-in)** —
+  tests whether the Landscape keys on still requests cause the first-shot stall. APK `45a74815d45b29a23e6a30c2e978648dea1540925fa000cc546d133a407e44ea`, details [README325](../rebuild/X96_325/README325.md).
 - **X96_324 (test build): burst stall watchdog** — 323 + automatic camera restart when a burst gets no answer for 5 s. APK `ddc91de42dfc824e2b3866ef0b4e140b7805afdf15f0c44c608d000e6169fac3`, details [README324](../rebuild/X96_324/README324.md).
 - **X96_323** (unsigned) `3dcb293579afbab2608f83b52cc08ebd773fae32c1cf78554c6b5229062942ea`,
   classes5 `d42dc408664a3bd76d93e24cb6a94bb9716cad28a6371dbf0a8ec2c062bfccc5`. Parent: exact X96_322.
@@ -40,7 +42,7 @@ Details per build: `rebuild/X96_3xx/README3xx.md`; earlier context: [X96_311_HAN
    (time since open, memory, VF state, fallback reason all overlap with successful bursts).
    **324 built (owner OK):** watchdog — no answer within 5 s after the burst → log `X96_324 STALL` and restart the
    camera (LMC onRestart). Root cause still unknown; awaiting device test.
-2. **Still-request keys:** `fire150` / `warmInner282` still send `scenery.subfunction 5` / `uiSwitch_state 2`. Proposed
+2. **Still-request keys (switch built in 325, item 6):** `fire150` / `warmInner282` still send `scenery.subfunction 5` / `uiSwitch_state 2`. Proposed
    as an opt-in switch to match Photo values, then default if full-size stills stay fine.
 3. Send the fix to RawR (Ed) and Ray — text in LANDSCAPE_AF_FIX.md.
 4. Quality ideas list: [QUALITY_IDEAS.md](QUALITY_IDEAS.md); consistency results: [CONSISTENCY_RESULTS.md](CONSISTENCY_RESULTS.md).
