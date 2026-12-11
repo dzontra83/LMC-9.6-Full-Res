@@ -2,6 +2,12 @@
 
 Raw logs and JPEGs are not in git. Tables from `tools/consistency/measure.py`.
 
+**Summary (step 1 done, 2026-12-11):** GR1, GR3 and ER make the same exposure and white-balance decisions on main,
+UW and tele, in ZSL and HDR+e, and render within tolerance wherever the scene was fixed. The only real
+inconsistency was the HDR+e bracket fallback (`single_above_max`) adding exposure at random: fixed in X96_312.
+The 290 GR3 cyan-green corner cast was not reproduced. Open choices: HDR+e vs ZSL brightness (~0.35 EV, the ZSL
+−0.3 curve), and night HDR+e being darker than ZSL (sensor ISO 1600 / 200 ms limits → X96_314 long exposure).
+
 ## Main, indoor (2026-12-11 08:23–08:25, lamp-lit room, tripod)
 
 Verdict: GR1, GR3 and ER match within measurement noise in both ZSL and HDR+e: same ET/ISO/gain (±1 ISO), brightness within 0.01 EV, colour ΔE ≤ 0.8, same AWB gains. HDR+e is ~0.35 EV brighter than ZSL, which is the −0.3 EV ZSL curve (230/231) — a ZSL vs HDR+e choice, not a mode inconsistency.
@@ -128,3 +134,28 @@ quickly if it needs proof. No UW-specific problem found.
 | GR1 | 141919 | 33.3 | 145 | 2.01 |  |  | -3.76 (-3.12) | +0.00 | 69 | 0.26 | 9.0 | 0.0 | – | bento 8.0ms/ISO92; awb R1.78 B1.99 |
 | ER | 141940 | 33.3 | 138 | 1.92 |  | 1.00 | -3.62 (-3.03) | +0.14 | 73 | 0.23 | 7.7 | 1.8 | – | bento 8.0ms/ISO95; awb R1.74 B2.03 |
 | GR3 | 141838 | 33.3 | 133 | 1.85 |  |  | -3.53 (-3.00) | !+0.23 | 79 | 0.13 | 6.5 | 2.5 | – | bento 8.0ms/ISO95; awb R1.73 B2.02 |
+
+## Tele, indoor lamp light (2026-12-11 14:41–14:42)
+
+Verdict: exposure decisions match (ZSL ET 29.6–31.1 ms / ISO 600–630 / gain 12.0–12.6; HDR+e 32.6–33.9 ms /
+ISO 541–550 / gain 10.8–11.0; AWB gains identical, R1.46 B2.29–2.33). The framing moved between shots (gnome
+position/crop differs, ER clearly shifted), so the centre patch hits different parts of the red gnome and the
+table's ΔE (up to 7.3) and the −0.14…−0.28 EV are content, not rendering. Whole-frame colour is close in all six
+(a* +4.5…+6.7, b* +16.8…+17.5). No tele-specific mode difference shown; a re-shoot with fixed framing would be
+needed to prove the remaining ~0.2 EV.
+
+### tele · tele · HDR+e  (ref: GR1 144137430)
+
+| mode | time | ET ms | ISO | dgain | EV230 | FM | bright EV | ΔEV | p50 | clip % | shadow % | ΔE | corner | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GR1 | 144137 | 32.6 | 550 | 11.00 |  | 1.00 | -3.48 (-2.52) | +0.00 | 36 | 0.10 | 27.6 | 0.0 | – |  |
+| ER | 144230 | 33.9 | 541 | 10.82 |  | 1.00 | -3.62 (-2.67) | -0.14 | 34 | 0.10 | 29.7 | !7.3 | – |  |
+| GR3 | 144123 | 33.1 | 548 | 10.96 |  | 1.00 | -3.76 (-2.82) | !-0.28 | 33 | 0.02 | 27.8 | !3.5 | – |  |
+
+### tele · tele · ZSL  (ref: GR1 144152336)
+
+| mode | time | ET ms | ISO | dgain | EV230 | FM | bright EV | ΔEV | p50 | clip % | shadow % | ΔE | corner | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GR1 | 144152 | 31.1 | 600 | 12.00 |  |  | -3.46 (-2.54) | +0.00 | 42 | 0.10 | 25.7 | 0.0 | – | bento 11.8ms/ISO385; awb R1.46 B2.32 |
+| ER | 144211 | 29.7 | 630 | 12.60 | +0.00 |  | -3.61 (-2.69) | -0.15 | 39 | 0.02 | 26.4 | 2.5 | – | bento 11.3ms/ISO365; awb R1.46 B2.33 |
+| GR3 | 144111 | 29.6 | 611 | 12.22 | +0.00 |  | -3.52 (-2.62) | -0.06 | 44 | 0.04 | 23.1 | !3.3 | – | bento 11.2ms/ISO363; awb R1.46 B2.29 |
