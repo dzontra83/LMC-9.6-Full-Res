@@ -54,3 +54,16 @@ submitted → **capture failed after 0.2 s** → viewfinder restored → app cra
 - classes5 `47fb604d3276ae4d84642ae896cc63d3aa98f1fb17059fbfb5f8b4a229fad9a6`; libtbin `ba1d6853…65e3`;
   libx96cfa187 `6bd36328…a9da`; APK (unsigned) `ffd1c9789569bc80bf23bb5c099b093d5be419ef3970bad0519bd6c57b759cf0`.
 - Checks: only `restore` changed in classes5, tyck 0, refck 0, APK byte equality / alignment, reproducible.
+
+---
+# V2.3 — correct tele RAW geometry (2026-12-11)
+V2 inherited 281's StaticMetadata override: every 50 MP camera reported 8192×6144 (pixel array, active area, raw max).
+Main and UW (LYT-818) are 8192×6144, but the tele (HP9 binned mode 1) delivers **8160×6144** (probe v5: row stride 16320,
+no padding); V2 pads it to the 8192 stride, so GCam treated 32 padding columns as image. V2.3 reports 8160×6144 for
+camera 5; main/UW unchanged. Log: `X200U static metadata -> main/UW 8192x6144, tele 8160x6144 ...`.
+- Build: `python3 build_x200u_v23.py XENIUS_X200U_V22_UNSIGNED.apk XENIUS_X200U_V23_UNSIGNED.apk`
+- classes5 `2fb1122adee6832a96443869419ab4fce8585dc53d16a6e9a787aa263e6c5fc3`; APK (unsigned)
+  `e737ccaf97d71dd82142d21d40560002c6935e66381525aca4cafdd123991131`. Only `acquire.apply` changed; tyck 0, refck 0, reproducible.
+- Open: confirm the main/UW active array really is the full 8192×6144 (probe v1 characteristics files
+  `Download/x200probe_*.txt`, key SENSOR_INFO_ACTIVE_ARRAY_SIZE_MAXIMUM_RESOLUTION) — on the X300 it was 8160×6128.
+- Test: one tele 50 MP shot; right edge should have no stripe/band; JPEG width ≈ 8160-based.

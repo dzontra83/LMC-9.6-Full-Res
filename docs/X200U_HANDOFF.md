@@ -18,6 +18,8 @@ Separate from the X300 Ultra work in [`HANDOFF.md`](HANDOFF_2026-12-04.md). The 
 > 1× tele), no crash.
 > **All three lenses confirmed (log x96_3, 21:32):** main ×2, tele (camera 5), UW (camera 4) — each 17/17 frames copied
 > in ~1.4 s, viewfinder restored ~0.7 s later, JPEG written, no errors. V2.2 is the X200U reference build.
+> **V2.3:** tele RAW geometry 8160×6144 (was reported as 8192 incl. 32 padding columns); main/UW 8192×6144 unchanged.
+> Still to confirm main/UW active array from probe v1 files.
 >
 > **Next (new session): merge the X200U path into the X300 line (324) — one app, phone model picks the path.**
 > Plan: extend reloc306 to import the X2* classes (from x200_switch_v21_gen.py output) into the 324 helper; hook
