@@ -36,3 +36,21 @@ SessionConfiguration`, `shutter accepted`, `RAW-only session configured`, `submi
 `X2CopiedImage` / `X2CopiedPlane` subclass `android.media.Image` / `Image.Plane`, whose constructors are hidden API.
 If the log shows `NoSuchMethodError`/`IllegalAccessError` around `X2CopiedImage.<init>` the copied-frame wrapper needs a
 different design.
+
+---
+# V2.2 — first capture attempt crashed (2026-12-11 21:05, log x96_1 + crash .Prop)
+V2.1 worked as far as the session switch: keys set → viewfinder closed → RAW-only session configured → 17-frame burst
+submitted → **capture failed after 0.2 s** → viewfinder restored → app crash.
+1. **libtbin.so did not load**: `dlopen failed: cannot locate symbol "__aarch64_cas8_acq_rel"`. V2's libtbin.so was
+   compiled with outline atomics but linked `-nostdlib`, so it imports 7 `__aarch64_{cas,swp,ldadd}*` helpers that do
+   not exist on the phone (BIND_NOW → load fails). `TemporalBinning$N` could not initialise → `X2Switch.copy` threw on
+   the first frame. V2's 281-era **libx96cfa187.so** imports 2 of the same helpers and would have failed next (ER).
+   `native/patch_libtbin.py`: each helper's PLT stub becomes its exact LSE instruction + `ret` (`native/lse_helpers.s`,
+   SM8750 has LSE) and its JUMP_SLOT relocation becomes R_AARCH64_NONE / sym 0. All 27 native libs: 0 helper relocs left.
+   (Proper fix when the V2 native source is rebuilt: add `-mno-outline-atomics`.)
+2. **Crash**: `X2Switch.restore()` shut down the photo session's executor while callbacks were still in flight →
+   `RejectedExecutionException` on `CameraDeviceExecutor` (FATAL). `shutdown()` removed (3 nops).
+- Build: `python3 build_x200u_v22.py XENIUS_X200U_V21_UNSIGNED.apk XENIUS_X200U_V22_UNSIGNED.apk` (exact-parent check).
+- classes5 `47fb604d3276ae4d84642ae896cc63d3aa98f1fb17059fbfb5f8b4a229fad9a6`; libtbin `ba1d6853…65e3`;
+  libx96cfa187 `6bd36328…a9da`; APK (unsigned) `ffd1c9789569bc80bf23bb5c099b093d5be419ef3970bad0519bd6c57b759cf0`.
+- Checks: only `restore` changed in classes5, tyck 0, refck 0, APK byte equality / alignment, reproducible.

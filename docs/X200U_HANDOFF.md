@@ -10,7 +10,9 @@ Separate from the X300 Ultra work in [`HANDOFF.md`](HANDOFF_2026-12-04.md). The 
 > **Update 2026-12-11: builds exist.** V1 (RAW-only session test: 11/11 12-frame bursts, preview restored) and V2
 > (first HDR+ integration, built from X96_174 + 281 sources, see `rebuild/X200U_V2_1/v2_source/`). V2 on the phone
 > produced only 13 MP photos: ART rejected class `X2Switch` (VerifyError, missing check-cast) so the X200U path never ran.
-> **V2.1** fixes that one instruction — [README](../rebuild/X200U_V2_1/README_X200U_V21.md). Awaiting device test.
+> **V2.1** fixes that one instruction — [README](../rebuild/X200U_V2_1/README_X200U_V21.md). V2.1 on device: session switch
+> and 17-frame burst submitted, then capture failed (libtbin.so would not load: outline-atomics helpers) and the app crashed
+> (executor shut down too early). **V2.2** fixes both (+ the same load problem in libx96cfa187.so). Awaiting device test.
 
 **Status (2026-11-30): investigation done, no X200U Xenius build exists yet.** The full-size RAW recipe is known and confirmed on
 a tester's phone (he runs RawR at 50 MP). The next step is the session-switch test build (see the end of this file).
