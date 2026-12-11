@@ -1,0 +1,23 @@
+# vivo stock camera (VivoCamera.apk, X300 Ultra) — session keys vs ours (2026-12-11)
+
+Source: owner's `/system/app/VivoCamera/VivoCamera.apk` (8 DEX), read with tools/dex. APK not in git.
+Context: landscape 50 MP AF excursions happen in GCam port, RawR and Ray on the X300U only, not on OPPO Find X9U
+(Ray). 50 MP needs `key40=1` (vivo-camera classification), so the HAL runs vivo-camera behaviour for a third-party app.
+
+## What stock sends that we don't
+Stock builds its session in `c5/h.m(...)` from `SessionParam` (~120 vendor session keys). In the "Advanced"/pro module
+(`n3/d.s()`), the high-pixel switch `pref_advance_pixel` sets **two** fields from the same value:
+`remosaicAIEnhance` → `vivo.control.ai_highresolution` and `previewAdvanceFullSize` → **`vivo.control.advance_fullsize`**.
+Our session (and RawR's) sends `ai_highresolution 1`, `ultra_highresolution 0`, `is_ProRaw_on 2`, `echo.mode 2`,
+`scenery.subfunction 5`, `session.uiSwitch_state 2` — **no `advance_fullsize`**, no `com.vivo.current_ui_module` at
+session level (stock sends `uiMode` there), no `vivo.control.gyroID` (stock: `SessionParam.mGyroid`), no
+`vivo.control.horizon_type` / `HorizonLevelControl`.
+
+Other AF/orientation-related request keys in stock: `vivo.control.af.ui.param` (float[], face AF UI),
+`vivo.control.nearObjectFocus`, `vivo.parameter.VivoLaserData` (laser data on capture), `vivo.control.stream.rotation`,
+`vivo.parameter.uiOrientation` (AR mode only). `vivo.control.deviceOrientation` exists only as a 3rd-party algo result tag.
+
+## Hypothesis to test first
+`advance_fullsize = 1` with `ai_highresolution = 1` is the stock 50 MP preview state. Without it the HAL may run the
+preview in a mode/AF tuning that does not match the full-size path. Test as an Experimental switch, A/B in landscape.
+Next candidates: session `com.vivo.current_ui_module` (stock module id), `gyroID`.
