@@ -49,3 +49,15 @@ Log 15,982 lines, SHA256 of file not recorded in git; 19 JPEGs supplied (not in 
   volume-key shutter, real low memory (lowest free 2.98 GB).
 - Consistency-plan notes: EXIF exposure bias −0.33 on tele/TC as well as main (UW 0.0); the X96_162 log line for
   GR3 shots reports the Bento ultra-short frame's ET/ISO, while the JPEG EXIF has the base frame.
+
+## Stress test 2: HDR+e, 2026-12-11 07:53–07:56 (311)
+Cumulative x96.txt (26,586 lines). New part: 10 HDR+e shots, main ×4, tele ×3, UW ×2 (+1 main), with app
+pause/resume between shots.
+- 10/10 BEGIN → JPEG, 20 RAW50 frames each, 0 capture failures; sizes main 8160×6128, tele 8160×6144, UW 8192×6144.
+- No crash. The two `SIGNALED status=9` exits at 07:21 fall at the 50 MP ↔ 12 MP switches of stress test 1, in
+  the foreground, with no crash report: consistent with the app restarting itself (killProcess). Watch, not a bug.
+- Owner verdict on HDR+e images: fine.
+- Consistency-plan note: in dark HDR+e scenes the RAW50 frames get more exposure than GCam's plan when ISO hits
+  the RAW50 cap: `FM_MATCH ratio` 1.45 main (80 ms/ISO 1750 → 127 ms/ISO 1600), 1.25 and 1.57 tele (→ 200 ms/ISO
+  3200), i.e. +0.3 to +0.65 EV. All brighter scenes ratio 1.00.
+- Still untested: Home/lock or lens switch while a shot is processing, volume-key shutter, real low memory.
