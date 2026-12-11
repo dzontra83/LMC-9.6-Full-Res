@@ -13,7 +13,7 @@ including the ultrawide, with four 50 MP modes in the panel's mode list.
 > night HDR+e stall watchdog, still-request keys), then [`docs/X96_311_HANDOFF.md`](docs/X96_311_HANDOFF.md) and
 > [`docs/X96_310_HANDOFF.md`](docs/X96_310_HANDOFF.md).
 
-## Current build: X96_323
+## Current build: X96_323 (+ 324 test: burst stall watchdog, [README324](rebuild/X96_324/README324.md))
 
 **323** = 311 baseline + 312 (HDR+e plan rule) + 313 (retry 12) + 314/315 (opt-in long HDR+e) + **landscape AF fix**.
 Device-checked: AF (owner) and full-size 50 MP ZSL capture. Build chain and hashes in `rebuild/X96_3xx/README3xx.md`.

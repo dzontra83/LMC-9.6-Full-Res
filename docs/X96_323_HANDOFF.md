@@ -1,4 +1,4 @@
-# X96_323 handoff — 11 December 2026 (current)
+# X96_323 / 324 handoff — 11 December 2026 (current)
 
 > ## ✅ LANDSCAPE AUTOFOCUS FIXED (323)
 > The 50 MP preview AF "spiking" (mostly in landscape) is solved: the session and preview no longer send
@@ -7,6 +7,7 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_324 (test build): burst stall watchdog** — 323 + automatic camera restart when a burst gets no answer for 5 s. APK `ddc91de42dfc824e2b3866ef0b4e140b7805afdf15f0c44c608d000e6169fac3`, details [README324](../rebuild/X96_324/README324.md).
 - **X96_323** (unsigned) `3dcb293579afbab2608f83b52cc08ebd773fae32c1cf78554c6b5229062942ea`,
   classes5 `d42dc408664a3bd76d93e24cb6a94bb9716cad28a6371dbf0a8ec2c062bfccc5`. Parent: exact X96_322.
   Build: `python3 rebuild/X96_323/build323.py XENIUS_X96_322_UNSIGNED.apk XENIUS_X96_323_UNSIGNED.apk`
@@ -37,8 +38,8 @@ Details per build: `rebuild/X96_3xx/README3xx.md`; earlier context: [X96_311_HAN
    gets no answer at all from the HAL (no frames, no failures, preview results stop) until the app is left.
    Seen in 8771d236 (313/315) and 96e0b382 (323): 2 of 9 bursts at ~120–200 ms; no common factor found in our logs
    (time since open, memory, VF state, fallback reason all overlap with successful bursts).
-   **Proposed 324:** stall watchdog — no result within ~2 s + exposure after FIRE → log HAL state, abortCaptures and
-   re-send preview; if still silent, reopen the camera. Not a warm-up; normal shots unchanged. Awaiting owner OK.
+   **324 built (owner OK):** watchdog — no answer within 5 s after the burst → log `X96_324 STALL` and restart the
+   camera (LMC onRestart). Root cause still unknown; awaiting device test.
 2. **Still-request keys:** `fire150` / `warmInner282` still send `scenery.subfunction 5` / `uiSwitch_state 2`. Proposed
    as an opt-in switch to match Photo values, then default if full-size stills stay fine.
 3. Send the fix to RawR (Ed) and Ray — text in LANDSCAPE_AF_FIX.md.
