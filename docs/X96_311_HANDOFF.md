@@ -1,5 +1,6 @@
 # X96_311 handoff — 11 December 2026
 
+> **317 (test build): menu ticks for 314/316 now honoured (marker153 whitelist); 316 key was never sent on device before this** ([README317](../rebuild/X96_317/README317.md)).
 > **316 (test build): opt-in `vivo.control.advance_fullsize = 1` on the main session, the key vivo's stock camera sends in 50 MP mode; landscape AF test** ([README316](../rebuild/X96_316/README316.md)).
 > **315 (test build): Experimental menu item for 314, 250 AWB item removed** ([README315](../rebuild/X96_315/README315.md)).
 > **314:** opt-in 500 ms HDR+e frames, `Download/x96_long314_on.txt`** ([README314](../rebuild/X96_314/README314.md)).
