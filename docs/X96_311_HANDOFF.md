@@ -36,3 +36,16 @@ Log 3,536 lines, SHA256 `b8ce251fccc13823815300d770e998936ff57242afea6636aa7ac87
 - First UW shot after opening: 3 BUFFER_LOST / CAPTURE_FAILED, one hit the retry limit, JPEG still saved. Same
   first-shot pattern as 310 (HAL side, before our native step); not caused by 311.
 - Bit-identity with 310 can't be shown from different scenes; it rests on the host equivalence test.
+
+## Stress test 1, 2026-12-11 07:18–07:22 (311)
+Log 15,982 lines, SHA256 of file not recorded in git; 19 JPEGs supplied (not in git).
+- 18 × 50 MP BEGIN/FIRE/JPEG + 2 × 12 MP JPEG, all saved; no crash. Lens/mode switches restart the process
+  (EXIT_SELF), as before.
+- Covered: 7 rapid GR3 main shots (dark↔bright), lens cycle main→tele→UW→main→TC, SR, ER, GR3, GR1, two 12 MP
+  (4080×3064), pause/resume, manual 1/8 s ISO 247, 2× zoom (5792×4344). Sizes correct for every lens.
+- AE guard: 12 deferrals, all `released stable` within 0.1–0.5 s; no timeout.
+- Only frame failures: 6 CAPTURE_FAILED/BUFFER_LOST on the first shot after opening (known first-shot pattern).
+- Not covered yet: HDR+e (all shots enhanced=false), Home/lock or lens switch while a shot is still processing,
+  volume-key shutter, real low memory (lowest free 2.98 GB).
+- Consistency-plan notes: EXIF exposure bias −0.33 on tele/TC as well as main (UW 0.0); the X96_162 log line for
+  GR3 shots reports the Bento ultra-short frame's ET/ISO, while the JPEG EXIF has the base frame.
