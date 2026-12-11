@@ -3,7 +3,7 @@
 Catches what hand-assembled code typically gets wrong: reading an undefined register, int / float / long / reference
 mix-ups, a wide value read from the wrong half, a 2nd half of a pair clobbered, wrong argument kinds for invokes /
 field accesses / returns, move-result not after an invoke, branch targets off an instruction boundary.
-It does NOT check class hierarchy assignability (references are one kind) or access rights.
+It does NOT check class hierarchy assignability (references are one kind) or access rights — run refck.py for that.
 
   python3 tyck.py file.dex [Lcls;->name ...]     (default: every method with code; prints problems, exit 1 if any)
 """

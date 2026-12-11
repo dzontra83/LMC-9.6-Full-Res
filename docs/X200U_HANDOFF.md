@@ -7,7 +7,12 @@ Separate from the X300 Ultra work in [`HANDOFF.md`](HANDOFF_2026-12-04.md). The 
 - No vivo / SCAMERA files, no J0qZ files, no APKs, no third-party code in the repo.
 - Credit Ed (RawR) for anything that comes from his work.
 
-**Status: investigation done, no X200U Xenius build exists yet.** The full-size RAW recipe is known and confirmed on
+> **Update 2026-12-11: builds exist.** V1 (RAW-only session test: 11/11 12-frame bursts, preview restored) and V2
+> (first HDR+ integration, built from X96_174 + 281 sources, see `rebuild/X200U_V2_1/v2_source/`). V2 on the phone
+> produced only 13 MP photos: ART rejected class `X2Switch` (VerifyError, missing check-cast) so the X200U path never ran.
+> **V2.1** fixes that one instruction — [README](../rebuild/X200U_V2_1/README_X200U_V21.md). Awaiting device test.
+
+**Status (2026-11-30): investigation done, no X200U Xenius build exists yet.** The full-size RAW recipe is known and confirmed on
 a tester's phone (he runs RawR at 50 MP). The next step is the session-switch test build (see the end of this file).
 
 ## The phone
