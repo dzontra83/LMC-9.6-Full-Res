@@ -1,5 +1,6 @@
 # X96_311 handoff — 11 December 2026
 
+> **320 (test build): opt-in session without `scenery.subfunction=5` (vivo Landscape-mode key; RawR copied the set from stock Pro/scenery-pro ProRAW). 319 gyroID: tag does not exist in HAL — keep off** ([README320](../rebuild/X96_320/README320.md)).
 > **319 (test build): opt-in session key `vivo.control.gyroID` = gyroscope version, as stock sends on every session. 318 verified working on device but AF still rescans only in landscape** ([README319](../rebuild/X96_319/README319.md)).
 > **318 (test build): opt-in preview `android.jpeg.orientation` from the accelerometer, re-sent on rotation, like vivo stock; 316 key sent on device and did not help** ([README318](../rebuild/X96_318/README318.md)).
 > **317 (test build): menu ticks for 314/316 now honoured (marker153 whitelist); 316 key was never sent on device before this** ([README317](../rebuild/X96_317/README317.md)).

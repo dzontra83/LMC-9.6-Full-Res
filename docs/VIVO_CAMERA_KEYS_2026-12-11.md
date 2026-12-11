@@ -30,3 +30,8 @@ does. 318 tests that. Ruled out: laser data (result only), accelerometer/gyro JN
 ## Update (318 tested, 319)
 318 sent correct preview jpeg.orientation; landscape still PASSIVE_SCAN-heavy while portrait stays FOCUSED at the same
 ISO 4551/60 ms. Next: stock's always-sent session key `vivo.control.gyroID` = getDefaultSensor(GYROSCOPE).getVersion() (319).
+
+## Update (319 tested, 320)
+`vivo.control.gyroID` is not a tag in this HAL (Could not find tag) — stock's send is a no-op here. New suspect: we send
+`scenery.subfunction = 5`, which stock only sends in its Landscape (scenery) module high-res path; Photo mode never sends
+it. RawR's key set came from stock Pro/scenery-pro ProRAW. 320 tests leaving it out.
