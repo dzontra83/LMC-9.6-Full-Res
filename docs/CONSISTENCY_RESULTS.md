@@ -41,3 +41,37 @@ Verdict: modes match. Brightness within 0.09 EV, colour ΔE ≤ 1.2, AWB gains i
 | GR1 | 084742 | 33.3 | 101 | 2.02 |  |  | -2.01 (-1.86) | +0.00 | 139 | 0.00 | 0.0 | 0.0 | !3.3 | awb R2.07 B2.09 |
 | ER | 084828 | 33.3 | 106 | 2.12 | -0.30 |  | -1.99 (-1.82) | +0.02 | 140 | 0.00 | 0.0 | 0.1 | !4.3 | awb R2.07 B2.09 |
 | GR3 | 084817 | 33.3 | 112! | 2.24 | -0.30 |  | -1.92 (-1.75) | +0.09 | 143 | 0.00 | 0.0 | 1.1 | !3.9 | bento 8.0ms/ISO77; awb R2.06 B2.10 |
+
+## Main, daylight (2026-12-11 09:20–09:21, overcast, shaded wall with plants, tripod)
+
+Verdict: ZSL modes match (≤0.05 EV, ΔE ≤ 1.6, same AWB). HDR+e GR1 and GR3 match; **ER HDR+e is +0.22 EV**, but
+not because of ER: that shot hit `X96_157 BRACKET fallback reason=single_above_max`. GCam planned 20.1 ms / ISO 462;
+the plan was rejected as "above max" (plan TET > 1.5× viewfinder TET) and the fallback (`cap158`, independent VF
+policy) requested 20.0 ms / ISO 595, i.e. 1.28× **more** than the rejected plan. GR1/GR3 HDR+e used GCam's plan
+(19.8 ms / ISO 456) directly.
+
+Same mechanism in the earlier night HDR+e shots (stress test 2): main single_above_max, plan 87.9 ms/ISO 1752 →
+fallback 126.7 ms/ISO 1600; tele invalid_single, plan 333 ms/ISO 5100 → 200 ms/ISO 3200 (FM_MATCH 1.45 / 1.57 vs
+the original frame). So the HDR+e "more exposure than planned" cases are this fallback, it depends on the
+viewfinder meter at that instant, and it can hit any mode. **Step 2 candidate:** when the single-group plan is
+rejected as too bright, the fallback must not end up brighter than the plan (cap at the plan / 1.5× VF, or keep
+GCam's plan); decide with the owner whether the extra night exposure is wanted.
+
+GR3 corner cast (290, daylight): not present. Top corners on the daylit wall vs upper wall centre: every mode
+da −0.2…−1.3, db +0.7…+2.4 (slightly warm, not cyan-green), identical pattern in GR1/GR3/ER.
+
+### day · main · HDR+e  (ref: GR1 092119416)
+
+| mode | time | ET ms | ISO | dgain | EV230 | FM | bright EV | ΔEV | p50 | clip % | shadow % | ΔE | corner | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GR1 | 092119 | 19.8 | 456 | 9.12 |  | 1.00 | -2.12 (-2.08) | +0.00 | 136 | 0.00 | 1.6 | 0.0 | – |  |
+| ER | 092015 | 20.0 | 595! | 11.86 |  | 1.28 | -1.91 (-1.88) | !+0.22 | 147 | 0.00 | 1.1 | 2.2 | – |  |
+| GR3 | 092104 | 19.8 | 456 | 9.12 |  | 1.00 | -2.13 (-2.08) | -0.01 | 136 | 0.00 | 1.0 | 1.9 | – |  |
+
+### day · main · ZSL  (ref: GR1 092137333)
+
+| mode | time | ET ms | ISO | dgain | EV230 | FM | bright EV | ΔEV | p50 | clip % | shadow % | ΔE | corner | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GR1 | 092137 | 33.3 | 223 | 4.46 | -0.30 |  | -2.47 (-2.42) | +0.00 | 122 | 0.00 | 1.7 | 0.0 | – | awb R2.23 B1.77 |
+| ER | 092032 | 33.3 | 214 | 4.28 |  |  | -2.51 (-2.46) | -0.05 | 121 | 0.00 | 1.8 | 0.4 | – | awb R2.22 B1.77 |
+| GR3 | 092055 | 33.3 | 217 | 4.34 | -0.30 |  | -2.46 (-2.40) | +0.01 | 123 | 0.00 | 1.5 | 1.6 | – | bento 8.0ms/ISO151; awb R2.23 B1.77 |
