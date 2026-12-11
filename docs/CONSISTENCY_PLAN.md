@@ -18,7 +18,7 @@ The image may still differ in detail/noise (that is what the modes are for), but
 
 ## Plan
 
-1. **Measure first, change nothing.** Fixed test set: tripod, same scene, each of GR1/GR3/ER x ZSL/HDR+e x
+1. **Measure first, change nothing.** (Built 2026-12-11: [checklist](CONSISTENCY_TESTSET.md), [`tools/consistency/measure.py`](../tools/consistency/measure.py).) Fixed test set: tripod, same scene, each of GR1/GR3/ER x ZSL/HDR+e x
    day/indoor/night, main + UW + tele. Script (host, Python) that reads each JPEG's EXIF (ISO, exposure, frame count
    if logged) + the matching x96.txt lines (AE spec, curve, ev278, Bento, frames) and measures mean luminance of
    matched regions, highlight clipping %, shadow level, grey-patch RGB / white balance, corner-vs-centre colour.
