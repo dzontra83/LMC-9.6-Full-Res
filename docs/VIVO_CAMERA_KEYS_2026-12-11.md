@@ -35,3 +35,7 @@ ISO 4551/60 ms. Next: stock's always-sent session key `vivo.control.gyroID` = ge
 `vivo.control.gyroID` is not a tag in this HAL (Could not find tag) — stock's send is a no-op here. New suspect: we send
 `scenery.subfunction = 5`, which stock only sends in its Landscape (scenery) module high-res path; Photo mode never sends
 it. RawR's key set came from stock Pro/scenery-pro ProRAW. 320 tests leaving it out.
+
+## Resolved (323)
+Cause: `scenery.subfunction = 5` and `session.uiSwitch_state = 2` (stock Pro/Landscape ProRAW values). Leaving out the
+first and sending 0 for the second (stock Photo) removed the landscape AF spikes. See rebuild/X96_323/README323.md.

@@ -1,5 +1,6 @@
 # X96_311 handoff — 11 December 2026
 
+> **323 (current): LANDSCAPE AF FIXED — session/preview use stock Photo keys (no `scenery.subfunction`, `uiSwitch_state 0`); owner: "perfect, not a single spike". AF-test switches 316–322 removed; menu back to 4 items. Confirm 50 MP stills are still full size** ([README323](../rebuild/X96_323/README323.md)).
 > **322 (test build): opt-in uiSwitch_state 0 (stock Photo). Owner: item 8 (no scenery key) best, one spike; 9 alone terrible; 8+9 spiky** ([README322](../rebuild/X96_322/README322.md)).
 > **321 (test build): opt-in stock-like preview AF (no 136/152 AF tricks). dumpsys: stock = logical camera 2, CONTINUOUS_PICTURE, weight-0 regions, AF state steady; ours toggles video/hold/AE lock** ([README321](../rebuild/X96_321/README321.md)).
 > **320 (test build): opt-in session without `scenery.subfunction=5` (vivo Landscape-mode key; RawR copied the set from stock Pro/scenery-pro ProRAW). 319 gyroID: tag does not exist in HAL — keep off** ([README320](../rebuild/X96_320/README320.md)).
