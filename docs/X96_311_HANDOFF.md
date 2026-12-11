@@ -1,5 +1,6 @@
 # X96_311 handoff — 11 December 2026
 
+> **322 (test build): opt-in uiSwitch_state 0 (stock Photo). Owner: item 8 (no scenery key) best, one spike; 9 alone terrible; 8+9 spiky** ([README322](../rebuild/X96_322/README322.md)).
 > **321 (test build): opt-in stock-like preview AF (no 136/152 AF tricks). dumpsys: stock = logical camera 2, CONTINUOUS_PICTURE, weight-0 regions, AF state steady; ours toggles video/hold/AE lock** ([README321](../rebuild/X96_321/README321.md)).
 > **320 (test build): opt-in session without `scenery.subfunction=5` (vivo Landscape-mode key; RawR copied the set from stock Pro/scenery-pro ProRAW). 319 gyroID: tag does not exist in HAL — keep off** ([README320](../rebuild/X96_320/README320.md)).
 > **319 (test build): opt-in session key `vivo.control.gyroID` = gyroscope version, as stock sends on every session. 318 verified working on device but AF still rescans only in landscape** ([README319](../rebuild/X96_319/README319.md)).
