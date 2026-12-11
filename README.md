@@ -3,7 +3,7 @@
 GCam **LMC 9.6** patched for the **vivo X300 Ultra**: full 50 MP quad-sensor RAW through GCam's HDR+,
 including the ultrawide, with four 50 MP modes in the panel's mode list.
 
-> **Continuing in a new chat?** Read the latest handoff: [`docs/X96_310_HANDOFF.md`](docs/X96_310_HANDOFF.md).
+> **Continuing in a new chat?** Read the latest handoffs: [`docs/X96_311_HANDOFF.md`](docs/X96_311_HANDOFF.md) (311 test build), then [`docs/X96_310_HANDOFF.md`](docs/X96_310_HANDOFF.md) (baseline).
 > **Next project:** [`docs/CONSISTENCY_PLAN.md`](docs/CONSISTENCY_PLAN.md) — same exposure/colour across GR1, GR3, ER.
 
 ## Current working baseline: X96_310

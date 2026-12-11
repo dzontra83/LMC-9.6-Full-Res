@@ -45,13 +45,15 @@ bottom stripe and the need for the 215/216 edge fill.
 
 ## Remaining items
 
-1. **UW (ID 4) not tested on 310.** Shoot a few UW frames to confirm 8192×6144 end to end.
+1. ~~**UW (ID 4) not tested on 310.**~~ Done 2026-12-11: two UW GR1 shots, 8192×6144 end to end, clean edges
+   ([log check](X96_310_LOG_2026-12-11.md)).
 2. **AE guard timeout.** On main the guard deferred 3 of 4 shots: 2 released stable after
    ~100 ms, 1 hit the 2.5 s timeout (same pattern as the earlier 310 log). Find out why the AE
    state does not settle instead of adding a fixed delay.
 3. Minor risks to keep in mind:
    - The size is chosen from the stored `X96ID` when a frame is wrapped. Deriving it from the
-     frame's own camera would be more robust.
+     frame's own camera would be more robust. Looked at for 311 and deferred: see
+     [X96_311_HANDOFF](X96_311_HANDOFF.md).
    - An unknown camera ID falls back to 8192×6144.
    - TC edge pixels have not been checked in a RAW dump.
    - The RAW10 stride of 10200 is not 16-byte aligned. It works today, but watch for it if GPU
