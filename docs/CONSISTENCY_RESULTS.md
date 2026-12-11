@@ -75,3 +75,32 @@ da −0.2…−1.3, db +0.7…+2.4 (slightly warm, not cyan-green), identical pa
 | GR1 | 092137 | 33.3 | 223 | 4.46 | -0.30 |  | -2.47 (-2.42) | +0.00 | 122 | 0.00 | 1.7 | 0.0 | – | awb R2.23 B1.77 |
 | ER | 092032 | 33.3 | 214 | 4.28 |  |  | -2.51 (-2.46) | -0.05 | 121 | 0.00 | 1.8 | 0.4 | – | awb R2.22 B1.77 |
 | GR3 | 092055 | 33.3 | 217 | 4.34 | -0.30 |  | -2.46 (-2.40) | +0.01 | 123 | 0.00 | 1.5 | 1.6 | – | bento 8.0ms/ISO151; awb R2.23 B1.77 |
+
+## Main, dim indoor (2026-12-11 09:28–09:30, low light, tripod)
+
+Verdict: modes match (≤0.07 EV, ΔE ≤ 1.0). All three HDR+e shots took the bracket fallback (`product_order`): GCam
+planned two groups, short 68 ms/ISO 667 and long ~113 ms/ISO 5100; the fallback gave 200 ms/ISO 1600 (requested
+2730, main RAW50 caps at 1600): ~0.55× GCam's long frame, not more. ZSL: GCam plan `invalid_second`, VF policy
+100 ms/ISO 1600. HDR+e comes out ~0.4 EV **darker** than ZSL here (opposite of indoor/day, where HDR+e is ~0.35 EV
+brighter because ZSL has the −0.3 curve).
+
+So the fallback is not "always brighter": in bright scenes it overrides a feasible GCam plan (day ER +0.22 EV); in
+the dark it replaces a plan the RAW50 sensor can't do (ISO 5100) with the most it can do. Proposed step 2 rule:
+use GCam's HDR+e plan whenever it is physically achievable on RAW50 (ISO ≤ cap, ET ≤ limit); fall back only when
+it isn't, and then never above the plan's exposure.
+
+### dim · main · HDR+e  (ref: GR1 092853665)
+
+| mode | time | ET ms | ISO | dgain | EV230 | FM | bright EV | ΔEV | p50 | clip % | shadow % | ΔE | corner | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GR1 | 092853 | 200.0 | 1600 | 28.13 |  | 0.88 | -3.71 (-3.91) | +0.00 | 66 | 0.02 | 9.5 | 0.0 | – | HDR+e fallback:product_order |
+| ER | 093012 | 200.0 | 1600 | 28.13 |  | 0.88 | -3.64 (-3.83) | +0.07 | 69 | 0.02 | 8.5 | 0.2 | – | HDR+e fallback:product_order |
+| GR3 | 092916 | 200.0 | 1600 | 28.13 |  | 0.88 | -3.69 (-3.90) | +0.02 | 66 | 0.02 | 9.0 | 0.7 | – | HDR+e fallback:product_order |
+
+### dim · main · ZSL  (ref: GR1 092821555)
+
+| mode | time | ET ms | ISO | dgain | EV230 | FM | bright EV | ΔEV | p50 | clip % | shadow % | ΔE | corner | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GR1 | 092821 | 100.0 | 1600 | 32.00 |  |  | -3.27 (-3.48) | +0.00 | 79 | 0.02 | 6.0 | 0.0 | – | plan:invalid_second; awb R1.77 B2.52 |
+| ER | 092950 | 100.0 | 1600 | 32.00 | -0.07 |  | -3.27 (-3.47) | +0.01 | 79 | 0.03 | 5.9 | 1.0 | – | plan:invalid_second; guard released 1305ms; awb R1.77 B2.50 |
+| GR3 | 092930 | 100.0 | 1600 | 32.00 | -0.07 |  | -3.27 (-3.46) | +0.01 | 79 | 0.03 | 6.4 | 0.9 | – | plan:invalid_second; awb R1.76 B2.51 |

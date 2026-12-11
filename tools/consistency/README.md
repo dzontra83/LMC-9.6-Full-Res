@@ -11,7 +11,7 @@ python3 measure.py --log x96.txt day/ indoor/ night/ flat/ --out report.md --csv
   evenly lit target (enables the corner colour-cast column). `roi.txt` with `x,y,w,h` (0..1) sets a grey/white
   reference patch for the colour comparison; default is the centre 20%.
 - Mode comes from the file name (`_9.6-GR1`, `-GR3`, `-ER`, `-SR`; no suffix = 12 MP). Each JPEG is paired with the
-  nearest `X96_150 BEGIN` (±2 s); the file-name time zone is detected from the log (`--tz` to force).
+  nearest `X96_150 BEGIN` (±3 s); the file-name time zone is detected from the log (`--tz` to force).
 - From the log per shot: lens, ZSL/HDR+e, physical ET/ISO of the merged frames (`X96_163 EXIF_PHYSICAL`), GCam
   digital gain, Bento ultra-short frame, 230/231 EV curve value, HDR+e `FM_MATCH` ratio, AE guard, AWB gains.
 - From the JPEG (decoded at 1/4 scale): brightness = log2 mean linear luminance (whole / centre half), median,

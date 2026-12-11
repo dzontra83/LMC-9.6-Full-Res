@@ -82,6 +82,8 @@ def parse_log(paths):
             cur['enhanced'] = m.group(1) == 'true'
         elif (m := re.search(r'X96_186 ZSL_PLAN ET=(\d+) ISO=(\d+)', s)):
             cur['plan_et'], cur['plan_iso'] = int(m.group(1)) / 1e6, int(m.group(2))
+        elif (m := re.search(r'X96_157 BRACKET fallback reason=(\w+)', s)):
+            cur['fallback'] = m.group(1)
         elif (m := re.search(r'X96_186 ZSL_PLAN not used reason=(\w+)', s)):
             cur['plan_note'] = m.group(1)
         elif (m := re.search(r'X96_189 BENTO_ULTRA plan ET=(\d+) ISO=(\d+)', s)):
@@ -243,7 +245,7 @@ def main():
                 if dt is None:
                     continue
                 ms = (dt - timedelta(hours=float(off))).replace(tzinfo=timezone.utc).timestamp() * 1000
-                n += bool(np.min(np.abs(begins - ms)) < 2000)
+                n += bool(np.min(np.abs(begins - ms)) < 3000)
             best = max(best, (n, -abs(off), off))
         tz = best[2] if best[0] > 0 else 0.0
     tz = tz or 0.0
@@ -255,7 +257,7 @@ def main():
         if dt is not None and len(begins):
             ms = (dt - timedelta(hours=tz)).replace(tzinfo=timezone.utc).timestamp() * 1000
             i = int(np.argmin(np.abs(begins - ms)))
-            if abs(begins[i] - ms) < 2000 and i not in used:
+            if abs(begins[i] - ms) < 3000 and i not in used:   # file time can lead BEGIN by ~2 s (HDR+e)
                 used.add(i)
                 row.update({k: v for k, v in shots[i].items() if k not in ('fm', 'gains')})
         roi_t = tuple(float(x) for x in roi.split(',')) if roi else None
@@ -294,6 +296,7 @@ def main():
             notes = []
             if r.get('bento'): notes.append('bento ' + r['bento'])
             if r.get('plan_note'): notes.append('plan:' + r['plan_note'])
+            if r.get('fallback'): notes.append('HDR+e fallback:' + r['fallback'])
             if r.get('guard'): notes.append(f"guard {r['guard']} {r['guard_ms']}ms")
             if 't' not in r: notes.append('no log match')
             if r.get('awb'): notes.append(f"awb R{r['awb'][0]:.2f} B{r['awb'][1]:.2f}")
@@ -310,7 +313,7 @@ def main():
         Path(a.out).write_text(report)
     if a.csv:
         keys = ['scene', 'file', 'mode', 'lens', 'capture', 'size', 'rgb', 'camera', 'enhanced', 'plan_et', 'plan_iso',
-                'plan_note', 'et', 'iso', 'exif_et', 'exif_iso', 'exif_ev', 'dgain', 'ev230', 'fm_ratio', 'bento',
+                'plan_note', 'fallback', 'et', 'iso', 'exif_et', 'exif_iso', 'exif_ev', 'dgain', 'ev230', 'fm_ratio', 'bento',
                 'guard', 'guard_ms', 'awb', 'ev_all', 'ev_centre', 'p1', 'p50', 'p99', 'clip', 'shadow', 'gw_rg',
                 'gw_bg', 'lab', 'corner_de', 'corner_rgb']
         with open(a.csv, 'w', newline='') as fh:
