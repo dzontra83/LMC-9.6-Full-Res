@@ -1,6 +1,8 @@
 # X96_311 handoff — 11 December 2026
 
-> **312 (test build) is out:** HDR+e keeps GCam's plan when the sensor can deliver it. See
+> **313 (test build): retry limit 3 → 12** ([README313](../rebuild/X96_313/README313.md)), after a first-shot
+> HDR+e ER picture came out magenta (12 MP stand-in skipped mode processing). 312 started fine on device.
+> **312:** HDR+e keeps GCam's plan when the sensor can deliver it. See
 > [README312](../rebuild/X96_312/README312.md). 311 stays the baseline until 312 passes the device test.
 
 ## Status
