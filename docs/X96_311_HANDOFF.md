@@ -1,3 +1,5 @@
+> **Superseded by [X96_323_HANDOFF.md](X96_323_HANDOFF.md) — landscape AF fixed, see [LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md).**
+
 # X96_311 handoff — 11 December 2026
 
 > **323 (current): LANDSCAPE AF FIXED — session/preview use stock Photo keys (no `scenery.subfunction`, `uiSwitch_state 0`); owner: "perfect, not a single spike". AF-test switches 316–322 removed; menu back to 4 items. Confirm 50 MP stills are still full size** ([README323](../rebuild/X96_323/README323.md)).

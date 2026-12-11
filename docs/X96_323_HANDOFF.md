@@ -1,0 +1,55 @@
+# X96_323 handoff — 11 December 2026 (current)
+
+> ## ✅ LANDSCAPE AUTOFOCUS FIXED (323)
+> The 50 MP preview AF "spiking" (mostly in landscape) is solved: the session and preview no longer send
+> `vivo.control.scenery.subfunction` and send `vivo.control.session.uiSwitch_state = 0` — the stock **Photo** values
+> instead of the copied **Landscape/Pro** values. Owner: *"perfect now, not a single spike"*.
+> Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
+
+## Current build
+- **X96_323** (unsigned) `3dcb293579afbab2608f83b52cc08ebd773fae32c1cf78554c6b5229062942ea`,
+  classes5 `d42dc408664a3bd76d93e24cb6a94bb9716cad28a6371dbf0a8ec2c062bfccc5`. Parent: exact X96_322.
+  Build: `python3 rebuild/X96_323/build323.py XENIUS_X96_322_UNSIGNED.apk XENIUS_X96_323_UNSIGNED.apk`
+  (each build script checks its exact parent APK hash; chain 311 → 312 → … → 323).
+- Startup marker ends: `X96_323 stock Photo session keys (no scenery.subfunction, uiSwitch_state 0); NO WARMUP`.
+  Session log line: `X96_323 session: stock Photo keys (no scenery.subfunction, uiSwitch_state 0)`.
+- Experimental menu (4 items, as 315): long HDR+e frames 0.5 s (314), highlight priority (278), RAW dump (214),
+  bright-area EV (291). Test switches 316–322 are removed (code hard-disabled in place; Download txt files inert).
+
+## What is in 323 (since 311)
+| Build | Change | Status |
+|---|---|---|
+| 311 | UW stripe correction ~3× faster, bit-identical | device-checked |
+| 312 | HDR+e keeps GCam's single-group plan when ISO ≤ 1600 | device-checked |
+| 313 | burst retry limit 3 → 12 (first-shot magenta fix) | device-checked |
+| 314/315 | opt-in 500 ms HDR+e frames (tripod), Experimental item | in menu |
+| 316–322 | landscape AF tests (see LANDSCAPE_AF_FIX.md) | removed |
+| **323** | **landscape AF fix permanent** | **owner: perfect** |
+Details per build: `rebuild/X96_3xx/README3xx.md`; earlier context: [X96_311_HANDOFF.md](X96_311_HANDOFF.md),
+[X96_310_HANDOFF.md](X96_310_HANDOFF.md).
+
+## Verified on device (323, log 96e0b382)
+- 2 ZSL 50 MP shots after the fix: 40 RAW50 frames 8192×6144, JPEG_EXIF written → full-size capture works without the
+  Landscape key.
+
+## Open issues / next steps
+1. **Night HDR+e stall (pre-existing, not caused by 323).** Sometimes the first 200 ms HDR+e burst after the camera opens
+   gets no answer at all from the HAL (no frames, no failures, preview results stop) until the app is left.
+   Seen in 8771d236 (313/315) and 96e0b382 (323): 2 of 9 bursts at ~120–200 ms; no common factor found in our logs
+   (time since open, memory, VF state, fallback reason all overlap with successful bursts).
+   **Proposed 324:** stall watchdog — no result within ~2 s + exposure after FIRE → log HAL state, abortCaptures and
+   re-send preview; if still silent, reopen the camera. Not a warm-up; normal shots unchanged. Awaiting owner OK.
+2. **Still-request keys:** `fire150` / `warmInner282` still send `scenery.subfunction 5` / `uiSwitch_state 2`. Proposed
+   as an opt-in switch to match Photo values, then default if full-size stills stay fine.
+3. Send the fix to RawR (Ed) and Ray — text in LANDSCAPE_AF_FIX.md.
+4. Quality ideas list: [QUALITY_IDEAS.md](QUALITY_IDEAS.md); consistency results: [CONSISTENCY_RESULTS.md](CONSISTENCY_RESULTS.md).
+
+## Rules carried over
+Owner signs APKs (deliver unsigned) · Download/x96.txt logging · no warm-up without owner agreement · no native/noise/
+merge/shutter-plan changes without a separately justified test · archive failed builds · build from the exact previous APK.
+
+## Tools used for this fix
+- `tools/dex/dex.py` (disassembler / xrefs) on VivoCamera.apk (`/system/app/VivoCamera/VivoCamera.apk`, owner-extracted,
+  not committed).
+- `dumpsys media.camera -m 3a,android.jpeg.orientation` started with `nohup sh -c 'sleep 20; …'` from LADB so the camera
+  app stays in front (`cmd media.camera watch` fails with "Failed transaction" on this phone).

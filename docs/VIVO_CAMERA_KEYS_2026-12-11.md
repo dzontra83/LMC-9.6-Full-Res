@@ -1,3 +1,5 @@
+> **Result: landscape AF fixed in 323 — see [LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md).**
+
 # vivo stock camera (VivoCamera.apk, X300 Ultra) — session keys vs ours (2026-12-11)
 
 Source: owner's `/system/app/VivoCamera/VivoCamera.apk` (8 DEX), read with tools/dex. APK not in git.

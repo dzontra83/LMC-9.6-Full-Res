@@ -3,12 +3,24 @@
 GCam **LMC 9.6** patched for the **vivo X300 Ultra**: full 50 MP quad-sensor RAW through GCam's HDR+,
 including the ultrawide, with four 50 MP modes in the panel's mode list.
 
-> **Continuing in a new chat?** Read the latest handoffs: [`docs/X96_311_HANDOFF.md`](docs/X96_311_HANDOFF.md) (311 baseline, 312/313 test builds: [README312](rebuild/X96_312/README312.md), [README313](rebuild/X96_313/README313.md), 314 tripod switch: [README314](rebuild/X96_314/README314.md), 315 menu: [README315](rebuild/X96_315/README315.md)), then [`docs/X96_310_HANDOFF.md`](docs/X96_310_HANDOFF.md) (baseline).
-> **Next project:** [`docs/CONSISTENCY_PLAN.md`](docs/CONSISTENCY_PLAN.md) — same exposure/colour across GR1, GR3, ER.
+> ## ✅ Landscape autofocus FIXED — X96_323
+> The 50 MP preview AF spiking (mostly in landscape) is solved: session/preview now send vivo's stock **Photo** keys
+> (no `vivo.control.scenery.subfunction`, `vivo.control.session.uiSwitch_state = 0`) instead of the Landscape/Pro values
+> copied from RawR. Owner: *"perfect now, not a single spike"*. Also applies to RawR and Ray.
+> **→ [docs/LANDSCAPE_AF_FIX.md](docs/LANDSCAPE_AF_FIX.md)**
 
-## Current working baseline: X96_310
+> **Continuing in a new chat?** Read **[`docs/X96_323_HANDOFF.md`](docs/X96_323_HANDOFF.md)** (current: 323, open issues:
+> night HDR+e stall watchdog, still-request keys), then [`docs/X96_311_HANDOFF.md`](docs/X96_311_HANDOFF.md) and
+> [`docs/X96_310_HANDOFF.md`](docs/X96_310_HANDOFF.md).
 
-**310** is device-tested: correct active RAW geometry (306), no unsolicited warm-up (307), main automatic ZSL EV capped at −0.3 (308), and asynchronous AE stability guard with repaired ART register handling (310). 309 is rejected due to startup VerifyError. 308 is the fallback. The dedicated RAW50 session and landscape AF experiment remain unresolved; key40 stays enabled in 50 MP preview. See [detailed handoff](docs/X96_310_HANDOFF.md) for exact source and payload hashes, test evidence, limitations and rebuild instructions. Original source archives and extracted source for 306–310 are under `rebuild/X96_<number>/`, including the failed 309. No proprietary binaries or personal logs/photos committed.
+## Current build: X96_323
+
+**323** = 311 baseline + 312 (HDR+e plan rule) + 313 (retry 12) + 314/315 (opt-in long HDR+e) + **landscape AF fix**.
+Device-checked: AF (owner) and full-size 50 MP ZSL capture. Build chain and hashes in `rebuild/X96_3xx/README3xx.md`.
+
+## Previous baseline: X96_310
+
+**310** is device-tested: correct active RAW geometry (306), no unsolicited warm-up (307), main automatic ZSL EV capped at −0.3 (308), and asynchronous AE stability guard with repaired ART register handling (310). 309 is rejected due to startup VerifyError. 308 is the fallback. The dedicated RAW50 session remains unresolved (landscape AF: fixed in 323); key40 stays enabled in 50 MP preview. See [detailed handoff](docs/X96_310_HANDOFF.md) for exact source and payload hashes, test evidence, limitations and rebuild instructions. Original source archives and extracted source for 306–310 are under `rebuild/X96_<number>/`, including the failed 309. No proprietary binaries or personal logs/photos committed.
 
 ## Historical experimental build: X96_305
 
