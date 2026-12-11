@@ -1,7 +1,7 @@
 # X96_311 handoff — 11 December 2026
 
 ## Status
-- **310 stays the working baseline** until 311 is device-tested. 308 remains the older fallback.
+- **311 is the new working baseline** (device check below). 310 is the fallback, 308 the older one.
 - **311 = 310 + faster UW stripe correction**, native only. The output should be bit-identical to 310; only speed
   should change. Details, hashes and tests: [README311](../rebuild/X96_311/README311.md).
 - 310 device check of 2026-12-11 (4 main + 2 UW): [X96_310_LOG_2026-12-11](X96_310_LOG_2026-12-11.md). UW
@@ -25,3 +25,14 @@ frame (a main frame wrapped as 8192×6144, or UW as 8160×…). The unknown-ID f
    `PREP_MS` (310 UW ~530 ms/frame) and shot time; look for any visible difference vs 310 (there should be none).
 2. Still open from 310: AE guard 2.5 s timeout (needs a log where it fires), TC edge pixels in a RAW dump,
    the stress test in [X96_310_HANDOFF](X96_310_HANDOFF.md), then [CONSISTENCY_PLAN](CONSISTENCY_PLAN.md).
+
+## 311 device check, 2026-12-11 07:01–07:02
+Log 3,536 lines, SHA256 `b8ce251fccc13823815300d770e998936ff57242afea6636aa7ac87a50e9a952`; 3 JPEGs (not in git).
+- 3 BEGIN / 3 FIRE / 3 JPEG_EXIF, no crash (previous exits USER_REQUESTED / EXIT_SELF).
+- UW GR1 ZSL x2: RGB and JPEG 8192×6144; all 34 UW frames `RAW_COLUMN v285 result=255` (correction still on).
+  `PREP_MS` ~160–195 ms per frame (310: ~530), occasional 300–980 ms frames. FIRE→JPEG ~14–15 s (310: ~22 s).
+- Main GR1 ZSL x1: 8160×6128, PREP ~45 ms/frame, ~11 s, EV −0.33. Unchanged, as expected.
+- Contrast-stretched (×12) flat ceiling crop of the UW ISO 1064 shot: no visible row/column stripes.
+- First UW shot after opening: 3 BUFFER_LOST / CAPTURE_FAILED, one hit the retry limit, JPEG still saved. Same
+  first-shot pattern as 310 (HAL side, before our native step); not caused by 311.
+- Bit-identity with 310 can't be shown from different scenes; it rests on the host equivalence test.
