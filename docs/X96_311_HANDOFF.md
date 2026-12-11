@@ -80,3 +80,6 @@ crash. Three main HDR+e first shots: 3 failed frames (all resent), 0, 1 (resent)
 all JPEGs 8160×6128. The shot with 3 resends took ~16 s instead of ~8 s. All HDR+e plans were two-group brackets,
 so the 312 single-group rule has still not fired on device. Owner: "seems fine". 313 is the working build; 311 the
 fallback.
+- 10:14–10:15 (more 313): GR1, ER, GR3 HDR+e after restarts. The GR1 first shot lost 6 frames, all 6 resent (the old
+  limit of 3 would have left 3 missing → stand-in); all three JPEGs normal (owner: fine). Again only two-group
+  brackets; 312 rule not yet seen on device.
