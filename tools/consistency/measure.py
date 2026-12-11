@@ -82,6 +82,8 @@ def parse_log(paths):
             cur['enhanced'] = m.group(1) == 'true'
         elif (m := re.search(r'X96_186 ZSL_PLAN ET=(\d+) ISO=(\d+)', s)):
             cur['plan_et'], cur['plan_iso'] = int(m.group(1)) / 1e6, int(m.group(2))
+        elif 'X96_312 HDR+e plan kept' in s:
+            cur['fallback'] = 'none (312 kept GCam plan)'
         elif (m := re.search(r'X96_157 BRACKET fallback reason=(\w+)', s)):
             cur['fallback'] = m.group(1)
         elif (m := re.search(r'X96_186 ZSL_PLAN not used reason=(\w+)', s)):

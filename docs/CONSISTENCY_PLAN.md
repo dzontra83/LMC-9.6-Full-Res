@@ -24,7 +24,7 @@ The image may still differ in detail/noise (that is what the modes are for), but
    matched regions, highlight clipping %, shadow level, grey-patch RGB / white balance, corner-vs-centre colour.
    Output one table per scene. Tolerances to aim for: brightness within 1/6 EV, same ET and ISO (+-10%) when no
    mode-specific reason exists, WB difference < 3 delta E, no corner tint.
-2. **One exposure policy for all three modes.** A single table keyed by scene brightness (viewfinder ET x ISO), with
+2. **One exposure policy for all three modes.** (First fix: X96_312, HDR+e keeps GCam's feasible plan; next: X96_313 still-phone long exposure, experimental.) A single table keyed by scene brightness (viewfinder ET x ISO), with
    the same EV curve, highlight priority and Bento rule for every 50 MP mode; per-mode code only for real technical
    needs (RAW10 vs RAW16 range, frame count), documented.
 3. **One colour pipeline.** Same AWB source, CCM and lens-shading map for all three; fix the GR3 corner cast.

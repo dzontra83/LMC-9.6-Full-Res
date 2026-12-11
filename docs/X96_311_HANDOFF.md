@@ -1,5 +1,8 @@
 # X96_311 handoff — 11 December 2026
 
+> **312 (test build) is out:** HDR+e keeps GCam's plan when the sensor can deliver it. See
+> [README312](../rebuild/X96_312/README312.md). 311 stays the baseline until 312 passes the device test.
+
 ## Status
 - **311 is the new working baseline** (device check below). 310 is the fallback, 308 the older one.
 - **311 = 310 + faster UW stripe correction**, native only. The output should be bit-identical to 310; only speed
