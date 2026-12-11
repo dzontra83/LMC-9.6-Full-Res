@@ -26,3 +26,7 @@ Next candidates: session `com.vivo.current_ui_module` (stock module id), `gyroID
 316 sent `advance_fullsize = 1` on device (log cb402716): preview AF still jumped (3.8 → 1.0 → 2.3 → 0.10 → 0.5 D). Not it.
 Stock re-submits the PREVIEW request with `android.jpeg.orientation` on every rotation (ImageRotationAddition); GCam never
 does. 318 tests that. Ruled out: laser data (result only), accelerometer/gyro JNI (panorama only).
+
+## Update (318 tested, 319)
+318 sent correct preview jpeg.orientation; landscape still PASSIVE_SCAN-heavy while portrait stays FOCUSED at the same
+ISO 4551/60 ms. Next: stock's always-sent session key `vivo.control.gyroID` = getDefaultSensor(GYROSCOPE).getVersion() (319).

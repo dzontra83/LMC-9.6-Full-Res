@@ -1,5 +1,6 @@
 # X96_311 handoff — 11 December 2026
 
+> **319 (test build): opt-in session key `vivo.control.gyroID` = gyroscope version, as stock sends on every session. 318 verified working on device but AF still rescans only in landscape** ([README319](../rebuild/X96_319/README319.md)).
 > **318 (test build): opt-in preview `android.jpeg.orientation` from the accelerometer, re-sent on rotation, like vivo stock; 316 key sent on device and did not help** ([README318](../rebuild/X96_318/README318.md)).
 > **317 (test build): menu ticks for 314/316 now honoured (marker153 whitelist); 316 key was never sent on device before this** ([README317](../rebuild/X96_317/README317.md)).
 > **316 (test build): opt-in `vivo.control.advance_fullsize = 1` on the main session, the key vivo's stock camera sends in 50 MP mode; landscape AF test** ([README316](../rebuild/X96_316/README316.md)).
