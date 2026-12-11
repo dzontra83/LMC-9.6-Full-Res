@@ -52,7 +52,7 @@ def add(g):
  # Start from real shutter button, only when selected 50MP on supported physical lens.
  a=A();a.L('t0');a.inv(0x71,M(AC,'pf','()Z'),[]);a.mr(0);a.b21(0x38,0,'normal');a.inv(0x71,props,[]);a.mro(0);pget(a,0,'X96CAM',2);a.b21(0x38,2,'normal');supported(a,2,1,'normal','rear')
  pget(a,0,'X2replay',2);a.b22(0x33,2,5,'checkbusy');prm(a,0,'X2replay');a.go('normal');a.L('checkbusy');pget(a,0,'X2busy',2);a.b21(0x39,2,'busy');a.t21(0x22,3,T(SW));a.inv(0x70,M(SW,'<init>','()V'),[3]);a.inv(0x6e,M(SW,'snapshot','()Z'),[3]);a.mr(2);a.b21(0x38,2,'notready')
- a.t21(0x1f,5,T(SH));ip(a,5,3,'shutter');a.inv(0x71,M(SW,'clearReady','()V'),[])  # V2.1: check-cast before iput (ART VerifyError 0x4E);pput(a,0,'X2busy',3);a.t21(0x22,2,T(TH));a.inv(0x70,M(TH,'<init>','('+RUN+')V'),[2,3]);a.inv(0x6e,M(TH,'start','()V'),[2]);msg(a,'shutter accepted; capturing real HDR+ inputs');a.go('consume')
+ a.t21(0x1f,5,T(SH));ip(a,5,3,'shutter');a.inv(0x71,M(SW,'clearReady','()V'),[]);pput(a,0,'X2busy',3);a.t21(0x22,2,T(TH));a.inv(0x70,M(TH,'<init>','('+RUN+')V'),[2,3]);a.inv(0x6e,M(TH,'start','()V'),[2]);msg(a,'shutter accepted; capturing real HDR+ inputs');a.go('consume')
  a.L('notready');msg(a,'NOT READY: no matching regular session/repeating request; do not use old mixed-stream path');a.go('consume')
  a.L('busy');msg(a,'ignored shutter while session switch active');a.L('consume');a.c4(0,0);ret(a,0)
  a.L('normal');a.L('t1');ret(a,5);a.L('h');a.raw(0x0d);err(a);a.c4(0,0);ret(a,0);click=code(a,6,1,3,True)
