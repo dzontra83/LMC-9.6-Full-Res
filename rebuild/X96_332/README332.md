@@ -32,3 +32,12 @@ reference exactly. Reproducible.
 - APK (unsigned) `34b8a73a515ef4497d215855dbf8fa1f051f8ab660f22bf6efaf4cbde04f15b4`
 
 Usage: `python3 build332.py XENIUS_X96_331_UNSIGNED.apk XENIUS_X96_332_UNSIGNED.apk`
+
+## Result (owner test 2026-12-12 evening, night street + indoor, 54 HL_EV changes, no EX)
+- The control loop works (−2 … −10, back to 0 when the lamps leave the frame), owner: pictures look fine.
+- **But at night the RAW exposure did not change**: main stays ISO 3200 / 30 ms, tele ISO 6400 / 50–60 ms (sensor
+  limits in DCG); the driver applied the AE compensation to its post-RAW boost only (main 525 → 384, tele 470 → 306–416).
+  331 still shows the same clipping (16382 / 8696, hundreds of samples at the ceiling). So 332 cannot shrink lamp spots
+  when the sensor is at its exposure limit; it can only act indoors / dusk, where ISO or ET is below the limit.
+- Open: an indoor lamp test below the ISO limit (on vs off) to see whether the RAW exposure drops and GCam keeps the room
+  bright; otherwise night lamp protection needs a shorter ET set directly (manual exposure on the ZSL stream).
