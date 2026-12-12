@@ -36,3 +36,10 @@ the disassembly, fixed (keys in `v5`). Reproducible.
 - APK (unsigned) `45fb64aa3f4e776f7aceef4f014ecb1fad1c36e35d330021f7db3ce93dd3a179`
 
 Usage: `python3 build335.py XENIUS_X96_334_UNSIGNED.apk XENIUS_X96_335_UNSIGNED.apk`
+
+## Result (owner 2026-12-12 20:10: "much better")
+- **Confirmed: in DCG the driver multiplies the requested ISO by 8.** Main HDR+e: GCam asked 287, 335 sent 50, driver
+  delivered **400** (50 × 8). Tele HDR+e: asked 732, sent 91, delivered **727** — exactly GCam's plan. No EX.
+- HDR+e lamp beams now keep their gradient like 50 MP GR3. ZSL shots are unchanged (still viewfinder frames, lamps clip).
+- Floor: ISO 50 × 8 = 400 is the lowest DCG ISO, so plans below 400 still land up to that much over (main: 287 → 400,
+  +0.48 EV). Next: below the floor, shorten the exposure time instead (same ET × ISO).

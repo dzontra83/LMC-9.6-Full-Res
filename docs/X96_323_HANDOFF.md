@@ -7,7 +7,9 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
-- **X96_335 (test): opt-in DCG HDR+e ISO ÷8** (`Download/x96_dcgiso335_on.txt`) on exact 334: 12 MP DCG HDR+e frames came back at
+- **X96_335 (CONFIRMED by owner 2026-12-12 20:10, "much better"): opt-in DCG HDR+e ISO ÷8** — driver multiplies by 8 in DCG
+  (asked 287 → sent 50 → delivered 400; 732 → 91 → 727); HDR+e lamps keep their gradient. ZSL unchanged.
+  Details: (`Download/x96_dcgiso335_on.txt`) on exact 334: 12 MP DCG HDR+e frames came back at
   8.0× GCam's planned ISO (3 stops over → lamps clip; 50 MP GR3 at the plan keeps them). `X96V.pv` divides SENSOR_SENSITIVITY of
   still-capture requests by 8 when the request carries forceSensorMode; logs requested vs new. APK
   `45fb64aa3f4e776f7aceef4f014ecb1fad1c36e35d330021f7db3ce93dd3a179`, [README335](../rebuild/X96_335/README335.md).
