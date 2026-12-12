@@ -7,6 +7,9 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_329 (current): gentle first HDR+e burst per camera session, by default** (328 result: 0 stalls in 6 split
+  bursts, 5 of them first shots; +1.1 s only on that first burst). Off: `Download/x96_gentle329_off.txt`. APK
+  `acb48d2a3f8525f96752982438a667dc4073c3e0b387f71d23b489331cfdb366`, [README329](../rebuild/X96_329/README329.md).
 - **X96_328 (test build, on 326): Experimental item 5 "Gentle HDR+e burst"** — first request alone, rest after its result;
   tests the first-shot HDR+e stall. APK `3eb52ceb9a26549b43edf7c408f561506dddaca652cbba38b37659c25eedadfe`, [README328](../rebuild/X96_328/README328.md).
   327 FAILED (VerifyError: result150 outs 3 < 4 args → no 50 MP bursts); run `tools/dex/outsck.py` on every build.
