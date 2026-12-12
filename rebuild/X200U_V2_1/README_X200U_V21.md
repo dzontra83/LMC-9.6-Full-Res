@@ -67,3 +67,21 @@ camera 5; main/UW unchanged. Log: `X200U static metadata -> main/UW 8192x6144, t
 - Open: confirm the main/UW active array really is the full 8192×6144 (probe v1 characteristics files
   `Download/x200probe_*.txt`, key SENSOR_INFO_ACTIVE_ARRAY_SIZE_MAXIMUM_RESOLUTION) — on the X300 it was 8160×6128.
 - Test: one tele 50 MP shot; right edge should have no stripe/band; JPEG width ≈ 8160-based.
+
+---
+# V2.4 — copied tele frames match the 8160 geometry (2026-12-12)
+**V2.3 result: FAILED on device** — tele 50 MP HDR+ saved nothing. Log (Download/x96.txt, 2026-12-12 15:45): all 17 tele
+frames copied and handed over as `Image-RAW_SENSORw8192h6144`, then libgcam
+`CheckPayloadBaseFrameSize: Actual size of image at this point (8192, 6144) does not match the size of the active area
+(8160, 6144)` → `FatalError` → shot aborted, no JPEG. Cause: V2.3 changed only the static metadata; the copied-frame
+wrapper `X2CopiedImage` still answered `getWidth()` 8192 and `getCropRect()` 0,0,8192,6144.
+Fix: `X2Switch.snapshot()` (which already picks w = 8160 tele / 8192 main, UW) also stores it as System property
+`X2w`; `X2CopiedImage.getWidth()` returns `X2w` (8192 if absent) and `getCropRect()` uses `getWidth()`. Row stride stays
+16384 bytes (tele rows padded to it, CFA phase kept) — the same 8160-wide / 16384-stride layout the X300 tele uses
+(X96_306). Main/UW unchanged.
+- Build: `python3 build_x200u_v24.py XENIUS_X200U_V23_UNSIGNED.apk XENIUS_X200U_V24_UNSIGNED.apk`
+- classes5 `e3876f972ad7f974dd1bf7278ad970f3e2babde4fde0159e42c5798ebd0d4fa0`; APK (unsigned)
+  `e587ec5e9165a9d2ef0a1e5d420443e7ed4bb40151a6950a7a05fdc3cd6aee0d`. Changed: `X2CopiedImage.getWidth`,
+  `X2CopiedImage.getCropRect`, `X2Switch.snapshot` (outs 3). tyck 0, refck 0, outsck 0, dex layout 0, APK byte equality.
+- Test: one tele 50 MP shot (bright scene). Expect `hdr+ frame … -> Image-RAW_SENSORw8160h6144`, no
+  `CheckPayloadBaseFrameSize`, a saved JPEG, and no stripe at the right edge. Then one main shot (still w8192).
