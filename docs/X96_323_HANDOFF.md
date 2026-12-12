@@ -7,6 +7,13 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_331 (test, logging only): RAW level logging** (`Download/x96_levels331_on.txt`) on exact 329: driver per-frame
+  dynBlack / dynWhite / post-RAW boost on the zsl line; sampled per-CFA max, n@max, min of 12 MP RAW frames
+  (`X96_331 RAW_LEVELS`). Purpose: real DCG white / black for the XML. APK
+  `14f112b8e936560e414ed6f65859a9a917e588c7b26d2ac0d198c058be048d76`, [README331](../rebuild/X96_331/README331.md).
+- DCG now runs from 329 + an LMC XML (owner's XML switcher): sensor mode via LMC custom key (`pref_c2a_custom_key_*`,
+  main 17 / UW 23 / tele 19 / TC 19), white manual 16383, black manual 1024. Confirmed in session dumps. Magenta lamps =
+  white too high; 331 measures the real value. 330's in-app hooks are superseded by the XML route.
 - **X96_330 (test): opt-in 12 MP DCG for main / tele** (`Download/x96_dcg330_on.txt`): 12 MP requests of camera 3 / 5 get
   `forceSensorMode` 17 / 19; StaticMetadata white level 16383 for them (black stays 64 x4 from LMC); 50 MP untouched.
   Owner recipe from 8.3 P24. Needs LMC raw format RAW_SENSOR for those lenses. APK
