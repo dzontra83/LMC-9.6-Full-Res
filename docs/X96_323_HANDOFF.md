@@ -7,6 +7,9 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_334 (test): 333 with the lamp detector widened (bump or spike)** — 333 worked on main ZSL / HDR+e and tele HDR+e
+  (18–21 ms on the phone), missed tele ZSL (small core on a big halo). Same switch `x96_lamp333_on.txt`. APK
+  `8dbea843d5d5a05f6bf788b513ebb5e11ec7e553227cfac83eee592a27215413`, [README334](../rebuild/X96_334/README334.md).
 - **X96_333 (test): opt-in lamp plateau fix in 12 MP** (`Download/x96_lamp333_on.txt`) on exact 332: native pass on GCam's
   final RGB (libx96cfa187 patched in place, `Java_X96Cfa187_c` → `wrap333`, flag bit 24) finds the clipped flat lamp patch
   and renders it neutral white with a soft edge. Bit-exact host test on 59 owner JPEGs. APK
