@@ -7,7 +7,11 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
-- **X96_329 (current, CONFIRMED by owner 2026-12-12 — "going strong"): gentle first HDR+e burst per camera session, by default** (328 result: 0 stalls in 6 split
+- **X96_330 (test): opt-in 12 MP DCG for main / tele** (`Download/x96_dcg330_on.txt`): 12 MP requests of camera 3 / 5 get
+  `forceSensorMode` 17 / 19; StaticMetadata white level 16383 for them (black stays 64 x4 from LMC); 50 MP untouched.
+  Owner recipe from 8.3 P24. Needs LMC raw format RAW_SENSOR for those lenses. APK
+  `38d1f5dba68274926275cdcf17722ac59f92a1782221f4e9fb437c14723e4332`, [README330](../rebuild/X96_330/README330.md).
+- **X96_329 (CONFIRMED by owner 2026-12-12 — "going strong"): gentle first HDR+e burst per camera session, by default** (328 result: 0 stalls in 6 split
   bursts, 5 of them first shots; +1.1 s only on that first burst). Off: `Download/x96_gentle329_off.txt`. APK
   `acb48d2a3f8525f96752982438a667dc4073c3e0b387f71d23b489331cfdb366`, [README329](../rebuild/X96_329/README329.md).
 - **X96_328 (test build, on 326): Experimental item 5 "Gentle HDR+e burst"** — first request alone, rest after its result;
