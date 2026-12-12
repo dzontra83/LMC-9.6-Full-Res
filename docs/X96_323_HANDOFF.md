@@ -7,6 +7,8 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_326 (logging only, on 324):** UI-build stack, quick re-create detection with logcat dump, logcat dump at onStop —
+  to find why the window sometimes closes on entry (log 5f503b5b). APK `9f54b792c5964965feec47948a86c531d68cd80d8a5b852a329f6726d5e8d07b`, [README326](../rebuild/X96_326/README326.md).
 - **X96_325 (test build): Experimental items 5 (watchdog off) and 6 (stock Photo keys on 50 MP stills, opt-in)** —
   tests whether the Landscape keys on still requests cause the first-shot stall. APK `45a74815d45b29a23e6a30c2e978648dea1540925fa000cc546d133a407e44ea`, details [README325](../rebuild/X96_325/README325.md).
 - **X96_324 (test build): burst stall watchdog** — 323 + automatic camera restart when a burst gets no answer for 5 s. APK `ddc91de42dfc824e2b3866ef0b4e140b7805afdf15f0c44c608d000e6169fac3`, details [README324](../rebuild/X96_324/README324.md).
