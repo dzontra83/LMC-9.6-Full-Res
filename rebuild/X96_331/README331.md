@@ -41,3 +41,13 @@ The pixel loop bytecode was run in an emulator against three synthetic 12 MP fra
 - APK (unsigned) `14f112b8e936560e414ed6f65859a9a917e588c7b26d2ac0d198c058be048d76`
 
 Usage: `python3 build331.py XENIUS_X96_329_UNSIGNED.apk XENIUS_X96_331_UNSIGNED.apk`
+
+## Result (owner test 2026-12-12, DCG XML, 97 RAW_LEVELS lines)
+- **Main (ID 3, mode 17): hard clip at 8696** on all four CFA channels (hundreds to 2800 samples at the ceiling), the same at
+  ISO 1363–3200. Floor 1021–1034. White 16383 therefore made main 1 stop dark ((16383−1024)/(8696−1024) = 2.0) and lamps magenta.
+- **Tele (ID 5, mode 19): clip at 16382**, ISO 4191–6400. Floor 1000–1030.
+- **Driver per-frame black is right in DCG**: main 1021.25–1024 (mostly 1021.5), tele 1028–1030.75. In 50 MP: 63.86.
+  **Driver white is wrong**: always 1023. Post-RAW boost 100–564.
+- Clip does not move with ISO → a fixed white in the XML is enough; no automatic white needed.
+- XML v2: main white 8696, tele / TC 16383, black mode 1 (LMC passes the frame's SENSOR_DYNAMIC_BLACK_LEVEL to GCam).
+  UW (mode 23) and TC not measured yet.
