@@ -7,7 +7,7 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
-- **X96_329 (current): gentle first HDR+e burst per camera session, by default** (328 result: 0 stalls in 6 split
+- **X96_329 (current, CONFIRMED by owner 2026-12-12 — "going strong"): gentle first HDR+e burst per camera session, by default** (328 result: 0 stalls in 6 split
   bursts, 5 of them first shots; +1.1 s only on that first burst). Off: `Download/x96_gentle329_off.txt`. APK
   `acb48d2a3f8525f96752982438a667dc4073c3e0b387f71d23b489331cfdb366`, [README329](../rebuild/X96_329/README329.md).
 - **X96_328 (test build, on 326): Experimental item 5 "Gentle HDR+e burst"** — first request alone, rest after its result;
@@ -26,7 +26,7 @@
 - Startup marker ends: `X96_323 stock Photo session keys (no scenery.subfunction, uiSwitch_state 0); NO WARMUP`.
   Session log line: `X96_323 session: stock Photo keys (no scenery.subfunction, uiSwitch_state 0)`.
 - Experimental menu (4 items, as 315): long HDR+e frames 0.5 s (314), highlight priority (278), RAW dump (214),
-  bright-area EV (291). Test switches 316–322 are removed (code hard-disabled in place; Download txt files inert).
+  bright-area EV (291; owner 2026-12-12: it never kicked in in practice — no test needed, nothing pending). Test switches 316–322 are removed (code hard-disabled in place; Download txt files inert).
 
 ## What is in 323 (since 311)
 | Build | Change | Status |
