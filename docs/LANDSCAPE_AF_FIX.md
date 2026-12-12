@@ -33,8 +33,10 @@ In the **session parameters** and every **repeating preview request**:
 Everything else stays: `key40 = 1`, `ai_highresolution = 1`, `ultra_highresolution = 0`, `is_ProRaw_on = 2`,
 `echo.mode = 2` (Photo uses 2 as well). Our low-light preview AF logic (136/152/227) stays — removing it made AF worse.
 Full-size 50 MP capture still works (log 96e0b382: 40 RAW50 frames 8192×6144, JPEGs saved).
-Open detail: the 50 MP **still** requests (`fire150` / `warmInner282`) still carry `scenery.subfunction 5` /
-`uiSwitch_state 2`; matching them to Photo is a planned optional test.
+**The 50 MP still request MUST keep `scenery.subfunction = 5` and `uiSwitch_state = 2`.** Tested in X96_325
+(log d3305020): with Photo values on the still request the HAL never answered — no frames, no errors, preview froze,
+3 of 3 shots lost. The Photo values belong only in the session parameters and the repeating preview request.
+(Ed confirmed the same in RawR, 2026-12-12: session + request scope with uiSwitch 0 and no subfunction → no capture.)
 
 ## How it was found (A/B on device, 2026-12-11)
 | Build / switch | Change | Result |
@@ -53,14 +55,15 @@ Key log evidence (318, log fb9b82c9): at the same darkness (ISO 4551, 60 ms) por
 Landscape mode.
 
 ## For RawR / Ray
-RawR: in `app/src/main/cpp/camera/profiles/vivo_x300_ultra.json` remove the `vivo.control.scenery.subfunction` entries
-(session/request scope) and add `vivo.control.session.uiSwitch_state = 0` (int32, session + request).
+RawR: in `app/src/main/cpp/camera/profiles/vivo_x300_ultra.json`, session + preview (repeating) requests: no
+`vivo.control.scenery.subfunction`, `vivo.control.session.uiSwitch_state = 0`. **Still request: keep
+`scenery.subfunction = 5` and `uiSwitch_state = 2`** (Still scope), otherwise nothing is captured.
 Camera2 (Java):
 ```java
 CaptureRequest.Key<Integer> UI_SWITCH =
     new CaptureRequest.Key<>("vivo.control.session.uiSwitch_state", Integer.class);
 builder.set(UI_SWITCH, 0);   // session parameters builder AND repeating preview builder
-// do NOT set "vivo.control.scenery.subfunction"
+// do NOT set "vivo.control.scenery.subfunction" in session/preview; still request: subfunction 5 + uiSwitch_state 2
 ```
 
 ## Files
