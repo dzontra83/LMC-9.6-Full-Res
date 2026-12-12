@@ -19,7 +19,7 @@ Separate from the X300 Ultra work in [`HANDOFF.md`](HANDOFF_2026-12-04.md). The 
 > **All three lenses confirmed (log x96_3, 21:32):** main ×2, tele (camera 5), UW (camera 4) — each 17/17 frames copied
 > in ~1.4 s, viewfinder restored ~0.7 s later, JPEG written, no errors. V2.2 is the X200U reference build.
 > **V2.3:** tele RAW geometry 8160×6144 (was reported as 8192 incl. 32 padding columns); main/UW 8192×6144 unchanged.
-> **V2.3 failed on device** (tele: GCam `CheckPayloadBaseFrameSize` 8192 vs 8160 → no JPEG). **V2.4:** copied tele frames report width 8160 (`X2w`), main/UW 8192 — see README_X200U_V21 V2.4.
+> **V2.3 failed on device** (tele: GCam `CheckPayloadBaseFrameSize` 8192 vs 8160 → no JPEG). **V2.4:** copied tele frames report width 8160 (`X2w`), main/UW 8192 — see README_X200U_V21 V2.4. **V2.4 confirmed by the tester (2026-12-12); X200U work parked at V2.4.**
 > Still to confirm main/UW active array from probe v1 files.
 >
 > **Next (new session): merge the X200U path into the X300 line (324) — one app, phone model picks the path.**

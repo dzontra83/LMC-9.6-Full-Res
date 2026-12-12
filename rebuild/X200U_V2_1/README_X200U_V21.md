@@ -70,6 +70,8 @@ camera 5; main/UW unchanged. Log: `X200U static metadata -> main/UW 8192x6144, t
 
 ---
 # V2.4 — copied tele frames match the 8160 geometry (2026-12-12)
+**Status: CONFIRMED by the X200U tester (2026-12-12, "it's fine"). Final X200U build for now — the tester will not use it much; no further X200U work planned.**
+
 **V2.3 result: FAILED on device** — tele 50 MP HDR+ saved nothing. Log (Download/x96.txt, 2026-12-12 15:45): all 17 tele
 frames copied and handed over as `Image-RAW_SENSORw8192h6144`, then libgcam
 `CheckPayloadBaseFrameSize: Actual size of image at this point (8192, 6144) does not match the size of the active area
