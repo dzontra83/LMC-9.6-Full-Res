@@ -7,6 +7,8 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_337 (test): DCG ISO handling default ON (no txt)**; DCG top 3200 (night 336 log: asked 637 → ISO 3200 + boost 3.46);
+  plan > 3200 → ask 400 + ET × plan/3200 (≤ 2× ET). 336 floor confirmed (40.9 ms @ 230 → 23.5 ms @ 400). See README337.
 - **X96_336 (test): opt-in DCG ISO range 50–800** (`x96_dcgrange336_on.txt` + the 335 switch): plan < 400 → ISO 400 with
   shorter ET (same ET × ISO); plan > 6400 → 6400. GCam's own range left alone (would shift its AE calibration 8×). See
   `rebuild/X96_336/README336.md`.
