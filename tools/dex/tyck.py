@@ -167,6 +167,18 @@ class Checker:
             elif o == 0x22: setr(AA, 'N')
             elif o == 0x23: need(B4, (I, Z, K)); setr(A4, R)
             elif o == 0x27: need(AA, (R,)); nxt = []
+            elif o in (0x24, 0x25):                       # filled-new-array (int[] / reference arrays): args read
+                if o == 0x24: cnt = x >> 12; rl = [w[pc + 2] & 0xf, (w[pc + 2] >> 4) & 0xf, (w[pc + 2] >> 8) & 0xf, (w[pc + 2] >> 12) & 0xf, A4][:cnt]
+                else: rl = list(range(w[pc + 2], w[pc + 2] + AA))
+                el = d.types[w[pc + 1]][1:]
+                for r_ in rl: need(r_, (R, Z) if el[0] in 'L[' else (I, Z, K), 'filled-new-array element')
+                if pc + ln < len(w): seen_mr[pc + ln] = R
+            elif o == 0x26: need(AA, (R,), 'fill-array-data array')
+            elif o in (0x2b, 0x2c):                       # packed/sparse-switch
+                need(AA, (I, Z, K)); po = pc + s32(w[pc + 1] | w[pc + 2] << 16); n_ = w[po + 1]
+                if o == 0x2b: tg = [s32(w[po + 4 + 2 * k] | w[po + 5 + 2 * k] << 16) for k in range(n_)]
+                else: tg = [s32(w[po + 2 + 2 * n_ + 2 * k] | w[po + 3 + 2 * n_ + 2 * k] << 16) for k in range(n_)]
+                nxt = [pc + ln] + [pc + t_ for t_ in tg]
             elif o in (0x28, 0x29, 0x2a):
                 t = pc + (s16(x >> 8 & 0xff | (0xff00 if x & 0x8000 else 0)) if o == 0x28 else s16(w[pc + 1]) if o == 0x29 else s32(w[pc + 1] | w[pc + 2] << 16))
                 if o == 0x28: t = pc + ((x >> 8) - 256 if (x >> 8) & 0x80 else (x >> 8))
