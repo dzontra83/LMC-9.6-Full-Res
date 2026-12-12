@@ -7,7 +7,9 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
-- **X96_338 (test): DCG night ZSL — viewfinder AE fps range [7, 30]** (default on, DCG + 12 MP + rear, preview/ZSL
+- **X96_339 (test): DCG night ZSL — GCam max payload frames 2 → 6** (12 MP, DCG camera, viewfinder ISO ≥ 3200; default
+  on). 338 did nothing (GCam already asks [5, 30]); its fps code is skipped. See README339.
+- **X96_338 (NO EFFECT, superseded by 339): DCG night ZSL — viewfinder AE fps range [7, 30]** (default on, DCG + 12 MP + rear, preview/ZSL
   requests). Tele DCG ZSL was 20 ms @ ~5000 per frame. 337 confirmed (531 / 367 ms @ 3200, sharp, clean). See README338.
 - **X96_337 (CONFIRMED 2026-12-13): DCG ISO handling default ON (no txt)**; DCG top 3200 (night 336 log: asked 637 → ISO 3200 + boost 3.46);
   plan > 3200 → ask 400 + ET × plan/3200 (≤ 2× ET). 336 floor confirmed (40.9 ms @ 230 → 23.5 ms @ 400). See README337.
