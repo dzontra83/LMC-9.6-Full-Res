@@ -7,6 +7,9 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_336 (test): opt-in DCG ISO range 50–800** (`x96_dcgrange336_on.txt` + the 335 switch): plan < 400 → ISO 400 with
+  shorter ET (same ET × ISO); plan > 6400 → 6400. GCam's own range left alone (would shift its AE calibration 8×). See
+  `rebuild/X96_336/README336.md`.
 - **X96_335 (CONFIRMED by owner 2026-12-12 20:10, "much better"): opt-in DCG HDR+e ISO ÷8** — driver multiplies by 8 in DCG
   (asked 287 → sent 50 → delivered 400; 732 → 91 → 727); HDR+e lamps keep their gradient. ZSL unchanged.
   Details: (`Download/x96_dcgiso335_on.txt`) on exact 334: 12 MP DCG HDR+e frames came back at
