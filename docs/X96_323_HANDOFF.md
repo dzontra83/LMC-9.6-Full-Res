@@ -7,6 +7,11 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_333 (test): opt-in lamp plateau fix in 12 MP** (`Download/x96_lamp333_on.txt`) on exact 332: native pass on GCam's
+  final RGB (libx96cfa187 patched in place, `Java_X96Cfa187_c` → `wrap333`, flag bit 24) finds the clipped flat lamp patch
+  and renders it neutral white with a soft edge. Bit-exact host test on 59 owner JPEGs. APK
+  `82381f3e2749a618c8fd103377f400f4326f33d455d7444cb5edf5dcda1befd7`, [README333](../rebuild/X96_333/README333.md).
+- 332 result: AE comp only trades the driver's boost / ISO; keep `x96_hlev332_on.txt` off. HDR+e (GCam plan) did not help lamps.
 - **X96_332 (test): opt-in lamp highlight AE for 12 MP DCG** (`Download/x96_hlev332_on.txt`) on exact 331: clipped share of
   12 MP RAW (thresholds 8600 / 16300) drives `aeExposureCompensation` (0 … −10, 0.2-EV-ish steps) on GCam requests.
   12 MP ZSL = viewfinder frames at the driver's exposure; X96 EV offsets 230/231/278/291 are 50 MP-only. APK
