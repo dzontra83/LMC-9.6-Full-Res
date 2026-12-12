@@ -7,6 +7,12 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_335 (test): opt-in DCG HDR+e ISO ÷8** (`Download/x96_dcgiso335_on.txt`) on exact 334: 12 MP DCG HDR+e frames came back at
+  8.0× GCam's planned ISO (3 stops over → lamps clip; 50 MP GR3 at the plan keeps them). `X96V.pv` divides SENSOR_SENSITIVITY of
+  still-capture requests by 8 when the request carries forceSensorMode; logs requested vs new. APK
+  `45fb64aa3f4e776f7aceef4f014ecb1fad1c36e35d330021f7db3ce93dd3a179`, [README335](../rebuild/X96_335/README335.md).
+- 333/334 verdict: recolours lamp spots to white (works on 3/4–4/4), cannot shrink clipped spots; keep optional, stop tuning.
+- Tooling note: tyck / refck do not type-check invoke-interface receivers (335 rev 1 register clash found by reading).
 - **X96_334 (test): 333 with the lamp detector widened (bump or spike)** — 333 worked on main ZSL / HDR+e and tele HDR+e
   (18–21 ms on the phone), missed tele ZSL (small core on a big halo). Same switch `x96_lamp333_on.txt`. APK
   `8dbea843d5d5a05f6bf788b513ebb5e11ec7e553227cfac83eee592a27215413`, [README334](../rebuild/X96_334/README334.md).
