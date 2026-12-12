@@ -7,6 +7,9 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_327 (test build, on 326): Experimental item 5 "Gentle HDR+e burst"** — first request alone, rest after its result;
+  tests the first-shot HDR+e stall. APK `e57727e80404dd44b7e4464290e53e536c458007212e109b7739df82d2d7a069`, [README327](../rebuild/X96_327/README327.md).
+  Owner 2026-12-12: no ZSL work (true full-res ZSL not pursued); warm-up rejected (froze the viewfinder earlier).
 - **X96_326 (logging only, on 324):** UI-build stack, quick re-create detection with logcat dump, logcat dump at onStop —
   to find why the window sometimes closes on entry (log 5f503b5b). APK `9f54b792c5964965feec47948a86c531d68cd80d8a5b852a329f6726d5e8d07b`, [README326](../rebuild/X96_326/README326.md).
 - **X96_325 (test build): Experimental items 5 (watchdog off) and 6 (stock Photo keys on 50 MP stills, opt-in)** —
