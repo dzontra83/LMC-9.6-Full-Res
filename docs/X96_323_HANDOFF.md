@@ -7,6 +7,12 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_332 (test): opt-in lamp highlight AE for 12 MP DCG** (`Download/x96_hlev332_on.txt`) on exact 331: clipped share of
+  12 MP RAW (thresholds 8600 / 16300) drives `aeExposureCompensation` (0 … −10, 0.2-EV-ish steps) on GCam requests.
+  12 MP ZSL = viewfinder frames at the driver's exposure; X96 EV offsets 230/231/278/291 are 50 MP-only. APK
+  `34b8a73a515ef4497d215855dbf8fa1f051f8ab660f22bf6efaf4cbde04f15b4`, [README332](../rebuild/X96_332/README332.md).
+- DCG XML now (owner): white main / UW 8300, tele / TC 15700 (below the clip → lamp spots white, not lavender);
+  black mode 1 (driver per frame).
 - **X96_331 (test, logging only): RAW level logging** (`Download/x96_levels331_on.txt`) on exact 329: driver per-frame
   dynBlack / dynWhite / post-RAW boost on the zsl line; sampled per-CFA max, n@max, min of 12 MP RAW frames
   (`X96_331 RAW_LEVELS`). Purpose: real DCG white / black for the XML. APK
