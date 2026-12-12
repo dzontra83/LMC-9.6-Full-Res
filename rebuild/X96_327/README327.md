@@ -1,4 +1,10 @@
-# X96_327 — opt-in "gentle" HDR+e burst (first frame alone)
+# X96_327 — FAILED (archived): opt-in "gentle" HDR+e burst
+
+> **Failed on device (log 934917e6, 2026-12-12):** ART rejected class `X96C` — `result150` calls
+> `captureBurst` with 4 arguments but its outsSize stayed 3. Every 50 MP burst then failed (`X96 fire EX
+> java.lang.VerifyError`), so GCam only got its own single frame. tyck/refck do not check outs; new
+> `tools/dex/outsck.py` catches it. Fixed rebuild: **X96_328**.
+
 
 Parent: exact X96_326 (`9f54b792…d07b`; 326 = 324 + window-close logging). Only classes5.dex changes.
 
