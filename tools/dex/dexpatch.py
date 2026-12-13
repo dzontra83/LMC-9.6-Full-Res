@@ -197,12 +197,11 @@ def relocate(dexbytes, newcodes):
     code_count = ents[-3][2]
     head = bytes(b[:cd_start])
     # new code items appended at cd_start (4-aligned)
-    assert cd_start % 4 == 0
-    blob = bytearray(); newoff = {}
+    blob = bytearray(b'\0' * ((-cd_start) % 4)); newoff = {}   # code items must be 4-aligned
     for mi, cb in newcodes.items():
-        while len(blob) % 4: blob += b'\0'
+        while (cd_start + len(blob)) % 4: blob += b'\0'
         newoff[mi] = cd_start + len(blob); blob += cb
-    while len(blob) % 4: blob += b'\0'
+    while (cd_start + len(blob)) % 4: blob += b'\0'
     # rebuild class_data section
     cdefs_n, cdefs_off = u32(0x60), u32(0x64)
     cdoff_of_class = {}

@@ -7,6 +7,7 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_343 (test): XML load keeps stream + HDR mode; 235/239 off by default** — the viewfinder XML switcher now keeps the current `quick_save` (ER/GR3/GR1) and `pref_camera_hdr_plus_key` (HDR+/HDR+e), everything else from the XML (classes4 `ModeButton.applyConfigFromPath`). 235 and 239 now opt-in: `x96_gpulow235_on.txt`, `x96_gpusplit239_on.txt`. See `rebuild/X96_343/README343.md`.
 - **X96_342 (test): wait up to 15 s for memory before a 50 MP burst** — 341 log: a quick 2nd HDR+e shot after a cold 1st
   hit 1.0 GB free → maxImages 32 → LOW_MEMORY kill. 341 itself confirmed (0 lost frames, 14.3 s). See README342.
 - **X96_341 (CONFIRMED 2026-12-13): cold first 50 MP HDR+e burst 6 at once, rest paced** — 340 log: first burst after a start lost 22/28
