@@ -1,0 +1,80 @@
+# X96_358 handoff: taking 50 MP pictures (13 December 2026)
+
+Branch `x96-358-capture`, on top of X96_356. Build notes: [README358](../rebuild/X96_358/README358.md). This branch holds only the
+capture changes: no XML, frame-count, lens or exposure changes.
+Answers to the questions of [X96_356_HANDOFF_SECOND_OPINION](X96_356_HANDOFF_SECOND_OPINION.md) are in section 5.
+
+## 1. Status
+| Item | State |
+|---|---|
+| Burst sized to what GCam merges, 6 at once + paced, first frame alone | on device: 28 bursts, 0 lost frames |
+| Progress ring in HDR+ and HDR+e | on device, owner: both modes now look alike |
+| Stand-in colours (violet photo) | on device: correct colours after a driver crash |
+| Viewfinder recovery after a driver crash | host-tested only; no crash since it was installed |
+| Cause of the driver crash | **not fixed**, see 3 |
+| Viewfinder frames slipping into a burst | **not fixed**, see 4 |
+
+## 2. How a 50 MP shot runs on this driver (measured)
+The driver treats `scenery.subfunction`, `session.uiSwitch_state`, `com.vivo.current_ui_module` (and Android's `aeTargetFpsRange`) as
+session keys. A request whose values differ from the one before makes Android ask the driver whether to rebuild the session, and
+this driver always answers yes (read in the phone's `libvcf_platform.so`: `isReconfigurationRequired`). Our 50 MP requests need
+5 / 2 / 74; the viewfinder and GCam's own 12 MP stills must not have them (323: AF; module 74 on a RAW viewfinder = device error 4).
+So every change between 50 MP frames (S), GCam's own stills (G) and viewfinder frames (P) costs 0.3-0.7 s without any frame, and the
+owner hears the lens stabiliser click.
+
+Sensor time stamps, ms from the first 50 MP frame (`X96 RAW50 frame`, `AF_FRAME`, `hdr+ frame`):
+```
+HDR+   good:   S1[0]  G2[275..342]  S11[572..941]                              P...
+HDR+   usual:  S1[0]  G2[282..349]  S6[583..885]  P1[1198]  S5[1465..1633]     P...
+HDR+e  good:   S1[0]  G20[282..961] S22[1221..1970]                            P...
+HDR+e  bad:    S1[0]  G12[323..723] S8[1024..1324] P1[1659] S6[1970..2170]     P...
+```
+- GCam sends its own stills right after our first requests, so they always sit between our first group and the rest.
+  With the first frame alone, all but one 50 MP frame come after them in one row. With 6 first (first version of this work) HDR+
+  became 6 + 6 around G2 and HDR+e broke into 3-4 pieces. That is why 329's lone first frame now applies to every burst.
+- 20 requests at once (355): 4-14 frames in a row, then the driver stalls and frames are lost (BUFFER_LOST) in cold cases.
+  6 at once + one per arrived frame: no lost frame in 28 bursts. The driver config keeps 6 full-size buffers ready
+  (`RDI_READY_QUEUE_MIN`).
+- The paced chain has a margin of only 2-3 frames. When one frame is delivered 150-500 ms late, the request queue is empty for a
+  moment, the camera service fills in one viewfinder frame (P1 above) and the burst gets a 0.6-1.3 s hole: HDR+ 6 of 7 shots,
+  HDR+e 2 of 7 in the last round.
+- Time from shutter to JPEG is unchanged by all this (HDR+e, 20 frames: 17-22 s on 355, 18-20 s now). About 2 s is capture,
+  7-9 s is the per-frame preparation before GCam has all frames, the rest is the merge.
+
+## 3. The driver crash ("cold start")
+13 crash records on the owner's phone (`/data/vendor/camera/OfflineLog_CrashLog_*`, `/data/tombstones`). In 11 the provider aborts
+itself 1.06-1.19 s after the shutter (`ol request(N) error from platform is notified`), whether 20 requests were waiting or one.
+Nearly all are the first 50 MP shot after minutes without one; app restarts play no role. So it is a different "cold" from the
+app-start one. GCam gets `onDisconnected`, keeps the last viewfinder picture and never reopens the camera: the frozen viewfinder.
+358 only repairs the consequences (4 and 2 in the README). One lead: 310-322 sent two of the three differing keys on the viewfinder
+too and the few cold shots logged with 310 did not crash. `x96_keys310_on.txt` brings that back for a controlled test (about 10
+minutes of rest before each shot, several times with and without; the landscape AF fix of 323 is off meanwhile).
+
+## 4. Tried and not kept, or not working
+| What | Result |
+|---|---|
+| No lone first frame (`x96_onepiece358_on.txt`) | worse, see 2 |
+| Fewer frames against the crash | wrong theory: the crash comes with one request too |
+| Stop the viewfinder request during the burst (`x96_novf358_on.txt`, `set_progress.Vf`) | needs `CameraCaptureSessionImpl.mDeviceImpl` etc. to put the request back; Android 17 blocks these fields (`NoSuchFieldException`), so nothing is stopped. Fails safely with one log line. |
+| Fixed-time watchdog | 324 restarted good shots; recovery now reacts to the camera list only |
+
+## 5. Next steps, in order of expected gain
+1. **No viewfinder frame inside a burst.** Use GCam's own wrapper instead of the framework: `pmw.e()` is `stopRepeating`,
+   `pmw.h(prj, pll, Handler)` is `setRepeatingRequest` (classes2). Find where GCam keeps the current repeating request and call
+   these through reflection from classes6 (app classes are not blocked). Expected: the 0.6-1.3 s holes disappear, fewer clicks.
+2. **GCam's own stills first, then all 50 MP frames in one row** (submit our burst a moment after GCam's). Saves two session
+   rebuilds per shot. In HDR+e the first 50 MP frame then arrives after GCam's burst, so check the 3 s wait in `next150`.
+3. **Quick successive shots.** A new shot (`X96_150 RESET`) drops frames the previous shot has not handed to GCam yet; that shot
+   then merges 12 MP frames (3 of 6 shots taken 5 s apart). Hold the shutter back until the previous shot has handed over its
+   frames (the 310 AE guard already defers a shutter press this way).
+4. **Total time**: the per-frame preparation (about 0.35 s each, one after the other) is the largest part that is ours.
+5. Second-opinion questions: (1) no extra cost of a cold app was measurable, first and later shots of an app run take the same time;
+   (2) no non-capturing pre-warm found for the driver, `CameraCaptureSession.prepare()` would allocate all 32 buffers; (3) avoiding
+   the restart is comfort only; (4) see `Watch`; (6) `ImageReader.discardFreeBuffers()` (public API, callable from classes6) returns
+   the up to 3 GB of buffers the reader keeps between shots; (7), (8) staging brought no speed, cutting frames (347) is right.
+
+## 6. Rules followed
+Unsigned build, exact parent checked by hash, no warm-up capture, no native / noise / merge / shutter-plan change, logging to
+`Download/x96.txt`, no XML / APK / vendor files in the repo. The burst, ring, colour and recovery changes are on by default with
+off switches, at the owner's request; everything else is opt-in. Driver libraries were only read on the owner's phone and are
+not in the repo.

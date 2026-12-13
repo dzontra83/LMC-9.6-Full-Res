@@ -1,0 +1,1 @@
+package android.view; import java.util.*; public class ViewGroup extends View { public List<View> kids = new ArrayList<>(); public int getChildCount() { return kids.size(); } public View getChildAt(int i) { return kids.get(i); } }

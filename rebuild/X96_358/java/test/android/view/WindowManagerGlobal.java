@@ -1,0 +1,1 @@
+package android.view; import java.util.*; public class WindowManagerGlobal { private static final WindowManagerGlobal I = new WindowManagerGlobal(); private final ArrayList<View> mViews = new ArrayList<>(); public static WindowManagerGlobal getInstance() { return I; } public static void show(View v) { I.mViews.clear(); if (v != null) I.mViews.add(v); } }

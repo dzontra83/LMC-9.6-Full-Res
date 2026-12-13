@@ -9,6 +9,7 @@
 ## Current build
 - **X9U handoff (23:35): X9U_001 saved no 50 MP picture; causes + X9U_002 plan in [X9U_HANDOFF.md](X9U_HANDOFF.md)**
 - **X9U_001 (test, OPPO Find X9 Ultra only): from X96_356**: qti full-res mode 13/5/8/25 on cameras 2/3/4/5, camera→lens-role map, vivo keys removed, plan ISO limit 12800 (fixes the +2 EV night HDR+e). See `rebuild/X9U_001/READMEX9U_001.md`.
+- **X96_358 (test, on 356): taking 50 MP pictures** — burst sized to what GCam merges (6 at once + paced, first frame alone), progress on GCam's ring in HDR+ and HDR+e, right colours for the stand-in, viewfinder reopens by itself after a driver crash. Measurements, what did not work and next steps: [X96_358_HANDOFF.md](X96_358_HANDOFF.md); build: `rebuild/X96_358/README358.md`.
 - **Second-opinion handoff (cold start, frame handling): [X96_356_HANDOFF_SECOND_OPINION.md](X96_356_HANDOFF_SECOND_OPINION.md)**
 - **X96_356 (tested 21:01–21:09: works, no speed gain, +2.9 GB RAM per shot; leave OFF): 50 MP staging stage 1, opt-in (Experimental item 7)**: GR1 / GR3 frames copied into libtbin pool buffers when GCam takes them, camera Image closed at once, GCam gets an X96F on the copy. Off = 355. See `rebuild/X96_356/README356.md`.
 - **X96_355 (test): 12 MP HDR+e = LMC HDR+e frame count, no limit** (GCam's own -1 plan gave 11). 12 MP ZSL / 50 MP unchanged. See `rebuild/X96_355/README355.md`.
