@@ -11,6 +11,7 @@ Answers to the questions of [X96_356_HANDOFF_SECOND_OPINION](X96_356_HANDOFF_SEC
 | Progress ring in HDR+ and HDR+e | on device, owner: both modes now look alike |
 | Stand-in colours (violet photo) | on device: correct colours after a driver crash |
 | Viewfinder recovery after a driver crash | host-tested only; no crash since it was installed |
+| Shutter waits until the previous shot has handed over its frames (no 12 MP frames from quick shots) | host-tested; device: normal path only |
 | Cause of the driver crash | **not fixed**, see 3 |
 | Viewfinder frames slipping into a burst | fixed by the opt-in switch `x96_novf358_on.txt`: 6 of 6 shots on device, see 2 |
 
@@ -70,9 +71,8 @@ minutes of rest before each shot, several times with and without; the landscape 
    keep the queue full, so the hole after a late frame could be closed with 8-10 requests in flight instead of 6.
 2. **GCam's own stills first, then all 50 MP frames in one row** (submit our burst a moment after GCam's). Saves two session
    rebuilds per shot. In HDR+e the first 50 MP frame then arrives after GCam's burst, so check the 3 s wait in `next150`.
-3. **Quick successive shots.** A new shot (`X96_150 RESET`) drops frames the previous shot has not handed to GCam yet; that shot
-   then merges 12 MP frames (3 of 6 shots taken 5 s apart). Hold the shutter back until the previous shot has handed over its
-   frames (the 310 AE guard already defers a shutter press this way).
+3. **Quick successive shots**: handled by the shutter wait (README, item 6); still to be tried on device with a quick second
+   press. Shots that overlap without waiting would need frames kept per shot (1-2 GB each).
 4. **Total time**: the per-frame preparation (about 0.35 s each, one after the other) is the largest part that is ours.
 5. Second-opinion questions: (1) no extra cost of a cold app was measurable, first and later shots of an app run take the same time;
    (2) no non-capturing pre-warm found for the driver, `CameraCaptureSession.prepare()` would allocate all 32 buffers; (3) avoiding

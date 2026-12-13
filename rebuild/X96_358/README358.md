@@ -21,23 +21,28 @@ exposure, colour, noise, merge or the number of frames GCam merges. Background, 
    stopped while the burst is out (again at every frame) and sent again with `X96V.ri()` when the frames GCam needs are in, or
    after 5 s without a frame. On device: 6 of 6 shots without a viewfinder frame inside the burst, 4 session rebuilds per shot
    instead of up to 8. The viewfinder stands still during capture.
-6. Test switch, off: `x96_keys310_on.txt` (viewfinder sends scenery.subfunction 5 / uiSwitch_state 2 again, as 310-322).
+6. **Shutter waits for the previous shot** (`apply` shutter hook, `set_progress.Gate`): a new shot empties the frame queue, so a
+   shot fired while the previous one was still handing its frames to GCam made that one finish with enlarged 12 MP frames (3 of
+   6 shots taken 5 s apart). The press is now held back and repeated by itself when the frames are through (queue empty, or
+   untouched for 2.5 s), at the latest 12 s after the previous burst. Typical: next shot possible 5-7 s after an HDR+ shot of 12
+   frames, 8-11 s after HDR+e with 20. `x96_wait358_off.txt` = off. Host-tested; on device only the normal path has run so far.
+7. Test switch, off: `x96_keys310_on.txt` (viewfinder sends scenery.subfunction 5 / uiSwitch_state 2 again, as 310-322).
 Switch files are read once per app start (`flag154` caches).
 
 ## classes6
 `classes2` `ldp.c` creates `set_progress` by name (the string exists there) and calls it as a `BiFunction` with the shot's progress
 object; the instance stores itself in the System properties and `classes5` talks to it as a `java.util.Map`
-(`put("ses" | "fire" | "step" | "src" | "std", …)`). No new method ids in classes2 / classes5; ordinary Java behind it.
+(`put("ses" | "fire" | "step" | "click" | "src" | "std", …)`). No new method ids in classes2 / classes5; ordinary Java behind it.
 
 ## Build and checks
 `java/build.sh`, then `python3 build358.py XENIUS_X96_356_UNSIGNED.apk XENIUS_X96_358_UNSIGNED.apk`
-- `java/test.sh`: 26 host tests of ring and recovery against copies of the GCam classes, virtual clock.
+- `java/test.sh`: 35 host tests of ring, recovery and shutter wait against copies of the GCam classes, virtual clock.
 - `test/standin_colour.py <photo>`: stand-in colours with the repo's native code (355: all channels equal; now the scene's).
 - tyck / refck / outsck / dexlayck 0 problems in classes5, none new in classes2; only the named methods differ from 356;
   disassembly read; reproducible; `test/artverify/run.sh <apk>`: all changed and new classes accepted by the X300 Ultra's ART.
 - classes2 `0e98968d25dad8e94f1a1957538ec3faeb62ee4f2d9d7d7905bfd1da2bccb3ae`
-- classes5 `c9fe5a12d8410778e77451bd93747874e2d58a31cedf83862c80ec8005eb7377`
-- classes6 `c14d579a091c633c2d23593777ddb85c671f600d52908e7c6d5a57458178fc34`
+- classes5 `d6ddf17d0b0e72eaf91d18002b111ba81cc4c5f11f55feb457e8fe9ff7380004`
+- classes6 `a8e586130418749188e6bb54eb49360057636a0b55c325fb8a0d10505e10c507`
 - The APK was built from a 355 whose signature had been stripped, so its hash differs from one built on the published 356.
 Sign with `apksigner … --alignment-preserved true` (else `libx96cfa187.so` / `libx96shadow154.so` lose their alignment).
 

@@ -2,6 +2,7 @@ import android.os.Handler;
 import android.view.*;
 import java.util.*;
 public class T {
+    static final String NUM = "358";
     static jjx ui; static android.app.Activity act;
     static Object shot(boolean enhanced, Object listener, int own) {
         ktm m = new ktm(); m.l = new jjw(ui); m.a.b = listener;
@@ -78,6 +79,22 @@ public class T {
         fresh(); begin(); Handler.advance(1100); up(false); Handler.advance(1000); begin(); Handler.advance(5000); up(true); Handler.advance(3000); ok(act.recreated == 1, "another shutter press while the driver is down: still once");
         fresh(); acquire.only = "x96_revive358_test.txt"; begin(); alive(5900); no = act.recreated; alive(2500); acquire.only = null; ok(no == 0 && act.recreated == 1, "test switch: reopens a running viewfinder after 6 s");
         fresh(); acquire.only = "x96_revive358_off.txt"; begin(); Handler.advance(1100); up(false); Handler.advance(6000); up(true); Handler.advance(3000); acquire.only = null; ok(act.recreated == 0, "recovery switched off");
+
+        // ---- shutter wait: the previous shot's frames must be through
+        final java.util.concurrent.ConcurrentLinkedQueue<Object> q = new java.util.concurrent.ConcurrentLinkedQueue<>(); System.getProperties().put("X96Q", q);
+        fresh(); final View b1 = new View(); final Object[] re = new Object[1]; b1.hook = () -> re[0] = helper().put("click", b1);
+        ok(helper().put("click", b1) == null, "shutter: no shot before, the press passes");
+        begin(); ok(helper().put("click", b1) == Boolean.TRUE, "shutter: frames still being captured, press held");
+        for (int i = 0; i < 12; i++) { q.add(i); helper().put("step", i); Handler.advance(40); }
+        ok(helper().put("click", b1) == Boolean.TRUE && b1.clicks == 0, "shutter: frames waiting for GCam, a second press is swallowed");
+        for (int i = 0; i < 12; i++) { q.poll(); Handler.advance(300); }
+        Handler.advance(200); ok(b1.clicks == 1 && re[0] == null, "shutter: released once when the frames are through, and that press passes");
+        Handler.advance(30000); ok(b1.clicks == 1 && helper().put("click", b1) == null, "shutter: only once; later presses pass");
+        fresh(); q.clear(); View b2 = new View(); begin(); for (int i = 0; i < 12; i++) { q.add(i); helper().put("step", i); } for (int i = 0; i < 9; i++) q.poll();
+        helper().put("click", b2); Handler.advance(2000); int held = b2.clicks; Handler.advance(1000); ok(held == 0 && b2.clicks == 1, "shutter: frames GCam never takes hold it 2.5 s only");
+        fresh(); q.clear(); View b3 = new View(); begin(); helper().put("step", 1); helper().put("click", b3); Handler.advance(11000); held = b3.clicks; Handler.advance(1500); ok(held == 0 && b3.clicks == 1, "shutter: lost frames never hold it longer than 12 s");
+        fresh(); q.clear(); View b4 = new View(); begin(); helper().put("click", b4); b4.attached = false; Handler.advance(13000); ok(b4.clicks == 0, "shutter: app left meanwhile, the held press is dropped");
+        fresh(); q.clear(); View b5 = new View(); acquire.only = "x96_wait"+NUM+"_off.txt"; begin(); ok(helper().put("click", b5) == null, "shutter: wait switched off"); acquire.only = null;
     }
     static long at;
     static void up(boolean b) { android.hardware.camera2.CameraManager.up = b; }

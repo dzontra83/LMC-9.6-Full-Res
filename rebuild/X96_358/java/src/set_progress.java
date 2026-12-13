@@ -55,10 +55,14 @@ public final class set_progress extends AbstractMap<Object, Object> implements B
     }
 
     @Override public Object put(Object key, Object value) {
+        if ("click".equals(key)) {                                                                // TRUE = swallow this shutter press
+            try { return Gate.click(value) ? Boolean.TRUE : null; }
+            catch (Throwable t) { log("X96_358 click failed: " + t); return null; }
+        }
         try {
-            if ("step".equals(key)) { Vf.step(); Shot s = shot; if (s != null) s.step(); }
+            if ("step".equals(key)) { Gate.arrived(); Vf.step(); Shot s = shot; if (s != null) s.step(); }
             else if ("ses".equals(key)) Vf.session = value;
-            else if ("fire".equals(key)) { Watch.begin(); Vf.burst((Integer) value); fire((Integer) value); }
+            else if ("fire".equals(key)) { Gate.fired((Integer) value); Watch.begin(); Vf.burst((Integer) value); fire((Integer) value); }
             else if ("src".equals(key)) unmeter((prw) value);
             else if ("std".equals(key)) toStandard((ByteBuffer) value);
         } catch (Throwable t) {
@@ -294,6 +298,68 @@ public final class set_progress extends AbstractMap<Object, Object> implements B
                 c = ((ContextWrapper) c).getBaseContext();
             }
             return null;
+        }
+    }
+
+    // ---- shutter waits for the previous shot's frames ---------------------------------------------------------------------
+
+    /**
+     * A new shot empties the 50 MP frame queue (150 RESET). If the previous shot has not handed all its frames to GCam yet,
+     * it finishes with enlarged 12 MP frames (3 of 6 shots taken 5 s apart). So a shutter press in that time is held back
+     * and repeated when the frames are through, the way the 310 AE guard does it: the press is swallowed and performClick()
+     * comes later. "Through" = all frames GCam needs have arrived and the queue is empty, or nobody has taken a frame from
+     * it for 2.5 s (GCam used fewer). Never later than 12 s after the previous burst went out. x96_wait358_off.txt = off.
+     */
+    private static final class Gate implements Runnable {
+        static final long MAX_MS = 12000, IDLE_MS = 2500, POLL_MS = 100;
+        private static volatile long firedAt, lastChange;
+        private static volatile int need, got, lastSize, generation;
+        private static Gate pending; private static boolean releasing;                                // main thread only
+        private final View view; private final long since = now();
+        private Gate(View view) { this.view = view; }
+
+        static void fired(int frames) {
+            firedAt = lastChange = now(); need = frames; got = 0; lastSize = -1;
+            final int g = ++generation;
+            Ui.H.postDelayed(new Runnable() {                                                         // watches the queue
+                @Override public void run() {
+                    if (g != generation || now() - firedAt >= MAX_MS) return;
+                    int s = size();
+                    if (s != lastSize) { lastSize = s; lastChange = now(); }
+                    Ui.H.postDelayed(this, 2 * POLL_MS);
+                }
+            }, 2 * POLL_MS);
+        }
+        static void arrived() { got++; }
+        private static int size() {
+            Object q = System.getProperties().get("X96Q");
+            return q instanceof java.util.Collection ? ((java.util.Collection<?>) q).size() : 0;
+        }
+        static boolean busy() {
+            long t = now();
+            if (need == 0 || t - firedAt >= MAX_MS) return false;
+            if (got < need) return true;
+            return size() > 0 && t - lastChange < IDLE_MS;
+        }
+        static boolean click(Object v) {
+            if (releasing || !(v instanceof View)) return false;                                     // our own repeated press
+            if (pending != null) return true;                                                        // one is waiting already
+            if (!busy() || acquire.flag154("x96_wait358_off.txt")) return false;
+            pending = new Gate((View) v);
+            log("X96_358 shutter held back: the previous shot is still handing its frames to GCam");
+            Ui.H.postDelayed(pending, POLL_MS);
+            return true;
+        }
+        @Override public void run() {
+            if (pending != this) return;
+            if (busy()) { Ui.H.postDelayed(this, POLL_MS); return; }
+            pending = null;
+            try {
+                if (!view.isAttachedToWindow() || !view.isShown() || !view.isEnabled()) { log("X96_358 held shutter press dropped"); return; }
+                log("X96_358 shutter released after " + (now() - since) + " ms");
+                releasing = true; view.performClick();
+            } catch (Throwable t) { log("X96_358 shutter: " + t); }
+            finally { releasing = false; }
         }
     }
 

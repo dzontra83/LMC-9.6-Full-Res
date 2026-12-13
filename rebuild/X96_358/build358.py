@@ -8,6 +8,8 @@ classes6 (java/src/set_progress.java). 12 MP / DCG unchanged. No change to brigh
    frames as before. The first frame of every such burst goes alone (329; before: HDR+e, first burst of a session): measured, the
    rest then comes in one row (HDR+ 11, HDR+e 21-22 frames); without it the HDR+e burst broke into 3-4 pieces.
    x96_onepiece358_on.txt = no lone first frame (test).
+   apply (shutter press): held back until the previous shot has handed its frames to GCam (set_progress.Gate);
+   x96_wait358_off.txt = off.
    x96_novf358_on.txt (test, off): the viewfinder request is stopped while the burst is out (set_progress.Vf). x96_burst358_off.txt = the bursts of 355.
 2. sb273: the 12 MP stand-in after a camera-driver crash has the right colours (set_progress.unmeter, toStandard).
 3. Progress on GCam's own ring from the first 50 MP frame. x96_ring358_off.txt = off. classes2 ldp.c hands over the shot's
@@ -56,7 +58,7 @@ assert NEWMSG != OLDMSG
 ONE = 'x96_onepiece358_on.txt'
 KEYS, KLOG = 'x96_keys310_on.txt', 'X96_358 TEST viewfinder sends the still keys (scenery.subfunction 5, uiSwitch_state 2), as in 310-322'
 BURST = ('X96_358 burst: total ', ', at once ', ', then one per frame: ', ', GCam needs ')
-p.strings = sorted(set(d.strings + [NEWMSG, ONE, KEYS, KLOG, *BURST, 'X96P358', 'X96M358', 'fire', 'step', 'ses', 'src', 'std', 'x96_burst358_off.txt']))
+p.strings = sorted(set(d.strings + [NEWMSG, ONE, KEYS, KLOG, *BURST, 'X96P358', 'X96M358', 'fire', 'step', 'ses', 'click', 'src', 'std', 'x96_burst358_off.txt']))
 p.SI = {v: i for i, v in enumerate(p.strings)}
 p.remap = [p.SI[v] for v in d.strings]; p.remap[d.strings.index(OLDMSG)] = p.SI[NEWMSG]
 p.FIELDS = oldfields; p.FREMAP = list(range(len(oldfields))); p.NEW_BY_CLASS = {}
@@ -145,7 +147,12 @@ a.cs(2, KEYS); a.inv(0x71, FLAG, 2); a.mr(2); a.ifz(2, 'off'); a.cs(3, KLOG); a.
 a.e(0xdf | 2 << 8, 2 | 1 << 8)                                                                  # v2 = !switch
 b = p.A()
 b.cs(3, KEYS); b.inv(0x71, FLAG, 3); b.mr(3); b.e(0xdf | 3 << 8, 3 | 1 << 8)                     # v3 = !switch
-p.IN[APPLY] = {0x1143: a, 0x116c: b}
+w = p.A()                                        # shutter press ("acquire", view): v0 props, v14 the view, v1 v2 free
+assert o[0x25] == [0xe133, 9] and o[0x2e] == [0x0071, M('Lacquire;', 'on'), 0] and o[0xd1] == [0x1012] and o[0xd4] == [0x0012]
+w.cs(2, 'X96P358'); w.inv(0x72, MGET, 0, 2); w.mr(1, 2); w.ifz(1, 'pass'); w.iof(2, 1, MAP); w.ifz(2, 'pass'); w.cast(1, MAP)
+w.cs(2, 'click'); w.inv(0x72, MPUT, 1, 2, 14); w.mr(1, 2); w.ifz(1, 'pass'); w.go(0xd1)             # not null: press held back
+w.label('pass')
+p.IN[APPLY] = {0x2e: w, 0x1143: a, 0x116c: b}
 
 # ==== classes5 =============================================================================================================
 users = {mi for mi in d.codes for j, x in d.ins(code_of(mi)) if x[0] & 255 == 0x1a and x[1] == S(OLDMSG)}
