@@ -7,12 +7,12 @@ Answers to the questions of [X96_356_HANDOFF_SECOND_OPINION](X96_356_HANDOFF_SEC
 ## 1. Status
 | Item | State |
 |---|---|
-| Burst sized to what GCam merges, 6 at once + paced, first frame alone | on device: 28 bursts, 0 lost frames |
+| Burst sized to what GCam merges, 6 at once + paced, first frame alone | on device: 48 bursts, 0 lost frames |
 | Progress ring in HDR+ and HDR+e | on device, owner: both modes now look alike |
 | Stand-in colours (violet photo) | on device: correct colours after a driver crash |
 | Viewfinder recovery after a driver crash | host-tested only; no crash since it was installed |
 | Cause of the driver crash | **not fixed**, see 3 |
-| Viewfinder frames slipping into a burst | **not fixed**, see 4 |
+| Viewfinder frames slipping into a burst | fixed by the opt-in switch `x96_novf358_on.txt`: 6 of 6 shots on device, see 2 |
 
 ## 2. How a 50 MP shot runs on this driver (measured)
 The driver treats `scenery.subfunction`, `session.uiSwitch_state`, `com.vivo.current_ui_module` (and Android's `aeTargetFpsRange`) as
@@ -38,8 +38,13 @@ HDR+e  bad:    S1[0]  G12[323..723] S8[1024..1324] P1[1659] S6[1970..2170]     P
 - The paced chain has a margin of only 2-3 frames. When one frame is delivered 150-500 ms late, the request queue is empty for a
   moment, the camera service fills in one viewfinder frame (P1 above) and the burst gets a 0.6-1.3 s hole: HDR+ 6 of 7 shots,
   HDR+e 2 of 7 in the last round.
+- With `x96_novf358_on.txt` the viewfinder request is stopped during the burst: no viewfinder frame inside any of 6 bursts, 4
+  rebuilds per shot (in, around GCam's stills, out) instead of up to 8, HDR+e `S1 G20 S22` every time. A late frame now leaves a
+  0.3-0.7 s hole without a rebuild, because the paced chain simply waits for it.
 - Time from shutter to JPEG is unchanged by all this (HDR+e, 20 frames: 17-22 s on 355, 18-20 s now). About 2 s is capture,
-  7-9 s is the per-frame preparation before GCam has all frames, the rest is the merge.
+  7-9 s is the per-frame preparation before GCam has all frames, the rest is the merge. Both get about 30 % slower when the
+  phone is hot: after some 50 shots in an hour the preparation went from 340 to 445 ms per frame and the JPEG from 18-20 to 23 s
+  (CPU sensors at 85-100 C).
 
 ## 3. The driver crash ("cold start")
 13 crash records on the owner's phone (`/data/vendor/camera/OfflineLog_CrashLog_*`, `/data/tombstones`). In 11 the provider aborts
@@ -55,13 +60,14 @@ minutes of rest before each shot, several times with and without; the landscape 
 |---|---|
 | No lone first frame (`x96_onepiece358_on.txt`) | worse, see 2 |
 | Fewer frames against the crash | wrong theory: the crash comes with one request too |
-| Stop the viewfinder request during the burst (`x96_novf358_on.txt`, `set_progress.Vf`) | needs `CameraCaptureSessionImpl.mDeviceImpl` etc. to put the request back; Android 17 blocks these fields (`NoSuchFieldException`), so nothing is stopped. Fails safely with one log line. |
+| Putting the viewfinder request back through the framework's own records (`CameraCaptureSessionImpl.mDeviceImpl` ...) | Android 17 blocks these fields (`NoSuchFieldException`). Replaced by `X96V.ri()`, which works. |
+| Switching a file switch between two shots | no effect: `flag154` reads each file once per app start |
 | Fixed-time watchdog | 324 restarted good shots; recovery now reacts to the camera list only |
 
 ## 5. Next steps, in order of expected gain
-1. **No viewfinder frame inside a burst.** Use GCam's own wrapper instead of the framework: `pmw.e()` is `stopRepeating`,
-   `pmw.h(prj, pll, Handler)` is `setRepeatingRequest` (classes2). Find where GCam keeps the current repeating request and call
-   these through reflection from classes6 (app classes are not blocked). Expected: the 0.6-1.3 s holes disappear, fewer clicks.
+1. **Viewfinder pause by default?** It is opt-in here (6 shots so far). 191's `x96_vfpause191_on.txt` did the same for a fixed
+   1.5 s and resumed only on a later capture result; `Vf` resumes on the frame count. With the pause on, pacing no longer has to
+   keep the queue full, so the hole after a late frame could be closed with 8-10 requests in flight instead of 6.
 2. **GCam's own stills first, then all 50 MP frames in one row** (submit our burst a moment after GCam's). Saves two session
    rebuilds per shot. In HDR+e the first 50 MP frame then arrives after GCam's burst, so check the 3 s wait in `next150`.
 3. **Quick successive shots.** A new shot (`X96_150 RESET`) drops frames the previous shot has not handed to GCam yet; that shot

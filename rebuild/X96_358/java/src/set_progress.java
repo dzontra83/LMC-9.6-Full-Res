@@ -304,26 +304,18 @@ public final class set_progress extends AbstractMap<Object, Object> implements B
      * switch between them (0.3-0.7 s without frames; the lens stabiliser clicks). A burst is paced by its own frames; when
      * one is late the request queue runs empty and the camera service fills in a viewfinder frame: two more rebuilds in
      * the middle of the burst. With x96_novf358_on.txt the repeating viewfinder request is stopped while the burst is out
-     * and put back when the frames GCam needs are in, or after 5 s without a frame. The request comes from the
-     * framework's own records and goes back exactly as it was; if GCam sets a new one in between, that one stays.
-     * Nothing is stopped unless everything needed to put it back has been found.
+     * (again at every frame, in case GCam set a new one) and sent again when the frames GCam needs are in, or after 5 s
+     * without a frame. Sending it again is X96V.ri(), which the 136 / 152 viewfinder code and 191's VF_PAUSE already use.
      */
     private static final class Vf implements Runnable {
         static volatile Object session;
         private static Vf cur;                                                                       // guarded by Vf.class
-        private final Object ses, dev; private final Method set, add; private final int total;
-        private int got; private long last = now();
-        private Object request, callback, executor; private boolean stopped;
+        private final Object ses; private final Method stop; private final int total;
+        private int got; private long last = now(); private boolean stopped;
 
         private Vf(Object ses, int total) throws Exception {
-            this.ses = ses; this.total = total; dev = get(ses, "mDeviceImpl");
-            Method s = null;
-            for (Class<?> c = dev.getClass(); c != null && s == null; c = c.getSuperclass())
-                for (Method m : c.getDeclaredMethods())
-                    if (m.getName().equals("setRepeatingRequest") && m.getParameterTypes().length == 3) s = m;
-            if (s == null) throw new NoSuchMethodException("setRepeatingRequest");
-            s.setAccessible(true); set = s;
-            add = ses.getClass().getDeclaredMethod("addPendingSequence", int.class); add.setAccessible(true);
+            this.ses = ses; this.total = total;
+            stop = Class.forName("android.hardware.camera2.CameraCaptureSession").getMethod("stopRepeating");
         }
         static synchronized void burst(int frames) {
             try {
@@ -348,30 +340,20 @@ public final class set_progress extends AbstractMap<Object, Object> implements B
         }
         private void stop() {
             try {
-                int id = (Integer) get(dev, "mRepeatingRequestId");
-                if (id == -1) return;                                                                // nothing repeats
-                Object map = get(dev, "mCaptureCallbackMap");
-                Object holder = map.getClass().getMethod("get", int.class).invoke(map, id);
-                if (holder == null || (Integer) call(holder, "getRequestCount") != 1) return;
-                Object r = call(holder, "getRequest"), c = call(holder, "getCallback"), e = call(holder, "getExecutor");
-                if (r == null || c == null || e == null) return;
-                request = r; callback = c; executor = e;
-                ses.getClass().getMethod("stopRepeating").invoke(ses);
+                stop.invoke(ses);
                 if (!stopped) log("X96_358 viewfinder paused for the burst");
                 stopped = true;
-            } catch (Throwable t) { log("X96_358 viewfinder: " + t); }
+            } catch (Throwable t) { log("X96_358 viewfinder: " + (t.getCause() != null ? t.getCause() : t)); }
         }
         private void restore(String why) {
             if (!stopped) return;
             stopped = false;
             try {
-                if ((Integer) get(dev, "mRepeatingRequestId") != -1) { log("X96_358 viewfinder already back (" + why + ")"); return; }
-                add.invoke(ses, set.invoke(dev, request, callback, executor));
+                Class<?> c = Class.forName("X96V");
+                Method g = c.getDeclaredMethod("g"), ri = c.getDeclaredMethod("ri"); g.setAccessible(true); ri.setAccessible(true);
+                ri.invoke(g.invoke(null));
                 log("X96_358 viewfinder back (" + why + ")");
             } catch (Throwable t) { log("X96_358 viewfinder not put back (" + why + "): " + (t.getCause() != null ? t.getCause() : t)); }
-        }
-        private static Object call(Object o, String name) throws Exception {
-            Method m = o.getClass().getDeclaredMethod(name); m.setAccessible(true); return m.invoke(o);
         }
     }
 

@@ -17,8 +17,11 @@ exposure, colour, noise, merge or the number of frames GCam merges. Background, 
 4. **Viewfinder comes back after a driver crash** (`set_progress.Watch`): the app watches its own camera list from the shutter on;
    cameras vanish from it only when the driver process died. When all are back for 1 s the activity is recreated. No time-out
    decides anything (324). `x96_revive358_off.txt` = off, `x96_revive358_test.txt` = pretend a crash 6 s after each shutter press.
-5. Test switches, off: `x96_keys310_on.txt` (viewfinder sends scenery.subfunction 5 / uiSwitch_state 2 again, as 310-322) and
-   `x96_novf358_on.txt` (stop the viewfinder request during the burst; does not work on Android 17, see the handoff).
+5. **Opt-in: no viewfinder frames inside a burst**, `x96_novf358_on.txt` (`set_progress.Vf`): the repeating viewfinder request is
+   stopped while the burst is out (again at every frame) and sent again with `X96V.ri()` when the frames GCam needs are in, or
+   after 5 s without a frame. On device: 6 of 6 shots without a viewfinder frame inside the burst, 4 session rebuilds per shot
+   instead of up to 8. The viewfinder stands still during capture.
+6. Test switch, off: `x96_keys310_on.txt` (viewfinder sends scenery.subfunction 5 / uiSwitch_state 2 again, as 310-322).
 Switch files are read once per app start (`flag154` caches).
 
 ## classes6
@@ -34,10 +37,11 @@ object; the instance stores itself in the System properties and `classes5` talks
   disassembly read; reproducible; `test/artverify/run.sh <apk>`: all changed and new classes accepted by the X300 Ultra's ART.
 - classes2 `0e98968d25dad8e94f1a1957538ec3faeb62ee4f2d9d7d7905bfd1da2bccb3ae`
 - classes5 `c9fe5a12d8410778e77451bd93747874e2d58a31cedf83862c80ec8005eb7377`
-- classes6 `0612386c700571642b0ae1ca0c031bde1ea3399a924cbc4c9dd89d7da0dc8919`
+- classes6 `c14d579a091c633c2d23593777ddb85c671f600d52908e7c6d5a57458178fc34`
 - The APK was built from a 355 whose signature had been stripped, so its hash differs from one built on the published 356.
 Sign with `apksigner … --alignment-preserved true` (else `libx96cfa187.so` / `libx96shadow154.so` lose their alignment).
 
 ## Device status (2026-12-13, X300 Ultra, a local build with the same capture code)
-28 full-res bursts, 0 lost frames. Ring seen in HDR+ and HDR+e. Stand-in conversion ran 3 times. Not exercised: recovery
+48 full-res bursts, 0 lost frames. Ring seen in HDR+ and HDR+e. Stand-in conversion ran 3 times. Viewfinder pause: 6 of 6.
+Not exercised: recovery
 (no driver crash since), `x96_keys310_on.txt`.
