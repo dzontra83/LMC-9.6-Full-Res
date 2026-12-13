@@ -7,7 +7,8 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
-- **X96_352 (test): 351 SIGILL fix** — the word is `fmov s3,#1.0` = 03 10 2E 1E; LMC readRegion prints bytes `%X` right-padded (03 → "30"). Check unchanged, write byte 0 = 0x03 (llvm-mc verified 1.0 / 1.25 / 1.5). See `rebuild/X96_352/README352.md`.
+- **X96_353 (test): DCG defringe** — acquire.rg passes strength 2 (X96_117 defringe) to libtbin rgb_run when X96DCG339 is a camera id. Non-DCG unchanged. See `rebuild/X96_353/README353.md`.
+- **X96_352 (CONFIRMED 12:06: +0/+4/+3/+8 written, read back, no crash): 351 SIGILL fix** — the word is `fmov s3,#1.0` = 03 10 2E 1E; LMC readRegion prints bytes `%X` right-padded (03 → "30"). Check unchanged, write byte 0 = 0x03 (llvm-mc verified 1.0 / 1.25 / 1.5). See `rebuild/X96_352/README352.md`.
 - **X96_351 (FAILED: SIGILL, fixed in 352): 350 fix** — readRegion returns the word before + the word at the address; the patched word is `fmov s16` (30102E1E = 1.0). Check found[8..9]=30 / [14..15]=1E, write byte 0 = 0x30. See `rebuild/X96_351/README351.md`.
 - **X96_350 (FAILED check, fixed in 351): DCG Sabre Brightness by light** — DCG still requests: viewfinder ISO ≤1600 → 1.0, ramps in 1/16 steps to 1.25 (main) / 1.5 (tele, TC) at ISO ≥3200; UW 1.0. Written via RamPatcher.setBytes (blank instance, as dg), after checking the fmov s3 at adr_SabreBrightness. DCG XML Sabre Brightness = 1.0. Main DCG digital gain: LMC "Disable Digital ISO Gain" on main (owner set it, 11:37 shots good). See `rebuild/X96_350/README350.md`.
 - **X96_349 (test): XML load keeps the selected lens (`pref_aux_key`) too.** 348 result: driver ignores the boost request (refBoost still 200); fix = LMC per-lens "Disable Digital ISO Gain" ON for main in the DCG XML (GCam tbt.w then uses digital gain 1.0). See `rebuild/X96_349/README349.md`.
