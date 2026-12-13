@@ -7,6 +7,7 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_355 (test): 12 MP HDR+e = LMC HDR+e frame count, no limit** (GCam's own -1 plan gave 11). 12 MP ZSL / 50 MP unchanged. See `rebuild/X96_355/README355.md`.
 - **X96_354 (test): 339 DCG night 6 frames only for ZSL** — 339 also turned HDR+e's `-1` into 6 (owner: DCG HDR+e only 6 frames). Now GCam values ≤ 0 are left alone. See `rebuild/X96_354/README354.md`.
 - **X96_353 (test): DCG defringe** — acquire.rg passes strength 2 (X96_117 defringe) to libtbin rgb_run when X96DCG339 is a camera id. Non-DCG unchanged. See `rebuild/X96_353/README353.md`.
 - **X96_352 (CONFIRMED 12:06: +0/+4/+3/+8 written, read back, no crash): 351 SIGILL fix** — the word is `fmov s3,#1.0` = 03 10 2E 1E; LMC readRegion prints bytes `%X` right-padded (03 → "30"). Check unchanged, write byte 0 = 0x03 (llvm-mc verified 1.0 / 1.25 / 1.5). See `rebuild/X96_352/README352.md`.
