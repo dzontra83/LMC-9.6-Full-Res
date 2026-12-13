@@ -7,7 +7,9 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
-- **X96_341 (test): cold first 50 MP HDR+e burst 6 at once, rest paced** — 340 log: first burst after a start lost 22/28
+- **X96_342 (test): wait up to 15 s for memory before a 50 MP burst** — 341 log: a quick 2nd HDR+e shot after a cold 1st
+  hit 1.0 GB free → maxImages 32 → LOW_MEMORY kill. 341 itself confirmed (0 lost frames, 14.3 s). See README342.
+- **X96_341 (CONFIRMED 2026-12-13): cold first 50 MP HDR+e burst 6 at once, rest paced** — 340 log: first burst after a start lost 22/28
   frames twice (HAL BUFFER_LOST, rescued by retries, JPEG ~19 s). See README341.
 - **X96_340: 324 stall watchdog OFF by default** (`x96_wd324_on.txt` turns it on; a stall is still logged). Owner saw two
   false restarts after DCG → 50 MP XML switch with processing already started. See README340.
