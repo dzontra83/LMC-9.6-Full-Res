@@ -11,7 +11,8 @@ Answers to the questions of [X96_356_HANDOFF_SECOND_OPINION](X96_356_HANDOFF_SEC
 | Progress ring in HDR+ and HDR+e | on device, owner: both modes now look alike |
 | Stand-in colours (violet photo) | on device: correct colours after a driver crash |
 | Viewfinder recovery after a driver crash | host-tested only; no crash since it was installed |
-| Shutter waits until the previous shot has handed over its frames (no 12 MP frames from quick shots) | host-tested; device: normal path only |
+| Shutter waits until the previous shot has handed over its frames (no 12 MP frames from quick shots) | on device: held 7.1 s, fired by itself, both photos complete |
+| HDR+: GCam's own stills first (`x96_gfirst358_on.txt`, opt-in) | on device, 3 shots: 12 frames in 0.40 s, 2 rebuilds instead of 4 |
 | Cause of the driver crash | **not fixed**, see 3 |
 | Viewfinder frames slipping into a burst | fixed by the opt-in switch `x96_novf358_on.txt`: 6 of 6 shots on device, see 2 |
 
@@ -69,13 +70,16 @@ minutes of rest before each shot, several times with and without; the landscape 
 1. **Viewfinder pause by default?** It is opt-in here (6 shots so far). 191's `x96_vfpause191_on.txt` did the same for a fixed
    1.5 s and resumed only on a later capture result; `Vf` resumes on the frame count. With the pause on, pacing no longer has to
    keep the queue full, so the hole after a late frame could be closed with 8-10 requests in flight instead of 6.
-2. **GCam's own stills first, then all 50 MP frames in one row**: built for HDR+ as `x96_gfirst358_on.txt` (README, item 7), not
-   yet run on device. Expected: `G2 S12` instead of `S1 G2 S11`, 2 rebuilds instead of 4, about 0.3 s less. Check that the first
-   50 MP frame still arrives within the 3 s wait in `next150`. The 0.3-0.7 s hole after a late frame remains: more than 6
+2. **GCam's own stills first** works for HDR+ (`G2 S12[0..402]`); make it the default after more shots. For HDR+e it would need
+   the 3 s wait in `next150` to be longer than GCam's own burst. The 0.3-0.7 s hole after a late frame remains: more than 6
    requests in flight would close it, but that is what lost frames in 355 and earlier.
-3. **Quick successive shots**: handled by the shutter wait (README, item 6); still to be tried on device with a quick second
-   press. Shots that overlap without waiting would need frames kept per shot (1-2 GB each).
-4. **Total time**: the per-frame preparation (about 0.35 s each, one after the other) is the largest part that is ours.
+3. **Quick successive shots**: handled by the shutter wait. A press during a burst can still make GCam re-send its viewfinder
+   request (one frame slips in, 0.9 s hole, no quality loss).
+4. **Total time.** One HDR+ photo of 12 frames, ER, 10.0 s: first frame handed to GCam at 0.6 s, then 12 x 0.53 s (our
+   preparation about 0.4 s of each: ER on the GPU 0.23-0.27 s, hot pixel / stripe / highlight steps 0.07 s), GCam done 0.5 s
+   after the last frame, our final RGB steps 1.9 s (`NIGHT_RGB` 1.6 s), JPEG 0.25 s. So GCam's own share is small and ER is the
+   cost. The owner's XMLs carry `x96_log_level` 1 (Full): the 213 RAW probe then runs every 1.8 s during the hand-over and
+   costs 0.6 s per 12-frame photo and 1.3 s per 20-frame photo (median; up to 2 s). Light removes that.
 5. Second-opinion questions: (1) no extra cost of a cold app was measurable, first and later shots of an app run take the same time;
    (2) no non-capturing pre-warm found for the driver, `CameraCaptureSession.prepare()` would allocate all 32 buffers; (3) avoiding
    the restart is comfort only; (4) see `Watch`; (6) `ImageReader.discardFreeBuffers()` (public API, callable from classes6) returns

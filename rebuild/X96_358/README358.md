@@ -25,11 +25,13 @@ exposure, colour, noise, merge or the number of frames GCam merges. Background, 
    shot fired while the previous one was still handing its frames to GCam made that one finish with enlarged 12 MP frames (3 of
    6 shots taken 5 s apart). The press is now held back and repeated by itself when the frames are through (queue empty, or
    untouched for 2.5 s), at the latest 12 s after the previous burst. Typical: next shot possible 5-7 s after an HDR+ shot of 12
-   frames, 8-11 s after HDR+e with 20. `x96_wait358_off.txt` = off. Host-tested; on device only the normal path has run so far.
-7. **Opt-in, not yet run on device: GCam's own stills first**, `x96_gfirst358_on.txt` (`set_progress.Order`): the 50 MP burst of an
+   frames, 8-11 s after HDR+e with 20. `x96_wait358_off.txt` = off. On device: a quick second press was held 7.1 s and fired
+   by itself; both photos kept all their 50 MP frames.
+7. **Opt-in: GCam's own stills first**, `x96_gfirst358_on.txt` (`set_progress.Order`): the 50 MP burst of an
    HDR+ shot goes out 60 ms later, after GCam's two own stills, so all 50 MP frames come in one row and a shot has 2 session
    rebuilds instead of 4. HDR+e is left alone (its first GCam frame waits only 3 s for a 50 MP frame). If anything is missing,
-   classes5 sends the burst as before.
+   classes5 sends the burst as before. On device (3 shots): `G2 S12`, the 12 frames within 0.40 s (before: 0.95-1.2 s), no 12 MP
+   frame. A shutter press during the burst let one viewfinder frame in once.
 8. Test switch, off: `x96_keys310_on.txt` (viewfinder sends scenery.subfunction 5 / uiSwitch_state 2 again, as 310-322).
 Switch files are read once per app start (`flag154` caches).
 
