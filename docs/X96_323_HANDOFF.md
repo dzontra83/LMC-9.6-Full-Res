@@ -7,6 +7,8 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_340: 324 stall watchdog OFF by default** (`x96_wd324_on.txt` turns it on; a stall is still logged). Owner saw two
+  false restarts after DCG → 50 MP XML switch with processing already started. See README340.
 - **Owner 2026-12-13 01:15:** night ZSL darkness is GCam's tone (339's 6 fresh frames did not change brightness). LMC
   Exposure → Sabre Brightness 1.5 (`lib_SabreBrightness_key`, RamPatcher patch at 0x3883958, stock `fmov s3,#1.0`)
   suits both ZSL and HDR+e — no per-mode build (340 idea dropped).
