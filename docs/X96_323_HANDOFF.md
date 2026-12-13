@@ -7,6 +7,7 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_346 (test): 345 GR1 fixes ON by default, main camera only** (tele/TC/UW as before). Experimental 5/6 are OFF switches: `x96_gr1sharp346_off.txt`, `x96_gr1noise346_off.txt`. Owner tests: main better (HDR+e −17 % grain, ZSL +9 % detail), tele worse. See `rebuild/X96_346/README346.md`.
 - **X96_345 (test): Experimental items 5/6 — GR1 sharpening ×1.05 (`x96_gr1sharp345_on.txt`), GR1 higher noise estimate ZSL 0.65/0.60, HDR+e 0.75 (`x96_gr1noise345_on.txt`)**. User daylight series: GR1 ~75 % more grain than GR3 with the same 17 frames. See `rebuild/X96_345/README345.md`.
 - **X96_344 (test): no double restart on XML load** — 343 log: each 12↔50 MP XML load restarted twice (X96_076 saw the reloaded Resolution in the exiting process). classes4 signals `acquire.apply("installed_config")` by reflection before the reload; `acquire.chk` skips while System property `installed_config` is set. See `rebuild/X96_344/README344.md`.
 - **X96_343 (test): XML load keeps stream + HDR mode; 235/239 off by default** — the viewfinder XML switcher now keeps the current `quick_save` (ER/GR3/GR1) and `pref_camera_hdr_plus_key` (HDR+/HDR+e), everything else from the XML (classes4 `ModeButton.applyConfigFromPath`). 235 and 239 now opt-in: `x96_gpulow235_on.txt`, `x96_gpusplit239_on.txt`. See `rebuild/X96_343/README343.md`.
