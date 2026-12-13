@@ -20,7 +20,7 @@ Answers to the questions of [X96_356_HANDOFF_SECOND_OPINION](X96_356_HANDOFF_SEC
 The driver treats `scenery.subfunction`, `session.uiSwitch_state`, `com.vivo.current_ui_module` (and Android's `aeTargetFpsRange`) as
 session keys. A request whose values differ from the one before makes Android ask the driver whether to rebuild the session, and
 this driver always answers yes (read in the phone's `libvcf_platform.so`: `isReconfigurationRequired`). Our 50 MP requests need
-5 / 2 / 74; the viewfinder and GCam's own 12 MP stills must not have them (323: AF; module 74 on a RAW viewfinder = device error 4).
+5 / 2 / 74; the viewfinder and GCam's own 12 MP stills must not have them (323: AF; module 74 on a RAW viewfinder = device error 4, found by Ed in RawR).
 So every change between 50 MP frames (S), GCam's own stills (G) and viewfinder frames (P) costs 0.3-0.7 s without any frame, and the
 owner hears the lens stabiliser click.
 
