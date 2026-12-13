@@ -1,0 +1,66 @@
+# X9U handoff — OPPO Find X9 Ultra port, X9U_001 test result and next changes (13 Dec 2026, 23:35)
+
+Read first: `rebuild/X9U_001/READMEX9U_001.md` (what X9U_001 does, lens table, build script) and
+[X96_356_HANDOFF_SECOND_OPINION.md](X96_356_HANDOFF_SECOND_OPINION.md) (pipeline overview, rules).
+X9U_001 = exact X96_356 + Oppo changes, classes5 only. Build: `rebuild/X9U_001/build_x9u_001.py`.
+X300U line: owner says another AI made X96_357 and will push it; when it lands, rebuild the X9U line on it (X9U_002).
+Tester XML (LMC_9.6_FullRes_X9U.xml) was sent to the owner only (J0qZ-related, never commit).
+
+## Result of X9U_001 (tester log x96_3.txt, 23:18–23:28): no 50 MP picture saved
+
+What works:
+- qti mode works: `X9U_001 full-res com.qti.sensorbps.mode_index=13 camera 2` (also 8 / cam 4, 25 / cam 5),
+  frames arrive: 146 × `RAW50 frame 8160x6128` (main), 80 × `8192x6144` (teles). No crash from vivo keys.
+- Exposure fix works for HDR+e: `X96_151 SINGLE_GROUP ET=80000000 ISO=2039` (GCam plan kept, no invalid_vf).
+- 12 MP shots saved.
+
+Why nothing saved (three separate causes):
+
+1. **Main camera static metadata not set for 50 MP.** GCam log:
+   `CheckFrameDimensions: Raw image dimensions (8160x6128) diverge from both the pixel array size (4081x3065) and the
+   sensor active area (4080x3064). Old burst?` (49×). The X96_306 static-metadata hook in `acquire.apply` ("sensor"
+   key, ~pc 2342–2600 in X96_356) keys on `X96SM` = REAL camera id from `Lpnu.j().toString()`, checks '3'/'4'/'5'/'9'
+   and sets 8160×6128 for '3', 8160 wide for '5'/'9', else 8192×6144. On X9U: camera 2 gets nothing; camera 3 (UW)
+   would get main's 8160×6128; camera 4 gets 8192×6144 although frames are cropped to 8160×6144 (tele role).
+   **Fix:** apply the same role map (2→3, 3→4, 4→5) to `v2` before `put('X96SM', v2)` (pc 2364–2370; `role(2, 1)`
+   helper in build_x9u_001.py). `X96SM` is also read in `acquire.hashCode()`.
+
+2. **ZSL shots: GCam rejects every frame as base frame.** `FilterBaseFrameCandidates: No candidates remaining while
+   applying required filters` → `Base frame index -1 … Aborting capture processing` on every 50 MP ZSL shot (main ER,
+   main GR1, 230 mm GR1). Main is explained by cause 1 ("Old burst?"); the 230 mm had matching metadata (8160×6144)
+   and still failed, so a second filter is involved. Candidates to check:
+   - exposure: ZSL uses the viewfinder policy (`X96_186 ZSL_PLAN not used reason=long_et; 174 viewfinder policy kept`).
+     X9U viewfinder ISO is 9 000–16 000; policy caps ISO at 3200 (fire150 ~pc 1296/1373 `const/16 v8, 3200`) and
+     X96_209 caps main ≤1600 / tele ≤800 (balET209) → frames 2.8× (main) to 5× (230 mm) darker than GCam's ZSL frames
+     (e.g. VF 40 ms × 16000 vs delivered 66.7 ms × 1919). Suggest for X9U: ISO caps 3200→12800 in the VF policy and
+     X96_209 off (`x96_iso_cap209_off.txt` already turns it off — quick test without a build).
+   - black level: `X96_213 RAW_PROBE` darkest blocks and p0.5 are **0 0 0 0** on X9U (vivo: ~64). The qti full-res
+     RAW_SENSOR seems to have no pedestal (black 0) while GCam is told 64 → shadows clipped. MSL's agingtest RAW10 path
+     has black 64. Either tell GCam black 0 for 50 MP frames or add +64 in prep (needs a native helper).
+   - `CheckLscMap: SpatialGainMap … likely incorrect` warnings on the 230 mm (probably harmless).
+
+3. **HDR+e: GCam's own 12 MP payload requests fail.** After our full-res burst starts:
+   `X96 failed | reason=0 captured=true frame=97..100` (CAPTURE_FAILED ERROR), GCam never asks for a frame
+   (0 × `hdr+ frame`), shot dies. RAW50 frames also came slowly (3 s gap). The old X9U port (x96_2.txt) printed
+   `X96_OPPO still sensor-mode id=…mode_index mode=13` right after `X96 gcam still request` — it set the qti mode on
+   **GCam's still requests too** (same sensor mode for all still requests, no HAL mode conflict).
+   **Fix:** in `fire150` at the "gcam still request" path (intent 2, ~pc 75–160; Builder in v4) also set
+   `com.qti.sensorbps.mode_index` by real camera id (13/5/8/25), same code as the X9U_001 burst block.
+   The old port still logged `X96_OPPO payload miss: no stand-in, original frame kept` 334× — expect misses.
+
+4. **Every lens switch restarts the app** (`X96_305 exact` startup marker after each lens change, EXIT_SELF); a shot
+   still merging is lost. Tester must wait for the JPEG before switching lens. Cause not found yet (X96_076
+   resolution-toggle restart `acquire.chk` is the suspect; per-lens static metadata differs).
+
+Also seen (harmless): `X96_076 probe … id=9 EX` (vivo id), `key40=ClassNotFoundException` (vivo gate, graceful),
+GCam `TetModel overall_gain (0.3) must be >= 1` (LMC tuning, also in the old port).
+
+## Suggested X9U_002 (from X9U_001, or from X96_357 + X9U changes)
+1. Role map on `X96SM` (cause 1).
+2. qti `mode_index` also on GCam's intent-2 still requests in fire150 (cause 3).
+3. VF-policy ISO caps 3200→12800 and X96_209 cap off for X9U (cause 2, exposure part).
+4. Log: add `X9U_002` lines for (1) and (2). Ask tester for: one main ZSL + one main HDR+e shot, waiting for the
+   JPEG, then the same on 230 mm; send x96.txt.
+5. If base frames are still rejected: black level (pedestal 0) is the next suspect; compare with MSL RAW10 path.
+
+Checks as usual: tyck/outsck/dexlayck/refck, read disassembly, unsigned APK, README in `rebuild/X9U_002/`.
