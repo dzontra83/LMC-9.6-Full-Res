@@ -7,6 +7,9 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **Owner 2026-12-13 01:15:** night ZSL darkness is GCam's tone (339's 6 fresh frames did not change brightness). LMC
+  Exposure → Sabre Brightness 1.5 (`lib_SabreBrightness_key`, RamPatcher patch at 0x3883958, stock `fmov s3,#1.0`)
+  suits both ZSL and HDR+e — no per-mode build (340 idea dropped).
 - **X96_339 (test): DCG night ZSL — GCam max payload frames 2 → 6** (12 MP, DCG camera, viewfinder ISO ≥ 3200; default
   on). 338 did nothing (GCam already asks [5, 30]); its fps code is skipped. See README339.
 - **X96_338 (NO EFFECT, superseded by 339): DCG night ZSL — viewfinder AE fps range [7, 30]** (default on, DCG + 12 MP + rear, preview/ZSL
