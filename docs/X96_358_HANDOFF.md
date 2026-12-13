@@ -59,7 +59,7 @@ minutes of rest before each shot, several times with and without; the landscape 
 ## 4. Tried and not kept, or not working
 | What | Result |
 |---|---|
-| No lone first frame (`x96_onepiece358_on.txt`) | worse, see 2 |
+| No lone first frame (6 requests first) | worse, see 2; switch removed |
 | Fewer frames against the crash | wrong theory: the crash comes with one request too |
 | Putting the viewfinder request back through the framework's own records (`CameraCaptureSessionImpl.mDeviceImpl` ...) | Android 17 blocks these fields (`NoSuchFieldException`). Replaced by `X96V.ri()`, which works. |
 | Switching a file switch between two shots | no effect: `flag154` reads each file once per app start |
@@ -69,8 +69,10 @@ minutes of rest before each shot, several times with and without; the landscape 
 1. **Viewfinder pause by default?** It is opt-in here (6 shots so far). 191's `x96_vfpause191_on.txt` did the same for a fixed
    1.5 s and resumed only on a later capture result; `Vf` resumes on the frame count. With the pause on, pacing no longer has to
    keep the queue full, so the hole after a late frame could be closed with 8-10 requests in flight instead of 6.
-2. **GCam's own stills first, then all 50 MP frames in one row** (submit our burst a moment after GCam's). Saves two session
-   rebuilds per shot. In HDR+e the first 50 MP frame then arrives after GCam's burst, so check the 3 s wait in `next150`.
+2. **GCam's own stills first, then all 50 MP frames in one row**: built for HDR+ as `x96_gfirst358_on.txt` (README, item 7), not
+   yet run on device. Expected: `G2 S12` instead of `S1 G2 S11`, 2 rebuilds instead of 4, about 0.3 s less. Check that the first
+   50 MP frame still arrives within the 3 s wait in `next150`. The 0.3-0.7 s hole after a late frame remains: more than 6
+   requests in flight would close it, but that is what lost frames in 355 and earlier.
 3. **Quick successive shots**: handled by the shutter wait (README, item 6); still to be tried on device with a quick second
    press. Shots that overlap without waiting would need frames kept per shot (1-2 GB each).
 4. **Total time**: the per-frame preparation (about 0.35 s each, one after the other) is the largest part that is ours.

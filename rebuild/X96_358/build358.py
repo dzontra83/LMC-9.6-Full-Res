@@ -7,7 +7,7 @@ classes6 (java/src/set_progress.java). 12 MP / DCG unchanged. No change to brigh
    frames + 2; HDR+e: the plan + 3 spare) instead of always capturing 28 and dropping the rest. GCam merges exactly as many
    frames as before. The first frame of every such burst goes alone (329; before: HDR+e, first burst of a session): measured, the
    rest then comes in one row (HDR+ 11, HDR+e 21-22 frames); without it the HDR+e burst broke into 3-4 pieces.
-   x96_onepiece358_on.txt = no lone first frame (test).
+   x96_gfirst358_on.txt (test, off): an HDR+ burst goes out 60 ms later, after GCam's own two stills (set_progress.Order).
    apply (shutter press): held back until the previous shot has handed its frames to GCam (set_progress.Gate);
    x96_wait358_off.txt = off.
    x96_novf358_on.txt (test, off): the viewfinder request is stopped while the burst is out (set_progress.Vf). x96_burst358_off.txt = the bursts of 355.
@@ -55,10 +55,9 @@ OLDMSG = {d.strings[x[1]] for mi in d.codes for j, x in d.ins(code_of(mi))
 assert len(OLDMSG) == 1 and 'X96_356' in next(iter(OLDMSG)); OLDMSG = OLDMSG.pop()
 NEWMSG = OLDMSG.replace('; NO WARMUP', '; X96_358 50 MP burst in one piece, progress ring, stand-in colours, viewfinder recovery; NO WARMUP')
 assert NEWMSG != OLDMSG
-ONE = 'x96_onepiece358_on.txt'
 KEYS, KLOG = 'x96_keys310_on.txt', 'X96_358 TEST viewfinder sends the still keys (scenery.subfunction 5, uiSwitch_state 2), as in 310-322'
 BURST = ('X96_358 burst: total ', ', at once ', ', then one per frame: ', ', GCam needs ')
-p.strings = sorted(set(d.strings + [NEWMSG, ONE, KEYS, KLOG, *BURST, 'X96P358', 'X96M358', 'fire', 'step', 'ses', 'click', 'src', 'std', 'x96_burst358_off.txt']))
+p.strings = sorted(set(d.strings + [NEWMSG, KEYS, KLOG, *BURST, 'X96P358', 'X96M358', 'fire', 'step', 'ses', 'click', 'burst', 'src', 'std', 'x96_burst358_off.txt']))
 p.SI = {v: i for i, v in enumerate(p.strings)}
 p.remap = [p.SI[v] for v in d.strings]; p.remap[d.strings.index(OLDMSG)] = p.SI[NEWMSG]
 p.FIELDS = oldfields; p.FREMAP = list(range(len(oldfields))); p.NEW_BY_CLASS = {}
@@ -105,13 +104,14 @@ b.cs(4, 'X96M358'); b.inv(0x72, MGET, 9, 4); b.mr(6, 2); b.ifz(6, 'have', 0x39)
 b.inv(0x72, SIZE, 2); b.mr(6); b.inv(0x71, IVO, 6); b.mr(6, 2)
 b.label('have'); b.cs(4, 'fire'); b.inv(0x72, MPUT, 3, 4, 6)
 b.label('no')
-g = p.A()                                        # v3 = 329's "first frame alone": for every burst sized by this build
+g = p.A()                                        # how the burst goes out. v2 the requests, v3 = he(), v9 props; v4 v6 free
 g.cs(4, 'X96M358'); g.inv(0x72, MGET, 9, 4); g.mr(4, 2); g.ifz(4, 'keep')                        # 355's burst: as before
-g.c(3, 1); g.cs(4, ONE); g.inv(0x71, FLAG, 4); g.mr(4); g.ifz(4, 'one', 0x39)                    # test switch: no lone first frame
-g.cs(4, 'X96G329'); g.inv(0x72, MREM, 9, 4); g.go('keep')                                       # not only the session's first burst
-g.label('one'); g.c(3, 0)
+g.cs(4, 'X96P358'); g.inv(0x72, MGET, 9, 4); g.mr(6, 2); g.ifz(6, 'lone'); g.iof(4, 6, MAP); g.ifz(4, 'lone'); g.cast(6, MAP)
+g.cs(4, 'burst'); g.inv(0x72, MPUT, 6, 4, 2); g.mr(4, 2); g.ifz(4, 'lone'); g.go(0xaef)            # classes6 sends it (Order)
+g.label('lone'); g.c(3, 1); g.cs(4, 'X96G329'); g.inv(0x72, MREM, 9, 4)                          # first frame alone, every burst
 g.label('keep')
-assert o[0xab7] == [0x0412] and o[0xad2][0] == 0x041a and o[0xb0a][0] == 0x0422                  # v4 is written again before it is read
+assert o[0xab7] == [0x0412] and o[0xad2][0] == 0x041a and o[0xb0a][0] == 0x0422                  # v4, v6 are written again
+assert o[0xac4] == [0x1612] and o[0xb14] == [0x060c] and o[0xaef] == [0x031a, S('X96BL272')]     # before they are read
 p.IN[FIRE] = {0x1af: clr, 0x8d6: a, 0xa90: b, 0xaa1: g}
 
 # ---- accept150: one 50 MP frame arrived -------------------------------------------------------------------------------------

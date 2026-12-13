@@ -9,7 +9,7 @@ exposure, colour, noise, merge or the number of frames GCam merges. Background, 
 1. **Burst (`fire150`).** Captures what GCam will merge (HDR+: LMC's ZSL frames + 2; HDR+e: the plan + 3 spare) instead of always 28,
    6 requests at once, then one per arrived frame (158 / 222 pacing). The first frame of every burst goes alone (329; before:
    HDR+e only, first burst of a session). Log `X96_358 burst: total 12, at once 6, then one per frame: 6, GCam needs 12`.
-   `Download/x96_burst358_off.txt` = 355's bursts. `x96_onepiece358_on.txt` = no lone first frame (measured worse, kept for tests).
+   `Download/x96_burst358_off.txt` = 355's bursts.
 2. **Stand-in colours (`sb273`).** The 12 MP stand-in was handed to ER / SR in quad order: all channels averaged to one value and
    white balance made the photo violet. Now standard order there; in GR modes a metered source frame is put back first.
 3. **Progress on GCam's own ring.** HDR+e: the 50 MP frames are steps of GCam's counter (`ktk`). HDR+: GCam passes a dummy
@@ -26,23 +26,27 @@ exposure, colour, noise, merge or the number of frames GCam merges. Background, 
    6 shots taken 5 s apart). The press is now held back and repeated by itself when the frames are through (queue empty, or
    untouched for 2.5 s), at the latest 12 s after the previous burst. Typical: next shot possible 5-7 s after an HDR+ shot of 12
    frames, 8-11 s after HDR+e with 20. `x96_wait358_off.txt` = off. Host-tested; on device only the normal path has run so far.
-7. Test switch, off: `x96_keys310_on.txt` (viewfinder sends scenery.subfunction 5 / uiSwitch_state 2 again, as 310-322).
+7. **Opt-in, not yet run on device: GCam's own stills first**, `x96_gfirst358_on.txt` (`set_progress.Order`): the 50 MP burst of an
+   HDR+ shot goes out 60 ms later, after GCam's two own stills, so all 50 MP frames come in one row and a shot has 2 session
+   rebuilds instead of 4. HDR+e is left alone (its first GCam frame waits only 3 s for a 50 MP frame). If anything is missing,
+   classes5 sends the burst as before.
+8. Test switch, off: `x96_keys310_on.txt` (viewfinder sends scenery.subfunction 5 / uiSwitch_state 2 again, as 310-322).
 Switch files are read once per app start (`flag154` caches).
 
 ## classes6
 `classes2` `ldp.c` creates `set_progress` by name (the string exists there) and calls it as a `BiFunction` with the shot's progress
 object; the instance stores itself in the System properties and `classes5` talks to it as a `java.util.Map`
-(`put("ses" | "fire" | "step" | "click" | "src" | "std", …)`). No new method ids in classes2 / classes5; ordinary Java behind it.
+(`put("ses" | "fire" | "step" | "click" | "burst" | "src" | "std", …)`). No new method ids in classes2 / classes5; ordinary Java behind it.
 
 ## Build and checks
 `java/build.sh`, then `python3 build358.py XENIUS_X96_356_UNSIGNED.apk XENIUS_X96_358_UNSIGNED.apk`
-- `java/test.sh`: 35 host tests of ring, recovery and shutter wait against copies of the GCam classes, virtual clock.
+- `java/test.sh`: 40 host tests of ring, recovery, shutter wait and burst order against copies of the GCam classes, virtual clock.
 - `test/standin_colour.py <photo>`: stand-in colours with the repo's native code (355: all channels equal; now the scene's).
 - tyck / refck / outsck / dexlayck 0 problems in classes5, none new in classes2; only the named methods differ from 356;
   disassembly read; reproducible; `test/artverify/run.sh <apk>`: all changed and new classes accepted by the X300 Ultra's ART.
 - classes2 `0e98968d25dad8e94f1a1957538ec3faeb62ee4f2d9d7d7905bfd1da2bccb3ae`
-- classes5 `d6ddf17d0b0e72eaf91d18002b111ba81cc4c5f11f55feb457e8fe9ff7380004`
-- classes6 `a8e586130418749188e6bb54eb49360057636a0b55c325fb8a0d10505e10c507`
+- classes5 `fc2799c520c996505b2ead9acde78a804c5d9ac773e430625f5a2590b1f92174`
+- classes6 `ad2a4fa594a704bce7918995a693984cdcc257d87d576633a8036f56ecd9e9a1`
 - The APK was built from a 355 whose signature had been stripped, so its hash differs from one built on the published 356.
 Sign with `apksigner … --alignment-preserved true` (else `libx96cfa187.so` / `libx96shadow154.so` lose their alignment).
 

@@ -55,13 +55,17 @@ public final class set_progress extends AbstractMap<Object, Object> implements B
     }
 
     @Override public Object put(Object key, Object value) {
+        if ("burst".equals(key)) {                                                                // TRUE = we send the burst ourselves
+            try { return Order.take(value) ? Boolean.TRUE : null; }
+            catch (Throwable t) { log("X96_358 burst order: " + t); return null; }
+        }
         if ("click".equals(key)) {                                                                // TRUE = swallow this shutter press
             try { return Gate.click(value) ? Boolean.TRUE : null; }
             catch (Throwable t) { log("X96_358 click failed: " + t); return null; }
         }
         try {
             if ("step".equals(key)) { Gate.arrived(); Vf.step(); Shot s = shot; if (s != null) s.step(); }
-            else if ("ses".equals(key)) Vf.session = value;
+            else if ("ses".equals(key)) { Vf.session = value; Order.session = value; }
             else if ("fire".equals(key)) { Gate.fired((Integer) value); Watch.begin(); Vf.burst((Integer) value); fire((Integer) value); }
             else if ("src".equals(key)) unmeter((prw) value);
             else if ("std".equals(key)) toStandard((ByteBuffer) value);
@@ -298,6 +302,35 @@ public final class set_progress extends AbstractMap<Object, Object> implements B
                 c = ((ContextWrapper) c).getBaseContext();
             }
             return null;
+        }
+    }
+
+    // ---- GCam's own stills first (test switch) -----------------------------------------------------------------------------
+
+    /**
+     * GCam sends its own 12 MP stills right after our hook returns, so they land between our first 50 MP request and the
+     * rest: two more session rebuilds, and one 50 MP frame far from the others. With x96_gfirst358_on.txt the 50 MP burst of
+     * an HDR+ shot (GCam's part there is two frames, about 70 ms) goes out 60 ms later instead: GCam's stills run first, with
+     * the viewfinder's session keys and so without a rebuild, then all 50 MP frames in one row. HDR+e is left alone: its
+     * first GCam frame is handed over early and waits only 3 s for a 50 MP frame, which a long GCam burst would exceed.
+     * Returns false, and classes5 sends the burst as before, unless everything needed is there.
+     */
+    private static final class Order {
+        static final long DELAY_MS = 60;
+        static volatile Object session;
+        static boolean take(final Object list) throws Exception {
+            if (!acquire.flag154("x96_gfirst358_on.txt") || acquire.he()) return false;
+            java.util.Map<Object, Object> p = System.getProperties();
+            final Object ses = session, cb = p.get("X96CB148"), h = p.get("X96H");
+            if (!(list instanceof List) || ((List<?>) list).size() < 2 || ses == null || cb == null || !(h instanceof Handler)) return false;
+            final Method send = Class.forName("android.hardware.camera2.CameraCaptureSession").getMethod("captureBurst", List.class,
+                    Class.forName("android.hardware.camera2.CameraCaptureSession$CaptureCallback"), Handler.class);
+            return ((Handler) h).postDelayed(new Runnable() {
+                @Override public void run() {
+                    try { send.invoke(ses, list, cb, h); log("X96_358 50 MP burst sent after GCam's own stills"); }
+                    catch (Throwable t) { log("X96_358 50 MP burst not sent: " + (t.getCause() != null ? t.getCause() : t)); }
+                }
+            }, DELAY_MS);
         }
     }
 

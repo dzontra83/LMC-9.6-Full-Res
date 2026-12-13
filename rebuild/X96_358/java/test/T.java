@@ -95,6 +95,15 @@ public class T {
         fresh(); q.clear(); View b3 = new View(); begin(); helper().put("step", 1); helper().put("click", b3); Handler.advance(11000); held = b3.clicks; Handler.advance(1500); ok(held == 0 && b3.clicks == 1, "shutter: lost frames never hold it longer than 12 s");
         fresh(); q.clear(); View b4 = new View(); begin(); helper().put("click", b4); b4.attached = false; Handler.advance(13000); ok(b4.clicks == 0, "shutter: app left meanwhile, the held press is dropped");
         fresh(); q.clear(); View b5 = new View(); acquire.only = "x96_wait"+NUM+"_off.txt"; begin(); ok(helper().put("click", b5) == null, "shutter: wait switched off"); acquire.only = null;
+
+        // ---- GCam's own stills first
+        fresh(); android.hardware.camera2.CameraCaptureSession cs = new android.hardware.camera2.CameraCaptureSession(); List<Object> reqs = Arrays.asList(1, 2, 3, 4, 5, 6);
+        System.getProperties().put("X96CB148", new android.hardware.camera2.CameraCaptureSession.CaptureCallback()); System.getProperties().put("X96H", new Handler(null));
+        helper().put("ses", cs); ok(helper().put("burst", reqs) == null && cs.sent == 0, "order: switched off, classes5 sends the burst itself");
+        acquire.only = "x96_gfirst" + NUM + "_on.txt"; ok(helper().put("burst", reqs) == Boolean.TRUE && cs.sent == 0, "order: HDR+ burst taken over, not sent yet");
+        Handler.advance(59); int early = cs.sent; Handler.advance(2); ok(early == 0 && cs.sent == 1 && cs.last == reqs, "order: sent 60 ms later, the same requests");
+        acquire.hdre = true; ok(helper().put("burst", reqs) == null, "order: HDR+e left alone"); acquire.hdre = false;
+        System.getProperties().remove("X96H"); ok(helper().put("burst", reqs) == null, "order: something missing, classes5 sends it"); acquire.only = null;
     }
     static long at;
     static void up(boolean b) { android.hardware.camera2.CameraManager.up = b; }
