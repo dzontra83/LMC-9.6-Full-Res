@@ -7,6 +7,7 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
+- **X96_348 (test): main DCG overexposure** — main DCG results report post-RAW boost 200 (tele / non-DCG 100), GCam applies it → +1 EV. pv now requests `postRawSensitivityBoost = 100` on main DCG requests. Pending after it: DCG Sabre Brightness per lens in low light (main 1.25, tele 1.5), DCG main defringe. See `rebuild/X96_348/README348.md`.
 - **X96_347 (test): 342 memory wait removed** — it held the first 50 MP ZSL shot 15 s (counted paced frames; need 2988 vs 2939 MB) and GCam timed out. Now need = at-once × 96 + 300 MB; if short, at-once frames are cut to fit (min 6) and moved to paced, no waiting. See `rebuild/X96_347/README347.md`.
 - **X96_346 (test): 345 GR1 fixes ON by default, main camera only** (tele/TC/UW as before). Experimental 5/6 are OFF switches: `x96_gr1sharp346_off.txt`, `x96_gr1noise346_off.txt`. Owner tests: main better (HDR+e −17 % grain, ZSL +9 % detail), tele worse. See `rebuild/X96_346/README346.md`.
 - **X96_345 (test): Experimental items 5/6 — GR1 sharpening ×1.05 (`x96_gr1sharp345_on.txt`), GR1 higher noise estimate ZSL 0.65/0.60, HDR+e 0.75 (`x96_gr1noise345_on.txt`)**. User daylight series: GR1 ~75 % more grain than GR3 with the same 17 frames. See `rebuild/X96_345/README345.md`.
