@@ -7,7 +7,8 @@
 > Full write-up, evidence and the fix for RawR/Ray: **[LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md)**.
 
 ## Current build
-- **X96_356 (test): 50 MP staging stage 1, opt-in (Experimental item 7)**: GR1 / GR3 frames copied into libtbin pool buffers when GCam takes them, camera Image closed at once, GCam gets an X96F on the copy. Off = 355. See `rebuild/X96_356/README356.md`.
+- **Second-opinion handoff (cold start, frame handling): [X96_356_HANDOFF_SECOND_OPINION.md](X96_356_HANDOFF_SECOND_OPINION.md)**
+- **X96_356 (tested 21:01–21:09: works, no speed gain, +2.9 GB RAM per shot; leave OFF): 50 MP staging stage 1, opt-in (Experimental item 7)**: GR1 / GR3 frames copied into libtbin pool buffers when GCam takes them, camera Image closed at once, GCam gets an X96F on the copy. Off = 355. See `rebuild/X96_356/README356.md`.
 - **X96_355 (test): 12 MP HDR+e = LMC HDR+e frame count, no limit** (GCam's own -1 plan gave 11). 12 MP ZSL / 50 MP unchanged. See `rebuild/X96_355/README355.md`.
 - **X96_354 (test): 339 DCG night 6 frames only for ZSL** — 339 also turned HDR+e's `-1` into 6 (owner: DCG HDR+e only 6 frames). Now GCam values ≤ 0 are left alone. See `rebuild/X96_354/README354.md`.
 - **X96_353 (test): DCG defringe** — acquire.rg passes strength 2 (X96_117 defringe) to libtbin rgb_run when X96DCG339 is a camera id. Non-DCG unchanged. See `rebuild/X96_353/README353.md`.
