@@ -94,3 +94,8 @@ See `rebuild/X9U_003/READMEX9U_003.md`. Test GR3 first; one shot, wait 30 s.
 X9U_003 changes re-mapped onto 362 (358 capture work + noise + tele shutter); 230 mm shutter cap 1/125 s, 70 mm 1/50 s;
 burst 32 at once + 8 paced as in Jacob's port (358's 6-at-once sizing is vivo-measured; opt-in `x96_burst358_on.txt`).
 No lib bundling (owner: not wanted; first attempt of 004 had it, replaced). See `rebuild/X9U_004/READMEX9U_004.md`.
+
+## X9U_005 (14 Dec) — skip moving-lens frames
+X9U_004 night shot soft: last 6 of 20 merged frames had LENS_STATE=1 (AF hunting, mode 3). X9U_005 skips frames with the
+lens moving or focus > 0.05 dpt from the shot's first frame (max 8 per shot; off `x9u_lensskip005_off.txt`), no focus lock.
+See `rebuild/X9U_005/READMEX9U_005.md`.
