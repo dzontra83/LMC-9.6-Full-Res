@@ -89,3 +89,8 @@ See `rebuild/X9U_003/READMEX9U_003.md`. Test GR3 first; one shot, wait 30 s.
   10–12 s total, unclear when capture ends and processing begins. → that is the per-frame prep + merge; X96_358's
   progress ring would show it. Next: **X9U_004 on X96_360** (358 capture work: burst pacing, shutter wait, ring,
   stand-in colours, viewfinder recovery; 360 noise). Lens-switch restarts (`EXIT_SELF`) still present (39 exits).
+
+## X9U_004 (14 Dec 13:4x) — on X96_362, J0qZ bundled
+X9U_003 changes re-mapped onto 362 (358 capture work + noise + tele shutter); 230 mm shutter cap 1/125 s, 70 mm 1/50 s;
+owner's J0qZ96x.so bundled as libgcastartup.so and all lens custom libs = Default in the XML (Jacob's approach, to stop
+the restart on lens switch). See `rebuild/X9U_004/READMEX9U_004.md`.
