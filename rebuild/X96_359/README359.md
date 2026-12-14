@@ -18,3 +18,7 @@ is not in this chain; its tele-crop change has no source in the repo.
 - classes5 SHA256 `fb6a68f21526a8480310892af10265d4ec4e90aefd10bae6cd41fc986691535b`
 - APK SHA256 `e75f34e7d93bf0242ab392f6746c6c63ef0cfcbc11378d0b40b8cc6e57e717a3`
 - Sign with `apksigner … --alignment-preserved true` (README358).
+
+## Device result (owner, 14 Dec 2026 10:3x)
+X96_359 running (startup marker), 5 × 50 MP shots, 5 JPEGs, 5 `X96_358 burst` lines, 0 CAPTURE_FAILED, 0 BUFFER_LOST,
+no stand-in, no 267 scaling line (noise cut off as intended). Owner: "Everything looks fine."
