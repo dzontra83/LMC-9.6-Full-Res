@@ -276,3 +276,8 @@ Each test logs the capture result (exposure, ISO, AE state) and whole-frame stat
   Fix ideas: run the RamPatcher once per loaded lib (cache by base + build id) instead of on every call; find the lib
   via dl_iterate_phdr (holds the loader lock) instead of /proc/self/maps; check readability before touching a page
   (process_vm_readv / mincore / msync EFAULT) and skip it; never let the scan run while the camera is switching.
+
+## X96_363 (14 Dec 14:0x) — tele cap 1/30 s
+Tele ZSL shutter cap 1/50 s -> 1/30 s (as main), `rebuild/X96_363`. Evidence: GR1 tele 1/50 s ISO 159 vs RawR MF6 1/26 s
+ISO 80 (same ET × ISO): our fine grain 2.7× in sky, 1.4× on brick; the "thin white points" are that grain sharpened by GR1.
+Owner raises tele Grain Intensity (XML) himself. X9U_004 still has 1/50 s on the 70 mm (230 mm 1/125 s).
