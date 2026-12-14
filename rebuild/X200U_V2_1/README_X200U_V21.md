@@ -87,3 +87,18 @@ Fix: `X2Switch.snapshot()` (which already picks w = 8160 tele / 8192 main, UW) a
   `X2CopiedImage.getCropRect`, `X2Switch.snapshot` (outs 3). tyck 0, refck 0, outsck 0, dex layout 0, APK byte equality.
 - Test: one tele 50 MP shot (bright scene). Expect `hdr+ frame … -> Image-RAW_SENSORw8160h6144`, no
   `CheckPayloadBaseFrameSize`, a saved JPEG, and no stripe at the right edge. Then one main shot (still w8192).
+
+# V2.5 — X300 noise / sharpness defaults + done toast (2026-12-14)
+Owner: "update X200 Ultra with new goodies … all the goodies that are set for noise model, everything you can add".
+V2.4 is X96_174 + 281 code, so only what exists there changes (`build_x200u_v25.py`, parent exact V2.4):
+1. 267 ZSL ISO noise scaling OFF by default (as X96_357; back with `x96_noiseiso267_on.txt`).
+2. 243 HDR+e daylight noise cut OFF by default (as 357; `x96_hdrenoise243_on.txt`); 131 HDR+e x0.5 kept (= X300's 242).
+3. 154 ZSL noise cut S x0.38 / O x0.22 removed (as X96_360); log `X96_360 ZSL noise cut removed (154)`.
+4. GR1 per-ISO Sabre sharpness x1.15 / x1.075 / x1.00 → x1.05 / x1.025 / x1.00, all lenses (as X96_364).
+5. Toast "Captured - you can move the phone" when all 17 RAW frames are copied and joined (X2Replay.run, main thread;
+   context by reflection, no new method ids). Off: `x96_donetoast365_off.txt`. Log `X200U V2.5 all 17 frames in`.
+Marker: per-shot `X200U V2.5 keys set`. Not portable (code not in V2.4): 358 capture / ring, tele longer shutter,
+32 + 8 burst, lens skip. Noise strength itself: XML (Grain Intensity 0.8, Shadow Cleanliness 1.5, ISO coefficient 0.5).
+- classes5 `5857fc2bc7683a01e83bbb68f7484ca6e12dea9302d282ead0476b7cbcf831a2`; APK (unsigned)
+  `789d211dddb245471ac123da351c49467eac63a053a48a6a623aebe8e7ac4067`. tyck / outsck / dexlayck / refck 0 (287 methods);
+  only nzw267, apply, sh219, X2Replay.run differ (+ 4 renamed strings); APK byte equality.
