@@ -3,6 +3,10 @@
 GCam **LMC 9.6** patched for the **vivo X300 Ultra**: full 50 MP quad-sensor RAW through GCam's HDR+,
 including the ultrawide, with four 50 MP modes in the panel's mode list.
 
+> **Current X300U build: X96_359** = 358 capture work (burst in one piece, shutter wait, ring, stand-in colours, viewfinder
+> recovery; [handoff](docs/X96_358_HANDOFF.md)) + 357 noise-model defaults. Build chain: [README359](rebuild/X96_359/README359.md).
+> OPPO Find X9 Ultra line: [X9U_HANDOFF](docs/X9U_HANDOFF.md) (latest X9U_003).
+
 > ## ✅ Landscape autofocus FIXED — X96_323
 > The 50 MP preview AF spiking (mostly in landscape) is solved: session/preview now send vivo's stock **Photo** keys
 > (no `vivo.control.scenery.subfunction`, `vivo.control.session.uiSwitch_state = 0`) instead of the Landscape/Pro values
