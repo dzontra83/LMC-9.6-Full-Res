@@ -78,3 +78,14 @@ Jacob's working Oppo port (our older X96 + his changes, APK not committed) sets 
 (int[]) **and** `mode_index` on the burst, and never touches GCam's still requests (the X9U_001 reading of
 "still sensor-mode" was wrong). X9U_003 = X9U_002 − mode key on GCam's requests + agingtest key on the burst.
 See `rebuild/X9U_003/READMEX9U_003.md`. Test GR3 first; one shot, wait 30 s.
+
+## X9U_003 test (tester DB, 14 Dec 11:42–11:50): **50 MP works**
+
+- 13 × `X9U_003 full-res agingtest.mode.select + mode_index` bursts (main 13, UW 5, teles), every one ended in a JPEG
+  (29 JPEGs in the log incl. 12 MP). 0 "Old burst?", 0 "Base frame index -1", 0 stand-ins, 0 NO_MATCH.
+- First 50 MP shot after start (UW, 11:42:35): 3 CAPTURE_FAILED + 3 failed frames, recovered by the retries; JPEG 26 s.
+  Later shots: shutter → JPEG 13–17 s (frames handed to GCam at ~0.5–0.6 s each after our prep, then GCam's merge).
+- Tester's comment (GR1 HDR+e): capture spinner ends quickly, thumbnail appears late, then the red processing ring;
+  10–12 s total, unclear when capture ends and processing begins. → that is the per-frame prep + merge; X96_358's
+  progress ring would show it. Next: **X9U_004 on X96_360** (358 capture work: burst pacing, shutter wait, ring,
+  stand-in colours, viewfinder recovery; 360 noise). Lens-switch restarts (`EXIT_SELF`) still present (39 exits).
