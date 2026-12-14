@@ -70,3 +70,11 @@ Checks as usual: tyck/outsck/dexlayck/refck, read disassembly, unsigned APK, REA
 Parent X96_357 (noise fix). Adds: role map on `X96SM` (static metadata), qti `mode_index` on GCam's intent-2 still
 requests, VF-policy ISO caps 3200 → 12800, X96_209 caps off. Lens-switch restarts: `EXIT_SELF` without any X96 restart
 line, so not our code (suspect LMC per-lens config). Black level left for the next log. Awaiting tester log.
+
+## X9U_002 test (14 Dec 09:23) and X9U_003
+
+X9U_002: role map works (no "Old burst?"), 50 MP frames reach GCam, no capture failures; but no thumbnail / JPEG.
+Jacob's working Oppo port (our older X96 + his changes, APK not committed) sets `com.oplus.engineercamera.agingtest.mode.select`
+(int[]) **and** `mode_index` on the burst, and never touches GCam's still requests (the X9U_001 reading of
+"still sensor-mode" was wrong). X9U_003 = X9U_002 − mode key on GCam's requests + agingtest key on the burst.
+See `rebuild/X9U_003/READMEX9U_003.md`. Test GR3 first; one shot, wait 30 s.
