@@ -102,3 +102,15 @@ Marker: per-shot `X200U V2.5 keys set`. Not portable (code not in V2.4): 358 cap
 - classes5 `5857fc2bc7683a01e83bbb68f7484ca6e12dea9302d282ead0476b7cbcf831a2`; APK (unsigned)
   `789d211dddb245471ac123da351c49467eac63a053a48a6a623aebe8e7ac4067`. tyck / outsck / dexlayck / refck 0 (287 methods);
   only nzw267, apply, sh219, X2Replay.run differ (+ 4 renamed strings); APK byte equality.
+
+# V2.6 — done toast at the right moment (2026-12-14)
+V2.5 showed the toast at the shutter replay (all 17 RAW frames copied), but in HDR+e GCam's own capture (ring) only starts
+then; frames beyond the 17 are live stand-ins (owner video 20:48). V2.6 (`build_x200u_v26.py`, parent exact V2.4 = V2.5's
+items 1-4 + this): `X2Switch.take` (next150 calls it once per frame GCam asks for) counts per shot (per `X2ready` queue);
+at GCam's need (HDR+e `X96PSZ`; HDR+ / ZSL LMC ZSL frames + 2, cap 28) it posts `new X2Replay(null)` on the shutter
+button; `X2Replay.run` with a null shutter only shows the toast (a real replay remembers its shutter in `X2T6S`).
+Logs: `X200U V2.6 GCam has every frame it needs: done toast posted`, `X200U V2.6 done toast shown`; marker
+`X200U V2.6 keys set`. Off: `x96_donetoast365_off.txt`. No toast if GCam asks for fewer frames than the need.
+- classes5 `1c32e293e42f6cf67f7beb538a10c4ea049c14d235b901df30509cf389fe6e3f`; APK (unsigned)
+  `b1c8f0640a1b3cae5712f1aeb73142d368502178720c5cf6a1600e7c8226c08c`. tyck / outsck / dexlayck / refck 0; only nzw267,
+  apply, sh219, X2Replay.run, X2Switch.take differ (+ renamed strings).
