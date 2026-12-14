@@ -1,0 +1,1 @@
+public class acquire { static boolean off, hdre; static String only; public static boolean flag154(String s) { return off || s.equals(only); } public static void lg(String s) { System.out.println("    log " + s); } public static boolean he() { return hdre; } }

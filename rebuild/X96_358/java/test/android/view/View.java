@@ -1,0 +1,2 @@
+package android.view; public class View { public android.content.Context ctx; public int clicks; public boolean attached = true; public Runnable hook; public android.content.Context getContext() { return ctx; }
+  public boolean performClick() { clicks++; if (hook != null) hook.run(); return true; } public boolean isAttachedToWindow() { return attached; } public boolean isShown() { return true; } public boolean isEnabled() { return true; } }

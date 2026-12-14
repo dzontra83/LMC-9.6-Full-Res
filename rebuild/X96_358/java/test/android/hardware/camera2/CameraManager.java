@@ -1,0 +1,1 @@
+package android.hardware.camera2; public class CameraManager { public static boolean up = true; public Object getCameraCharacteristics(String id) { if (!up) throw new IllegalArgumentException("gone"); return id; } public String[] getCameraIdList() { return up ? new String[] {"3", "5"} : new String[0]; } }
