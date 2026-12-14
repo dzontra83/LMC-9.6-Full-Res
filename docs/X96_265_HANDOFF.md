@@ -281,3 +281,8 @@ Each test logs the capture result (exposure, ISO, AE state) and whole-frame stat
 Tele ZSL shutter cap 1/50 s -> 1/30 s (as main), `rebuild/X96_363`. Evidence: GR1 tele 1/50 s ISO 159 vs RawR MF6 1/26 s
 ISO 80 (same ET × ISO): our fine grain 2.7× in sky, 1.4× on brick; the "thin white points" are that grain sharpened by GR1.
 Owner raises tele Grain Intensity (XML) himself. X9U_004 still has 1/50 s on the 70 mm (230 mm 1/125 s).
+
+## X96_364 (14 Dec 14:5x) — GR1 sharpness equal on all lenses
+Owner: "revert sabre sharp to 1.05 for all lenses equal". sh219 / sq217: every lens gets main's ladder x1.05 / x1.025 / x1.00
+(teles were x1.10, UW x1.00). Evidence: ZSL tele 17 frames at 1/30 s ISO 97 still 3.4x RawR MF11 (11 frames) sky grain, so the
+remaining ZSL grain is processing (sharpening + GCam's low-ISO denoise), not light or frame count. Watch UW GR1 for the stripe.
