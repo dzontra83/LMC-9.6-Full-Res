@@ -99,3 +99,6 @@ No lib bundling (owner: not wanted; first attempt of 004 had it, replaced). See 
 X9U_004 night shot soft: last 6 of 20 merged frames had LENS_STATE=1 (AF hunting, mode 3). X9U_005 skips frames with the
 lens moving or focus > 0.05 dpt from the shot's first frame (max 8 per shot; off `x9u_lensskip005_off.txt`), no focus lock.
 See `rebuild/X9U_005/READMEX9U_005.md`.
+
+## X9U_006 (14 Dec) — done toast
+X9U_005 + the X96_365 toast (toast365.py). See rebuild/X9U_006/READMEX9U_006.md.

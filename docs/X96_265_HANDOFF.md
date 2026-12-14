@@ -286,3 +286,6 @@ Owner raises tele Grain Intensity (XML) himself. X9U_004 still has 1/50 s on the
 Owner: "revert sabre sharp to 1.05 for all lenses equal". sh219 / sq217: every lens gets main's ladder x1.05 / x1.025 / x1.00
 (teles were x1.10, UW x1.00). Evidence: ZSL tele 17 frames at 1/30 s ISO 97 still 3.4x RawR MF11 (11 frames) sky grain, so the
 remaining ZSL grain is processing (sharpening + GCam's low-ISO denoise), not light or frame count. Watch UW GR1 for the stripe.
+
+## X96_365 (14 Dec) — done toast
+"Captured - you can move the phone" when GCam has every 50 MP frame it needs (HDR+e: X96PSZ; ZSL: LMC ZSL + 2). next150 counts, posts a fresh acquire to the main looper, run() shows the toast. Off x96_donetoast365_off.txt. Same code in X9U_006.
