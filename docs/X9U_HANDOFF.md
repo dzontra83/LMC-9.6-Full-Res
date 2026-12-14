@@ -64,3 +64,9 @@ GCam `TetModel overall_gain (0.3) must be >= 1` (LMC tuning, also in the old por
 5. If base frames are still rejected: black level (pedestal 0) is the next suspect; compare with MSL RAW10 path.
 
 Checks as usual: tyck/outsck/dexlayck/refck, read disassembly, unsigned APK, README in `rebuild/X9U_002/`.
+
+## X9U_002 built (14 Dec 2026) — see `rebuild/X9U_002/READMEX9U_002.md`
+
+Parent X96_357 (noise fix). Adds: role map on `X96SM` (static metadata), qti `mode_index` on GCam's intent-2 still
+requests, VF-policy ISO caps 3200 → 12800, X96_209 caps off. Lens-switch restarts: `EXIT_SELF` without any X96 restart
+line, so not our code (suspect LMC per-lens config). Black level left for the next log. Awaiting tester log.
