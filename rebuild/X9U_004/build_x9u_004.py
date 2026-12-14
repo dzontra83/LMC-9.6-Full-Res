@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""X9U_004 = X96_362 + the X9U_003 Oppo changes (pcs re-mapped onto 362), tele longer ZSL shutter with the 230 mm (real camera 5) capped at 1/125 s, and the owner's J0qZ96x.so bundled as libgcastartup.so (3rd argument, never committed). History of the Oppo changes (X9U_001..003):
+"""X9U_003 (from X96_357; = X9U_002 minus the mode key on GCam's still requests, plus agingtest.mode.select on the burst, as Jacob's working Oppo port does). Based on X9U_001: OPPO Find X9 Ultra (CPH2841) build. Exact parent: X96_356. Only classes5 changes. Unconditional (this
 APK is for the X9U only; the vivo line stays X96_NNN).
 
 Sources: the X9U tester's x96_2.txt from an earlier X9U port (X96_OPPO lines: com.qti.sensorbps.mode_index 13 / 8 / 25
@@ -43,17 +43,22 @@ oldfields = [(c, t, d.strings[n]) for c, t, n in [s.unpack_from('<HHI', d.b, d.u
 OLDMSG = {d.strings[x[1]] for mi in d.codes for j, x in d.ins(code_of(mi))
           if x[0] & 255 == 0x1a and d.strings[x[1]].startswith('X96_305 exact')}
 assert len(OLDMSG) == 1 and 'X96_362' in next(iter(OLDMSG)); OLDMSG = OLDMSG.pop()
-NEWMSG = OLDMSG.replace('; NO WARMUP', '; X9U_004 OPPO Find X9 Ultra (on X96_362): burst agingtest.mode.select + qti mode_index (GCam requests untouched), tele longer ZSL shutter (70 mm 1/50 s, 230 mm 1/125 s), camera roles 2>3 3>4 4>5 (+ static metadata), no vivo keys, plan / VF ISO to 12800, 209 cap off; NO WARMUP')
+NEWMSG = OLDMSG.replace('; NO WARMUP', '; X9U_004 OPPO Find X9 Ultra (on X96_362): burst agingtest.mode.select + qti mode_index (GCam requests untouched), tele longer ZSL shutter (70 mm 1/50 s, 230 mm 1/125 s), burst 32 + 8 as in Jacob\'s port (358 sizing: x96_burst358_on.txt), camera roles 2>3 3>4 4>5 (+ static metadata), no vivo keys, plan / VF ISO to 12800, 209 cap off; NO WARMUP')
 QK = 'com.qti.sensorbps.mode_index'
 L1, L2 = 'X9U_004 full-res agingtest.mode.select + com.qti.sensorbps.mode_index=', ' camera '
 L4 = 'X9U_004 static metadata role '
 AG = 'com.oplus.engineercamera.agingtest.mode.select'
+P20 = ('X96_158 PACE base initial=20 paced=8 total=28 auto eligible rear HDR+E', 'X96_158 PACE base initial=20 paced=8 total=28 auto eligible rear ZSL')
+P32 = tuple(x.replace('initial=20 paced=8 total=28', 'initial=32 paced=8 total=40') for x in P20)
+BOFF, BON = 'x96_burst358_off.txt', 'x96_burst358_on.txt'
 NEW = [NEWMSG, QK, L1, L2, L4, AG]
 for k in NEW: assert k not in d.strings, k
 NEW += [k for k in ('2', '3', '4', '5') if k not in d.strings]
-print('new id strings:', NEW[6:])
+NEW += [*P32, BON]
+print('new id strings:', NEW[6:-3])
 p.strings = sorted(set(d.strings + NEW)); p.SI = {v: i for i, v in enumerate(p.strings)}
 p.remap = [p.SI[v] for v in d.strings]; p.remap[d.strings.index(OLDMSG)] = p.SI[NEWMSG]
+for x, y in zip((*P20, BOFF), (*P32, BON)): p.remap[d.strings.index(x)] = p.SI[y]
 p.FIELDS = oldfields; p.FREMAP = list(range(len(oldfields))); p.NEW_BY_CLASS = {}
 p.IN = {}; p.REPL = {}; p.REGS = {}; p.OUTS = {}
 S = d.strings.index
@@ -155,6 +160,12 @@ of2 = ops(FIRE)
 # (3) viewfinder policy ISO caps 3200 -> 12800 (X9U viewfinder runs at ISO 9000-16000)
 assert of2[1301] == [0x0813, 3200] and of2[1303][0] & 255 == 0x37 and of2[1378] == [0x0813, 3200] and of2[1380][0] & 255 == 0x37
 p.REPL[FIRE] = {1301: [0x0813, 12800], 1378: [0x0813, 12800]}
+# (5) Jacob's burst for the Oppo driver: 32 requests at once + 8 paced (40), as in his port, instead of 358's
+#     '6 at once, then one per frame' (measured on the vivo driver). 358's sizing becomes opt-in: x96_burst358_on.txt.
+assert of2[2001] == [0x0113, 8] and of2[2003] == [0x0413, 20] and of2[2007] == [0x031a, S(P20[0])] and of2[2011] == [0x031a, S(P20[1])]
+assert of2[2027] == [0x0313, 20] and of2[2267] == [0x031a, S(BOFF)] and of2[2273][0] == 0x0339
+p.REPL[FIRE][2003] = [0x0413, 32]
+p.REPL[FIRE][2273] = [0x0338, of2[2273][1]]          # if-nez -> if-eqz: 358's sizing only with the _on file
 # (4) X96_209 ISO caps (main 1600 / tele 800) off: the x96_iso_cap209_off.txt branch becomes unconditional
 BET, BISO = M('Lacquire;', 'balET209'), M('Lacquire;', 'balISO209')
 ob, oi = ops(BET), ops(BISO)
@@ -207,26 +218,16 @@ for i, oo in hctx['codes'].items():
     assert ww == mapped, hex(i)
 print('PASS classes5: only apply, fire150, X96V.pv, valid149, balET209, balISO209, balET254, balISO254 (+ marker user) changed; branches on instructions')
 
-# X9U_004: bundle the owner's J0qZ96x.so as GCam's own libgcastartup.so (Jacob's approach; with every lens's custom-lib
-# setting = Default, LMC never swaps libraries, so no app restart on lens switch). The lib is an input, never committed.
-GLIB = 'lib/arm64-v8a/libgcastartup.so'
-LIBDATA = Path(sys.argv[3]).read_bytes() if len(sys.argv) > 3 else None
-if LIBDATA is not None:
-    assert hashlib.sha256(LIBDATA).hexdigest().startswith('d87387adf61585ff32ee'), 'not the J0qZ96x.so this build was checked with'
-else:
-    GLIB = None
 exec('def header(z,i):' + (D / 'build_x96_284.py').read_text().split('def header(z,i):', 1)[1].split('with zipfile.ZipFile(BASE) as a:', 1)[0])
 with zipfile.ZipFile(BASE) as src, zipfile.ZipFile(OUT, 'w', allowZip64=False, compresslevel=6) as dst:
     for entry in src.infolist():
         i = copy.copy(entry); i._compresslevel = 6
         if i.filename == 'classes5.dex': header(dst, i); dst.writestr(i, helper)
-        elif i.filename == GLIB: header(dst, i); dst.writestr(i, LIBDATA)
         else: copyraw(dst, src, i, entry)
 with zipfile.ZipFile(BASE) as src, zipfile.ZipFile(OUT) as dst, OUT.open('rb') as f:
     assert dst.testzip() is None and src.namelist() == dst.namelist()
     for i in dst.infolist():
-        want = helper if i.filename == 'classes5.dex' else LIBDATA if i.filename == GLIB else src.read(i.filename)
-        assert dst.read(i.filename) == want, i.filename
+        assert dst.read(i.filename) == (helper if i.filename == 'classes5.dex' else src.read(i.filename)), i.filename
         if i.compress_type == 0:
             f.seek(i.header_offset + 26); nn, e = s.unpack('<HH', f.read(4))
             assert (i.header_offset + 30 + nn + e) % (16384 if i.filename.startswith('lib/') else 4) == 0, i.filename

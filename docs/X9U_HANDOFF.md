@@ -90,7 +90,7 @@ See `rebuild/X9U_003/READMEX9U_003.md`. Test GR3 first; one shot, wait 30 s.
   progress ring would show it. Next: **X9U_004 on X96_360** (358 capture work: burst pacing, shutter wait, ring,
   stand-in colours, viewfinder recovery; 360 noise). Lens-switch restarts (`EXIT_SELF`) still present (39 exits).
 
-## X9U_004 (14 Dec 13:4x) — on X96_362, J0qZ bundled
+## X9U_004 (14 Dec) — on X96_362, burst 32 + 8
 X9U_003 changes re-mapped onto 362 (358 capture work + noise + tele shutter); 230 mm shutter cap 1/125 s, 70 mm 1/50 s;
-owner's J0qZ96x.so bundled as libgcastartup.so and all lens custom libs = Default in the XML (Jacob's approach, to stop
-the restart on lens switch). See `rebuild/X9U_004/READMEX9U_004.md`.
+burst 32 at once + 8 paced as in Jacob's port (358's 6-at-once sizing is vivo-measured; opt-in `x96_burst358_on.txt`).
+No lib bundling (owner: not wanted; first attempt of 004 had it, replaced). See `rebuild/X9U_004/READMEX9U_004.md`.
