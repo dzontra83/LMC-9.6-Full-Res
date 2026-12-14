@@ -289,3 +289,10 @@ remaining ZSL grain is processing (sharpening + GCam's low-ISO denoise), not lig
 
 ## X96_365 (14 Dec) — done toast
 "Captured - you can move the phone" when GCam has every 50 MP frame it needs (HDR+e: X96PSZ; ZSL: LMC ZSL + 2). next150 counts, posts a fresh acquire to the main looper, run() shows the toast. Off x96_donetoast365_off.txt. Same code in X9U_006.
+
+## X96_366 (15 Dec) — stall recovery, HDR+e stills first, quiet logcat
+From the [X300U audit](X300U_AUDIT_2026-12-15.md): two night HDR+e first shots froze (driver silent after our first 50 MP request
+landed between GCam's stills). All on by default: (1) 324 watchdog at 6 s, acts only on total silence (no burst answer, no camera
+result for 4 s; `X96V.vf` stamps `X96HB366`): soft reset (abortCaptures + viewfinder), camera restart 2.5 s later if still silent,
+off `x96_stall366_off.txt`; (2) HDR+e burst held 150 ms so GCam's stills go first, next150 waits +2 s for those shots, off
+`x96_gfirst366_off.txt`; (3) 326 quick re-create logcat dump once per minute, off `x96_qr366_off.txt`. See rebuild/X96_366/README366.md.
