@@ -158,7 +158,17 @@ KEY_LINES = re.compile(
     r'ZSL shot|Merge method|Merge frame count|Bento|ultrashort|  short |  long  |TETs \(ms\)|'
     r'Actual exposure times|Base frame index|underexposure \(post|Further global digital gain|'
     r'Black levels at FinishRaw|LTM using|haze_points|ShadowLevelMatching: interpolant|'
-    r'clamped to|darker than intended|lighter|overexposed|log_scene_brightness|FinishRaw took')
+    r'clamped to|darker than intended|lighter|overexposed|log_scene_brightness|FinishRaw took|'
+    r'exposure compensation enabled|predicted_image_brightness|DehazeAndDha: curve')
+
+
+def shot_ev(pb):
+    """The shot's exposure compensation as GCam used it (AeShotParams, field /13/1/5), including any offset added in
+    AeShotParams.g (X96_230/231 ZSL offsets). EXIF ExposureBiasValue is this value rounded to the 1/6 EV AE step
+    (GCam puts it on the viewfinder request): true for all 90 X300U photos checked on 15 Dec."""
+    m13 = _get(fields(pb), 13, 'm')
+    m1 = _get(m13, 1, 'm') if m13 else None
+    return _get(m1, 5, 'f') if m1 else None
 
 
 def report(path, full_text=False):
@@ -176,6 +186,9 @@ def report(path, full_text=False):
         if KEY_LINES.search(line) and line not in seen:
             seen.add(line)
             print('  ' + line.strip()[:160])
+    ev = shot_ev(pb)
+    if ev is not None:
+        print('  shot EV used by GCam (/13/1/5): %+.4f' % ev)
     fr = frames(pb)
     if fr:
         print('  frames: %d (payload = taken after the shutter)' % len(fr))
