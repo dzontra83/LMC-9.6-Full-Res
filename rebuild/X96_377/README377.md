@@ -31,3 +31,14 @@ remapping; classes2 = X96_375's; APK CRC, byte equality, alignment PASS; tyck / 
 disassembly read.
 - classes5 SHA256 `e45870f4ef2f4c415c2d95b52695701da7b3fa6aaf6c3db58da24e87989f8228`
 - APK SHA256 `de0c1d7fdd1377cc695eff12dc6bba375882f5e9d08b5aa8f25c4e3341e237a4` (unsigned)
+
+## Result (owner, 15 Dec 22:40–23:10)
+- Patcher values DO land in the running J0qZ library (LIBDUMP lines match every change).
+- Sabre Sharp Tuning multiplier works from Google's stock values, so with J0qZ it switches its disabled L6 (−1) and
+  L8 (0) back on (x0.8 → 1.12 / 1.68): don't use it with J0qZ.
+- Sabre table and Sabre Luma L3/L4 barely change DCG main (−1…−8 %). **Main Sharpening Coefficient** is the lever
+  (one `fmov` immediate replacing the per-shot `ldr s1, [x28, #0xeb8]` at 0x33eac40):
+  - DCG 12 MP main, 0.375 vs default: edges −12…−23 %, fine detail −22…−29 % (3 pairs) — owner's choice 0.375.
+  - 50 MP GR1 main: 0.75 −13…−20 % vs 1.0; 0.5 ≈ 0.75.
+  - 50 MP GR1 tele: 0.75 −2…−15 %, 0.5 −9…−24 % vs 1.0.
+- Owner stays on X96_375 and sets the values per lens in his XMLs; no per-mode build needed.
