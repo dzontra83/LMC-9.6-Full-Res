@@ -1,4 +1,4 @@
-# X96_376 — DCG 12 MP: less Sabre sharpening (main x0.85, tele / TC x0.93)
+# X96_376 (WITHDRAWN) — DCG 12 MP: less Sabre sharpening (main x0.85, tele / TC x0.93)
 
 Exact parent: X96_375 (APK `07654028…06f2`). Only `classes5.dex` changes: `X96V.pv` + the startup marker text.
 
@@ -20,3 +20,8 @@ remapping; classes2 = X96_375's; APK CRC, byte equality, alignment PASS; tyck / 
 disassembly read.
 - classes5 SHA256 `2cf3aebd9e61ac5bc3fb6aa1e28433545f1ae7cbbdff37b7950b26947edbde1b`
 - APK SHA256 `943feed73f43f09fde76190f04e362df176f10ac19a80f6ec0f8d90c7d3b6ed6` (unsigned)
+
+## Result (owner, 15 Dec 22:00)
+Four main-camera pairs 375 / 376 of the same scenes: edge crispness -19 / +13 / 0 / -2 % (each photo measured on its
+own, brightness-normalised) — no consistent change; the write result is not logged. Owner went back to X96_375 and
+tunes sharpness in LMC's patcher.
