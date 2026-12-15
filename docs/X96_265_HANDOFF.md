@@ -296,3 +296,10 @@ landed between GCam's stills). All on by default: (1) 324 watchdog at 6 s, acts 
 result for 4 s; `X96V.vf` stamps `X96HB366`): soft reset (abortCaptures + viewfinder), camera restart 2.5 s later if still silent,
 off `x96_stall366_off.txt`; (2) HDR+e burst held 150 ms so GCam's stills go first, next150 waits +2 s for those shots, off
 `x96_gfirst366_off.txt`; (3) 326 quick re-create logcat dump once per minute, off `x96_qr366_off.txt`. See rebuild/X96_366/README366.md.
+
+## X96_367 (15 Dec) — tele night: shutter kept, ISO max 800, noise model like main
+Tele vs main night pair (00:52, same hallway): tele frames 100 ms ISO 1705 (-2.6 EV vs its viewfinder) because cap158 swapped our
+200 ms for GCam's short plan frame; main 200 ms ISO 1600 (+0.2 EV). Tele HDR+e noise model x0.5 vs main x0.75. Same wall: tele noise
+6.4 % of level vs 1.3 %. 367: cap158 keeps our shutter and caps ISO at 800 when GCam's plan frame is above ISO 800 (off
+`x96_teleiso367_off.txt`); tele GR1 HDR+e noise x0.75 (off `x96_telenoise367_off.txt`). Physics stays: ~3.5x less light per tele pixel
+(f/2.67 vs f/1.85, smaller pixels). See rebuild/X96_367/README367.md.
