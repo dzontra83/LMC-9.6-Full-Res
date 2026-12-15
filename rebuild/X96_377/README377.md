@@ -1,0 +1,33 @@
+# X96_377 — logging only: what the running library really holds (patcher check)
+
+Exact parent: X96_375 (376 withdrawn). Only `classes5.dex` changes: `X96V.pv` + the startup marker text. Nothing in
+the picture changes.
+
+## Why
+Owner 2026-12-15: three changes on DCG main barely moved the photo: 376 (Sabre table x0.85), the patcher's Sabre Sharp
+Tuning multiplier x0.8, and Sabre Luma Denoise L3 / L4 back to stock. The phone runs the J0qZ96x library (`Gcam
+version 1.0.J0qZ96xxx`), not the APK's. Question: do the patcher values land in the library that runs?
+
+## What
+On each 12 MP DCG still request (X96V.pv, before pc 1232, at most once per 2 s; also when 350 skips) the app reads the
+running `libgcastartup.so` (base = the `00000000` mapping in `/proc/self/maps`, `sun.misc.Unsafe.getInt(long)`
+through reflection) and logs the raw int bits:
+
+`X96_377 LIBDUMP cam 3 base=… SL1=40200000 … LumLoL1=… ShVL=… SabreSharp2=… SabreContrast=…`
+
+- SL1–SL18: Sabre sharpening table L values (0xbc680c + 12 k). J0qZ file: 2.5 1.8 1.2 2.8 2.1 -1 5.2 0 1.4 1.6 2.5 1.8 2.1 2.6 2.1 3.8 5.0 2.1
+- LumLo/Med/Hi L1–L5: Sabre Luma Denoise (J0qZ file: 1 3 0 0 0 for every group)
+- ShVL … ShVH: Sharp L1 GID14 (J0qZ file: 3.6 each)
+- SabreSharp2 / SabreContrast: the instructions (J0qZ: `fmov s0, wzr` = 0)
+
+pv's own catch-all covers it: a failure only drops that request's X96_335 line. Off: `x96_libdump377_off.txt`.
+
+## Test
+One DCG main shot with the patcher values set, one with them back to default; send x96.txt.
+
+## Checks
+`python3 build377.py XENIUS_X96_375_UNSIGNED.apk XENIUS_X96_377_UNSIGNED.apk`; every other method equal after string
+remapping; classes2 = X96_375's; APK CRC, byte equality, alignment PASS; tyck / outsck / dexlayck / refck 0 (247);
+disassembly read.
+- classes5 SHA256 `e45870f4ef2f4c415c2d95b52695701da7b3fa6aaf6c3db58da24e87989f8228`
+- APK SHA256 `de0c1d7fdd1377cc695eff12dc6bba375882f5e9d08b5aa8f25c4e3341e237a4` (unsigned)
