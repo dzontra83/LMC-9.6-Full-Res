@@ -1,5 +1,8 @@
 # X96_380 — main 50 MP HDR+e −0.3 EV
 
+> **Dropped (16 Dec 09:07):** no −0.3 EV in daylight (GCam re-meters and brightens back). Replaced by
+> [X96_381](../X96_381/README381.md), built on X96_379.
+
 Exact parent: **X96_379** (`dca0d85b…f488`). Only `classes5.dex` changes: `acquire.apply` + startup marker.
 Includes 375 (DCG driver black), 378 (motion profile) and 379 (tele 50 MP low light, DCG tele 1.75).
 
