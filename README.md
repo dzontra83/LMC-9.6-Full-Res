@@ -4,14 +4,15 @@ GCam **LMC 9.6** patched for flagship phones whose stock driver hides the full s
 quad-sensor RAW through GCam's HDR+ (all lenses, four 50 MP modes), plus the 12 MP **DCG** (14-bit) path, with
 stability, exposure and capture fixes on top.
 
-> **Continuing in a new chat?** Read **[docs/X96_378_HANDOFF.md](docs/X96_378_HANDOFF.md)** first (16 Dec 2026): status
+> **Continuing in a new chat?** Read **[docs/X96_382_HANDOFF.md](docs/X96_382_HANDOFF.md)**, then
+> **[docs/X96_378_HANDOFF.md](docs/X96_378_HANDOFF.md)** (16 Dec 2026): status
 > of all three phone lines, what was built and learned, the owner's standing decisions, build and check process, open items.
 
 ## Current builds
 
 | Phone | Line | Current build | What it is | Notes |
 |---|---|---|---|---|
-| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_378](rebuild/X96_378/README378.md)** | X96_375 + motion profile | device-confirmed; fallback [X96_375](rebuild/X96_375/README375.md) |
+| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_382](rebuild/X96_382/README382.md)** | 378 + tele 50 MP brighter (379), main HDR+e −0.3 EV (381), 12 MP highlight clip (382) | device-tested; fallback [X96_378](rebuild/X96_378/README378.md) |
 | **OPPO Find X9 Ultra** | X9U | **[X9U_006](rebuild/X9U_006/READMEX9U_006.md)** | X96_362 base, burst 32 + 8, skip moving-lens frames, done toast | [X9U handoff](docs/X9U_HANDOFF.md) |
 | **vivo X200 Ultra** | X200U | **[V2.6](rebuild/X200U_V2_1/README_X200U_V21.md)** | X96_174 + 281 code, X300 noise defaults, done toast | [X200U handoff](docs/X200U_HANDOFF.md) |
 
@@ -51,7 +52,11 @@ in the table below. Colour corrections are off by default.
 
 | Build | Change | Switch file |
 |---|---|---|
-| **378** | Motion profile: LMC ZSL frames 1–5 → ZSL shutter max 1/100 s (50 MP + DCG) | `x96_motion378_off` |
+| **382** | 12 MP RAW highlight clip (no pink burnt sun/sky) + automatic final-RGB pink check, native `libx96hl382` | `x96_hlclip382_off`, `x96_hlrgb382_off` |
+| 381 | Main 50 MP HDR+e −0.3 EV (GCam exposure value) | `x96_mainev381_off` |
+| 380 | *Dropped* | — |
+| 379 | Tele 50 MP HDR+e low light brighter (GCam's brightening cap); DCG tele Sabre Brightness 1.75 | `x96_tele50379_off`, `x96_dcgtele379_off` |
+| 378 | Motion profile: LMC ZSL frames 1–5 → ZSL shutter max 1/100 s (50 MP + DCG) | `x96_motion378_off` |
 | 377 | Logging only: running library's sharpening / denoise values per DCG shot (patcher check) | `x96_libdump377_off` |
 | 376 | *Withdrawn* — DCG Sabre sharpening cut, no consistent change | — |
 | **375** | DCG frames get the driver's own black level (purple night shadows fixed) | `x96_dcgblack375_off` |
