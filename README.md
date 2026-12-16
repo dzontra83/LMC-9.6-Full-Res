@@ -4,7 +4,8 @@ GCam **LMC 9.6** patched for flagship phones whose stock driver hides the full s
 quad-sensor RAW through GCam's HDR+ (all lenses, four 50 MP modes), plus the 12 MP **DCG** (14-bit) path, with
 stability, exposure and capture fixes on top.
 
-> **Continuing in a new chat?** Read **[docs/X96_382_HANDOFF.md](docs/X96_382_HANDOFF.md)**, then
+> **Continuing in a new chat?** Read **[docs/X96_382_HANDOFF.md](docs/X96_382_HANDOFF.md)** and the open AF task
+> **[docs/AF_HANDOFF_2026-12-16.md](docs/AF_HANDOFF_2026-12-16.md)** (next build X96_383), then
 > **[docs/X96_378_HANDOFF.md](docs/X96_378_HANDOFF.md)** (16 Dec 2026): status
 > of all three phone lines, what was built and learned, the owner's standing decisions, build and check process, open items.
 

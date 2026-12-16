@@ -45,6 +45,7 @@ Coefficient (DCG main 0.375, 50 MP 0.75, tele 0.75); Sabre Highlight = Default. 
 in each copied profile.
 
 ## Open
+0. **AF under lamps (next: X96_383)** — full analysis and plan in [AF_HANDOFF_2026-12-16](AF_HANDOFF_2026-12-16.md).
 1. Watch 382 for: viewfinder smoothness with the sun in view; coloured lamp cores going white (`x96_hlclip382_off.txt`).
 2. UW / TC DCG clip levels not measured (382 detects per frame; check `X96_382 … clip=` for cam 4 / 9).
 3. Main 50 MP vs DCG main colour (DCG warmer) — owner sets WB in XML.
