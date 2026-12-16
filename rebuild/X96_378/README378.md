@@ -26,3 +26,11 @@ remapping; classes2 = X96_375's; APK CRC, byte equality, alignment PASS; tyck / 
 disassembly read (re-entry of the same DCG request: ET already 10 ms → no change).
 - classes5 SHA256 `0c9327d45e8d28bdd3750eb91acbfb42f4b874ee44db5d1c736f2f62521341cb`
 - APK SHA256 `4c3021b3fd98127aa18c1e8c2e0c745a4ff9dda5dce55e9519ed218b1c0b6ce3` (unsigned)
+
+## Device result (owner, 16 Dec, log 414b6a40)
+- `X96_378 MOTION` lines on 50 MP ZSL shots, EXIF 1/100 s. The owner now runs X96_378.
+- Motion-profile photos were 3.2–3.4 MB against 21 MB in the main profile: GCam's report in the JPEG
+  (`tools/gcam_shotlog`) showed `Gcam version: 1.0.695519190`, the APK's stock library, instead of J0qZ. Not this build:
+  LMC loads the library at app start from `pref_custom_lib_selection_key` + profile tag (`_p2`…`_p6`) + lens suffix and
+  falls back to the stock `gcastartup` when that value is not a `.so`. Fix: pick the library again inside the copied
+  profile, restart. Settled (owner). Details: [handoff](../../docs/X96_378_HANDOFF.md#34-the-motion-profiles-3-mb-photos--an-lmc-profile-bug-not-ours).
