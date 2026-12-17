@@ -1,0 +1,24 @@
+APK verified. Only classes5.dex changed in 2565 entries.
+checked 247 methods, 0 problems
+outsck: checked 247 methods, 0 problems
+/tmp/tmpqhfrc9pe/classes5.dex: 0 problems
+refck: checked 247 methods, 0 problems
+test_control (__main__.Probe.test_control) ... ok
+test_dark (__main__.Probe.test_dark) ... ok
+test_default (__main__.Probe.test_default) ... ok
+test_miss (__main__.Probe.test_miss) ... ok
+test_no_scenery (__main__.Probe.test_no_scenery) ... ok
+test_other_lenses (__main__.Probe.test_other_lenses) ... ok
+test_other_miss (__main__.Probe.test_other_miss) ... ok
+test_preview (__main__.Probe.test_preview) ... ok
+test_reader_and_burst (__main__.Probe.test_reader_and_burst) ... ok
+test_rollback (__main__.Probe.test_rollback) ... ok
+test_unchanged_capture_keys (__main__.Probe.test_unchanged_capture_keys) ... ok
+test_main_tap (vm388.TestCamera.test_main_tap) ... ok
+test_tap_failure_preserves_original (vm388.TestCamera.test_tap_failure_preserves_original) ... ok
+test_untouched_regions (vm388.TestCamera.test_untouched_regions) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.044s
+
+OK

@@ -1,0 +1,40 @@
+APK verified. Only classes5.dex changed in 2565 entries.
+checked 247 methods, 0 problems
+outsck: checked 247 methods, 0 problems
+/tmp/tmp5sksi2wp/classes5.dex: 0 problems
+refck: checked 247 methods, 0 problems
+test_fallback (__main__.Timings.test_fallback) ... ok
+test_seven (__main__.Timings.test_seven) ... ok
+test_fallback (__main__.Burst.test_fallback) ... ok
+test_late_ultra (__main__.Burst.test_late_ultra) ... ok
+test_legacy (__main__.Burst.test_legacy) ... ok
+test_paced (__main__.Burst.test_paced) ... ok
+test_recorded (__main__.Burst.test_recorded) ... ok
+test_reset (__main__.Burst.test_reset) ... ok
+test_cache_and_rollback (__main__.Speed.test_cache_and_rollback) ... ok
+test_camera_switch (__main__.Speed.test_camera_switch) ... ok
+test_class6_guard (__main__.Speed.test_class6_guard) ... ok
+test_gpu_flags (__main__.Speed.test_gpu_flags) ... ok
+test_picks (__main__.Speed.test_picks) ... ok
+test_preview (__main__.Speed.test_preview) ... ok
+test_probe (__main__.Speed.test_probe) ... ok
+test_unchanged (__main__.Speed.test_unchanged) ... ok
+test_main_tap (vm392.TestCamera.test_main_tap) ... ok
+test_tap_failure_preserves_original (vm392.TestCamera.test_tap_failure_preserves_original) ... ok
+test_untouched_regions (vm392.TestCamera.test_untouched_regions) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.085s
+
+OK
+1 last arrival, simulated cue, old post, delta (ms) 2542 2602 2602 0
+2 last arrival, simulated cue, old post, delta (ms) 1219 1253 1422 169
+3 last arrival, simulated cue, old post, delta (ms) 1177 1201 1493 292
+4 last arrival, simulated cue, old post, delta (ms) 1201 1205 1545 340
+5 last arrival, simulated cue, old post, delta (ms) 1210 1256 1617 361
+6 last arrival, simulated cue, old post, delta (ms) 1215 1265 1653 388
+7 last arrival, simulated cue, old post, delta (ms) 1162 1169 1576 407
+Shot 1 Unarmed control blocked at 19, 392 matched all 20 initial frames. Ultra at slot 19.
+Shot 2 Unarmed control blocked at 19, 392 matched all 20 initial frames. Ultra at slot 19.
+Shot 3 Unarmed control blocked at 19, 392 matched all 20 initial frames. Ultra at slot 19.
+Shot 4 Unarmed control blocked at 19, 392 matched all 20 initial frames. Ultra at slot 19.

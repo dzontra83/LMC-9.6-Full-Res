@@ -1,0 +1,21 @@
+APK verified. Only classes5.dex changed in 2565 entries.
+checked 247 methods, 0 problems
+outsck: checked 247 methods, 0 problems
+/tmp/tmppptdpdkl/classes5.dex: 0 problems
+refck: checked 247 methods, 0 problems
+test_cache_and_rollback (__main__.Speed.test_cache_and_rollback) ... ok
+test_camera_switch (__main__.Speed.test_camera_switch) ... ok
+test_class6_guard (__main__.Speed.test_class6_guard) ... ok
+test_gpu_flags (__main__.Speed.test_gpu_flags) ... ok
+test_picks (__main__.Speed.test_picks) ... ok
+test_preview (__main__.Speed.test_preview) ... ok
+test_probe (__main__.Speed.test_probe) ... ok
+test_unchanged (__main__.Speed.test_unchanged) ... ok
+test_main_tap (vm390.TestCamera.test_main_tap) ... ok
+test_tap_failure_preserves_original (vm390.TestCamera.test_tap_failure_preserves_original) ... ok
+test_untouched_regions (vm390.TestCamera.test_untouched_regions) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.013s
+
+OK

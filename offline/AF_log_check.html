@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Xenius · X96_383 AF test</title>
+<style>
+:root{color-scheme:dark;--bg:#101718;--fg:#f1f7f6;--sub:#adbfbd;--accent:#96f5cd;--line:#354546}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:40px 22px 80px}header{display:flex;align-items:center;gap:12px}
+svg{color:var(--accent)}.code,code,.status{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.code{font-weight:600;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.1;letter-spacing:-.045em;margin:24px 0 12px}
+h2{font-size:21px;letter-spacing:-.025em;margin:0}p{color:var(--sub);margin:6px 0 14px}
+section{padding:24px 0;border-top:1px solid var(--line);margin-top:22px}
+.pick,a.save{display:inline-block;position:relative;padding:12px 18px;border-radius:10px;font:600 15px/1.4 system-ui;background:var(--accent);color:#11211e;cursor:pointer;text-decoration:none;margin:4px 8px 6px 0}
+.pick.secondary{background:#243431;color:var(--accent);box-shadow:inset 0 0 0 1px #46645c}a.save[hidden]{display:none}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}h3{overflow-wrap:anywhere}table{table-layout:fixed;overflow-wrap:anywhere}th{vertical-align:bottom}.pick:focus-within,a:focus-visible{outline:3px solid white;outline-offset:4px}
+.status{margin-top:10px;color:var(--accent);white-space:pre-line}.error{color:#ffb8a3}
+details{font-size:14px;color:var(--sub);margin:14px 0 0}summary{cursor:pointer;font-weight:600;color:var(--fg)}
+ul{padding-left:20px}li{margin:5px 0}code{color:#d9e8e7}table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--sub);font-weight:500}td{font-variant-numeric:tabular-nums}
+.caption{font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:550px){main{padding:25px 18px 60px}section{padding:19px 0;margin-top:14px}th,td{padding:7px 3px;font-size:12px}}
+</style>
+<main>
+<header>
+<svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2">
+<path d="M3 13V6Q3 3 6 3H13 M23 3H30Q33 3 33 6V13 M3 23V30Q3 33 6 33H13 M23 33H30Q33 33 33 30V23"/>
+<circle cx="18" cy="18" r="8"/><circle cx="18" cy="18" r="2" fill="currentColor"/></svg>
+<div class="code">Xenius &nbsp;·&nbsp; vivo X300 Ultra</div></header>
+<h1>Autofocus under lamps</h1>
+<p>Compare X96_382 and X96_383 logs. This page reads files on your device and works offline.</p>
+<section>
+<h2>Check a lamp test log</h2>
+<p>For each build, save a fresh log. Aim the main lens at fine text under the same lamps for 10 seconds. Tap once, shoot three 50 MP photos and three DCG photos. Check near-to-far refocus and compare the actual photos.</p>
+<label class="pick secondary">Open x96.txt<input type="file" id="log" accept=".txt,.log,text/plain" multiple></label>
+<div class="status" role="status" id="report"></div><div id="tables"></div>
+<p class="caption">A jump means a change of at least 0.30 diopters between consecutive results within 250 ms. The moving column counts frames with AF state 2 or 4 and lens state 1. The last column counts zero-distance requests among AF-off RAW frames. The jump rate uses only pairs with valid distances and timestamps. A deliberate tap or pan can also cause a jump. Repeated timestamps are skipped. Judge sharpness from the photos.</p>
+</section>
+<section>
+<h2>Isolate one change</h2>
+<p>Create one empty file in Download, then force-stop and reopen the camera. Remove the file and restart to turn that change back on.</p>
+<table><thead><tr><th>Disable</th><th>Filename</th></tr></thead>
+<tbody><tr><td>Preview hold</td><td><code>x96_afhold383_off.txt</code></td></tr>
+<tr><td>Stable burst lock</td><td><code>x96_afstable383_off.txt</code></td></tr>
+<tr><td>50 Hz preview request</td><td><code>x96_antiflicker383_off.txt</code></td></tr></tbody></table>
+<p class="caption">Experimental build. If the viewfinder feels stuck, disable preview hold first. The new main lock applies automatically in normal profiles. Disabling it restores 382’s original main and tele lock rules.</p>
+</section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const check=(ok,message)=>{if(!ok)throw new Error(message)};
+function summarize(s){
+ const groups=new Map();
+ let camera='?',build='?',prev=null,lastRaw=null;
+ for(const line of s.split(/\r?\n/)){
+  if(line.includes('X96_305 exact')){
+   const tags=Array.from(line.matchAll(/X96_(\d{3})\b/g),m=>Number(m[1]));
+   build=tags.length?String(Math.max(...tags)):'?';prev=lastRaw=null;camera='?';
+  }
+  const m=line.match(/X96_090 open camera\s+(\d+)/);
+  if(m){camera=m[1];prev=lastRaw=null}
+  if(!/X96_152 AF_FRAME |X96_151 AF_RAW |X96_383 AF_(?:STABLE|HOLD) /.test(line))continue;
+  const id=build+' / '+camera;
+  if(!groups.has(id))groups.set(id,{id,n:0,move:0,jumps:0,secs:0,raw:0,zero:0,ab:0,abSeen:0,abReq:0,abSent:0,locks:0,holds:0,keep:0,stable:0});
+  const g=groups.get(id);
+  if(line.includes('X96_383 AF_STABLE lock')){g.locks++;continue}
+  if(line.includes('X96_383 AF_STABLE no')){g.keep++;continue}
+  if(line.includes('X96_383 AF_HOLD start')){g.holds++;continue}
+  const kv=Object.create(null);
+  for(const x of line.matchAll(/\s([a-zA-Z_]+)=([^\s,]+)/g))kv[x[1]]=Number(x[2]);
+  const ts=kv.SENSOR_TIMESTAMP,fd=kv.LENS_FOCUS_DISTANCE;
+  if(line.includes('X96_151 AF_RAW ')){
+   if(Number.isFinite(ts)&&ts===lastRaw)continue;
+   lastRaw=ts;
+   if(kv.req_CONTROL_AF_MODE===0){g.raw++;if(kv.req_LENS_FOCUS_DISTANCE===0)g.zero++}
+   continue;
+  }
+  if(!line.includes('X96_152 AF_FRAME '))continue;
+  if(prev && Number.isFinite(ts) && ts<=prev.ts)continue;
+  g.n++;
+  if(Number.isFinite(kv.req_AB)){g.abSent++;if(kv.req_AB===1)g.abReq++}
+  if(Number.isFinite(kv.res_AB)){g.abSeen++;if(kv.res_AB===1)g.ab++}
+  const focused=[2,4].includes(kv.CONTROL_AF_STATE);
+  if(focused && kv.LENS_STATE===1)g.move++;
+  if(focused && kv.LENS_STATE===0 && Number.isFinite(fd) && fd>0)g.stable++;
+  if(prev && ts>prev.ts && ts-prev.ts<=250000000 && Number.isFinite(fd) && Number.isFinite(prev.fd)){
+    g.secs+=(ts-prev.ts)/1e9;
+    if(Math.abs(fd-prev.fd)>=.30-1e-9)g.jumps++;
+  }
+  prev={ts,fd};
+ }
+ return [...groups.values()];
+}
+function el(type,text,parent){
+ const node=document.createElement(type);node.textContent=text;parent.appendChild(node);return node;
+}
+$('log').onchange=async e=>{
+ const dest=$('tables');dest.replaceChildren();$('report').textContent='Reading locally…';
+ try{
+  for(const f of Array.from(e.target.files)){
+    check(f.size<150*1024*1024,'Please split logs larger than 150 MB.');
+    const rows=summarize(await f.text());
+    el('h3',f.name,dest);
+    if(!rows.length){el('p','No AF_FRAME, AF_RAW or 383 focus entries found.',dest);continue}
+    const table=el('table','',dest),head=el('tr','',el('thead','',table)),body=el('tbody','',table);
+    for(const h of ['Build / lens','Frames','Moving while focused','Jumps per s','Zero / AF off RAW'])el('th',h,head);
+    for(const g of rows){
+      const tr=el('tr','',body);
+      for(const v of [g.id,g.n,g.move,g.secs?(g.jumps/g.secs).toFixed(2):'—',g.zero+' / '+g.raw])el('td',String(v),tr);
+    }
+    for(const g of rows){
+      const requested=g.abSent?g.abReq+' / '+g.abSent:'unreported';
+      const ab=g.abSeen?g.ab+' / '+g.abSeen:'unreported';
+      el('p',g.id+' · Stationary and focused with positive distance '+g.stable+' · Jumps '+g.jumps+' · Hold requests '+g.holds+' · Lock entries '+g.locks+' · Fallbacks '+g.keep+' · 50 Hz requested '+requested+' · 50 Hz returned '+ab,dest).className='caption';
+    }
+  }
+  $('report').textContent='Lens 3 is main and 5 is tele. A question mark means the log lacks a build or lens marker.';
+ }catch(err){$('report').textContent=err.message}
+ finally{$('log').value=''}
+};
+</script></html>

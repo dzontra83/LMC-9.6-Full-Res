@@ -1,0 +1,29 @@
+APK verified. Only classes2.dex and classes5.dex changed in 2565 entries.
+checked 247 methods, 0 problems
+outsck: checked 247 methods, 0 problems
+/tmp/tmpiva0kj5d/classes5.dex: 0 problems
+refck: checked 247 methods, 0 problems
+/tmp/tmpiva0kj5d/classes2.dex: 0 problems
+outsck: checked 34427 methods, 0 problems
+checked 2 methods, 0 problems
+refck: checked 1 methods, 0 problems
+refck: checked 1 methods, 0 problems
+test_callback_ids (__main__.Probe.test_callback_ids) ... ok
+test_control_and_rollback (__main__.Probe.test_control_and_rollback) ... ok
+test_incompatible (__main__.Probe.test_incompatible) ... ok
+test_legacy_burst_reachable (__main__.Probe.test_legacy_burst_reachable) ... ok
+test_other_slots (__main__.Probe.test_other_slots) ... ok
+test_output_list (__main__.Probe.test_output_list) ... ok
+test_phys_metadata (__main__.Probe.test_phys_metadata) ... ok
+test_preview_settings (__main__.Probe.test_preview_settings) ... ok
+test_primary (__main__.Probe.test_primary) ... ok
+test_probe_no_burst (__main__.Probe.test_probe_no_burst) ... ok
+test_report_device (__main__.Probe.test_report_device) ... ok
+test_main_tap (test384.TestCamera.test_main_tap) ... ok
+test_untouched_regions (test384.TestCamera.test_untouched_regions) ... ok
+test_tap_failure_preserves_original (test384.TestCamera.test_tap_failure_preserves_original) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.040s
+
+OK

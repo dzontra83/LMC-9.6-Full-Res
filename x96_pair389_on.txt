@@ -1,0 +1,4 @@
+Xenius 389 main 50 MP session and repeating preview
+vivo.control.echo.mode=2
+vivo.control.ultra_highresolution=0
+Presence activates this preset. Remove and restart to disable.

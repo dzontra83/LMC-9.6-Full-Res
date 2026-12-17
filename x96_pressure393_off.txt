@@ -1,0 +1,1 @@
+Put this file in Download and force-stop and reopen Xenius to disable the 393 pressure gate and maxImages handling. Wrapper timing logs stay on. Remove and restart for default 393 behavior.

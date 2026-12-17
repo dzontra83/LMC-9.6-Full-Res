@@ -1,0 +1,31 @@
+APK verified. Only classes5.dex changed in 2565 entries.
+checked 247 methods, 0 problems
+outsck: checked 247 methods, 0 problems
+/tmp/tmpiu51c5oh/classes5.dex: 0 problems
+refck: checked 247 methods, 0 problems
+test_fallback (__main__.Burst.test_fallback) ... ok
+test_late_ultra (__main__.Burst.test_late_ultra) ... ok
+test_legacy (__main__.Burst.test_legacy) ... ok
+test_paced (__main__.Burst.test_paced) ... ok
+test_recorded (__main__.Burst.test_recorded) ... ok
+test_reset (__main__.Burst.test_reset) ... ok
+test_cache_and_rollback (__main__.Speed.test_cache_and_rollback) ... ok
+test_camera_switch (__main__.Speed.test_camera_switch) ... ok
+test_class6_guard (__main__.Speed.test_class6_guard) ... ok
+test_gpu_flags (__main__.Speed.test_gpu_flags) ... ok
+test_picks (__main__.Speed.test_picks) ... ok
+test_preview (__main__.Speed.test_preview) ... ok
+test_probe (__main__.Speed.test_probe) ... ok
+test_unchanged (__main__.Speed.test_unchanged) ... ok
+test_main_tap (vm391.TestCamera.test_main_tap) ... ok
+test_tap_failure_preserves_original (vm391.TestCamera.test_tap_failure_preserves_original) ... ok
+test_untouched_regions (vm391.TestCamera.test_untouched_regions) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.031s
+
+OK
+Shot 1 390 blocked at 19, 391 matched all 20 initial frames. Ultra at slot 19.
+Shot 2 390 blocked at 19, 391 matched all 20 initial frames. Ultra at slot 19.
+Shot 3 390 blocked at 19, 391 matched all 20 initial frames. Ultra at slot 19.
+Shot 4 390 blocked at 19, 391 matched all 20 initial frames. Ultra at slot 19.

@@ -1,0 +1,1 @@
+Xenius 390 test control. Place in Download and force-stop to return to the 388 default main-camera HDR+ shot order. Remove and restart to resume the speed trial. The RAW diagnostic stays disabled.
