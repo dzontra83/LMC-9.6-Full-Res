@@ -1,0 +1,991 @@
+# LX96V;->pv(Ljava/lang/Object;Ljava/lang/Object;)V regs=16 ins=3 outs=3 tries=1
+    0: invoke-static {}, Lacquire;->on()Z
+    3: move-result v0
+    4: if-nez v0, -> 334
+    6: instance-of v0, v14, Lpic;
+    8: if-eqz v0, -> 334
+   10: move-object v6, v14
+   11: check-cast v6, Lpic;
+   13: iget-object v6, v6, Lpic;->a:Ljava/lang/Object;
+   15: instance-of v0, v6, Landroid/hardware/camera2/CaptureRequest$Builder;
+   17: if-eqz v0, -> 334
+   19: check-cast v6, Landroid/hardware/camera2/CaptureRequest$Builder;
+   21: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_CAPTURE_INTENT:Landroid/hardware/camera2/CaptureRequest$Key;
+   23: invoke-virtual {v6, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+   26: move-result-object v7
+   27: instance-of v0, v7, Ljava/lang/Integer;
+   29: if-eqz v0, -> 334
+   31: check-cast v7, Ljava/lang/Integer;
+   33: invoke-virtual {v7}, Ljava/lang/Integer;->intValue()I
+   36: move-result v7
+   37: const/4 v0, 1
+   38: if-eq v7, v0, -> 43
+   40: const/4 v0, 5
+   41: if-ne v7, v0, -> 334
+   43: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+   46: move-result-object v1
+   47: const-string v2, 'X96ID'
+   49: invoke-interface {v1, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   52: move-result-object v8
+   53: if-eqz v8, -> 334
+   55: const-string v2, '3'
+   57: invoke-virtual {v2, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   60: move-result v2
+   61: if-nez v2, -> 89
+   63: const-string v2, '4'
+   65: invoke-virtual {v2, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   68: move-result v2
+   69: if-nez v2, -> 89
+   71: const-string v2, '5'
+   73: invoke-virtual {v2, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   76: move-result v2
+   77: if-nez v2, -> 89
+   79: const-string v2, '9'
+   81: invoke-virtual {v2, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   84: move-result v2
+   85: if-nez v2, -> 89
+   87: goto/16 -> 334
+   89: new-instance v2, Landroid/hardware/camera2/CaptureRequest$Key;
+   91: const-string v3, 'vivo.control.forceSensorMode'
+   93: sget-object v4, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
+   95: invoke-direct {v2, v3, v4}, Landroid/hardware/camera2/CaptureRequest$Key;-><init>(Ljava/lang/String;Ljava/lang/Class;)V
+   98: invoke-virtual {v6, v2}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  101: move-result-object v11
+  102: const-string v2, '-'
+  104: if-eqz v11, -> 107
+  106: move-object v2, v8
+  107: const-string v0, 'X96DCG339'
+  109: invoke-interface {v1, v0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+  112: if-eqz v11, -> 334
+  114: const-string v2, '3'
+  116: invoke-virtual {v2, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  119: move-result v2
+  120: if-eqz v2, -> 156
+  122: new-instance v2, Landroid/hardware/camera2/CaptureRequest$Key;
+  124: const-string v3, 'android.control.postRawSensitivityBoost'
+  126: sget-object v4, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
+  128: invoke-direct {v2, v3, v4}, Landroid/hardware/camera2/CaptureRequest$Key;-><init>(Ljava/lang/String;Ljava/lang/Class;)V
+  131: const/16 v3, 100
+  133: invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+  136: move-result-object v3
+  137: invoke-virtual {v6, v2, v3}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  140: const-string v2, 'X96L348'
+  142: invoke-interface {v1, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  145: move-result-object v3
+  146: if-nez v3, -> 156
+  148: invoke-interface {v1, v2, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+  151: const-string v2, 'X96_348 DCG main: post-RAW boost requested 100 (driver reported 200)'
+  153: invoke-static {v2}, Lacquire;->lg(Ljava/lang/String;)V
+  156: goto/16 -> 334
+  158: invoke-virtual {v6, v2}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  161: move-result-object v9
+  162: const-string v0, 'X96R338'
+  164: invoke-interface {v1, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  167: move-result-object v3
+  168: if-eqz v3, -> 172
+  170: goto/16 -> 229
+  172: const-string v0, 'android.util.Range'
+  174: invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+  177: move-result-object v3
+  178: const-string v0, 'java.lang.Comparable'
+  180: invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+  183: move-result-object v4
+  184: const/4 v0, 2
+  185: new-array v5, v0, [Ljava/lang/Class;
+  187: const/4 v0, 0
+  188: aput-object v4, v5, v0
+  190: const/4 v0, 1
+  191: aput-object v4, v5, v0
+  193: const-string v0, 'create'
+  195: invoke-virtual {v3, v0, v5}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+  198: move-result-object v3
+  199: const/4 v0, 2
+  200: new-array v5, v0, [Ljava/lang/Object;
+  202: const/4 v10, 7
+  203: invoke-static {v10}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+  206: move-result-object v4
+  207: const/4 v0, 0
+  208: aput-object v4, v5, v0
+  210: const/16 v10, 30
+  212: invoke-static {v10}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+  215: move-result-object v4
+  216: const/4 v0, 1
+  217: aput-object v4, v5, v0
+  219: const/4 v0, 0
+  220: invoke-virtual {v3, v0, v5}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+  223: move-result-object v3
+  224: const-string v0, 'X96R338'
+  226: invoke-interface {v1, v0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+  229: if-eqz v9, -> 272
+  231: invoke-virtual {v9, v3}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  234: move-result v0
+  235: if-nez v0, -> 334
+  237: const-string v0, 'android.util.Range'
+  239: invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+  242: move-result-object v4
+  243: const/4 v0, 0
+  244: new-array v5, v0, [Ljava/lang/Class;
+  246: const-string v0, 'getLower'
+  248: invoke-virtual {v4, v0, v5}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+  251: move-result-object v4
+  252: const/4 v0, 0
+  253: new-array v5, v0, [Ljava/lang/Object;
+  255: invoke-virtual {v4, v9, v5}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+  258: move-result-object v4
+  259: instance-of v0, v4, Ljava/lang/Integer;
+  261: if-eqz v0, -> 334
+  263: check-cast v4, Ljava/lang/Integer;
+  265: invoke-virtual {v4}, Ljava/lang/Integer;->intValue()I
+  268: move-result v4
+  269: const/4 v0, 7
+  270: if-le v4, v0, -> 334
+  272: invoke-virtual {v6, v2, v3}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  275: new-instance v0, Ljava/lang/StringBuilder;
+  277: invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+  280: const-string v4, 'X96_338 DCG_FPS id='
+  282: invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  285: invoke-virtual {v0, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+  288: const-string v4, ' intent='
+  290: invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  293: invoke-virtual {v0, v7}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  296: const-string v4, ' '
+  298: invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  301: invoke-virtual {v0, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+  304: const-string v4, ' -> '
+  306: invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  309: invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+  312: invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  315: move-result-object v0
+  316: const-string v4, 'X96L338'
+  318: invoke-interface {v1, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  321: move-result-object v5
+  322: invoke-virtual {v0, v5}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  325: move-result v5
+  326: if-nez v5, -> 334
+  328: invoke-interface {v1, v4, v0}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+  331: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+  334: const-string v0, 'x96_dcgiso335_on.txt'
+  336: invoke-static {v0}, Lacquire;->flag154(Ljava/lang/String;)Z
+  339: move-result v0
+  340: nop 
+  341: nop 
+  342: invoke-static {}, Lacquire;->on()Z
+  345: move-result v0
+  346: if-nez v0, -> 1407
+  348: instance-of v0, v14, Lpic;
+  350: if-eqz v0, -> 1407
+  352: move-object v6, v14
+  353: check-cast v6, Lpic;
+  355: iget-object v6, v6, Lpic;->a:Ljava/lang/Object;
+  357: instance-of v0, v6, Landroid/hardware/camera2/CaptureRequest$Builder;
+  359: if-eqz v0, -> 1407
+  361: check-cast v6, Landroid/hardware/camera2/CaptureRequest$Builder;
+  363: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_CAPTURE_INTENT:Landroid/hardware/camera2/CaptureRequest$Key;
+  365: invoke-virtual {v6, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  368: move-result-object v7
+  369: instance-of v0, v7, Ljava/lang/Integer;
+  371: if-eqz v0, -> 1407
+  373: check-cast v7, Ljava/lang/Integer;
+  375: invoke-virtual {v7}, Ljava/lang/Integer;->intValue()I
+  378: move-result v7
+  379: const/4 v0, 2
+  380: if-ne v7, v0, -> 1407
+  382: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+  385: move-result-object v1
+  386: const-string v2, 'X96ID'
+  388: invoke-interface {v1, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  391: move-result-object v8
+  392: if-eqz v8, -> 1407
+  394: const-string v2, '3'
+  396: invoke-virtual {v2, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  399: move-result v2
+  400: if-nez v2, -> 428
+  402: const-string v2, '4'
+  404: invoke-virtual {v2, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  407: move-result v2
+  408: if-nez v2, -> 428
+  410: const-string v2, '5'
+  412: invoke-virtual {v2, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  415: move-result v2
+  416: if-nez v2, -> 428
+  418: const-string v2, '9'
+  420: invoke-virtual {v2, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  423: move-result v2
+  424: if-nez v2, -> 428
+  426: goto/16 -> 1407
+  428: new-instance v2, Landroid/hardware/camera2/CaptureRequest$Key;
+  430: const-string v3, 'vivo.control.forceSensorMode'
+  432: sget-object v4, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
+  434: invoke-direct {v2, v3, v4}, Landroid/hardware/camera2/CaptureRequest$Key;-><init>(Ljava/lang/String;Ljava/lang/Class;)V
+  437: invoke-virtual {v6, v2}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  440: move-result-object v11
+  441: if-eqz v11, -> 1407
+  443: const-string v2, '3'
+  445: invoke-virtual {v2, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  448: move-result v2
+  449: if-eqz v2, -> 485
+  451: new-instance v2, Landroid/hardware/camera2/CaptureRequest$Key;
+  453: const-string v3, 'android.control.postRawSensitivityBoost'
+  455: sget-object v4, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
+  457: invoke-direct {v2, v3, v4}, Landroid/hardware/camera2/CaptureRequest$Key;-><init>(Ljava/lang/String;Ljava/lang/Class;)V
+  460: const/16 v3, 100
+  462: invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+  465: move-result-object v3
+  466: invoke-virtual {v6, v2, v3}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  469: const-string v2, 'X96L348'
+  471: invoke-interface {v1, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  474: move-result-object v3
+  475: if-nez v3, -> 485
+  477: invoke-interface {v1, v2, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+  480: const-string v2, 'X96_348 DCG main: post-RAW boost requested 100 (driver reported 200)'
+  482: invoke-static {v2}, Lacquire;->lg(Ljava/lang/String;)V
+  485: sget-object v5, Landroid/hardware/camera2/CaptureRequest;->SENSOR_SENSITIVITY:Landroid/hardware/camera2/CaptureRequest$Key;
+  487: invoke-virtual {v6, v5}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  490: move-result-object v9
+  491: instance-of v0, v9, Ljava/lang/Integer;
+  493: if-eqz v0, -> 1407
+  495: check-cast v9, Ljava/lang/Integer;
+  497: invoke-virtual {v9}, Ljava/lang/Integer;->intValue()I
+  500: move-result v9
+  501: const-string v0, 'x96_motion378_off.txt'
+  503: invoke-static {v0}, Lacquire;->flag154(Ljava/lang/String;)Z
+  506: move-result v0
+  507: if-nez v0, -> 600
+  509: invoke-static {}, Lmod/add;->setZSLFrames()I
+  512: move-result v0
+  513: if-lez v0, -> 600
+  515: const/4 v2, 5
+  516: if-gt v0, v2, -> 600
+  518: invoke-static {}, Lacquire;->he()Z
+  521: move-result v0
+  522: if-nez v0, -> 600
+  524: sget-object v0, Landroid/hardware/camera2/CaptureRequest;->SENSOR_EXPOSURE_TIME:Landroid/hardware/camera2/CaptureRequest$Key;
+  526: invoke-virtual {v6, v0}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  529: move-result-object v12
+  530: instance-of v0, v12, Ljava/lang/Long;
+  532: if-eqz v0, -> 600
+  534: check-cast v12, Ljava/lang/Long;
+  536: move-object v7, v12
+  537: invoke-virtual {v12}, Ljava/lang/Long;->longValue()J
+  540: move-result-wide v2
+  541: const-wide/32 v4, 10000000
+  544: cmp-long v0, v2, v4
+  546: if-lez v0, -> 600
+  548: int-to-long v4, v9
+  549: mul-long/2addr v2, v4
+  550: const-wide/32 v4, 10000000
+  553: div-long/2addr v2, v4
+  554: long-to-int v9, v2
+  555: invoke-static {v4, v5}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+  558: move-result-object v12
+  559: sget-object v0, Landroid/hardware/camera2/CaptureRequest;->SENSOR_EXPOSURE_TIME:Landroid/hardware/camera2/CaptureRequest$Key;
+  561: invoke-virtual {v6, v0, v12}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  564: new-instance v10, Ljava/lang/StringBuilder;
+  566: invoke-direct {v10}, Ljava/lang/StringBuilder;-><init>()V
+  569: const-string v0, 'X96_378 MOTION DCG id='
+  571: invoke-virtual {v10, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  574: invoke-virtual {v10, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+  577: const-string v0, ' GCam ET '
+  579: invoke-virtual {v10, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  582: invoke-virtual {v10, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+  585: const-string v0, ' -> 10000000, plan ISO -> '
+  587: invoke-virtual {v10, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  590: invoke-virtual {v10, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  593: invoke-virtual {v10}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  596: move-result-object v0
+  597: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+  600: const-string v2, 'X96B335'
+  602: invoke-interface {v1, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  605: move-result-object v3
+  606: if-ne v3, v6, -> 624
+  608: const-string v2, 'X96V335'
+  610: invoke-interface {v1, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  613: move-result-object v3
+  614: if-eqz v3, -> 624
+  616: check-cast v3, Ljava/lang/Integer;
+  618: invoke-virtual {v3}, Ljava/lang/Integer;->intValue()I
+  621: move-result v3
+  622: if-eq v3, v9, -> 1407
+  624: const-string v0, '9'
+  626: invoke-virtual {v0, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  629: move-result v0
+  630: if-eqz v0, -> 648
+  632: const-string v0, 'x96_dcg200_422_off.txt'
+  634: invoke-static {v0}, Lacquire;->flag154(Ljava/lang/String;)Z
+  637: move-result v0
+  638: if-nez v0, -> 648
+  640: move v10, v9
+  641: const-string v0, 'X96_422 200 mm DCG: single gain, ISO sent unchanged (no /8)'
+  643: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+  646: goto/16 -> 880
+  648: div-int/lit8 v10, v9, 8
+  650: const/16 v0, 50
+  652: if-ge v10, v0, -> 656
+  654: const/16 v10, 50
+  656: const-string v0, 'x96_dcgrange336_on.txt'
+  658: invoke-static {v0}, Lacquire;->flag154(Ljava/lang/String;)Z
+  661: move-result v0
+  662: nop 
+  663: nop 
+  664: if-lez v9, -> 880
+  666: const/16 v0, 400
+  668: if-lt v9, v0, -> 814
+  670: const/16 v0, 3200
+  672: const-string v2, '5'
+  674: invoke-virtual {v2, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  677: move-result v3
+  678: if-nez v3, -> 688
+  680: const-string v2, '4'
+  682: invoke-virtual {v2, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  685: move-result v3
+  686: if-eqz v3, -> 698
+  688: const-string v2, 'x96_dcgtop422_off.txt'
+  690: invoke-static {v2}, Lacquire;->flag154(Ljava/lang/String;)Z
+  693: move-result v3
+  694: if-nez v3, -> 698
+  696: const/16 v0, 6400
+  698: if-le v9, v0, -> 880
+  700: const/16 v2, 3200
+  702: if-eq v0, v2, -> 709
+  704: const-string v2, 'X96_422 DCG top: driver ISO 6400 (request 800) on tele / UW'
+  706: invoke-static {v2}, Lacquire;->lg(Ljava/lang/String;)V
+  709: div-int/lit8 v10, v0, 8
+  711: const-string v0, 'x96_dcgstretch374_on.txt'
+  713: invoke-static {v0}, Lacquire;->flag154(Ljava/lang/String;)Z
+  716: move-result v0
+  717: if-eqz v0, -> 787
+  719: sget-object v5, Landroid/hardware/camera2/CaptureRequest;->SENSOR_EXPOSURE_TIME:Landroid/hardware/camera2/CaptureRequest$Key;
+  721: invoke-virtual {v6, v5}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  724: move-result-object v12
+  725: instance-of v0, v12, Ljava/lang/Long;
+  727: if-eqz v0, -> 787
+  729: check-cast v12, Ljava/lang/Long;
+  731: invoke-virtual {v12}, Ljava/lang/Long;->longValue()J
+  734: move-result-wide v2
+  735: int-to-long v4, v9
+  736: mul-long/2addr v2, v4
+  737: const-wide/16 v4, 3200
+  739: div-long/2addr v2, v4
+  740: invoke-virtual {v12}, Ljava/lang/Long;->longValue()J
+  743: move-result-wide v4
+  744: add-long/2addr v4, v4
+  745: cmp-long v0, v2, v4
+  747: if-lez v0, -> 750
+  749: move-wide v2, v4
+  750: invoke-static {v2, v3}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+  753: move-result-object v4
+  754: sget-object v5, Landroid/hardware/camera2/CaptureRequest;->SENSOR_EXPOSURE_TIME:Landroid/hardware/camera2/CaptureRequest$Key;
+  756: invoke-virtual {v6, v5, v4}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  759: new-instance v0, Ljava/lang/StringBuilder;
+  761: invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+  764: const-string v2, 'X96_337 DCG_HIGH ET '
+  766: invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  769: invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+  772: const-string v2, ' -> '
+  774: invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  777: invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+  780: invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  783: move-result-object v0
+  784: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+  787: new-instance v0, Ljava/lang/StringBuilder;
+  789: invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+  792: const-string v2, 'X96_336 DCG_RANGE high ISO '
+  794: invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  797: invoke-virtual {v0, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  800: const-string v2, ' -> 3200'
+  802: invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  805: invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  808: move-result-object v0
+  809: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+  812: goto/16 -> 880
+  814: sget-object v5, Landroid/hardware/camera2/CaptureRequest;->SENSOR_EXPOSURE_TIME:Landroid/hardware/camera2/CaptureRequest$Key;
+  816: invoke-virtual {v6, v5}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  819: move-result-object v12
+  820: instance-of v0, v12, Ljava/lang/Long;
+  822: if-eqz v0, -> 880
+  824: check-cast v12, Ljava/lang/Long;
+  826: invoke-virtual {v12}, Ljava/lang/Long;->longValue()J
+  829: move-result-wide v2
+  830: int-to-long v4, v9
+  831: mul-long/2addr v2, v4
+  832: const-wide/16 v4, 400
+  834: div-long/2addr v2, v4
+  835: invoke-static {v2, v3}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+  838: move-result-object v4
+  839: sget-object v5, Landroid/hardware/camera2/CaptureRequest;->SENSOR_EXPOSURE_TIME:Landroid/hardware/camera2/CaptureRequest$Key;
+  841: invoke-virtual {v6, v5, v4}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  844: new-instance v0, Ljava/lang/StringBuilder;
+  846: invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+  849: const-string v2, 'X96_336 DCG_RANGE low ISO '
+  851: invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  854: invoke-virtual {v0, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  857: const-string v2, ' -> 400 ET '
+  859: invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  862: invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+  865: const-string v2, ' -> '
+  867: invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  870: invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+  873: invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  876: move-result-object v0
+  877: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+  880: invoke-static {v10}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+  883: move-result-object v3
+  884: sget-object v5, Landroid/hardware/camera2/CaptureRequest;->SENSOR_SENSITIVITY:Landroid/hardware/camera2/CaptureRequest$Key;
+  886: invoke-virtual {v6, v5, v3}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  889: const-string v2, 'X96B335'
+  891: invoke-interface {v1, v2, v6}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+  894: const-string v2, 'X96V335'
+  896: invoke-interface {v1, v2, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+  899: sget-object v5, Landroid/hardware/camera2/CaptureRequest;->SENSOR_EXPOSURE_TIME:Landroid/hardware/camera2/CaptureRequest$Key;
+  901: invoke-virtual {v6, v5}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  904: move-result-object v12
+  905: new-instance v0, Ljava/lang/StringBuilder;
+  907: invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+  910: const-string v1, 'X96_335 HDRE_ISO id='
+  912: invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  915: invoke-virtual {v0, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+  918: const-string v1, ' mode='
+  920: invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  923: invoke-virtual {v0, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+  926: const-string v1, ' ET='
+  928: invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  931: invoke-virtual {v0, v12}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+  934: const-string v1, ' ISO '
+  936: invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  939: invoke-virtual {v0, v9}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  942: const-string v1, ' -> '
+  944: invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  947: invoke-virtual {v0, v10}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  950: invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  953: move-result-object v0
+  954: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+  957: move-result-object v1
+  958: const-string v5, 'X96VISO'
+  960: invoke-interface {v1, v5}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  963: move-result-object v2
+  964: instance-of v5, v2, Ljava/lang/Integer;
+  966: if-eqz v5, -> 1404
+  968: check-cast v2, Ljava/lang/Integer;
+  970: invoke-virtual {v2}, Ljava/lang/Integer;->intValue()I
+  973: move-result v2
+  974: const/4 v3, 0
+  975: const-string v5, '3'
+  977: invoke-virtual {v5, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  980: move-result v5
+  981: if-nez v5, -> 1002
+  983: const/16 v3, 0
+  985: const-string v5, '5'
+  987: invoke-virtual {v5, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  990: move-result v5
+  991: if-nez v5, -> 1002
+  993: const-string v5, '9'
+  995: invoke-virtual {v5, v8}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  998: move-result v5
+  999: if-nez v5, -> 1002
+ 1001: const/4 v3, 0
+ 1002: const/16 v5, 12
+ 1004: if-ne v3, v5, -> 1016
+ 1006: const-string v5, 'x96_dcgtele379_off.txt'
+ 1008: invoke-static {v5}, Lacquire;->flag154(Ljava/lang/String;)Z
+ 1011: move-result v5
+ 1012: if-eqz v5, -> 1016
+ 1014: const/16 v3, 0
+ 1016: const/4 v4, 0
+ 1017: const/16 v5, 1600
+ 1019: if-le v2, v5, -> 1029
+ 1021: add-int/lit16 v4, v2, -1600
+ 1023: mul-int/2addr v4, v3
+ 1024: div-int/lit16 v4, v4, 1600
+ 1026: if-le v4, v3, -> 1029
+ 1028: move v4, v3
+ 1029: const-string v5, 'X96SB350'
+ 1031: invoke-interface {v1, v5}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+ 1034: move-result-object v7
+ 1035: instance-of v12, v7, Ljava/lang/Integer;
+ 1037: if-eqz v12, -> 1047
+ 1039: check-cast v7, Ljava/lang/Integer;
+ 1041: invoke-virtual {v7}, Ljava/lang/Integer;->intValue()I
+ 1044: move-result v7
+ 1045: if-eq v7, v4, -> 1404
+ 1047: invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+ 1050: move-result-object v7
+ 1051: invoke-interface {v1, v5, v7}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+ 1054: new-instance v7, Ljava/io/FileReader;
+ 1056: const-string v5, '/proc/self/maps'
+ 1058: invoke-direct {v7, v5}, Ljava/io/FileReader;-><init>(Ljava/lang/String;)V
+ 1061: new-instance v12, Ljava/io/BufferedReader;
+ 1063: invoke-direct {v12, v7}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
+ 1066: const-wide/16 v9, 0
+ 1068: invoke-virtual {v12}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
+ 1071: move-result-object v7
+ 1072: if-eqz v7, -> 1107
+ 1074: const-string v5, 'libgcastartup.so'
+ 1076: invoke-virtual {v7, v5}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+ 1079: move-result v11
+ 1080: if-eqz v11, -> 1068
+ 1082: const-string v5, ' 00000000 '
+ 1084: invoke-virtual {v7, v5}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+ 1087: move-result v11
+ 1088: if-eqz v11, -> 1068
+ 1090: const-string v5, '-'
+ 1092: invoke-virtual {v7, v5}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
+ 1095: move-result v11
+ 1096: const/4 v5, 0
+ 1097: invoke-virtual {v7, v5, v11}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+ 1100: move-result-object v7
+ 1101: const/16 v5, 16
+ 1103: invoke-static {v7, v5}, Ljava/lang/Long;->parseLong(Ljava/lang/String;I)J
+ 1106: move-result-wide v9
+ 1107: invoke-virtual {v12}, Ljava/io/BufferedReader;->close()V
+ 1110: const-wide/16 v11, 0
+ 1112: cmp-long v5, v9, v11
+ 1114: if-eqz v5, -> 1404
+ 1116: const-string v5, 'sun.misc.Unsafe'
+ 1118: invoke-static {v5}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+ 1121: move-result-object v7
+ 1122: const-string v5, 'theUnsafe'
+ 1124: invoke-virtual {v7, v5}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+ 1127: move-result-object v11
+ 1128: const/4 v12, 1
+ 1129: invoke-virtual {v11, v12}, Ljava/lang/reflect/Field;->setAccessible(Z)V
+ 1132: const/4 v12, 0
+ 1133: invoke-virtual {v11, v12}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
+ 1136: move-result-object v11
+ 1137: const/4 v5, 1
+ 1138: new-array v12, v5, [Ljava/lang/Class;
+ 1140: const-class v5, Ljava/lang/Class;
+ 1142: const/4 v3, 0
+ 1143: aput-object v5, v12, v3
+ 1145: const-string v5, 'allocateInstance'
+ 1147: invoke-virtual {v7, v5, v12}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+ 1150: move-result-object v7
+ 1151: const-string v5, 'com.RamPatcher'
+ 1153: invoke-static {v5}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+ 1156: move-result-object v12
+ 1157: const/4 v3, 1
+ 1158: new-array v5, v3, [Ljava/lang/Object;
+ 1160: const/4 v3, 0
+ 1161: aput-object v12, v5, v3
+ 1163: invoke-virtual {v7, v11, v5}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+ 1166: move-result-object v11
+ 1167: const-string v5, 'com.RamPatcher$1'
+ 1169: invoke-static {v5}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+ 1172: move-result-object v7
+ 1173: const-string v5, 'adr_SabreBrightness'
+ 1175: invoke-virtual {v7, v5}, Ljava/lang/Class;->getDeclaredField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+ 1178: move-result-object v7
+ 1179: const/4 v5, 1
+ 1180: invoke-virtual {v7, v5}, Ljava/lang/reflect/Field;->setAccessible(Z)V
+ 1183: const/4 v5, 0
+ 1184: invoke-virtual {v7, v5}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
+ 1187: move-result v5
+ 1188: int-to-long v2, v5
+ 1189: add-long/2addr v9, v2
+ 1190: invoke-static {v9, v10}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+ 1193: move-result-object v2
+ 1194: const/4 v5, 2
+ 1195: new-array v3, v5, [Ljava/lang/Class;
+ 1197: sget-object v5, Ljava/lang/Long;->TYPE:Ljava/lang/Class;
+ 1199: const/4 v7, 0
+ 1200: aput-object v5, v3, v7
+ 1202: sget-object v5, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
+ 1204: const/4 v7, 1
+ 1205: aput-object v5, v3, v7
+ 1207: const-string v5, 'readRegion'
+ 1209: invoke-virtual {v12, v5, v3}, Ljava/lang/Class;->getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+ 1212: move-result-object v7
+ 1213: const/4 v5, 1
+ 1214: invoke-virtual {v7, v5}, Ljava/lang/reflect/Method;->setAccessible(Z)V
+ 1217: const/4 v5, 2
+ 1218: new-array v3, v5, [Ljava/lang/Object;
+ 1220: const/4 v5, 0
+ 1221: aput-object v2, v3, v5
+ 1223: const/4 v5, 4
+ 1224: invoke-static {v5}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+ 1227: move-result-object v5
+ 1228: const/4 v9, 1
+ 1229: aput-object v5, v3, v9
+ 1231: invoke-virtual {v7, v11, v3}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+ 1234: move-result-object v7
+ 1235: instance-of v5, v7, Ljava/lang/String;
+ 1237: if-eqz v5, -> 1404
+ 1239: check-cast v7, Ljava/lang/String;
+ 1241: const-string v5, 'found:'
+ 1243: invoke-virtual {v7, v5}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
+ 1246: move-result v9
+ 1247: if-ltz v9, -> 1384
+ 1249: add-int/lit8 v9, v9, 14
+ 1251: add-int/lit8 v10, v9, 2
+ 1253: invoke-virtual {v7, v9, v10}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+ 1256: move-result-object v5
+ 1257: const-string v3, '30'
+ 1259: invoke-virtual {v3, v5}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+ 1262: move-result v3
+ 1263: if-eqz v3, -> 1384
+ 1265: add-int/lit8 v9, v9, 6
+ 1267: add-int/lit8 v10, v9, 2
+ 1269: invoke-virtual {v7, v9, v10}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+ 1272: move-result-object v5
+ 1273: const-string v3, '1E'
+ 1275: invoke-virtual {v3, v5}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+ 1278: move-result v3
+ 1279: if-eqz v3, -> 1384
+ 1281: const/4 v5, 2
+ 1282: new-array v3, v5, [Ljava/lang/Class;
+ 1284: sget-object v5, Ljava/lang/Long;->TYPE:Ljava/lang/Class;
+ 1286: const/4 v9, 0
+ 1287: aput-object v5, v3, v9
+ 1289: const-class v5, [B
+ 1291: const/4 v9, 1
+ 1292: aput-object v5, v3, v9
+ 1294: const-string v5, 'setBytes'
+ 1296: invoke-virtual {v12, v5, v3}, Ljava/lang/Class;->getDeclaredMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+ 1299: move-result-object v12
+ 1300: const/4 v5, 1
+ 1301: invoke-virtual {v12, v5}, Ljava/lang/reflect/Method;->setAccessible(Z)V
+ 1304: const/4 v5, 4
+ 1305: new-array v3, v5, [B
+ 1307: const/4 v5, 3
+ 1308: const/4 v9, 0
+ 1309: aput-byte v5, v3, v9
+ 1311: and-int/lit8 v5, v4, 7
+ 1313: shl-int/lit8 v5, v5, 5
+ 1315: or-int/lit8 v5, v5, 16
+ 1317: int-to-byte v5, v5
+ 1318: const/4 v9, 1
+ 1319: aput-byte v5, v3, v9
+ 1321: shr-int/lit8 v5, v4, 3
+ 1323: add-int/lit8 v5, v5, 46
+ 1325: int-to-byte v5, v5
+ 1326: const/4 v9, 2
+ 1327: aput-byte v5, v3, v9
+ 1329: const/16 v5, 30
+ 1331: const/4 v9, 3
+ 1332: aput-byte v5, v3, v9
+ 1334: const/4 v5, 2
+ 1335: new-array v9, v5, [Ljava/lang/Object;
+ 1337: const/4 v5, 0
+ 1338: aput-object v2, v9, v5
+ 1340: const/4 v5, 1
+ 1341: aput-object v3, v9, v5
+ 1343: invoke-virtual {v12, v11, v9}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+ 1346: new-instance v3, Ljava/lang/StringBuilder;
+ 1348: invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+ 1351: const-string v5, 'X96_350 SABRE_BRIGHT id='
+ 1353: invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 1356: invoke-virtual {v3, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+ 1359: const-string v5, ' +'
+ 1361: invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 1364: invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+ 1367: const-string v5, '/16 was '
+ 1369: invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 1372: invoke-virtual {v3, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 1375: invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+ 1378: move-result-object v3
+ 1379: invoke-static {v3}, Lacquire;->lg(Ljava/lang/String;)V
+ 1382: goto/16 -> 1404
+ 1384: new-instance v3, Ljava/lang/StringBuilder;
+ 1386: invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+ 1389: const-string v5, 'X96_350 SABRE_BRIGHT not written, unexpected code: '
+ 1391: invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 1394: invoke-virtual {v3, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ 1397: invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+ 1400: move-result-object v3
+ 1401: invoke-static {v3}, Lacquire;->lg(Ljava/lang/String;)V
+ 1404: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+ 1407: invoke-static {}, LX96V;->rr()Z
+ 1410: move-result v0
+ 1411: if-eqz v0, -> 1860
+ 1413: check-cast v14, Lpic;
+ 1415: iget-object v6, v14, Lpic;->a:Ljava/lang/Object;
+ 1417: instance-of v1, v6, Landroid/hardware/camera2/CaptureRequest$Builder;
+ 1419: if-eqz v1, -> 1860
+ 1421: check-cast v6, Landroid/hardware/camera2/CaptureRequest$Builder;
+ 1423: invoke-static {v6, v15}, LX96V;->req152(Landroid/hardware/camera2/CaptureRequest$Builder;Ljava/lang/Object;)V
+ 1426: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_CAPTURE_INTENT:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1428: invoke-virtual {v6, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+ 1431: move-result-object v7
+ 1432: instance-of v1, v7, Ljava/lang/Integer;
+ 1434: if-eqz v1, -> 1860
+ 1436: check-cast v7, Ljava/lang/Integer;
+ 1438: invoke-virtual {v7}, Ljava/lang/Integer;->intValue()I
+ 1441: move-result v7
+ 1442: const/4 v1, 1
+ 1443: if-eq v7, v1, -> 1448
+ 1445: const/4 v1, 5
+ 1446: if-ne v7, v1, -> 1860
+ 1448: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AF_TRIGGER:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1450: invoke-virtual {v6, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+ 1453: move-result-object v8
+ 1454: instance-of v1, v8, Ljava/lang/Integer;
+ 1456: if-eqz v1, -> 1572
+ 1458: check-cast v8, Ljava/lang/Integer;
+ 1460: invoke-virtual {v8}, Ljava/lang/Integer;->intValue()I
+ 1463: move-result v8
+ 1464: if-eqz v8, -> 1572
+ 1466: iget-object v0, v13, LX96V;->af383Held:Ljava/lang/Float;
+ 1468: if-eqz v0, -> 1475
+ 1470: const-string v0, 'X96_383 AF_HOLD tap/cancel release'
+ 1472: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+ 1475: const/4 v0, 0
+ 1476: iput v0, v13, LX96V;->sm400Run:I
+ 1478: iput v0, v13, LX96V;->sm400Bad:I
+ 1480: iput-object v0, v13, LX96V;->af383Shot:[Ljava/lang/Object;
+ 1482: iput v0, v13, LX96V;->af383N:I
+ 1484: const-wide/16 v2, 0
+ 1486: iput-wide v2, v13, LX96V;->af383Until:J
+ 1488: invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+ 1491: move-result-wide v2
+ 1492: const-wide/16 v4, 300
+ 1494: add-long v2, v2, v4
+ 1496: iput-wide v2, v13, LX96V;->af383Pause:J
+ 1498: const/4 v1, 2
+ 1499: if-ne v8, v1, -> 1545
+ 1501: const-string v0, 'x96_darkfix384_off.txt'
+ 1503: invoke-static {v0}, Lacquire;->flag154(Ljava/lang/String;)Z
+ 1506: move-result v0
+ 1507: if-nez v0, -> 1545
+ 1509: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+ 1512: move-result-object v2
+ 1513: const-string v0, 'X96CAM'
+ 1515: invoke-interface {v2, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+ 1518: move-result-object v1
+ 1519: const-string v0, '3'
+ 1521: invoke-virtual {v0, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+ 1524: move-result v0
+ 1525: if-eqz v0, -> 1545
+ 1527: const/4 v1, 0
+ 1528: iput v1, v13, LX96V;->m:I
+ 1530: iput v1, v13, LX96V;->st:I
+ 1532: iput v1, v13, LX96V;->ae:I
+ 1534: invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+ 1537: move-result-wide v2
+ 1538: iput-wide v2, v13, LX96V;->tt:J
+ 1540: const-string v0, 'X96_384 TAP cancel, released dark state'
+ 1542: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+ 1545: const/4 v1, 1
+ 1546: if-ne v8, v1, -> 1860
+ 1548: invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+ 1551: move-result-wide v2
+ 1552: iput-wide v2, v13, LX96V;->tt:J
+ 1554: iget v4, v13, LX96V;->m:I
+ 1556: if-eqz v4, -> 1860
+ 1558: const/4 v4, 0
+ 1559: iput v4, v13, LX96V;->m:I
+ 1561: iput v4, v13, LX96V;->st:I
+ 1563: iput v4, v13, LX96V;->ae:I
+ 1565: const-string v0, 'X96_136 tap focus: dark AF / hold released (GCam tap AF)'
+ 1567: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+ 1570: goto/16 -> 1860
+ 1572: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AE_PRECAPTURE_TRIGGER:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1574: invoke-virtual {v6, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+ 1577: move-result-object v8
+ 1578: instance-of v1, v8, Ljava/lang/Integer;
+ 1580: if-eqz v1, -> 1590
+ 1582: check-cast v8, Ljava/lang/Integer;
+ 1584: invoke-virtual {v8}, Ljava/lang/Integer;->intValue()I
+ 1587: move-result v8
+ 1588: if-nez v8, -> 1860
+ 1590: sget-object v0, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AF_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1592: invoke-virtual {v6, v0}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+ 1595: move-result-object v1
+ 1596: instance-of v0, v1, Ljava/lang/Integer;
+ 1598: if-eqz v0, -> 1608
+ 1600: check-cast v1, Ljava/lang/Integer;
+ 1602: invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
+ 1605: move-result v1
+ 1606: if-nez v1, -> 1617
+ 1608: const/4 v0, 0
+ 1609: iput-object v0, v13, LX96V;->af383Shot:[Ljava/lang/Object;
+ 1611: iput v0, v13, LX96V;->af383N:I
+ 1613: const-wide/16 v2, 0
+ 1615: iput-wide v2, v13, LX96V;->af383Until:J
+ 1617: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+ 1620: move-result-object v2
+ 1621: const-string v0, 'X96CAM'
+ 1623: invoke-interface {v2, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+ 1626: move-result-object v1
+ 1627: const-string v0, '3'
+ 1629: invoke-virtual {v0, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+ 1632: move-result v0
+ 1633: if-eqz v0, -> 1712
+ 1635: const-string v0, 'x96_stockaf385_off.txt'
+ 1637: invoke-static {v0}, Lacquire;->flag154(Ljava/lang/String;)Z
+ 1640: move-result v0
+ 1641: if-nez v0, -> 1712
+ 1643: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+ 1646: move-result-object v2
+ 1647: const-string v0, 'X96MANUALNS'
+ 1649: invoke-interface {v2, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+ 1652: move-result-object v1
+ 1653: if-nez v1, -> 1812
+ 1655: sget-object v0, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AE_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1657: invoke-virtual {v6, v0}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+ 1660: move-result-object v1
+ 1661: instance-of v0, v1, Ljava/lang/Integer;
+ 1663: if-eqz v0, -> 1812
+ 1665: check-cast v1, Ljava/lang/Integer;
+ 1667: invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
+ 1670: move-result v1
+ 1671: if-lez v1, -> 1812
+ 1673: sget-object v0, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AF_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1675: invoke-virtual {v6, v0}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+ 1678: move-result-object v1
+ 1679: instance-of v0, v1, Ljava/lang/Integer;
+ 1681: if-eqz v0, -> 1812
+ 1683: check-cast v1, Ljava/lang/Integer;
+ 1685: invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
+ 1688: move-result v1
+ 1689: const/4 v0, 3
+ 1690: if-eq v1, v0, -> 1695
+ 1692: const/4 v0, 4
+ 1693: if-ne v1, v0, -> 1812
+ 1695: const/4 v0, 3
+ 1696: invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+ 1699: move-result-object v1
+ 1700: sget-object v0, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AE_ANTIBANDING_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1702: invoke-virtual {v6, v0, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+ 1705: const-string v0, 'X96_385 main preview continuous picture, AUTO antibanding'
+ 1707: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+ 1710: goto/16 -> 1812
+ 1712: const-string v0, 'x96_antiflicker383_off.txt'
+ 1714: invoke-static {v0}, Lacquire;->flag154(Ljava/lang/String;)Z
+ 1717: move-result v0
+ 1718: if-nez v0, -> 1812
+ 1720: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+ 1723: move-result-object v4
+ 1724: const-string v0, 'X96CAM'
+ 1726: invoke-interface {v4, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+ 1729: move-result-object v1
+ 1730: const-string v0, '3'
+ 1732: invoke-virtual {v0, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+ 1735: move-result v0
+ 1736: if-eqz v0, -> 1812
+ 1738: const-string v0, 'X96AB50Cap383'
+ 1740: invoke-interface {v4, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+ 1743: move-result-object v1
+ 1744: const-string v0, '3'
+ 1746: invoke-virtual {v0, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+ 1749: move-result v0
+ 1750: if-eqz v0, -> 1812
+ 1752: const-string v0, 'X96MANUALNS'
+ 1754: invoke-interface {v4, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+ 1757: move-result-object v1
+ 1758: if-nez v1, -> 1812
+ 1760: sget-object v0, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AE_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1762: invoke-virtual {v6, v0}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+ 1765: move-result-object v1
+ 1766: instance-of v0, v1, Ljava/lang/Integer;
+ 1768: if-eqz v0, -> 1812
+ 1770: check-cast v1, Ljava/lang/Integer;
+ 1772: invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
+ 1775: move-result v1
+ 1776: if-lez v1, -> 1812
+ 1778: sget-object v0, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AE_ANTIBANDING_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1780: invoke-virtual {v6, v0}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+ 1783: move-result-object v1
+ 1784: instance-of v0, v1, Ljava/lang/Integer;
+ 1786: if-eqz v0, -> 1812
+ 1788: check-cast v1, Ljava/lang/Integer;
+ 1790: invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
+ 1793: move-result v1
+ 1794: const/4 v0, 3
+ 1795: if-ne v0, v1, -> 1812
+ 1797: const/4 v0, 1
+ 1798: invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+ 1801: move-result-object v1
+ 1802: sget-object v0, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AE_ANTIBANDING_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1804: invoke-virtual {v6, v0, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+ 1807: const-string v0, 'X96_383 preview AUTO -> 50Hz'
+ 1809: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+ 1812: const/4 v1, 4
+ 1813: new-array v9, v1, [Ljava/lang/Object;
+ 1815: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AF_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1817: invoke-virtual {v6, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+ 1820: move-result-object v8
+ 1821: const/4 v2, 0
+ 1822: aput-object v8, v9, v2
+ 1824: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AE_LOCK:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1826: invoke-virtual {v6, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+ 1829: move-result-object v8
+ 1830: const/4 v2, 1
+ 1831: aput-object v8, v9, v2
+ 1833: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AF_REGIONS:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1835: invoke-virtual {v6, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+ 1838: move-result-object v8
+ 1839: const/4 v2, 2
+ 1840: aput-object v8, v9, v2
+ 1842: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AE_REGIONS:Landroid/hardware/camera2/CaptureRequest$Key;
+ 1844: invoke-virtual {v6, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+ 1847: move-result-object v8
+ 1848: const/4 v2, 3
+ 1849: aput-object v8, v9, v2
+ 1851: iput-object v14, v13, LX96V;->pl:Ljava/lang/Object;
+ 1853: iput-object v15, v13, LX96V;->pt:Ljava/lang/Object;
+ 1855: iput-object v9, v13, LX96V;->po:Ljava/lang/Object;
+ 1857: invoke-virtual {v13, v6, v9}, LX96V;->ov(Ljava/lang/Object;Ljava/lang/Object;)V
+ 1860: return-void 
+ 1861: return-void 
+
+# Lacquire;->flag154(Ljava/lang/String;)Z regs=5 ins=1 outs=3 tries=0
+    0: const-string v1, 'x96_gfirst358_on.txt'
+    2: invoke-virtual {v1, v4}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+    5: move-result v1
+    6: if-eqz v1, -> 48
+    8: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+   11: move-result-object v0
+   12: const-string v1, 'X96CAM'
+   14: invoke-interface {v0, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   17: move-result-object v2
+   18: const-string v1, '3'
+   20: invoke-virtual {v1, v2}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   23: move-result v1
+   24: if-eqz v1, -> 48
+   26: const/4 v1, 1
+   27: nop 
+   28: nop 
+   29: nop 
+   30: nop 
+   31: nop 
+   32: if-nez v1, -> 41
+   34: const-string v1, 'X96_390 ID3 GCam-first enabled for standard HDR+'
+   36: invoke-static {v1}, Lacquire;->lg(Ljava/lang/String;)V
+   39: const/4 v1, 1
+   40: return v1
+   41: const-string v1, 'X96_390 ID3 GCam-first disabled by design'
+   43: invoke-static {v1}, Lacquire;->lg(Ljava/lang/String;)V
+   46: const/4 v1, 0
+   47: return v1
+   48: const-string v1, '|'
+   50: invoke-virtual {v1, v4}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+   53: move-result-object v1
+   54: const-string v2, '|'
+   56: invoke-virtual {v1, v2}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+   59: move-result-object v1
+   60: const-string v2, '|x96_hlclip382_off.txt|x96_hlrgb382_off.txt|x96_smart400_off.txt|x96_teleiso367_off.txt|x96_telenoise367_off.txt|'
+   62: invoke-virtual {v2, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+   65: move-result v3
+   66: if-eqz v3, -> 70
+   68: const/4 v3, 1
+   69: return v3
+   70: const-string v2, '|x96_ray212_on.txt|x96_tele_gain_on206.txt|x96_hdrenoise243_on.txt|x96_noiseiso267_on.txt|x96_long314_on.txt|x96_wd324_on.txt|x96_hlev332_on.txt|x96_lamp333_on.txt|x96_dcgstretch374_on.txt|x96_rawprobe390_on.txt|'
+   72: invoke-virtual {v2, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+   75: move-result v3
+   76: if-eqz v3, -> 80
+   78: const/4 v3, 0
+   79: return v3
+   80: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+   83: move-result-object v0
+   84: invoke-interface {v0, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   87: move-result-object v1
+   88: if-eqz v1, -> 97
+   90: check-cast v1, Ljava/lang/Boolean;
+   92: invoke-virtual {v1}, Ljava/lang/Boolean;->booleanValue()Z
+   95: move-result v2
+   96: return v2
+   97: invoke-static {v4}, Lacquire;->marker153(Ljava/lang/String;)Z
+  100: move-result v2
+  101: invoke-static {v2}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+  104: move-result-object v1
+  105: invoke-interface {v0, v4, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+  108: return v2
