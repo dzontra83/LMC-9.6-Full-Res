@@ -1,0 +1,6 @@
+# X96 420 manual exposure test
+Run python3 build420.py XENIUS_X96_418c_UNSIGNED.apk then python3 verify420.py in a fresh folder. Requires the exact input SHA checked by the script. Output is unsigned. Only classes2 and classes5 change. Use your existing signing key. No vendor, root or XML change.
+ 
+The ISO slider commit (lnz.l with k true) and reset (lnz.f) pass identical boxed Integer references to acquire.apply. The process map reuses a string constant for the ISO slot. The old manualiso238_off marker is no longer consulted in fire150. Positive shutter callbacks now set X96MANUALNS, zero clears. Explicit ISO wins over plan ISO. Shutter alone uses existing long plan ISO when available or metered ISO. ISO alone uses the incoming timing. ISO bypasses bracket149 and manual shutter keeps the existing manual bypass. Auto retains balET254 and balISO254. Existing manual state consumers including AF and frame duration now see short manual shutters too.
+ 
+Host tests check DEX integrity, branch and catch targets, and simulate fire150 selection with supplied state. No device execution. Verify ISO slider events, camera switch, Auto reset and cold launch on device. Use 50 MP GR1. Compare X96_144, X96_147, X96_186 and every X96_157 EXIF_INPUT. Test ISO 400 at 1/100, 1/10 and 1/5, both single controls, then both Auto. Confirm Auto can use ZSL_PLAN again.
