@@ -10,7 +10,7 @@ Earlier status: step 1 tooling done, baseline read from the 418c test shots. Nex
 
 ## What we already know
 
-**Sensor gain (measured 2026-12-18 with `research/X96_418/X96_Gain_Probe.sh`, stock Pro mode, 1/30 s)**
+**Sensor gain (measured 2026-12-18 with `research/probes/X96_Gain_Probe.sh`, stock Pro mode, 1/30 s)**
 
 | Lens | Sensor | Real analog gain | Cap |
 |---|---|---|---|
@@ -21,7 +21,7 @@ Earlier status: step 1 tooling done, baseline read from the 418c test shots. Nex
 
 - ISO 50 is the same 1× analog as ISO 100 (no lower gain), so ISO 50 only changes the metadata.
 - camx `maxIspGainList=imx09e,2.8120`.
-- DCG (12 MP, 14-bit) not measured: `research/X96_418/X96_DCG_Probe.sh` is ready, never run.
+- DCG (12 MP, 14-bit): measured 2026-12-18, see `docs/X96_DCG_FINDINGS.md`.
 
 **Baseline: what GCam received in the 418c test (8 main GR1 shots, ISO 136–398, `noise_vs_gain.py`)**
 

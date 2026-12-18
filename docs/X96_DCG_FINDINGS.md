@@ -1,6 +1,6 @@
 # X96 DCG findings — 2026-12-18 (root gain trace + Xenius log + 18 GCam JPEGs)
 
-Session 22:04–22:07, 12 MP DCG, X96_421b. Main ZSL + HDR+e (traced), tele, UW. Data: `x96dcg_31496` (uprobes, 600 s,
+Session 22:04–22:07, 12 MP DCG, X96_421b. Main ZSL + HDR+e (traced), tele, UW. Data: `research/traces_2026-12-18/x96dcg_31496_*` (uprobes, 600 s,
 main events 22:04:01–22:05:00 only), `x96.txt` with `x96_levels331_on.txt`, JPEG maker notes via `tools/gcam_shotlog`
 (`tools/analysis/noise/noise_vs_gain.py`).
 
@@ -62,7 +62,7 @@ GCam treats DCG frames as an ordinary single-gain sensor:
 2. Fit S / O per lens for DCG (expect S ∝ gain, small O); check the HCG/LCG knee.
 3. Build: inject a DCG noise model per lens from the frame's real gain, and give GCam the real analog ceiling for DCG
    (64× main) so its analog / digital bookkeeping matches the sensor.
-4. `research/X96_DCG_20261218/X96_DCG_Probe_v3.sh`: adds tele / 200 mm SHDR-DCG block (0x59f8, Again + S_Again),
+4. `research/probes/X96_DCG_Probe_v3.sh`: adds tele / 200 mm SHDR-DCG block (0x59f8, Again + S_Again),
    200 mm (same offsets as tele, instruction-matched) and UW (imx06c 0x4a00, long / short gain). Run it during step 1.
 
 ## Session 2 — 22:39–22:47, probe v3, manual ISO series in 12 MP DCG HDR+e (all four rear lenses)

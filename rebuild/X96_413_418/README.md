@@ -18,7 +18,7 @@ changed methods are in `X96_<n>_changed_methods.txt`.
 
 ## Root cause (verified on device, 2026-12-18)
 * Type A = `libvcf_session.so` aborts in `buildOLInfo+4032` when `ScBufferManager::createRdiMap` returns
-  neither 0 nor 1 (`cmp w22,#1; b.ne → 0x191810 … abort`). Probe (`research/X96_418/X96_Rdi_Probe.sh`) caught
+  neither 0 nor 1 (`cmp w22,#1; b.ne → 0x191810 … abort`). Probe (`research/probes/X96_Rdi_Probe.sh`) caught
   `createRdiMap rc=2` on both crashes (results/x96rdi_29770_createRdiMap_rc.txt).
 * rc=2 comes from the future-frames path: `BufferQueue::getNextBuffers` (libvcf_core_utils 0x52010) returns 2 after
   logging "BUFFER_ERROR/META_ERROR occured while receiving buffers" — the first 50 MP RDI frames came back as errors.

@@ -8,11 +8,11 @@ Goal: fast response to shutter; shorter actual viewfinder freeze; live correctly
 
 ## Earlier groundwork
 
-See [404 runtime validation](../archive/docs/X96_404_RUNTIME_VALIDATED.md), [404 root crash handoff](../archive/docs/X96_404_ROOT_CRASH_HANDOFF.md), [404 handoff](../archive/docs/X96_404_HANDOFF.md). The AF temperature correction is separate from performance scheduling. Historical 23:10 crash at libvcf_session.so buildOLInfo+4032 (tombstone 29), StreamInfo null documented in prior handoff, must not be treated as resolved by a preview timing change. Earlier cold-start failures mean the first-frame guard is important. Repository has no docs/X96_405_HANDOFF.md at parent commit; 406 was built directly from exact 404, not an assumed 405.
+See [404 runtime validation](X96_404_RUNTIME_VALIDATED.md), [404 root crash handoff](X96_404_ROOT_CRASH_HANDOFF.md), [404 handoff](X96_404_HANDOFF.md). The AF temperature correction is separate from performance scheduling. Historical 23:10 crash at libvcf_session.so buildOLInfo+4032 (tombstone 29), StreamInfo null documented in prior handoff, must not be treated as resolved by a preview timing change. Earlier cold-start failures mean the first-frame guard is important. Repository has no docs/X96_405_HANDOFF.md at parent commit; 406 was built directly from exact 404, not an assumed 405.
 
 ## Builds and exact ancestry
 
-All are unsigned APK patches; user signs using the same existing key (MT Manager/normal signing workflow). Rebuild sources, per-build original notes, method listings and root trace scripts are under [rebuild/X96_406_410](../rebuild/X96_406_410/). No full APKs committed, by owner request. Use exact unsigned parent bytes; a signed APK is not a substitute. Host scripts assert parent SHA256, DEX hash, changed bytes, methods/tables and preserve non-target APK entries, CRC and alignment. No ART runtime verifier on host. Do not silently substitute other parents.
+All are unsigned APK patches; user signs using the same existing key (MT Manager/normal signing workflow). Rebuild sources, per-build original notes, method listings and root trace scripts are under [rebuild/X96_406_410](../../rebuild/X96_406_410/). No full APKs committed, by owner request. Use exact unsigned parent bytes; a signed APK is not a substitute. Host scripts assert parent SHA256, DEX hash, changed bytes, methods/tables and preserve non-target APK entries, CRC and alignment. No ART runtime verifier on host. Do not silently substitute other parents.
 
 | Build | Parent | Change / status |
 |---|---|---|
