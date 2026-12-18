@@ -88,7 +88,8 @@ Same exposure per lens, ISO 400 / 800 / 1600 / 3200 with the shutter halved each
   readout (probe: 64 / 8 on the viewfinder), so a dump of viewfinder frames is valid for the noise fit.
 
 ### Next builds (one change each)
-- **422:** 200 mm out of the DCG ISO rules (335 / 336 / 337): no ÷8, no 400 floor / 3200 top.
+- **422 (built, testing):** 200 mm out of the DCG ISO rules (no ÷8, no floor / top) **and** tele / UW DCG top 6400 —
+  see [rebuild/X96_422](../rebuild/X96_422/README422.md).
 - **423 (diagnostic, marker only):** RAW dump of 12 MP viewfinder frames (call `dump214` from `hp278`), for the DCG
   noise fit. Flat wall in ZSL, vary the light so the viewfinder sweeps ISO 400 → 6400.
-- Later: DCG top 6400 on tele / UW (337), then the DCG noise model.
+- Later: the DCG noise model (needs the 423 dumps).

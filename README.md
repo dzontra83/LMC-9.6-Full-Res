@@ -11,7 +11,7 @@ fixes on top.
 
 | Phone | Line | Current build | Handoff |
 |---|---|---|---|
-| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_420](rebuild/X96_420/README420.md)** — manual shutter / ISO always win over the auto policy (on top of 418c). Testing: [X96_421b](rebuild/X96_421/README421.md) | [X96_420 handoff](docs/X96_420_HANDOFF.md) |
+| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_420](rebuild/X96_420/README420.md)** — manual shutter / ISO always win over the auto policy (on top of 418c). Testing: [X96_422](rebuild/X96_422/README422.md) (on 421b) | [X96_420 handoff](docs/X96_420_HANDOFF.md) |
 | **OPPO Find X9 Ultra** | X9U | **[X9U_006](rebuild/X9U_006/READMEX9U_006.md)** — X96_362 base, burst 32 + 8, skip moving-lens frames, done toast | [X9U handoff](docs/X9U_HANDOFF.md) |
 | **vivo X200 Ultra** | X200U | **[V2.6](rebuild/X200U_V2_1/README_X200U_V21.md)** — X96_174 + 281 code, X300 noise defaults, done toast | [X200U handoff](docs/X200U_HANDOFF.md) |
 
@@ -24,7 +24,8 @@ prints the SHA-256 of the result; the owner signs the unsigned APK.
 
 | Build | Change | Off switch (empty file in `Download/`) |
 |---|---|---|
-| 421b (testing) | Tele / 200 mm ZSL above viewfinder ISO 3200: ISO 3200 (the 50 MP HAL ceiling) with the shutter up to 1/15 s; main as 420 (421 superseded: the HAL delivers max ISO 1600 main / 3200 tele in 50 MP) | `x96_zslvf421_tele_off.txt` |
+| 422 (testing) | DCG ISO rules from the measured sensor gains: 200 mm no ÷8 (was 3 stops dark), tele / UW DCG top driver ISO 6400 (main 3200) | `x96_dcg200_422_off.txt`, `x96_dcgtop422_off.txt` |
+| 421b | Tele / 200 mm ZSL above viewfinder ISO 3200: ISO 3200 (the 50 MP HAL ceiling) with the shutter up to 1/15 s; main as 420 (421 superseded: the HAL delivers max ISO 1600 main / 3200 tele in 50 MP) | `x96_zslvf421_tele_off.txt` |
 | **420** | Manual shutter and ISO from GCam's controls are sent to Xenius and always win; ISO alone skips the bracket and auto planners; Auto keeps the 1/30 s policy. Shutter alone keeps the metered ISO (brightness follows the shutter). | — |
 | 418c | Before the first 50 MP shot of a camera session, one *decision* request (YUV companion, `com.vivo.current_ui_module 74`) resets vivo's full-size choice. Fixes the provider crash on the first shot after using the stock camera. | `x96_dec418_off.txt` |
 | 413 | Idle 320×240 YUV companion output in the 50 MP session (required by 418c, as in RawR) | `x96_yuv413_off.txt` |
@@ -58,7 +59,7 @@ python3 build420.py XENIUS_X96_418c_UNSIGNED.apk && python3 verify420.py
 - The script asserts the parent's `classes5.dex` hash, edits only `classes5.dex`, compares every unchanged method with
   the parent, writes a listing of the changed methods, and repacks the APK with all other entries byte-identical.
 - Patches are assembled with `reloc306.py` (insert / replace bytecode blocks, new strings allowed).
-- Parent chain for X96: 404 → 406–410 (`rebuild/X96_406_410`) → 411–412 → 413–418c → 420 (`rebuild/X96_420`) → 421b testing (`rebuild/X96_421`). Hashes are in each folder's
+- Parent chain for X96: 404 → 406–410 (`rebuild/X96_406_410`) → 411–412 → 413–418c → 420 (`rebuild/X96_420`) → 421b (`rebuild/X96_421`) → 422 testing (`rebuild/X96_422`). Hashes are in each folder's
   `SHA256SUMS.txt`.
 - Checkers in `tools/dex/` (`tyck.py`, `outsck.py`, `dexlayck.py`, `refck.py`) are available for larger changes.
 
