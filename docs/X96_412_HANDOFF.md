@@ -18,7 +18,7 @@ Sources, rebuild steps, bytecode findings, test results and rollback: `rebuild/X
 ## Earlier work in this session
 - 405 readiness gate: two failed builds (missing try entry; VerifyError from a reused register) — see
   `docs/X96_405_HANDOFF.md` on branch `x96-405-handoff` (PR #2, now stale vs main: predates 406–410).
-- Native StreamInfo crash investigation status unchanged: see `docs/X96_404_ROOT_CRASH_HANDOFF.md`.
+- Native StreamInfo crash investigation status unchanged: see `archive/docs/X96_404_ROOT_CRASH_HANDOFF.md`.
 
 ## Constraints kept
 No firmware changes, SELinux enforcing, no AF/OIS/AE/processing changes; 9+8, 410 AE guard, 404 thermal,
