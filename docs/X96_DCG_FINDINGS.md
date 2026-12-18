@@ -56,7 +56,7 @@ GCam treats DCG frames as an ordinary single-gain sensor:
 | (none) noise model | **wrong / unmeasured**: flat in gain, frozen on tele |
 | (none) GCam analog ceiling | **wrong for DCG**: 32 / 16 / 44 vs 64 real (main) |
 
-## Next
+## Next (DCG noise model parked 2026-12-19: owner sees no visible noise in DCG; only reopen if textures look waxy at 100 %)
 
 1. Measure DCG noise per ISO (flat field, main + tele + UW, ISO 400–3200 + night), RAW dumps in 12 MP DCG.
 2. Fit S / O per lens for DCG (expect S ∝ gain, small O); check the HCG/LCG knee.
