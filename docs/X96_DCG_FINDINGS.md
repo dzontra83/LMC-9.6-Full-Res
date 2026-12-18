@@ -36,9 +36,11 @@ GCam treats DCG frames as an ordinary single-gain sensor:
 
 ## Tele and UW
 
-- Tele (mode 19): the 0x44d0 gain probe never fired in DCG (different code path); the DCG gate at 0x4ebc fired 2734 times
-  with `mode=4 ratio=1` — **DCGHDRRatio 1**, i.e. possibly no HCG/LCG combine on the tele in this mode. Needs a probe on
-  the tele DCG path before trusting the ×8 there (the ×8 in reported ISO does hold: 820 → 816).
+- Tele (mode 19): the 0x44d0 gain probe never fired in DCG (different code path). The DCG gate at 0x4ebc fired 2734
+  times with `mode=4 ratio=1` (**DCGHDRRatio 1**) and its `val` is the analog register: gain = val / 32 and it matches
+  reported ISO = 50 × gain (522 → 16.3× ↔ ISO 816, 1085 → 33.9× ↔ ISO 1695, 4096 → **128×** ↔ ISO 6400 on the night
+  viewfinder). So the tele ran **real analog up to 128×** while GCam books it as 16× + digital 8×. Ratio 1 suggests
+  no HCG/LCG combine on the tele; the v3 probe reads Again / S_Again at the SHDR/DCG block (0x59f8) to settle it.
 - UW (mode 23, first measurement): the ×8 also holds (1122 → 1119, 1571 → 1566). Sensor side not traced.
 
 ## Verdict per Xenius rule
@@ -60,4 +62,5 @@ GCam treats DCG frames as an ordinary single-gain sensor:
 2. Fit S / O per lens for DCG (expect S ∝ gain, small O); check the HCG/LCG knee.
 3. Build: inject a DCG noise model per lens from the frame's real gain, and give GCam the real analog ceiling for DCG
    (64× main) so its analog / digital bookkeeping matches the sensor.
-4. Tele DCG probe on the right code path (find where the tele lib applies gain in mode 19).
+4. `research/X96_DCG_20261218/X96_DCG_Probe_v3.sh`: adds tele / 200 mm SHDR-DCG block (0x59f8, Again + S_Again),
+   200 mm (same offsets as tele, instruction-matched) and UW (imx06c 0x4a00, long / short gain). Run it during step 1.
