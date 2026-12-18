@@ -1,0 +1,429 @@
+# Lacquire;->balET254(JII)J regs=16 ins=4 outs=4 tries=1
+    0: if-nez v15, -> 190
+    2: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+    5: move-result-object v0
+    6: const-string v2, 'X96ID'
+    8: invoke-interface {v0, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   11: move-result-object v1
+   12: const-string v2, '5'
+   14: invoke-virtual {v2, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   17: move-result v3
+   18: if-nez v3, -> 49
+   20: const-string v2, '9'
+   22: invoke-virtual {v2, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   25: move-result v3
+   26: if-nez v3, -> 49
+   28: const-string v2, '3'
+   30: invoke-virtual {v2, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   33: move-result v3
+   34: if-eqz v3, -> 190
+   36: const-string v2, 'x96_zslvf421_main_off.txt'
+   38: invoke-static {v2}, Lacquire;->flag154(Ljava/lang/String;)Z
+   41: move-result v2
+   42: if-nez v2, -> 190
+   44: const-wide/32 v6, 100000000
+   47: goto/16 -> 60
+   49: const-string v2, 'x96_zslvf421_tele_off.txt'
+   51: invoke-static {v2}, Lacquire;->flag154(Ljava/lang/String;)Z
+   54: move-result v2
+   55: if-nez v2, -> 190
+   57: const-wide/32 v6, 66666667
+   60: const-string v2, 'X96MANUALNS'
+   62: invoke-interface {v0, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   65: move-result-object v1
+   66: if-nez v1, -> 190
+   68: invoke-static {}, Lmod/add;->setZSLFrames()I
+   71: move-result v1
+   72: if-lez v1, -> 85
+   74: const/4 v2, 5
+   75: if-gt v1, v2, -> 85
+   77: const-string v2, 'x96_motion378_off.txt'
+   79: invoke-static {v2}, Lacquire;->flag154(Ljava/lang/String;)Z
+   82: move-result v2
+   83: if-eqz v2, -> 190
+   85: const-string v2, 'X96VISO'
+   87: invoke-interface {v0, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   90: move-result-object v1
+   91: instance-of v2, v1, Ljava/lang/Integer;
+   93: if-eqz v2, -> 190
+   95: check-cast v1, Ljava/lang/Integer;
+   97: invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
+  100: move-result v8
+  101: const/16 v2, 3200
+  103: if-le v8, v2, -> 190
+  105: const-string v2, 'X96VET'
+  107: invoke-interface {v0, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  110: move-result-object v1
+  111: instance-of v2, v1, Ljava/lang/Long;
+  113: if-eqz v2, -> 190
+  115: check-cast v1, Ljava/lang/Long;
+  117: invoke-virtual {v1}, Ljava/lang/Long;->longValue()J
+  120: move-result-wide v4
+  121: cmp-long v2, v4, v6
+  123: if-lez v2, -> 126
+  125: move-wide v4, v6
+  126: int-to-long v10, v8
+  127: mul-long v6, v4, v10
+  129: int-to-long v2, v14
+  130: mul-long v0, v2, v12
+  132: cmp-long v2, v6, v0
+  134: if-lez v2, -> 190
+  136: move-wide v2, v4
+  137: cmp-long v0, v2, v12
+  139: if-gez v0, -> 142
+  141: move-wide v2, v12
+  142: div-long v4, v6, v2
+  144: long-to-int v0, v4
+  145: new-instance v8, Ljava/lang/StringBuilder;
+  147: invoke-direct {v8}, Ljava/lang/StringBuilder;-><init>()V
+  150: const-string v9, 'X96_421 ZSL follows viewfinder: ET='
+  152: invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  155: invoke-virtual {v8, v12, v13}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+  158: const-string v9, ' ISO='
+  160: invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  163: invoke-virtual {v8, v14}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  166: const-string v9, ' -> ET='
+  168: invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  171: invoke-virtual {v8, v2, v3}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+  174: const-string v9, ' ISO='
+  176: invoke-virtual {v8, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  179: invoke-virtual {v8, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  182: invoke-virtual {v8}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  185: move-result-object v9
+  186: invoke-static {v9}, Lacquire;->lg(Ljava/lang/String;)V
+  189: return-wide v2
+  190: invoke-static {v12, v13, v14, v15}, Lacquire;->balET212(JII)J
+  193: move-result-wide v0
+  194: invoke-static {v12, v13, v14, v15}, Lacquire;->balISO212(JII)I
+  197: move-result v2
+  198: if-nez v15, -> 299
+  200: invoke-static {}, Lmod/add;->setZSLFrames()I
+  203: move-result v3
+  204: if-lez v3, -> 299
+  206: const/4 v4, 5
+  207: if-gt v3, v4, -> 299
+  209: const-string v4, 'x96_motion378_off.txt'
+  211: invoke-static {v4}, Lacquire;->flag154(Ljava/lang/String;)Z
+  214: move-result v4
+  215: if-nez v4, -> 299
+  217: const-wide/32 v6, 10000000
+  220: cmp-long v4, v0, v6
+  222: if-lez v4, -> 298
+  224: int-to-long v8, v2
+  225: mul-long/2addr v8, v0
+  226: div-long/2addr v8, v6
+  227: long-to-int v4, v8
+  228: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+  231: move-result-object v5
+  232: const-string v10, 'X96ID'
+  234: invoke-interface {v5, v10}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  237: move-result-object v10
+  238: const/16 v11, 3200
+  240: const-string v5, '5'
+  242: invoke-virtual {v5, v10}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  245: move-result v5
+  246: if-nez v5, -> 256
+  248: const-string v5, '9'
+  250: invoke-virtual {v5, v10}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  253: move-result v5
+  254: if-eqz v5, -> 258
+  256: const/16 v11, 1600
+  258: if-le v4, v11, -> 261
+  260: move v4, v11
+  261: new-instance v10, Ljava/lang/StringBuilder;
+  263: invoke-direct {v10}, Ljava/lang/StringBuilder;-><init>()V
+  266: const-string v11, 'X96_378 MOTION 50MP ZSL ET='
+  268: invoke-virtual {v10, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  271: invoke-virtual {v10, v0, v1}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+  274: const-string v11, ' ISO='
+  276: invoke-virtual {v10, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  279: invoke-virtual {v10, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  282: const-string v11, ' -> ET=10000000 ISO='
+  284: invoke-virtual {v10, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  287: invoke-virtual {v10, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  290: invoke-virtual {v10}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  293: move-result-object v11
+  294: invoke-static {v11}, Lacquire;->lg(Ljava/lang/String;)V
+  297: return-wide v6
+  298: return-wide v0
+  299: if-nez v15, -> 476
+  301: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+  304: move-result-object v3
+  305: const-string v4, 'X96ID'
+  307: invoke-interface {v3, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  310: move-result-object v4
+  311: const-string v5, '3'
+  313: invoke-virtual {v5, v4}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  316: move-result v5
+  317: if-nez v5, -> 354
+  319: const-string v5, '5'
+  321: invoke-virtual {v5, v4}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  324: move-result v5
+  325: if-nez v5, -> 335
+  327: const-string v5, '9'
+  329: invoke-virtual {v5, v4}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  332: move-result v5
+  333: if-eqz v5, -> 346
+  335: const-string v5, 'x96_teleslow362_off.txt'
+  337: invoke-static {v5}, Lacquire;->flag154(Ljava/lang/String;)Z
+  340: move-result v5
+  341: if-nez v5, -> 346
+  343: const/4 v5, 2
+  344: goto/16 -> 354
+  346: const-string v5, '4'
+  348: invoke-virtual {v5, v4}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  351: move-result v5
+  352: if-eqz v5, -> 476
+  354: const-string v4, 'X96MANUALNS'
+  356: invoke-interface {v3, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  359: move-result-object v4
+  360: if-nez v4, -> 476
+  362: const-string v4, 'x96_zslslow254_off.txt'
+  364: invoke-static {v4}, Lacquire;->flag154(Ljava/lang/String;)Z
+  367: move-result v4
+  368: if-nez v4, -> 476
+  370: const/16 v4, 50
+  372: if-le v2, v4, -> 476
+  374: int-to-long v6, v2
+  375: mul-long/2addr v6, v0
+  376: int-to-long v10, v4
+  377: move-wide v8, v6
+  378: div-long/2addr v8, v10
+  379: const-wide/32 v10, 33333333
+  382: const/4 v4, 2
+  383: if-ne v5, v4, -> 414
+  385: const-string v4, 'x96_telefirst368_off.txt'
+  387: invoke-static {v4}, Lacquire;->flag154(Ljava/lang/String;)Z
+  390: move-result v4
+  391: if-nez v4, -> 411
+  393: const-string v4, 'X96FS368'
+  395: invoke-interface {v3, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  398: move-result-object v4
+  399: if-nez v4, -> 411
+  401: const-wide/32 v10, 20000000
+  404: const-string v4, 'X96_368 tele: first 50 MP shot of this camera session, shutter max 1/50 s (1/30 s from the 2nd shot; off: x96_telefirst368_off.txt)'
+  406: invoke-static {v4}, Lacquire;->lg(Ljava/lang/String;)V
+  409: goto/16 -> 414
+  411: const-wide/32 v10, 33333333
+  414: cmp-long v4, v8, v10
+  416: if-lez v4, -> 419
+  418: move-wide v8, v10
+  419: cmp-long v4, v8, v0
+  421: if-lez v4, -> 476
+  423: move-wide v10, v6
+  424: div-long/2addr v10, v8
+  425: long-to-int v5, v10
+  426: new-instance v3, Ljava/lang/StringBuilder;
+  428: invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+  431: const-string v4, 'X96_283 main/UW ZSL longer shutter ET='
+  433: invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  436: invoke-virtual {v3, v0, v1}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+  439: const-string v4, ' ISO='
+  441: invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  444: invoke-virtual {v3, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  447: const-string v4, ' -> ET='
+  449: invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  452: invoke-virtual {v3, v8, v9}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+  455: const-string v4, ' ISO='
+  457: invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  460: invoke-virtual {v3, v5}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  463: const-string v4, ' (same ET*ISO)'
+  465: invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  468: invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  471: move-result-object v3
+  472: invoke-static {v3}, Lacquire;->lg(Ljava/lang/String;)V
+  475: return-wide v8
+  476: return-wide v0
+  477: move-exception v0
+  478: invoke-static {v12, v13, v14, v15}, Lacquire;->balET212(JII)J
+  481: move-result-wide v0
+  482: return-wide v0
+
+# Lacquire;->balISO254(JII)I regs=16 ins=4 outs=4 tries=1
+    0: if-nez v15, -> 146
+    2: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+    5: move-result-object v0
+    6: const-string v2, 'X96ID'
+    8: invoke-interface {v0, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   11: move-result-object v1
+   12: const-string v2, '5'
+   14: invoke-virtual {v2, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   17: move-result v3
+   18: if-nez v3, -> 49
+   20: const-string v2, '9'
+   22: invoke-virtual {v2, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   25: move-result v3
+   26: if-nez v3, -> 49
+   28: const-string v2, '3'
+   30: invoke-virtual {v2, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   33: move-result v3
+   34: if-eqz v3, -> 146
+   36: const-string v2, 'x96_zslvf421_main_off.txt'
+   38: invoke-static {v2}, Lacquire;->flag154(Ljava/lang/String;)Z
+   41: move-result v2
+   42: if-nez v2, -> 146
+   44: const-wide/32 v6, 100000000
+   47: goto/16 -> 60
+   49: const-string v2, 'x96_zslvf421_tele_off.txt'
+   51: invoke-static {v2}, Lacquire;->flag154(Ljava/lang/String;)Z
+   54: move-result v2
+   55: if-nez v2, -> 146
+   57: const-wide/32 v6, 66666667
+   60: const-string v2, 'X96MANUALNS'
+   62: invoke-interface {v0, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   65: move-result-object v1
+   66: if-nez v1, -> 146
+   68: invoke-static {}, Lmod/add;->setZSLFrames()I
+   71: move-result v1
+   72: if-lez v1, -> 85
+   74: const/4 v2, 5
+   75: if-gt v1, v2, -> 85
+   77: const-string v2, 'x96_motion378_off.txt'
+   79: invoke-static {v2}, Lacquire;->flag154(Ljava/lang/String;)Z
+   82: move-result v2
+   83: if-eqz v2, -> 146
+   85: const-string v2, 'X96VISO'
+   87: invoke-interface {v0, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   90: move-result-object v1
+   91: instance-of v2, v1, Ljava/lang/Integer;
+   93: if-eqz v2, -> 146
+   95: check-cast v1, Ljava/lang/Integer;
+   97: invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
+  100: move-result v8
+  101: const/16 v2, 3200
+  103: if-le v8, v2, -> 146
+  105: const-string v2, 'X96VET'
+  107: invoke-interface {v0, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  110: move-result-object v1
+  111: instance-of v2, v1, Ljava/lang/Long;
+  113: if-eqz v2, -> 146
+  115: check-cast v1, Ljava/lang/Long;
+  117: invoke-virtual {v1}, Ljava/lang/Long;->longValue()J
+  120: move-result-wide v4
+  121: cmp-long v2, v4, v6
+  123: if-lez v2, -> 126
+  125: move-wide v4, v6
+  126: int-to-long v10, v8
+  127: mul-long v6, v4, v10
+  129: int-to-long v2, v14
+  130: mul-long v0, v2, v12
+  132: cmp-long v2, v6, v0
+  134: if-lez v2, -> 146
+  136: move-wide v2, v4
+  137: cmp-long v0, v2, v12
+  139: if-gez v0, -> 142
+  141: move-wide v2, v12
+  142: div-long v4, v6, v2
+  144: long-to-int v0, v4
+  145: return v0
+  146: invoke-static {v12, v13, v14, v15}, Lacquire;->balET212(JII)J
+  149: move-result-wide v0
+  150: invoke-static {v12, v13, v14, v15}, Lacquire;->balISO212(JII)I
+  153: move-result v2
+  154: if-nez v15, -> 219
+  156: invoke-static {}, Lmod/add;->setZSLFrames()I
+  159: move-result v3
+  160: if-lez v3, -> 219
+  162: const/4 v4, 5
+  163: if-gt v3, v4, -> 219
+  165: const-string v4, 'x96_motion378_off.txt'
+  167: invoke-static {v4}, Lacquire;->flag154(Ljava/lang/String;)Z
+  170: move-result v4
+  171: if-nez v4, -> 219
+  173: const-wide/32 v6, 10000000
+  176: cmp-long v4, v0, v6
+  178: if-lez v4, -> 218
+  180: int-to-long v8, v2
+  181: mul-long/2addr v8, v0
+  182: div-long/2addr v8, v6
+  183: long-to-int v4, v8
+  184: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+  187: move-result-object v5
+  188: const-string v10, 'X96ID'
+  190: invoke-interface {v5, v10}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  193: move-result-object v10
+  194: const/16 v11, 3200
+  196: const-string v5, '5'
+  198: invoke-virtual {v5, v10}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  201: move-result v5
+  202: if-nez v5, -> 212
+  204: const-string v5, '9'
+  206: invoke-virtual {v5, v10}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  209: move-result v5
+  210: if-eqz v5, -> 214
+  212: const/16 v11, 1600
+  214: if-le v4, v11, -> 217
+  216: move v4, v11
+  217: return v4
+  218: return v2
+  219: if-nez v15, -> 342
+  221: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+  224: move-result-object v3
+  225: const-string v4, 'X96ID'
+  227: invoke-interface {v3, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  230: move-result-object v4
+  231: const-string v5, '3'
+  233: invoke-virtual {v5, v4}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  236: move-result v5
+  237: if-nez v5, -> 274
+  239: const-string v5, '5'
+  241: invoke-virtual {v5, v4}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  244: move-result v5
+  245: if-nez v5, -> 255
+  247: const-string v5, '9'
+  249: invoke-virtual {v5, v4}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  252: move-result v5
+  253: if-eqz v5, -> 266
+  255: const-string v5, 'x96_teleslow362_off.txt'
+  257: invoke-static {v5}, Lacquire;->flag154(Ljava/lang/String;)Z
+  260: move-result v5
+  261: if-nez v5, -> 266
+  263: const/4 v5, 2
+  264: goto/16 -> 274
+  266: const-string v5, '4'
+  268: invoke-virtual {v5, v4}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  271: move-result v5
+  272: if-eqz v5, -> 342
+  274: const-string v4, 'X96MANUALNS'
+  276: invoke-interface {v3, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  279: move-result-object v4
+  280: if-nez v4, -> 342
+  282: const-string v4, 'x96_zslslow254_off.txt'
+  284: invoke-static {v4}, Lacquire;->flag154(Ljava/lang/String;)Z
+  287: move-result v4
+  288: if-nez v4, -> 342
+  290: const/16 v4, 50
+  292: if-le v2, v4, -> 342
+  294: int-to-long v6, v2
+  295: mul-long/2addr v6, v0
+  296: int-to-long v10, v4
+  297: move-wide v8, v6
+  298: div-long/2addr v8, v10
+  299: const-wide/32 v10, 33333333
+  302: const/4 v4, 2
+  303: if-ne v5, v4, -> 329
+  305: const-string v4, 'x96_telefirst368_off.txt'
+  307: invoke-static {v4}, Lacquire;->flag154(Ljava/lang/String;)Z
+  310: move-result v4
+  311: if-nez v4, -> 326
+  313: const-string v4, 'X96FS368'
+  315: invoke-interface {v3, v4}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  318: move-result-object v4
+  319: if-nez v4, -> 326
+  321: const-wide/32 v10, 20000000
+  324: goto/16 -> 329
+  326: const-wide/32 v10, 33333333
+  329: cmp-long v4, v8, v10
+  331: if-lez v4, -> 334
+  333: move-wide v8, v10
+  334: cmp-long v4, v8, v0
+  336: if-lez v4, -> 342
+  338: move-wide v10, v6
+  339: div-long/2addr v10, v8
+  340: long-to-int v5, v10
+  341: return v5
+  342: return v2
+  343: move-exception v0
+  344: invoke-static {v12, v13, v14, v15}, Lacquire;->balISO212(JII)I
+  347: move-result v0
+  348: return v0
