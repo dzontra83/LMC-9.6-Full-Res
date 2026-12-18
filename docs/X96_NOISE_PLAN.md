@@ -24,10 +24,7 @@ Status: step 1 tooling done, baseline read from the 418c test shots. Next: data 
 **Baseline: what GCam received in the 418c test (8 main GR1 shots, ISO 136–398, `noise_vs_gain.py`)**
 
 - S follows the gain: about 2.3e-4 × gain + 1.2e-4 (S/gain 2.6–3.2e-4).
-- **O is almost flat**: 5.5e-6 at gain 1.36 → 6.9e-6 at gain 3.98. A read-noise term grows with gain², so this O is
-  either correct only at low ISO or GCam/Xenius substitutes a fixed floor. **First thing to check against measured
-  data**; a too-low O at high ISO fits the owner's old "colour blotches in dark areas at ISO 400–900" (X96_357,
-  measured S there ~2e-3 vs ~0.6–1.1e-3 received).
+- O looked flat at low ISO, but the 420 night set (below) shows it is a normal floor + gain² curve.
 - One frame in `IMG_20261218_141358888` (frame 16, same gain) carries a **4.3× higher S and O** than the other 16
   frames — find out which frame that is (Bento ultra pair? stand-in?) and whether that is intended.
 
@@ -44,6 +41,20 @@ Status: step 1 tooling done, baseline read from the 418c test shots. Next: data 
 
 Before changing anything, find in classes5 (410/418c) exactly where each of these writes S / O and in which order, so
 the final table replaces them instead of being multiplied on top.
+
+**420 night set (14 main GR1 shots, 2026-12-18, ISO 100–3200, `noise_vs_gain.py`)**
+
+- GCam's model is physically consistent: S ≈ 0.8e-4 + 1.85e-4 × g, O ≈ 2.4e-6 + 4e-8 × g² (g = analog × digital).
+  S/g is about 30 % lower than in the 418c set (GR1 noise multiplier now 1.0).
+- Manual ISO 3200 (analog 32×): GCam received S 5.8e-3, which follows the gain. The handoff's "requestedISO=null →
+  low-ISO profile" lead does **not** show up in the merged model.
+- **Lead:** in auto, GCam caps analog at **16× (ISO 1600)** and adds digital gain (1.46–1.95× seen at 1/15 s), but S
+  and O stay at the 16× values (S 2.35e-3, O 2.01e-5 in all three shots). EXIF ISO (vivo base 50) shows the full total
+  gain. If the HAL applied the full gain to the RAW, GCam underestimates noise by the digital factor (S ×1.5–2,
+  O ×2–4) in exactly the darkest scenes; a stretched dark sky (`IMG_20261218_200959744`) shows low-frequency colour
+  mottling. Confirm with `x96.txt` (`X96_157` EXIF_INPUT / delivered sensitivity) or a gain trace for one such shot.
+  Two possible fixes: scale S by dgain and O by dgain², or let GCam use analog up to the sensor's 91× instead of
+  digital gain (lower read noise).
 
 ## Steps
 
