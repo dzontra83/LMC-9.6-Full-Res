@@ -1,7 +1,11 @@
 # Xenius X96 404 — native AF temperature diagnostic and root investigation handoff
 **18 December 2026 | Vivo X300 Ultra V2562 | Snapdragon | Android 17 | temporary KernelSU | SELinux enforcing**
 
-## Executive result
+## Latest status — runtime validation passed
+
+**404 is the current successful diagnostic baseline.** See [X96_404_RUNTIME_VALIDATED.md](X96_404_RUNTIME_VALIDATED.md) for the 18 Dec device validation and user report. 667/667 native metadata reads valid at 29°C; 1712/1712 AF calculations at -12; 0/1709 PDAF target rejections; user reported no visible AF spikes. Root only required for traces, not 404 app. The result validates the metadata repair; broader hunting causality needs repeated matched testing. No new APK, firmware, or capture changes. Earlier sections below retain the original investigation and test procedures; statements about pre-device-validation status are historical, superseded by the linked runtime report.
+
+## Executive result (pre-validation context)
 Build 403's continuous AF hunting is associated with a **verified missing Camera2 vendor temperature value**, not simply a different tuning library. In the Vivo AF9.7 path examined, the missing value becomes 0°C, which produces a signed thermal position correction of -186. Stock sends realistic integer Celsius values and uses a much smaller correction. The resulting difference in AF target limits is verified. Whether it causes all observed hunting, or even a significant fraction, is still unproven. 404 tests this one difference; it is not a release fix.
 
 ## Build and immutables
