@@ -1,0 +1,7 @@
+# Parent: X96_410 classes5.dex
+99d83d04b4daba1427787ec0ee59b132af3ad42298c1fc69cad4811c0db7947b  410 classes5.dex (parent)
+6748aba6473ba8203ebd8150326e5d2dcbd047b73612a6c32014463cdf8377b1  411 classes5.dex
+db7c0acd2e29fb2dd4d7820cbe0e2ea638598772c95f0027a5a9fe207edb8a0a  412 classes5.dex
+14e0b50733ad4e17e05b3114e79d315f6f8c1a7d6e5282d94a10480441cd1967  XENIUS_X96_411_UNSIGNED.apk (as delivered)
+a6eab437e153bd168ecbae623b73d1fc73c570e44eac0287af92d2ae0b009b46  XENIUS_X96_412_UNSIGNED.apk (as delivered)
+# APK container hashes depend on zlib; classes5 hashes are the reproducible reference.
