@@ -1,5 +1,7 @@
 # X96 404 — root-assisted cold-start crash handoff (18 Dec 2026)
 
+> **Superseded in part (18 Dec, later):** read [X96_405_HANDOFF.md](X96_405_HANDOFF.md) first. It confirms the class-B chain, catches a new class-A crash, retracts the cold-start reading of `Process uptime: 0s`, archives the failed 405 build, and describes the running GCam-first A/B test.
+
 ## Start here
 Device Vivo X300 Ultra V2562, global firmware PD2547BF_EX_A_17.1.7.7.W20.V000L1, Android 17, ARM64, kernel 6.12.58-android16-6-ga0924fec0959-ab16880834-4k. Temporary KernelSU root via LADB. Keep SELinux enforcing. App org.codeaurora.snapcam. Current installed experiment 404 with temperature marker enabled, Smart AF off in AF validation. No new APK or firmware changes in this cold-start investigation.
 
