@@ -1,0 +1,17 @@
+# Xenius 403 — stock app temperature request origin confirmed
+## Runtime comparison
+Stock x96import_25965.txt: 200 framework entries, 100 inline native copies, 651 valid AF reads, 1 null, 8085/8085 trace events, 29 or 31 C. Xenius x96import_28468.txt: zero framework entries, zero copies, 672 null AF reads, 2685/2685 events, board raw 296/297 compared to stock 294/298. Native GetInput at 0x3ab64 calls bulk SetTag, 0x5ec34 copies four bytes into native inline storage. First stock native import value 29 at 35634.951506, first AF read 29 at 35634.977029 (25.523 ms). No direct pointer equality between import destination and AF read (12 distinct read pointers); an intermediate copy remains. Prior verified AF algorithm: missing tag causes 0 C fallback, compensation -186; at 29 C -12, 30 C -6, 31 C 0. Focus rejection association demonstrated, causality of hunting not yet established.
+## Stock DEX disassembly, X300U_stock_camera_dex.tar.gz
+classes4.dex SHA256 bfe7189c3b85b24b37242565f333c7c70c70783dadfbe1a1c583bda3ab9ca962:
+- Lll/b;-><clinit>()V method 60743 code offset 0x5d8578, code-unit PCs 4944–4952 constructs CaptureRequest.Key("vivo.parameter.temperature", Integer.class), stores y8; v3 is Integer.class loaded PC 17.
+- ApiHelper.getBoardTempureFromNode()I (code 0x28df84) reflectively invokes android.util.FtDeviceInfo.getBoardTempure(); getShellTempureFromNode()I (0x28e080) invokes getShellTempure(); both return -1 on null/failed reflection.
+classes3.dex SHA256 e905f17625b6a8740293fd2a25e992853a10660938c2301830c607d046c18710:
+- Ld9/k;->s() PreviewParam, code 0x505dd4, PCs 125–135 gets key y8, calls TemperatureUtil B(), boxes int and sets PreviewParam.
+- Lc9/i;->o(Lf6/a;)V code 0x184fa4, PCs 164–174 submits same key and integer using ICameraController.submitParam.
+classes5.dex SHA256 8a44550d2a6f20365b5ce3b1fbc1c3cb7a13edb34219e0c46d736657b791149e:
+- Lcom/strategy/v0; B() (0x4cffe4) returns positive camera.debug.board_temp override if set; otherwise cached l:I; when 0 calls T(); -1 is returned unchanged.
+- T() (0x4d0838) reads board API if StrategySceneConfig.temperature_type==2, otherwise shell API. Actual selected type on this device not established.
+- b0.b0(Intent,StringBuilder) (0x4cb8e8) reads temperature, hull, board integer extras; when type 2 uses temperature extra, otherwise hull. Writes cached l via v0.o0, emits EVENT_TEMPERATURE_CHANGED. A debug override path exists; do not set any persistent properties.
+- b0.y0(Activity) (0x4cce24) registers for com.vivo.pem.temperature_has_changed, battery and flash temperature actions. On Android U+ uses RECEIVER_EXPORTED overload without explicit receiver permission. Sender targeting/permissions and delivery to ordinary app unverified. Not a fixed polling rate; stock refreshes on temperature broadcasts and initial query.
+## Candidate fix, NOT built
+Use CaptureRequest.Key<Integer>("vivo.parameter.temperature",Integer.class), initial reliable thermal value before preview, then update repeating request on valid changes. Validate correct thermal source using runtime values, and app access; do not hardcode, spoof broadcasts, use privileged API bypass, or change firmware. If genuine temperature unavailable, leave existing behavior unchanged until safe fallback verified. Need controlled same-scene paired test comparing actual AF temperature, compensation, limits, rejections and hunting. Do not touch GR1/3, GPU, FullRes, capture pipeline. User asked no build yet.

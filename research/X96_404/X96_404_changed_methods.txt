@@ -1,0 +1,330 @@
+# LX96V;->ov(Ljava/lang/Object;Ljava/lang/Object;)V regs=16 ins=3 outs=5 tries=1
+    0: invoke-static {v14, v15}, LX96V;->ztemp404(Ljava/lang/Object;Ljava/lang/Object;)V
+    3: const-string v0, 'x96_ori318_on.txt'
+    5: invoke-static {v0}, Lacquire;->flag154(Ljava/lang/String;)Z
+    8: const/4 v0, 0
+    9: if-eqz v0, -> 106
+   11: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+   14: move-result-object v1
+   15: const-string v2, 'X96ORI318'
+   17: invoke-interface {v1, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   20: move-result-object v3
+   21: if-eqz v3, -> 106
+   23: check-cast v3, Ljava/lang/Integer;
+   25: invoke-virtual {v3}, Ljava/lang/Integer;->intValue()I
+   28: move-result v3
+   29: add-int/lit16 v4, v3, 90
+   31: rem-int/lit16 v4, v4, 360
+   33: new-instance v5, Landroid/hardware/camera2/CaptureRequest$Key;
+   35: const-string v6, 'android.jpeg.orientation'
+   37: const-class v7, Ljava/lang/Integer;
+   39: invoke-direct {v5, v6, v7}, Landroid/hardware/camera2/CaptureRequest$Key;-><init>(Ljava/lang/String;Ljava/lang/Class;)V
+   42: check-cast v14, Landroid/hardware/camera2/CaptureRequest$Builder;
+   44: invoke-virtual {v14, v5}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+   47: move-result-object v8
+   48: invoke-static {v4}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+   51: move-result-object v9
+   52: invoke-virtual {v14, v5, v9}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+   55: const-string v2, 'X96ORIA318'
+   57: invoke-interface {v1, v2}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   60: move-result-object v10
+   61: invoke-virtual {v9, v10}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   64: move-result v11
+   65: if-nez v11, -> 106
+   67: invoke-interface {v1, v2, v9}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+   70: new-instance v10, Ljava/lang/StringBuilder;
+   72: invoke-direct {v10}, Ljava/lang/StringBuilder;-><init>()V
+   75: const-string v11, 'X96_318 preview android.jpeg.orientation='
+   77: invoke-virtual {v10, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   80: invoke-virtual {v10, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   83: const-string v11, ' (was '
+   85: invoke-virtual {v10, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   88: invoke-virtual {v10, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+   91: const-string v11, ') device='
+   93: invoke-virtual {v10, v11}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+   96: invoke-virtual {v10, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+   99: invoke-virtual {v10}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  102: move-result-object v10
+  103: invoke-static {v10}, Lacquire;->lg(Ljava/lang/String;)V
+  106: const-string v0, 'x96_stockaf321_on.txt'
+  108: invoke-static {v0}, Lacquire;->flag154(Ljava/lang/String;)Z
+  111: const/4 v0, 0
+  112: if-eqz v0, -> 115
+  114: return-void 
+  115: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+  118: move-result-object v2
+  119: const-string v0, 'X96CAM'
+  121: invoke-interface {v2, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+  124: move-result-object v1
+  125: const-string v0, '3'
+  127: invoke-virtual {v0, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  130: move-result v0
+  131: if-eqz v0, -> 194
+  133: const-string v0, 'x96_stockaf385_off.txt'
+  135: invoke-static {v0}, Lacquire;->flag154(Ljava/lang/String;)Z
+  138: move-result v0
+  139: if-nez v0, -> 194
+  141: check-cast v14, Landroid/hardware/camera2/CaptureRequest$Builder;
+  143: sget-object v0, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AF_TRIGGER:Landroid/hardware/camera2/CaptureRequest$Key;
+  145: invoke-virtual {v14, v0}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  148: move-result-object v1
+  149: if-eqz v1, -> 163
+  151: instance-of v0, v1, Ljava/lang/Integer;
+  153: if-eqz v0, -> 431
+  155: check-cast v1, Ljava/lang/Integer;
+  157: invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
+  160: move-result v1
+  161: if-nez v1, -> 431
+  163: sget-object v0, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AF_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
+  165: invoke-virtual {v14, v0}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  168: move-result-object v1
+  169: instance-of v0, v1, Ljava/lang/Integer;
+  171: if-eqz v0, -> 431
+  173: check-cast v1, Ljava/lang/Integer;
+  175: invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
+  178: move-result v1
+  179: const/4 v0, 3
+  180: if-ne v1, v0, -> 431
+  182: const/4 v0, 4
+  183: invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+  186: move-result-object v1
+  187: sget-object v0, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AF_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
+  189: invoke-virtual {v14, v0, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  192: goto/16 -> 431
+  194: iget v0, v13, LX96V;->m:I
+  196: if-nez v0, -> 268
+  198: iget v0, v13, LX96V;->exp152:I
+  200: if-eqz v0, -> 431
+  202: check-cast v14, Landroid/hardware/camera2/CaptureRequest$Builder;
+  204: check-cast v15, [Ljava/lang/Object;
+  206: const/4 v1, 0
+  207: aget-object v2, v15, v1
+  209: instance-of v4, v2, Ljava/lang/Integer;
+  211: if-eqz v4, -> 431
+  213: check-cast v2, Ljava/lang/Integer;
+  215: invoke-virtual {v2}, Ljava/lang/Integer;->intValue()I
+  218: move-result v2
+  219: const/4 v4, 4
+  220: if-ne v2, v4, -> 431
+  222: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AF_TRIGGER:Landroid/hardware/camera2/CaptureRequest$Key;
+  224: invoke-virtual {v14, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  227: move-result-object v2
+  228: if-eqz v2, -> 242
+  230: instance-of v4, v2, Ljava/lang/Integer;
+  232: if-eqz v4, -> 431
+  234: check-cast v2, Ljava/lang/Integer;
+  236: invoke-virtual {v2}, Ljava/lang/Integer;->intValue()I
+  239: move-result v2
+  240: if-nez v2, -> 431
+  242: const/4 v1, 2
+  243: aget-object v2, v15, v1
+  245: invoke-static {v2}, LX96V;->ee(Ljava/lang/Object;)Z
+  248: move-result v4
+  249: if-eqz v4, -> 431
+  251: const/4 v6, 3
+  252: invoke-static {v6}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+  255: move-result-object v6
+  256: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AF_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
+  258: invoke-virtual {v14, v1, v6}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  261: const-string v0, 'X96_152 AF_OVERRIDE picture->video (idle, empty region)'
+  263: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+  266: goto/16 -> 431
+  268: check-cast v14, Landroid/hardware/camera2/CaptureRequest$Builder;
+  270: check-cast v15, [Ljava/lang/Object;
+  272: const/4 v3, 0
+  273: const/4 v1, 0
+  274: aget-object v2, v15, v1
+  276: instance-of v4, v2, Ljava/lang/Integer;
+  278: if-eqz v4, -> 293
+  280: check-cast v2, Ljava/lang/Integer;
+  282: invoke-virtual {v2}, Ljava/lang/Integer;->intValue()I
+  285: move-result v2
+  286: const/4 v4, 3
+  287: if-eq v2, v4, -> 292
+  289: const/4 v4, 4
+  290: if-ne v2, v4, -> 293
+  292: const/4 v3, 1
+  293: const/4 v5, 0
+  294: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->SCALER_CROP_REGION:Landroid/hardware/camera2/CaptureRequest$Key;
+  296: invoke-virtual {v14, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->get(Landroid/hardware/camera2/CaptureRequest$Key;)Ljava/lang/Object;
+  299: move-result-object v6
+  300: instance-of v4, v6, Landroid/graphics/Rect;
+  302: if-eqz v4, -> 356
+  304: check-cast v6, Landroid/graphics/Rect;
+  306: iget v7, v6, Landroid/graphics/Rect;->left:I
+  308: iget v8, v6, Landroid/graphics/Rect;->top:I
+  310: invoke-virtual {v6}, Landroid/graphics/Rect;->width()I
+  313: move-result v9
+  314: invoke-virtual {v6}, Landroid/graphics/Rect;->height()I
+  317: move-result v10
+  318: mul-int/lit8 v11, v9, 3
+  320: div-int/lit8 v11, v11, 10
+  322: mul-int/lit8 v12, v10, 3
+  324: div-int/lit8 v12, v12, 10
+  326: sub-int/2addr v9, v11
+  327: div-int/lit8 v9, v9, 2
+  329: add-int/2addr v7, v9
+  330: sub-int/2addr v10, v12
+  331: div-int/lit8 v10, v10, 2
+  333: add-int/2addr v8, v10
+  334: add-int v9, v7, v11
+  336: add-int v10, v8, v12
+  338: new-instance v6, Landroid/graphics/Rect;
+  340: invoke-direct {v6, v7, v8, v9, v10}, Landroid/graphics/Rect;-><init>(IIII)V
+  343: new-instance v7, Landroid/hardware/camera2/params/MeteringRectangle;
+  345: const/16 v8, 1000
+  347: invoke-direct {v7, v6, v8}, Landroid/hardware/camera2/params/MeteringRectangle;-><init>(Landroid/graphics/Rect;I)V
+  350: const/4 v8, 1
+  351: new-array v5, v8, [Landroid/hardware/camera2/params/MeteringRectangle;
+  353: const/4 v8, 0
+  354: aput-object v7, v5, v8
+  356: if-eqz v3, -> 390
+  358: iget v0, v13, LX96V;->m:I
+  360: const/4 v4, 2
+  361: const/4 v6, 3
+  362: if-ne v0, v4, -> 365
+  364: const/4 v6, 1
+  365: invoke-static {v6}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+  368: move-result-object v6
+  369: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AF_MODE:Landroid/hardware/camera2/CaptureRequest$Key;
+  371: invoke-virtual {v14, v1, v6}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  374: if-eqz v5, -> 390
+  376: const/4 v1, 2
+  377: aget-object v2, v15, v1
+  379: invoke-static {v2}, LX96V;->ee(Ljava/lang/Object;)Z
+  382: move-result v4
+  383: if-eqz v4, -> 390
+  385: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AF_REGIONS:Landroid/hardware/camera2/CaptureRequest$Key;
+  387: invoke-virtual {v14, v1, v5}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  390: if-eqz v5, -> 406
+  392: const/4 v1, 3
+  393: aget-object v2, v15, v1
+  395: invoke-static {v2}, LX96V;->ee(Ljava/lang/Object;)Z
+  398: move-result v4
+  399: if-eqz v4, -> 406
+  401: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AE_REGIONS:Landroid/hardware/camera2/CaptureRequest$Key;
+  403: invoke-virtual {v14, v1, v5}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  406: iget v0, v13, LX96V;->m:I
+  408: const/4 v4, 2
+  409: if-ne v0, v4, -> 431
+  411: iget v0, v13, LX96V;->ae:I
+  413: if-eqz v0, -> 431
+  415: const/4 v1, 1
+  416: aget-object v2, v15, v1
+  418: sget-object v6, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+  420: invoke-virtual {v6, v2}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  423: move-result v4
+  424: if-nez v4, -> 431
+  426: sget-object v1, Landroid/hardware/camera2/CaptureRequest;->CONTROL_AE_LOCK:Landroid/hardware/camera2/CaptureRequest$Key;
+  428: invoke-virtual {v14, v1, v6}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  431: return-void 
+  432: return-void 
+
+# LX96V;->ztemp404(Ljava/lang/Object;Ljava/lang/Object;)V regs=16 ins=2 outs=4 tries=2
+    0: const/4 v0, 0
+    1: const-string v1, 'x96_temp404_on.txt'
+    3: invoke-static {v1}, Lacquire;->flag154(Ljava/lang/String;)Z
+    6: move-result v1
+    7: if-eqz v1, -> 205
+    9: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+   12: move-result-object v2
+   13: const-string v3, 'X96CAM'
+   15: invoke-interface {v2, v3}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   18: move-result-object v1
+   19: const-string v3, '3'
+   21: invoke-virtual {v3, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   24: move-result v3
+   25: if-eqz v3, -> 205
+   27: const/4 v10, 0
+   28: invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+   31: move-result-wide v4
+   32: const-string v3, 'X96Temp404Stamp'
+   34: invoke-interface {v2, v3}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   37: move-result-object v1
+   38: if-eqz v1, -> 66
+   40: check-cast v1, Ljava/lang/Long;
+   42: invoke-virtual {v1}, Ljava/lang/Long;->longValue()J
+   45: move-result-wide v6
+   46: sub-long v6, v4, v6
+   48: const-wide/16 v8, 20000
+   50: cmp-long v1, v6, v8
+   52: if-gez v1, -> 66
+   54: const-string v3, 'X96Temp404Value'
+   56: invoke-interface {v2, v3}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+   59: move-result-object v1
+   60: if-eqz v1, -> 205
+   62: check-cast v1, Ljava/lang/Integer;
+   64: goto/16 -> 172
+   66: const/4 v10, 1
+   67: const-string v3, 'X96Temp404Value'
+   69: invoke-interface {v2, v3}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+   72: invoke-static {v4, v5}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+   75: move-result-object v1
+   76: const-string v3, 'X96Temp404Stamp'
+   78: invoke-interface {v2, v3, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+   81: new-instance v3, Ljava/io/FileReader;
+   83: const-string v1, '/sys/class/thermal/thermal_zone95/type'
+   85: invoke-direct {v3, v1}, Ljava/io/FileReader;-><init>(Ljava/lang/String;)V
+   88: new-instance v1, Ljava/io/BufferedReader;
+   90: invoke-direct {v1, v3}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
+   93: move-object v0, v1
+   94: invoke-virtual {v0}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
+   97: move-result-object v1
+   98: invoke-virtual {v0}, Ljava/io/BufferedReader;->close()V
+  101: const/4 v0, 0
+  102: const-string v3, 'tz_shell'
+  104: invoke-virtual {v3, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  107: move-result v3
+  108: if-eqz v3, -> 200
+  110: new-instance v3, Ljava/io/FileReader;
+  112: const-string v1, '/sys/class/thermal/thermal_zone95/temp'
+  114: invoke-direct {v3, v1}, Ljava/io/FileReader;-><init>(Ljava/lang/String;)V
+  117: new-instance v1, Ljava/io/BufferedReader;
+  119: invoke-direct {v1, v3}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
+  122: move-object v0, v1
+  123: invoke-virtual {v0}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
+  126: move-result-object v1
+  127: invoke-virtual {v0}, Ljava/io/BufferedReader;->close()V
+  130: const/4 v0, 0
+  131: if-eqz v1, -> 200
+  133: invoke-static {v1}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+  136: move-result v1
+  137: const/16 v3, 1000
+  139: div-int v1, v1, v3
+  141: const/4 v3, 1
+  142: if-lt v1, v3, -> 200
+  144: const/16 v3, 100
+  146: if-gt v1, v3, -> 200
+  148: new-instance v6, Ljava/lang/StringBuilder;
+  150: invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
+  153: const-string v3, 'X96_404 tz_shell Celsius='
+  155: invoke-virtual {v6, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+  158: invoke-virtual {v6, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+  161: invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+  164: move-result-object v3
+  165: invoke-static {v3}, Lacquire;->lg(Ljava/lang/String;)V
+  168: invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+  171: move-result-object v1
+  172: new-instance v3, Landroid/hardware/camera2/CaptureRequest$Key;
+  174: const-string v4, 'vivo.parameter.temperature'
+  176: const-class v5, Ljava/lang/Integer;
+  178: invoke-direct {v3, v4, v5}, Landroid/hardware/camera2/CaptureRequest$Key;-><init>(Ljava/lang/String;Ljava/lang/Class;)V
+  181: check-cast v14, Landroid/hardware/camera2/CaptureRequest$Builder;
+  183: invoke-virtual {v14, v3, v1}, Landroid/hardware/camera2/CaptureRequest$Builder;->set(Landroid/hardware/camera2/CaptureRequest$Key;Ljava/lang/Object;)V
+  186: if-eqz v10, -> 205
+  188: const-string v3, 'X96Temp404Value'
+  190: invoke-interface {v2, v3, v1}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+  193: const-string v3, 'X96_404 temperature builder.set succeeded'
+  195: invoke-static {v3}, Lacquire;->lg(Ljava/lang/String;)V
+  198: goto/16 -> 205
+  200: const-string v3, 'X96_404 invalid thermal source/value; no tag sent'
+  202: invoke-static {v3}, Lacquire;->lg(Ljava/lang/String;)V
+  205: return-void 
+  206: move-exception v1
+  207: if-eqz v0, -> 212
+  209: invoke-virtual {v0}, Ljava/io/BufferedReader;->close()V
+  212: const-string v3, 'X96_404 temperature unavailable or tag rejected; original preview continues'
+  214: invoke-static {v3}, Lacquire;->lg(Ljava/lang/String;)V
+  217: return-void 
+  218: move-exception v1
+  219: goto/16 -> 212

@@ -1,0 +1,86 @@
+#!/system/bin/sh
+# Vivo V2562, read-only camera diagnostics. Temporary private tracefs events.
+set -eu
+umask 077
+t=/sys/kernel/tracing
+lib=/vendor/lib64/libvcf_session.so
+g=x96rdi_$$
+ins=$t/instances/$g
+out=/sdcard/Download/$g
+events=""
+[ "$(id -u)" = 0 ] || { echo "Need su"; exit 1; }
+mkdir "$out"
+echo "Setting up. If setup fails see $out/errors.txt"
+exec 2>"$out/errors.txt"
+cleanup() {
+ set +e
+ if [ -d "$ins" ]; then
+  echo 0 > "$ins/tracing_on"
+  if [ -e "$ins/events/$g/enable" ]; then echo 0 > "$ins/events/$g/enable"; fi
+  rmdir "$ins" || echo "Check trace instance $ins" >&2
+ fi
+ for e in $events; do echo "-:$g/$e" >> "$t/uprobe_events" || echo "Check $g/$e" >&2; done
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM HUP
+info() {
+ date '+%Y-%m-%d %H:%M:%S %z'
+ cat /proc/uptime
+ getenforce
+ getprop ro.build.fingerprint
+ getprop init.svc_debug_pid.vendor.camera-provider
+}
+info > "$out/info.txt"
+sha256sum "$lib" >> "$out/info.txt"
+case "$(sha256sum "$lib")" in
+ 10414f78418dc6200d48336bf44a53a701af34430645b755fa654894ab20be24*) ;;
+ *) echo "Library mismatch. No probes installed. See $out"; exit 1;;
+esac
+[ -w "$t/uprobe_events" ] || { echo "Tracefs unavailable"; exit 1; }
+mkdir "$ins"
+echo 0 > "$ins/tracing_on"
+echo 256 > "$ins/buffer_size_kb"
+if grep -qw boot "$ins/trace_clock"; then echo boot > "$ins/trace_clock"; fi
+cat "$ins/trace_clock" >> "$out/info.txt"
+probe() {
+ key=$1; pc=$2; shift 2
+ if ! echo "p:$g/$key $lib:0x$pc $*" >> "$t/uprobe_events"; then
+  echo "Cannot register $key. See $out"
+  tail -n 8 "$t/error_log" >> "$out/errors.txt" || :
+  exit 1
+ fi
+ events="$key $events"
+}
+probe map_begin 190e50
+probe demand 1e542c 'past=%x23:u32 future=%x28:u32'
+probe both_ret 1e54c8 'rc=%x0:s32'
+probe past_ret 1e5604 'rc=%x0:s32'
+probe next_ret 1e576c 'rc=%x0:s32'
+probe no_node 1e52e8
+probe mapped_id 1e58b8 'req=%x0:u32'
+probe map_ret 190e58 'rc=%x0:s32'
+probe map_error 190e90 'rc=%x22:s32 flush=%x19:u32'
+probe abort_id 191954 'req=%x0:u32 flush=%x19:u32'
+echo 1 > "$ins/events/$g/enable"
+echo 1 > "$ins/tracing_on"
+echo "READY - take one shot now. Wait 75 seconds. Output $out.tar.gz"
+sleep 75
+echo 0 > "$ins/tracing_on"
+cat "$ins/trace" > "$out/rdi.txt"
+info >> "$out/info.txt"
+cleanup
+trap - EXIT INT TERM HUP
+set -e
+dmesg | grep -iE 'CAM_(INFO|ERR|WARN|DBG)|camx|smmu|iommu|bus overflow|iova|page fault|cam-isp|cam-sensor|cam_vfe|cam_req_mgr|cam_csid' > "$out/kernel.txt" || :
+logcat -b all -d -v threadtime -t 50000 | grep -Ei ' X96[ :_]|libgcam|CamX[ :]|vcf[ :]|camera.provider|V_olReqExe|ol request\(' > "$out/camera.txt" || :
+# Only missing Vivo libraries which reference the exact queue symbol. No app data.
+for f in /vendor/lib64/libvcf*.so; do
+ [ "$f" != "$lib" ] || continue
+ if strings "$f" | grep -q 'BufferQueue21getPastAndNextBuffers'; then
+  echo "$f" >> "$out/info.txt"
+  cp "$f" "$out/" || :
+ fi
+done
+grep -c 'map_ret:' "$out/rdi.txt" || :
+tar -czf "$out.tar.gz" -C "$out" .
+echo "DONE $out.tar.gz"
