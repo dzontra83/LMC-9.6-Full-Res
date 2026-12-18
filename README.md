@@ -18,7 +18,7 @@ fixes on top.
 APKs are not stored here. Each build folder has a script that patches the **exact parent APK** (hash-checked) and
 prints the SHA-256 of the result; the owner signs the unsigned APK.
 
-**Work in progress:** [noise model calibration](docs/X96_NOISE_PLAN.md) (X300 Ultra, next build after 420).
+**Work in progress:** [noise model calibration](docs/X96_NOISE_PLAN.md), [DCG findings](docs/X96_DCG_FINDINGS.md) (X300 Ultra, next build after 420).
 
 ## X300 Ultra — what the current build does
 
@@ -66,7 +66,7 @@ python3 build420.py XENIUS_X96_418c_UNSIGNED.apk && python3 verify420.py
 
 | Path | Contents |
 |---|---|
-| `docs/` | Current handoffs (X96 410 / 412 / 418 / 420, X9U, X200U), the noise calibration plan and the vivo camera key reference |
+| `docs/` | Current handoffs (X96 410 / 412 / 418 / 420, X9U, X200U), the noise calibration plan, the DCG findings and the vivo camera key reference |
 | `rebuild/` | Build folders for the current builds and their parents: `X96_404`, `X96_406_410`, `X96_411_412`, `X96_413_418`, `X96_420` (current), `X96_382`/`X96_383` (helpers used by the 404–410 scripts), `X9U_006`, `X200U_V2_1` |
 | `research/X96_418/` | Root-only diagnostics: sensor gain / DCG probes, `createRdiMap` probe, crash watcher |
 | `tools/` | dex reader and checkers, GCam shot-log decoder, analysis helpers |
