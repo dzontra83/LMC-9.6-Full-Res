@@ -1,0 +1,81 @@
+# X96 noise model calibration — plan (started 2026-12-18)
+
+**Goal:** give GCam a noise model (S, O per frame) that follows the X300 Ultra's real sensor gain on each lens, so the
+merge and denoise behave the same at every ISO, instead of the hand-set multipliers stacked up over builds 211–367.
+The finished build must work **without root**: root is only used now, to measure.
+
+Status: step 1 tooling done, baseline read from the 418c test shots. Next: data collection (step 2).
+
+## What we already know
+
+**Sensor gain (measured 2026-12-18 with `research/X96_418/X96_Gain_Probe.sh`, stock Pro mode, 1/30 s)**
+
+| Lens | Sensor | Real analog gain | Cap |
+|---|---|---|---|
+| Main | IMX09E (sensor0) | ISO ÷ 100; register r → 16384 / (16384 − r) | 91.02× (reg 16204, about ISO 9100); above it ISP digital gain (~1.41× at ISO 12800) |
+| Tele 3.7× | S5KHPE (sensor3) | ISO ÷ 100; reg / 32 | 128× at ISO 12800 in Pro, ≥ 256× in auto |
+| 200 mm | S5KHPE external (sensor4) | not measured | — |
+| UW | IMX06C (sensor2) | not measured | — |
+
+- ISO 50 is the same 1× analog as ISO 100 (no lower gain), so ISO 50 only changes the metadata.
+- camx `maxIspGainList=imx09e,2.8120`.
+- DCG (12 MP, 14-bit) not measured: `research/X96_418/X96_DCG_Probe.sh` is ready, never run.
+
+**Baseline: what GCam received in the 418c test (8 main GR1 shots, ISO 136–398, `noise_vs_gain.py`)**
+
+- S follows the gain: about 2.3e-4 × gain + 1.2e-4 (S/gain 2.6–3.2e-4).
+- **O is almost flat**: 5.5e-6 at gain 1.36 → 6.9e-6 at gain 3.98. A read-noise term grows with gain², so this O is
+  either correct only at low ISO or GCam/Xenius substitutes a fixed floor. **First thing to check against measured
+  data**; a too-low O at high ISO fits the owner's old "colour blotches in dark areas at ISO 400–900" (X96_357,
+  measured S there ~2e-3 vs ~0.6–1.1e-3 received).
+- One frame in `IMG_20261218_141358888` (frame 16, same gain) carries a **4.3× higher S and O** than the other 16
+  frames — find out which frame that is (Bento ultra pair? stand-in?) and whether that is intended.
+
+**Xenius code that changes the noise model today (all in the X96 parent chain)**
+
+| Build | What | Switch |
+|---|---|---|
+| 211 | ZSL noise model | `x96_zslnoise211_off.txt` |
+| 243 | HDR+e daylight ×0.5 — off by default since 357 | `x96_hdrenoise243_on.txt` |
+| 267 | ZSL profile follows frame ISO — off by default since 357 | `x96_noiseiso267_on.txt` |
+| 345/346 | GR1 higher noise estimate (main) | `x96_gr1noise346_off.txt` |
+| 367 | Tele GR1 HDR+e noise ×0.75 like main | `x96_telenoise367_off.txt` |
+| — | Owner's LMC XML: Grain Intensity / Shadow Cleanliness / Dynamic ISO noise model | in LMC |
+
+Before changing anything, find in classes5 (410/418c) exactly where each of these writes S / O and in which order, so
+the final table replaces them instead of being multiplied on top.
+
+## Steps
+
+1. **Tooling (done).** `tools/analysis/noise/noise_vs_gain.py` — per-frame gain and the S / O GCam merged with, from the
+   JPEGs (via `tools/gcam_shotlog`), plus S/gain and O/gain² and an optional comparison with measured fits.
+   `tools/analysis/noise/iso_series_fit.py` — measured S / O per CFA channel from 50 MP RAW dumps (`X96RAW_*.raw16`).
+
+2. **Data collection (owner, phone; root optional).**
+   - Target: a plain, evenly lit, out-of-focus surface (white wall or paper), no texture; phone on a support.
+   - Turn on RAW dumps: empty `Download/x96_rawdump214_on.txt`, force-stop Xenius.
+   - Sweep the ISO by changing the light only (lamp distance, curtains, a hand cupped over the lamp), same scene:
+     main and tele, 50 MP GR1, about 8 levels from bright daylight down to the darkest the room allows (target ISO
+     roughly 100, 200, 400, 800, 1600, 3200, 6400, 9100+).
+   - With root: run `X96_Gain_Probe.sh 600` at the same time, so every frame has its real analog / digital / ISP gain.
+   - Optional, same session: `X96_DCG_Probe.sh` with the 12 MP DCG mode for Alex's question.
+   - Send: the JPEGs, the `X96RAW_*` files with `x96.txt`, and the probe folder. Turn the RAW dump off afterwards
+     (delete the marker): dumps are 100 MB each.
+
+3. **Analysis (here).**
+   - `iso_series_fit.py <dump dir>` → measured S / O per ISO per channel.
+   - Check the scale conversion between dump DN (10-bit, black 64) and GCam's normalised S / O on the brightest shot.
+   - Fit per lens: S = a·g, O = b·g² + c (g = analog × digital × ISP), and mark where g passes the analog cap.
+   - Compare with what GCam received (`noise_vs_gain.py --measured`): table of received ÷ measured per lens and ISO.
+
+4. **Build 419 (rootless).** Replace the stacked multipliers with a per-lens table (a, b, c) computed from the frame's
+   own gain, and treat ISP digital gain above the analog cap correctly. Off switch restores 418c behaviour.
+   Parent: 418c (`rebuild/X96_413_418`, classes5 `9539a0bf…`). One change per build, as usual.
+
+5. **Owner A/B:** same night and daylight scenes, 418c vs 419, main and tele, judged at 100 %. The owner's LMC XML noise
+   sliders stay as they are; if 419 is right, they should need less extreme values.
+
+## Rules carried over
+
+No speculative builds, no firmware changes, SELinux stays enforcing. Keep 404 AF temperature, GPU priority, GR1 / GR3,
+Bento and full-res configuration. Off switches are read once per app start (force-stop after changing them).
