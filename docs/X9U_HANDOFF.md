@@ -1,8 +1,8 @@
 # X9U handoff — OPPO Find X9 Ultra port, X9U_001 test result and next changes (13 Dec 2026, 23:35)
 
-Read first: `rebuild/X9U_001/READMEX9U_001.md` (what X9U_001 does, lens table, build script) and
-[X96_356_HANDOFF_SECOND_OPINION.md](X96_356_HANDOFF_SECOND_OPINION.md) (pipeline overview, rules).
-X9U_001 = exact X96_356 + Oppo changes, classes5 only. Build: `rebuild/X9U_001/build_x9u_001.py`.
+Read first: `archive/rebuild/X9U_001/READMEX9U_001.md` (what X9U_001 does, lens table, build script) and
+[X96_356_HANDOFF_SECOND_OPINION.md](../archive/docs/X96_356_HANDOFF_SECOND_OPINION.md) (pipeline overview, rules).
+X9U_001 = exact X96_356 + Oppo changes, classes5 only. Build: `archive/rebuild/X9U_001/build_x9u_001.py`.
 X300U line: owner says another AI made X96_357 and will push it; when it lands, rebuild the X9U line on it (X9U_002).
 Tester XML (LMC_9.6_FullRes_X9U.xml) was sent to the owner only (J0qZ-related, never commit).
 
@@ -63,9 +63,9 @@ GCam `TetModel overall_gain (0.3) must be >= 1` (LMC tuning, also in the old por
    JPEG, then the same on 230 mm; send x96.txt.
 5. If base frames are still rejected: black level (pedestal 0) is the next suspect; compare with MSL RAW10 path.
 
-Checks as usual: tyck/outsck/dexlayck/refck, read disassembly, unsigned APK, README in `rebuild/X9U_002/`.
+Checks as usual: tyck/outsck/dexlayck/refck, read disassembly, unsigned APK, README in `archive/rebuild/X9U_002/`.
 
-## X9U_002 built (14 Dec 2026) — see `rebuild/X9U_002/READMEX9U_002.md`
+## X9U_002 built (14 Dec 2026) — see `archive/rebuild/X9U_002/READMEX9U_002.md`
 
 Parent X96_357 (noise fix). Adds: role map on `X96SM` (static metadata), qti `mode_index` on GCam's intent-2 still
 requests, VF-policy ISO caps 3200 → 12800, X96_209 caps off. Lens-switch restarts: `EXIT_SELF` without any X96 restart
@@ -77,7 +77,7 @@ X9U_002: role map works (no "Old burst?"), 50 MP frames reach GCam, no capture f
 Jacob's working Oppo port (our older X96 + his changes, APK not committed) sets `com.oplus.engineercamera.agingtest.mode.select`
 (int[]) **and** `mode_index` on the burst, and never touches GCam's still requests (the X9U_001 reading of
 "still sensor-mode" was wrong). X9U_003 = X9U_002 − mode key on GCam's requests + agingtest key on the burst.
-See `rebuild/X9U_003/READMEX9U_003.md`. Test GR3 first; one shot, wait 30 s.
+See `archive/rebuild/X9U_003/READMEX9U_003.md`. Test GR3 first; one shot, wait 30 s.
 
 ## X9U_003 test (tester DB, 14 Dec 11:42–11:50): **50 MP works**
 
@@ -93,12 +93,12 @@ See `rebuild/X9U_003/READMEX9U_003.md`. Test GR3 first; one shot, wait 30 s.
 ## X9U_004 (14 Dec) — on X96_362, burst 32 + 8
 X9U_003 changes re-mapped onto 362 (358 capture work + noise + tele shutter); 230 mm shutter cap 1/125 s, 70 mm 1/50 s;
 burst 32 at once + 8 paced as in Jacob's port (358's 6-at-once sizing is vivo-measured; opt-in `x96_burst358_on.txt`).
-No lib bundling (owner: not wanted; first attempt of 004 had it, replaced). See `rebuild/X9U_004/READMEX9U_004.md`.
+No lib bundling (owner: not wanted; first attempt of 004 had it, replaced). See `archive/rebuild/X9U_004/READMEX9U_004.md`.
 
 ## X9U_005 (14 Dec) — skip moving-lens frames
 X9U_004 night shot soft: last 6 of 20 merged frames had LENS_STATE=1 (AF hunting, mode 3). X9U_005 skips frames with the
 lens moving or focus > 0.05 dpt from the shot's first frame (max 8 per shot; off `x9u_lensskip005_off.txt`), no focus lock.
-See `rebuild/X9U_005/READMEX9U_005.md`.
+See `archive/rebuild/X9U_005/READMEX9U_005.md`.
 
 ## X9U_006 (14 Dec) — done toast
 X9U_005 + the X96_365 toast (toast365.py). See rebuild/X9U_006/READMEX9U_006.md.

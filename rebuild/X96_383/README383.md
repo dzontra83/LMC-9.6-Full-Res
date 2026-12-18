@@ -1,6 +1,6 @@
 # X96_383 • Rebuild and verify
 
-Experimental autofocus update for vivo X300 Ultra. Read [the test notes](../../docs/X96_383_HANDOFF.md) for the underlying observations, behavior and rollback switches.
+Experimental autofocus update for vivo X300 Ultra. Read [the test notes](../../archive/docs/X96_383_HANDOFF.md) for the underlying observations, behavior and rollback switches.
 
 ## Reproduce
 
@@ -34,6 +34,6 @@ python3 -I rebuild/X96_383/test383.py candidate.dex base.dex
 - `af383.py` adds the camera changes. The insertion offsets are specific to the checked parent.
 - `build383.py`, `verify383.py` and `test383.py` build, inspect and exercise the result.
 - The portable archive includes unchanged copies of `rebuild/X96_382/{dexinfo,reloc306}.py` and the required scripts in `tools/dex/` from [d4805a5](https://github.com/dzontra83/LMC-9.6-Full-Res/tree/d4805a57e44102b88efd9ac9356dc4493c4af6fc). For a working checkout at that commit, only the new X96_383 scripts and notes are needed. No existing scripts need replacement.
-- `offline/AF_log_check.html` is an optional local tool for reviewing a lamp test. Open the extracted page in a browser, then select one or more log files. It works without network access. The parser and table update were exercised with synthetic input. Browser layout and real phone logs remain unverified.
+- `archive/offline/AF_log_check.html` is an optional local tool for reviewing a lamp test. Open the extracted page in a browser, then select one or more log files. It works without network access. The parser and table update were exercised with synthetic input. Browser layout and real phone logs remain unverified.
 
 The source archive excludes APKs, DEX binaries, native libraries, XMLs, logs, images and signing material.

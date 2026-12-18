@@ -1,4 +1,4 @@
-> **Result: landscape AF fixed in 323 — see [LANDSCAPE_AF_FIX.md](LANDSCAPE_AF_FIX.md).**
+> **Result: landscape AF fixed in 323 — see [LANDSCAPE_AF_FIX.md](../archive/docs/LANDSCAPE_AF_FIX.md).**
 
 # vivo stock camera (VivoCamera.apk, X300 Ultra) — session keys vs ours (2026-12-11)
 
