@@ -5,7 +5,7 @@ RAW through GCam's HDR+ on every rear lens, plus the 12 MP **DCG** (14-bit) path
 fixes on top.
 
 > **New chat / new contributor?** Start with the handoff of the phone you work on (table below). Everything older is in
-> [`archive/`](archive/) and in the git tag `archive-2026-12-18`.
+> [`archive/`](archive/) and in the branch `archive-2026-12-18` (the full old layout).
 
 ## Current builds
 
