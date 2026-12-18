@@ -1,0 +1,14 @@
+# Parent of every build: X96_410 classes5 99d83d04b4daba1427787ec0ee59b132af3ad42298c1fc69cad4811c0db7947b
+# classes5.dex (reproducible)                                         build
+0d0bc4cf3d52b78a0433a38e8e81b69638fc42aca80fccecf6c3d24652d5fdec  413
+7e96ece5231d97ec6c8b9ef8f4bb9201024e5d8c3a7a02cac68ce4563fd130d5  414 (rejected)
+a6eb070e4a8099c1d75d15ab309ebd3eedaa3a4d229b20222ea9fbea3683ef8a  415 (rejected)
+7d0289dd63a921bd376ab8aca597f352ef3c457c6f3f9265b32c35156c111112  416 (rejected)
+c8890bfcb00824ae1f77ca61cb738577a7c7e77334323b7a800eb07e19f32cca  416b (not tested)
+d277773bc696763ca11aa16e5a67e678401fa704761e9a93de06a6d03e736e02  417 (rejected)
+5759ca3b212d42ba2f118c0fc8774273e928bc9210f7dad5617c19d8bbb07975  418 (works, frame pairing bug)
+662de346e25aa03f240d23dd266b17cca5072199c7818296aa058520e035f07a  418b (works, same bug)
+9539a0bf43c15cf31fa026a5018a231766fb8920cdab87fd34a4d857a7e9f615  418c  <- CURRENT BASELINE
+# Unsigned APKs as delivered (container hash depends on zlib)
+7b3bfc312fc7f5ebe5b8f2f9bcae9c4581b17083bf4d41ea667a952fdbe330ce  XENIUS_X96_413_UNSIGNED.apk
+387fa284f753862071b3ac93810fc8f866d6abf1f2e1669a589364d7877f982a  XENIUS_X96_418c_UNSIGNED.apk
