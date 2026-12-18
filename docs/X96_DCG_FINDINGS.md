@@ -64,3 +64,31 @@ GCam treats DCG frames as an ordinary single-gain sensor:
    (64× main) so its analog / digital bookkeeping matches the sensor.
 4. `research/X96_DCG_20261218/X96_DCG_Probe_v3.sh`: adds tele / 200 mm SHDR-DCG block (0x59f8, Again + S_Again),
    200 mm (same offsets as tele, instruction-matched) and UW (imx06c 0x4a00, long / short gain). Run it during step 1.
+
+## Session 2 — 22:39–22:47, probe v3, manual ISO series in 12 MP DCG HDR+e (all four rear lenses)
+
+Same exposure per lens, ISO 400 / 800 / 1600 / 3200 with the shutter halved each step, then one dark auto shot each.
+
+| Lens | Sensor gains at ISO 400 / 800 / 1600 / 3200 (high / low) | DCG? | Highest analog seen | Driver ISO vs request |
+|---|---|---|---|---|
+| Main (mode 17) | 8/1, 16/2, 32/4, 64/8 | yes, ratio 8 | 64× (ISO 3200) | ×8 (335 right) |
+| Tele (mode 19) | 8/1, 16/2, 32/4, 64/8 | yes, ratio 8 up to 64× | **128× (ISO 6400)**, low gain stays ~21× (ratio ~6) | ×8 (335 right) |
+| UW (mode 23) | 11.4/1.43 (ISO 572), 15.8/1.98, 31.6/3.95, 63.3/7.91 | yes, ratio 8 | **128× (ISO 6400)** on the viewfinder | ×8 (335 right) |
+| **200 mm** | **1, 2, 4, 8 — single gain, no low gain** (plain gain path fired) | **no** | 128× (viewfinder) | **×1 — 335 is wrong here** |
+
+- **200 mm bug:** Xenius treats the 200 mm (ID 9) like the tele in DCG and divides the ISO by 8, but the 200 mm does
+  not multiply it back. Every 200 mm DCG HDR+e frame is **3 stops under**: plan ISO 400 / 800 / 1600 / 3200 →
+  delivered 50 / 100 / 200 / 400; night plan 5100 → delivered 400 (8× instead of ~64–100×).
+- **Tele and UW can go to ISO 6400 analog in DCG**; the 337 top (3200) cuts 1 EV of real signal on night HDR+e
+  (tele / UW 333 ms @ 3200). Main is right at 3200.
+- GCam's noise model S is a lookup by its own analog value (8 → 2.87e-4, 16 → 3.16e-4, 32 → 4.87e-4, 44.4 → 4.87e-4 /
+  7.15e-4), digital ignored; GCam analog caps: main 32, tele 16, UW 44.4, 200 mm follows the tele.
+- **RAW dumps do not work in 12 MP**: `dump214` is only called from the 50 MP merge path (`mg160`). The 331 RAW_LEVELS
+  in 12 MP come from viewfinder frames (hp278 in `apply`), not from HDR+e stills. Viewfinder frames use the same DCG
+  readout (probe: 64 / 8 on the viewfinder), so a dump of viewfinder frames is valid for the noise fit.
+
+### Next builds (one change each)
+- **422:** 200 mm out of the DCG ISO rules (335 / 336 / 337): no ÷8, no 400 floor / 3200 top.
+- **423 (diagnostic, marker only):** RAW dump of 12 MP viewfinder frames (call `dump214` from `hp278`), for the DCG
+  noise fit. Flat wall in ZSL, vary the light so the viewfinder sweeps ISO 400 → 6400.
+- Later: DCG top 6400 on tele / UW (337), then the DCG noise model.

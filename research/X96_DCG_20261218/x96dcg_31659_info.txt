@@ -1,0 +1,14 @@
+2026-12-18 22:39:44 +0100
+90397.37 598459.92
+Enforcing
+vivo/V2562/V2562:17/CP2A.260605.016_V000L1/261202013538:user/release-keys
+19138
+e794d89065795d547262ba3db38d26f25fb7a7d40cd5f6f50beaa963fd31675c  /vendor/lib64/camera/com.qti.sensor.imx09e.so
+4556c3b11032263dd8cccf491a35355fda98404bc755218419cc4a879b179688  /vendor/lib64/camera/com.qti.sensor.s5khpe.so
+61c2b04ed3a3307fc95eb6596620666ef211b5c10116cff5bb887dba534ffc30  /vendor/lib64/camera/com.qti.sensor.s5khpe_external.so
+ad97640df6492a076dd911d3c57f725ba562e1f183b962f895556dd9f0d795ac  /vendor/lib64/camera/com.qti.sensor.imx06c_wide.so
+2026-12-18 22:47:44 +0100
+90877.60 601352.81
+Enforcing
+vivo/V2562/V2562:17/CP2A.260605.016_V000L1/261202013538:user/release-keys
+19138
