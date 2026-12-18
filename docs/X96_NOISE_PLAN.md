@@ -56,6 +56,11 @@ the final table replaces them instead of being multiplied on top.
   Two possible fixes: scale S by dgain and O by dgain², or let GCam use analog up to the sensor's 91× instead of
   digital gain (lower read noise).
 
+**50 MP ISO ceiling of the vivo HAL (421 test, 2026-12-18 21:35):** on the 50 MP RAW stream the HAL delivers at most
+ISO 1600 (main) / 3200 (tele), whatever is requested (asked 4551 / 9084 / 12800); the 12 MP viewfinder runs higher.
+Xenius makes up the gap with its post-RAW boost (`postRawBoost`), i.e. digital gain. The stock Pro gain measurements
+above may therefore not apply to 50 MP.
+
 ## Steps
 
 1. **Tooling (done).** `tools/analysis/noise/noise_vs_gain.py` — per-frame gain and the S / O GCam merged with, from the

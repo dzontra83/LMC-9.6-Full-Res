@@ -1,3 +1,35 @@
+# X96_421b — tele / 200 mm ZSL at the real 50 MP ISO ceiling (current test build)
+
+**421 (below) is superseded.** Its 2026-12-18 21:35 test showed the vivo HAL delivers at most **ISO 3200 (tele) /
+1600 (main)** on the 50 MP RAW stream (asked 12800 / 9084 / 4551), while the viewfinder runs higher. On the main 421
+only shortened the shutter (1/10 → 1/16.7 s at the same ISO 1600), so the main is back to exactly 420.
+
+421b (parent X96_420 APK `6b3f3bf3…`; output APK `c356c209…`, classes5 `3399aece…`, see `SHA256SUMS.txt`):
+
+```sh
+python3 build421b.py XENIUS_X96_420_UNSIGNED.apk XENIUS_X96_421b_UNSIGNED.apk
+unzip -p XENIUS_X96_421b_UNSIGNED.apk classes5.dex > c5.dex && python3 verify421b.py c5.dex
+```
+
+Same prefix place (`balET254` / `balISO254`), active only for ZSL on tele (5) and 200 mm (9), no manual shutter, no 378
+motion profile, viewfinder ISO > 3200, `x96_zslvf421_tele_off.txt` absent:
+
+- target = min(viewfinder ET, 1/15 s) × viewfinder ISO (never brighter than the viewfinder)
+- only if brighter than 420: ET' = min(max(target / 3200, 420 ET), 1/15 s), ISO' = min(target / ET', 3200)
+- log `X96_421b tele ZSL 50 MP HAL ceiling ISO 3200: ET=… ISO=… -> ET=… ISO=…`
+
+| Tele / 200 mm viewfinder | 420 | 421b |
+|---|---|---|
+| 1/15 s ISO 12800 (red shot) | 1/15 s ISO 2398 | 1/15 s ISO 3200 (+0.4 EV) |
+| 1/30 s ISO 6000 | 1/15 s ISO 1600 | 1/16 s ISO 3200 (= viewfinder) |
+| 200 mm, 1/15 s ISO 12800 | main rules, 1/10 s ISO 1600 | 1/15 s ISO 3200 |
+
+Main, ultra-wide, HDR+e, manual and the motion profile run the 420 code. Host checks: reproducible, every other method
+identical to 420, tyck / outsck / dexlayck / refck 0 problems, `verify421b.py` (12 cases + HDR+e) passes.
+The 3200 ceiling on the 200 mm is assumed from the tele (same sensor model); confirm `deliveredISO` on the device.
+
+---
+
 # X96_421 — ZSL follows the viewfinder in the dark (main, tele, 200 mm)
 
 Parent: X96_420 unsigned APK `6b3f3bf3…` (classes5 `f0d90342…`). Output: APK `160d9691…`, classes5 `8960ce26…`
