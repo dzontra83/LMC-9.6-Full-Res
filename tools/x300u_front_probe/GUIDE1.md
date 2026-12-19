@@ -81,3 +81,15 @@ frame (probe 1). Only open lead: if the stock vivo camera takes 50 MP selfies, i
   remosaic and full-size key from the vendor tag table (incl. vivo.control.sensorMode, vivo.preview.sensorMode,
   originalSensorModeIndex, niceCaptureSensorMode, sensor_meta_data.sensor_mode_index, com.qti.sensorbps.mode_index),
   a filtered camera-service dump every 1.5 s (streams, last request), logcat -b all. Read-only.
+
+## Stock capture result (x96fs_083739)
+- Stock front = camera 1 (camera-service events), not camera 6.
+- 12 MP front session: 1440x1080 preview (splitter) + YUV 1920x1440 + 2 x YUV 4096x3072 (+ 480x360 YUV in one).
+- 50 MP front session: 1440x1080 PRIVATE preview + **2 x YUV_420_888 8192x6144** ImageReaders. No RAW stream.
+  The front 50 MP stock photo is HAL-remosaiced, ISP-processed YUV.
+- Tag monitor (-m) stayed disabled on this build; preview requests carry no vivo keys; vivo camera logging is off.
+
+## Probe 5 (`mkfront5.py`)
+Stock-style YUV_420_888 8192x6144 still reader (CPU read) on camera 1 with key40; with / without vivo keys, with the
+YUV warm-up stream or the stock 1440x1080 PRIVATE preview, a no-key40 control, a 12 MP YUV baseline and the decision
+frame last. Saves a 1/16-grid Y preview and a 512x512 full-res Y crop per frame.
