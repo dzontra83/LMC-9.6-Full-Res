@@ -49,3 +49,16 @@ Xenius 423 / RawR sequence: session keys (ai 1, ultra 0, ProRaw 2, echo 2, uiSwi
 1.5 s AE warm-up on the YUV (no vivo keys), decision frame waited for (3 s), then the still with the warm282 key set
 (ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) + forceSensorMode int[] + manual
 30 ms ISO 800. Controls UW 4 / main 3 / tele 1, front none / 4 / 0 / 1 / 2 / 3 / 5, UW without the decision frame.
+
+## Probe 3 result (08:26) - rear recipe confirmed, front fails
+- UW (T1, T11), main (T2), tele (T3): full 8192x6144 frames, every row filled, 2x2 QUAD data, 0.4-0.6 s. T11 (UW without
+  the decision frame) also worked. The tele decision frame got no result in 3 s, but its still came anyway.
+- Front, every variant (no forceSensorMode, 0-5): decision frame gets no result in 3 s, then CAMERA_ERROR; the camera is
+  unlisted for 2-3.5 s after each test (camera provider restart). The vivo full-size path (key40 + ai_highresolution +
+  ui_module 74) kills the front pipeline.
+
+## Probe 4 (`mkfront4.py`)
+Standard Android maximum-resolution path (the front lists 8192x6144 in the MaximumResolution maps): RAW16 output with
+sensorPixelMode MAXIMUM_RESOLUTION and SENSOR_PIXEL_MODE 1 on the still, no vivo keys, no key40. Tests: UW vivo control,
+UW standard path, front standard, front standard + key40, front standard + vivo session/still keys, front 12 MP baseline.
+X200U-era key33 / key1 handling and logging removed; only key40 is touched.

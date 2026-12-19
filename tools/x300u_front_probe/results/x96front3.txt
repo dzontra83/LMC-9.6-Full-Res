@@ -1,0 +1,193 @@
+Xenius X300 Ultra front-camera 50 MP probe 3 (Xenius 423 / RawR sequence with the decision frame)
+model=V2562 build=PD2547BF_EX_A_17.1.7.7.W20 sdk=37
+all vivo keys at start (not -1 / -999): k0=0 k1=2 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+keys at start: key1=2 key33=2 key40=0
+Recipe = Xenius 423 / RawR: session keys, YUV 320x240 companion + RAW16 50 MP, 1.5 s AE warm-up on the YUV, decision frame (preview, YUV only, ui_module 74) waited for, then the still (still keys + forceSensorMode int[] + manual 30 ms ISO 800). 64 = no forceSensorMode. key40=1 in every test (restored after)
+native lib loaded
+
+== T1 camera 4 RAW16 8192x6144 forceSensorMode=4 flags=186 DECISION-FRAME(ui_module 74, YUV only) STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) +YUV-320x240 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=2 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 15 ms
+   session parameters (vivo keys) set
+   configure (68 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   decision frame (461 ms): result OK
+   still frame in 422 ms: 8192x6144 format=32
+   result: exposure ns=30000000 ISO=800 frameDuration ns=33333333 aeMode=0 aeState=null focusDist=2.2398994 postRawBoost=100
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=133 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=58 max=1023 mean=144 clipped(>=1020) permille=1 near-black(<=70) permille=19
+   best-exposed 512x512 tile at x=3840 y=2816 (well-exposed samples permille=1000)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=422034 across=1965279 | V inside=423072 across=1957458 => 2x2 QUAD data (not remosaiced)
+   64x64 means TL=147 TR=85 BL=137 BR=96 C=133
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front3_T1_cam4_crop512x512_x3840_y2816.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front3_T1_cam4_preview1024x768.raw
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T2 camera 3 RAW16 8192x6144 forceSensorMode=3 flags=186 DECISION-FRAME(ui_module 74, YUV only) STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) +YUV-320x240 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 17 ms
+   session parameters (vivo keys) set
+   configure (56 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   decision frame (472 ms): result OK
+   still frame in 422 ms: 8192x6144 format=32
+   result: exposure ns=30000000 ISO=800 frameDuration ns=33333333 aeMode=0 aeState=null focusDist=2.601819 postRawBoost=100
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=214 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=0 max=1023 mean=190 clipped(>=1020) permille=8 near-black(<=70) permille=8
+   best-exposed 512x512 tile at x=3840 y=2816 (well-exposed samples permille=1000)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=477694 across=3583454 | V inside=476664 across=3578034 => 2x2 QUAD data (not remosaiced)
+   64x64 means TL=205 TR=199 BL=159 BR=150 C=214
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front3_T2_cam3_crop512x512_x3840_y2816.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front3_T2_cam3_preview1024x768.raw
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T3 camera 5 RAW16 8192x6144 forceSensorMode=1 flags=186 DECISION-FRAME(ui_module 74, YUV only) STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) +YUV-320x240 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 13 ms
+   session parameters (vivo keys) set
+   configure (92 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   decision frame (3001 ms): null
+   still frame in 605 ms: 8192x6144 format=32
+   result: exposure ns=30000000 ISO=800 frameDuration ns=33333558 aeMode=0 aeState=null focusDist=0.7254322 postRawBoost=100
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=86 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=0 max=353 mean=96 clipped(>=1020) permille=0 near-black(<=70) permille=30
+   best-exposed 512x512 tile at x=4864 y=2304 (well-exposed samples permille=1000)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=214746 across=828341 | V inside=214202 across=819156 => 2x2 QUAD data (not remosaiced)
+   64x64 means TL=80 TR=74 BL=81 BR=87 C=86
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front3_T3_cam5_crop512x512_x4864_y2304.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front3_T3_cam5_preview1024x768.raw
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T4 camera 1 RAW16 8192x6144 forceSensorMode=0 flags=250 DECISION-FRAME(ui_module 74, YUV only) STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) NO-forceSensorMode +YUV-320x240 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 13 ms
+   session parameters (vivo keys) set
+   configure (58 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   decision frame (3001 ms): null
+   EXCEPTION: android.hardware.camera2.CameraAccessException: CAMERA_ERROR (3): The camera device has encountered a serious error
+   device closed after 0 ms
+   all keys after: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=-1
+
+== T5 camera 1 RAW16 8192x6144 forceSensorMode=4 flags=186 DECISION-FRAME(ui_module 74, YUV only) STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) +YUV-320x240 + AE-WARMUP 1.5 s
+   camera listed again after 3519 ms
+   all keys before: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=-1 -> set: key40=1 key33=-1
+   opened in 46 ms
+   session parameters (vivo keys) set
+   configure (70 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   decision frame (3001 ms): null
+   EXCEPTION: android.hardware.camera2.CameraAccessException: CAMERA_ERROR (3): The camera device has encountered a serious error
+   device closed after 0 ms
+   all keys after: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=-1
+
+== T6 camera 1 RAW16 8192x6144 forceSensorMode=0 flags=186 DECISION-FRAME(ui_module 74, YUV only) STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) +YUV-320x240 + AE-WARMUP 1.5 s
+   camera listed again after 2513 ms
+   all keys before: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=-1 -> set: key40=1 key33=-1
+   opened in 22 ms
+   session parameters (vivo keys) set
+   configure (59 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   decision frame (3000 ms): null
+   EXCEPTION: android.hardware.camera2.CameraAccessException: CAMERA_ERROR (3): The camera device has encountered a serious error
+   device closed after 0 ms
+   all keys after: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=-1
+
+== T7 camera 1 RAW16 8192x6144 forceSensorMode=1 flags=186 DECISION-FRAME(ui_module 74, YUV only) STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) +YUV-320x240 + AE-WARMUP 1.5 s
+   camera listed again after 2006 ms
+   all keys before: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=-1 -> set: key40=1 key33=-1
+   opened in 37 ms
+   session parameters (vivo keys) set
+   configure (58 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   decision frame (3002 ms): null
+   EXCEPTION: android.hardware.camera2.CameraAccessException: CAMERA_ERROR (3): The camera device has encountered a serious error
+   device closed after 0 ms
+   all keys after: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=-1
+
+== T8 camera 1 RAW16 8192x6144 forceSensorMode=2 flags=186 DECISION-FRAME(ui_module 74, YUV only) STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) +YUV-320x240 + AE-WARMUP 1.5 s
+   camera listed again after 2516 ms
+   all keys before: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=-1 -> set: key40=1 key33=-1
+   opened in 38 ms
+   session parameters (vivo keys) set
+   configure (63 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   decision frame (3001 ms): null
+   EXCEPTION: android.hardware.camera2.CameraAccessException: CAMERA_ERROR (3): The camera device has encountered a serious error
+   device closed after 1 ms
+   all keys after: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=-1
+
+== T9 camera 1 RAW16 8192x6144 forceSensorMode=3 flags=186 DECISION-FRAME(ui_module 74, YUV only) STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) +YUV-320x240 + AE-WARMUP 1.5 s
+   camera listed again after 3017 ms
+   all keys before: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=-1 -> set: key40=1 key33=-1
+   opened in 47 ms
+   session parameters (vivo keys) set
+   configure (64 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   decision frame (3001 ms): null
+   EXCEPTION: android.hardware.camera2.CameraAccessException: CAMERA_ERROR (3): The camera device has encountered a serious error
+   device closed after 1 ms
+   all keys after: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=-1
+
+== T10 camera 1 RAW16 8192x6144 forceSensorMode=5 flags=186 DECISION-FRAME(ui_module 74, YUV only) STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) +YUV-320x240 + AE-WARMUP 1.5 s
+   camera listed again after 3018 ms
+   all keys before: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=-1 -> set: key40=1 key33=-1
+   opened in 50 ms
+   session parameters (vivo keys) set
+   configure (60 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   decision frame (3004 ms): null
+   EXCEPTION: android.hardware.camera2.CameraAccessException: CAMERA_ERROR (3): The camera device has encountered a serious error
+   device closed after 0 ms
+   all keys after: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=-1
+
+== T11 camera 4 RAW16 8192x6144 forceSensorMode=4 flags=170 STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) +YUV-320x240 + AE-WARMUP 1.5 s
+   camera listed again after 3017 ms
+   all keys before: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=-1 -> set: key40=1 key33=-1
+   opened in 44 ms
+   session parameters (vivo keys) set
+   configure (90 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   still frame in 544 ms: 8192x6144 format=32
+   result: exposure ns=30000000 ISO=800 frameDuration ns=33333333 aeMode=0 aeState=null focusDist=1.5477606 postRawBoost=100
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=238 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=58 max=1023 mean=139 clipped(>=1020) permille=0 near-black(<=70) permille=27
+   best-exposed 512x512 tile at x=3840 y=2560 (well-exposed samples permille=1000)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=1161964 across=5820531 | V inside=972280 across=5809377 => 2x2 QUAD data (not remosaiced)
+   64x64 means TL=133 TR=99 BL=137 BR=86 C=238
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front3_T11_cam4_crop512x512_x3840_y2560.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front3_T11_cam4_preview1024x768.raw
+   device closed after 1 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+DONE. Please send Download/x96front3.txt and the x96front3_T*.raw files.
