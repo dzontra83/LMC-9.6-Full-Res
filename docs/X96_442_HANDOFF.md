@@ -62,16 +62,16 @@ Timing of LMC per-lens state when a photo is still processing (442):
 - 439: shots after a switch failed `CheckPayloadBaseFrameSize` (wrong static metadata) → 440 fixed: 4 photos OK.
 - 440: LMC patcher stayed on the start lens (`libpatch lens='_3'` everywhere) → 441.
 - 441: patcher follows the lens (`''`, `_2`, `_3`), but the wait ended at the new session's X96PT reset → 442.
-- **442: not yet tested on the phone.**
+- **442 tested 21:06 (x96.txt only):** 85 → 35 → 14 → 85, each switch while the previous photo processed. libpatch
+  `_3` / `''` / `_2` / `_3`; frame data switched at each shutter; libgcam patches swapped exactly when the previous photo
+  reached final RGB (777.74 / 789.22 / 796.19); no HDR+ errors. Every photo processed with its own lens's patches.
 
 Log lines: `X96_442 lens switch … relist ok gidx=N …`, `X96_442 LMC frame data for lens …`,
 `X96_442 LMC lens data + libgcam patches … (deferred, previous photo finished)`, `X96_076 libpatch lens='…'` per shot.
 
 ## Open items
 1. Test 442 (shoot, switch, shoot immediately; check deferred lines and per-shot libpatch suffix).
-2. `freeze212` (shot-start viewfinder ISO/ET snapshot `X96SVISO212`/`X96SVET251`) is overwritten by an overlapping
-   shot; `crg212` (NIGHT_RGB at the final RGB) then uses the next shot's values. Pre-existing; worse with switching.
-   Fix idea: per-shot FIFO (freeze212 push, crg212 pop).
+2. **Next build (443): per-shot night snapshot (plan below).**
 3. EXIF FocalLengthIn35mmFilm wrong (85 mm: 36 / 89, 35 mm: 15, 14 mm: 89), also without switching.
 4. 429 cap → −20 for a true −2 EV.
 5. Logical camera route parked (probes 1/2 in `tools/x300u_logical_probe`): 50 MP not deliverable through logical 0,
@@ -82,3 +82,38 @@ Log lines: `X96_442 lens switch … relist ok gidx=N …`, `X96_442 LMC frame da
 - `rebuild/X96_430…442/mkfast4xx.py`: classes7 generator (`tools/dex/xasm.py`).
 - In-place patchers: `X96_433/patch433.py` (classes2, classes5), `X96_437/patch437.py` (classes4),
   `X96_440/patch440.py` (classes.dex). classes5 rebuild with insertion: `X96_442/temp442.py` (+ copied reloc framework).
+
+## Plan for 443: per-shot viewfinder snapshot for NIGHT_RGB (X96_212) — not built yet
+
+**Problem (measured in the 442 test).** `acquire.freeze212()` runs at shot start and copies the live viewfinder values
+into two single slots: `X96VISO → X96SVISO212`, `X96VET → X96SVET251`. `acquire.crg212(J,I,I,I,I,I,I)` (called from
+`acquire.rg`, the final-RGB hook) reads those slots seconds later to choose NIGHT_RGB strength (chroma NR, pink
+highlight fix, shadow tint, deep-shadow chroma NR). If another shot starts before the previous one reaches final RGB,
+its freeze overwrites the slot, so the previous photo is finished with the next shot's viewfinder ISO/ET.
+442 test: photo 1 (85 mm) used photo 2's ISO 388, photo 2 (35 mm) used photo 3's 398. In daylight harmless
+(s=0, 0 / 467 px changed); at night it gives the wrong strength, and with lens switching a different lens's exposure.
+Pre-existing (same-lens back-to-back shots too), lens switching makes it more frequent.
+
+**Fix.** FIFO of snapshots, consumed in processing order (GCam processes shots serially, in capture order):
+1. `freeze212`: keep writing the single slots (unchanged behaviour for anything else reading them) and also append
+   `Object[]{X96VISO, X96VET, Long elapsedRealtime}` to an `ArrayList` in System property `X96SQ443`
+   (create on first use; synchronized on the list).
+2. `crg212` entry (before its first read of `X96SVISO212`): if the queue is non-empty, remove index 0 and write its
+   ISO/ET into `X96SVISO212` / `X96SVET251`, then continue unchanged. Empty queue → today's behaviour.
+3. Safety against drift (a shot that never reaches final RGB: failure, cancel, mode without rg):
+   - drop entries older than 60 s at both push and pop;
+   - cap the queue at 4 (drop the oldest);
+   - clear the queue on `X96_150 RESET` only if `hdr_processing == 0` (nothing in flight).
+4. Log: `X96_443 NIGHT_SNAP pop iso=… et=… age_ms=… left=…` (and `push … size=…`) so the pairing can be checked
+   against `X96_212 NIGHT_RGB viewfinderISO=` in x96.txt.
+
+**Where.** classes5 only (`freeze212`, `crg212`), with the classes5 rebuild framework used in 442
+(`rebuild/X96_442/temp442.py` + reloc306/af383; method ids cannot be added, so use existing refs: ArrayList
+`<init>/add/remove(I)/size`, Map get/put, Long valueOf / longValue, SystemClock.elapsedRealtime — check each exists
+in classes5's method_ids first). Parent: X96_442 APK `48d57898…`, classes5 `fc80d874…`.
+
+**Off switch.** `x96_nightsnap443_off.txt` (flag154): skip push and pop → exactly 442 behaviour.
+
+**Test.** Night or dim scene: shoot, then a second shot (same lens or after a switch) before the first finishes.
+In x96.txt each `X96_212 NIGHT_RGB viewfinderISO=` must equal that photo's own `push iso=` (order: push A, push B,
+pop A → NIGHT_RGB A, pop B → NIGHT_RGB B).
