@@ -73,3 +73,11 @@ X200U-era key33 / key1 handling and logging removed; only key40 is touched.
 Front camera 50 MP is not reachable from a third-party app on this firmware: the vivo full-size path crashes the front
 pipeline (probe 3), the standard Android path is refused for every camera (probe 4), and key40 alone gives the binned
 frame (probe 1). Only open lead: if the stock vivo camera takes 50 MP selfies, its front module keys (VivoCamera.apk).
+
+## Stock app does take 50 MP selfies -> capture its path
+- Camera 6 (FRONT, 12288x4096, MONO, fixed focus, ISO 67-1070) is not the selfie camera (face-unlock / 3D sensor).
+- `research/probes/X96_FrontStock_Capture.sh`: background capture while the stock camera shoots front 12 MP then 50 MP.
+  Android tag monitor (`dumpsys media.camera -m`) on 174 front request/session tags + every vivo/qti sensor-mode,
+  remosaic and full-size key from the vendor tag table (incl. vivo.control.sensorMode, vivo.preview.sensorMode,
+  originalSensorModeIndex, niceCaptureSensorMode, sensor_meta_data.sensor_mode_index, com.qti.sensorbps.mode_index),
+  a filtered camera-service dump every 1.5 s (streams, last request), logcat -b all. Read-only.
