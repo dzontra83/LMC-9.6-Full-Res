@@ -1,0 +1,28 @@
+Selected Xenius diagnostic lines from owner 444 runtime log; no raw Android log.
+1797718493753 X96_442 LMC lens data + libgcam patches (RamPatcher) for lens 9 suffix '_4' (now) 5 ms
+1797718493754 X96_442 lens switch by activity recreate (no app restart): processing=0 hco reset=1 poh->new lens=0/1 hits, id=9 relist ok gidx=3 lmc ok scanned=3000 19 ms
+1797718495572 X96_442 LMC lens data + libgcam patches (RamPatcher) for lens 5 suffix '_3' (now) 2 ms
+1797718495573 X96_442 lens switch by activity recreate (no app restart): processing=0 hco reset=1 poh->new lens=0/1 hits, id=5 relist ok gidx=0 lmc ok scanned=3000 9 ms
+1797718497013 X96_442 LMC lens data + libgcam patches (RamPatcher) for lens 3 suffix '' (now) 2 ms
+1797718497013 X96_442 lens switch by activity recreate (no app restart): processing=0 hco reset=1 poh->new lens=0/1 hits, id=3 relist ok gidx=1 lmc ok scanned=3000 7 ms
+1797718498428 X96_442 LMC lens data + libgcam patches (RamPatcher) for lens 4 suffix '_2' (now) 2 ms
+1797718498429 X96_442 lens switch by activity recreate (no app restart): processing=0 hco reset=1 poh->new lens=0/1 hits, id=4 relist ok gidx=2 lmc ok scanned=3000 8 ms
+1797718501424 X96_442 LMC lens data + libgcam patches (RamPatcher) for lens 3 suffix '' (now) 4 ms
+1797718501425 X96_442 lens switch by activity recreate (no app restart): processing=0 hco reset=1 poh->new lens=0/1 hits, id=3 relist ok gidx=1 lmc ok scanned=3000 13 ms
+1797718506605 X96_442 LMC lens data + libgcam patches (RamPatcher) for lens 5 suffix '_3' (now) 2 ms
+1797718506605 X96_442 lens switch by activity recreate (no app restart): processing=0 hco reset=1 poh->new lens=0/1 hits, id=5 relist ok gidx=0 lmc ok scanned=3000 8 ms
+1797718519510 X96_421b tele ZSL 50 MP HAL ceiling ISO 3200: ET=50000000 ISO=3200 -> ET=66666667 ISO=3200
+1797718519581 X96_443 NIGHT_SNAP push iso=12800 et=79999940 lens=5 gen=162103830 size=1
+1797718524325 X96_443 NIGHT_SNAP pop iso=12800 et=79999940 lens=5 gen=162103830 age_ms=4746 left=0
+1797718525920 X96_212 NIGHT_RGB s=256 flags=32795 viewfinderISO=12800 vfETxISO=-1 changed=49245398 ms=1592 (flags 1 chroma NR, 2 pink highlight fix, 4 shadow tint, 8 deep-shadow chroma NR)
+1797718525921 X96_213 TINT dU32 dV32 dU64 dV64 (x1/16 level) neutral ref applied, white point (B-Y)/Y (R-Y)/Y x1000: 0 0 0 0 0 0 0 0 0
+1797718534326 X96_421b tele ZSL 50 MP HAL ceiling ISO 3200: ET=50000000 ISO=3200 -> ET=66666667 ISO=3200
+1797718534362 X96_443 NIGHT_SNAP push iso=11269 et=69999945 lens=5 gen=51265346 size=1
+1797718539281 X96_443 NIGHT_SNAP pop iso=11269 et=69999945 lens=5 gen=51265346 age_ms=4919 left=0
+1797718541005 X96_212 NIGHT_RGB s=256 flags=32795 viewfinderISO=11269 vfETxISO=-1 changed=48945120 ms=1723 (flags 1 chroma NR, 2 pink highlight fix, 4 shadow tint, 8 deep-shadow chroma NR)
+1797718541006 X96_213 TINT dU32 dV32 dU64 dV64 (x1/16 level) neutral ref applied, white point (B-Y)/Y (R-Y)/Y x1000: 0 0 0 0 0 0 0 0 0
+1797718541936 X96_421b tele ZSL 50 MP HAL ceiling ISO 3200: ET=50000000 ISO=3200 -> ET=66666667 ISO=3200
+1797718542013 X96_443 NIGHT_SNAP push iso=12772 et=59999965 lens=5 gen=138066382 size=1
+1797718546289 X96_443 NIGHT_SNAP pop iso=12772 et=59999965 lens=5 gen=138066382 age_ms=4276 left=0
+1797718548032 X96_212 NIGHT_RGB s=256 flags=32795 viewfinderISO=12772 vfETxISO=-1 changed=48907350 ms=1742 (flags 1 chroma NR, 2 pink highlight fix, 4 shadow tint, 8 deep-shadow chroma NR)
+1797718548033 X96_213 TINT dU32 dV32 dU64 dV64 (x1/16 level) neutral ref applied, white point (B-Y)/Y (R-Y)/Y x1000: 0 0 0 0 0 0 0 0 0

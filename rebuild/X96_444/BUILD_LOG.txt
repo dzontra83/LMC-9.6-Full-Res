@@ -1,0 +1,13 @@
+classes5.dex LX96V;->pv(Ljava/lang/Object;Ljava/lang/Object;)V 501 => true
+classes5.dex LX96V;->vf(Ljava/lang/Object;Ljava/lang/Object;)V 776 => true
+classes5.dex Lacquire;->balET254(JII)J 58 => true
+classes5.dex Lacquire;->balET254(JII)J 203 => true
+classes5.dex Lacquire;->balISO254(JII)I 58 => true
+classes5.dex Lacquire;->balISO254(JII)I 159 => true
+classes5.dex Lacquire;->fire150(Ljava/lang/Object;Ljava/lang/Object;)V 1781 => true
+classes5.dex verified 249 methods; SHA256 395b1b9503ff6e54ecd4034b4d2b4139080542ee948aa47daaeb9da7fb08490b
+classes7.dex Lcamera_fast_restart;->getCameraIdList()[Ljava/lang/String; 65 => true
+classes7.dex Lcamera_fast_restart;->onRestart()V 0 => true
+classes7.dex verified 11 methods; SHA256 49aaa8885d77a7563913ac4fac31f058ff11d9fa168207838cd0bed21e3f6ba1
+APK CRC, alignment and entry equality passed (2566 entries).
+APK SHA256 dacc23f4446199d3c6eb367b0e6ceeecb72227d3bf525688c3f7ef8368fe70c9

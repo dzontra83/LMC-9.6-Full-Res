@@ -11,7 +11,7 @@ fixes on top.
 
 | Phone | Line | Current build | Handoff |
 |---|---|---|---|
-| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_423](rebuild/X96_423/README423.md)** | **[X96_423 handoff](docs/X96_423_HANDOFF.md)** |
+| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_444](rebuild/X96_444/README.md)** | **[X96_444 handoff](docs/X96_444_HANDOFF.md)** |
 | **OPPO Find X9 Ultra** | X9U | **[X9U_006](rebuild/X9U_006/READMEX9U_006.md)** — X96_362 base, burst 32 + 8, skip moving-lens frames, done toast | [X9U handoff](docs/X9U_HANDOFF.md) |
 | **vivo X200 Ultra** | X200U | **[V2.6](rebuild/X200U_V2_1/README_X200U_V21.md)** — X96_174 + 281 code, X300 noise defaults, done toast | [X200U handoff](docs/X200U_HANDOFF.md) |
 
@@ -19,6 +19,8 @@ APKs are not stored here. Each build folder has a script that patches the **exac
 prints the SHA-256 of the result; the owner signs the unsigned APK.
 
 ## X300 Ultra — what the current build does
+
+On this development branch, 444 supersedes 423–443. See the [444 handoff](docs/X96_444_HANDOFF.md) for the latest verified state; the older table below is historical context.
 
 | Build | Change | Off switch (empty file in `Download/`) |
 |---|---|---|

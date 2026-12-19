@@ -1,6 +1,8 @@
 # X96 (vivo X300 Ultra) handoff — build 442, 2026-12-19
 
-Start here. This continues `docs/X96_423_HANDOFF.md` (working rules unchanged, read them there first).
+> Superseded by [X96_444_HANDOFF.md](X96_444_HANDOFF.md). The 443 plan below is historical; the actual implementation differs and is documented there.
+
+Start here for historical context. This continues `docs/X96_423_HANDOFF.md` (working rules unchanged, read them there first).
 
 ## Working rules (owner, unchanged)
 
