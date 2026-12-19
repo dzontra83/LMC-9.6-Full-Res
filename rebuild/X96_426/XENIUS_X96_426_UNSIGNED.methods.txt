@@ -1,0 +1,461 @@
+# LX96E;->onClick(Landroid/content/DialogInterface;I)V regs=12 ins=3 outs=4 tries=1
+    0: iget v0, v9, LX96E;->m:I
+    2: if-eqz v0, -> 101
+    4: nop 
+    5: nop 
+    6: nop 
+    7: nop 
+    8: nop 
+    9: nop 
+   10: nop 
+   11: nop 
+   12: nop 
+   13: nop 
+   14: nop 
+   15: nop 
+   16: nop 
+   17: nop 
+   18: nop 
+   19: nop 
+   20: nop 
+   21: nop 
+   22: nop 
+   23: nop 
+   24: nop 
+   25: nop 
+   26: nop 
+   27: nop 
+   28: nop 
+   29: nop 
+   30: nop 
+   31: nop 
+   32: nop 
+   33: nop 
+   34: nop 
+   35: nop 
+   36: nop 
+   37: nop 
+   38: nop 
+   39: nop 
+   40: nop 
+   41: nop 
+   42: nop 
+   43: nop 
+   44: nop 
+   45: nop 
+   46: nop 
+   47: nop 
+   48: nop 
+   49: nop 
+   50: nop 
+   51: nop 
+   52: nop 
+   53: nop 
+   54: nop 
+   55: nop 
+   56: nop 
+   57: nop 
+   58: nop 
+   59: nop 
+   60: nop 
+   61: nop 
+   62: nop 
+   63: nop 
+   64: nop 
+   65: nop 
+   66: nop 
+   67: nop 
+   68: nop 
+   69: nop 
+   70: nop 
+   71: nop 
+   72: nop 
+   73: nop 
+   74: nop 
+   75: nop 
+   76: nop 
+   77: nop 
+   78: nop 
+   79: iget v0, v9, LX96E;->d:I
+   81: if-eqz v0, -> 94
+   83: const-string v0, 'X96_279 experimental switches changed: camera restart (applies to the next shot)'
+   85: invoke-static {v0}, Lacquire;->lg(Ljava/lang/String;)V
+   88: const/4 v0, 1
+   89: sput v0, Lmod/add;->camera_fast_restart:I
+   91: invoke-static {}, Lmod/add;->onRestart()I
+   94: if-eqz v10, -> 374
+   96: invoke-interface {v10}, Landroid/content/DialogInterface;->dismiss()V
+   99: goto/16 -> 374
+  101: if-eqz v10, -> 374
+  103: instance-of v0, v10, Landroid/app/Dialog;
+  105: if-eqz v0, -> 374
+  107: check-cast v10, Landroid/app/Dialog;
+  109: invoke-virtual {v10}, Landroid/app/Dialog;->getContext()Landroid/content/Context;
+  112: move-result-object v1
+  113: new-instance v2, Landroid/app/AlertDialog$Builder;
+  115: const v3, 2132083138
+  118: invoke-direct {v2, v1, v3}, Landroid/app/AlertDialog$Builder;-><init>(Landroid/content/Context;I)V
+  121: const-string v3, 'Experimental (Done restarts the camera to apply; a Download txt also turns a switch on)'
+  123: invoke-virtual {v2, v3}, Landroid/app/AlertDialog$Builder;->setTitle(Ljava/lang/CharSequence;)Landroid/app/AlertDialog$Builder;
+  126: const/16 v3, 7
+  128: new-array v4, v3, [Ljava/lang/CharSequence;
+  130: new-array v5, v3, [Z
+  132: const/4 v6, 0
+  133: const-string v7, 'Long HDR+e frames, tripod only: up to 0.5 s (314)'
+  135: aput-object v7, v4, v6
+  137: const-string v7, 'x96_long314_on.txt'
+  139: invoke-static {v7}, Lacquire;->flag154(Ljava/lang/String;)Z
+  142: move-result v8
+  143: aput-boolean v8, v5, v6
+  145: const/4 v6, 1
+  146: const-string v7, 'Highlight priority: -1 EV with a lamp in the frame (278)'
+  148: aput-object v7, v4, v6
+  150: const-string v7, 'x96_hp278_on.txt'
+  152: invoke-static {v7}, Lacquire;->flag154(Ljava/lang/String;)Z
+  155: move-result v8
+  156: aput-boolean v8, v5, v6
+  158: const/4 v6, 2
+  159: const-string v7, 'RAW dump to Download (214)'
+  161: aput-object v7, v4, v6
+  163: const-string v7, 'x96_rawdump214_on.txt'
+  165: invoke-static {v7}, Lacquire;->flag154(Ljava/lang/String;)Z
+  168: move-result v8
+  169: aput-boolean v8, v5, v6
+  171: const/4 v6, 3
+  172: const-string v7, 'Bright-area EV (daylight, up to -0.5 EV) (291)'
+  174: aput-object v7, v4, v6
+  176: const-string v7, 'x96_bright291_on.txt'
+  178: invoke-static {v7}, Lacquire;->flag154(Ljava/lang/String;)Z
+  181: move-result v7
+  182: aput-boolean v7, v5, v6
+  184: const/4 v6, 4
+  185: const-string v7, 'Main 50 MP dusk: no long shutter (424 off)'
+  187: aput-object v7, v4, v6
+  189: const-string v7, 'x96_main424_off.txt'
+  191: invoke-static {v7}, Lacquire;->flag154(Ljava/lang/String;)Z
+  194: move-result v7
+  195: aput-boolean v7, v5, v6
+  197: const/4 v6, 5
+  198: const-string v7, 'Daylight ZSL -0.2 EV back (425 off)'
+  200: aput-object v7, v4, v6
+  202: const-string v7, 'x96_day425_off.txt'
+  204: invoke-static {v7}, Lacquire;->flag154(Ljava/lang/String;)Z
+  207: move-result v7
+  208: aput-boolean v7, v5, v6
+  210: const/4 v6, 6
+  211: const-string v7, 'P2 (DCG) follows the 50 MP button (426 off)'
+  213: aput-object v7, v4, v6
+  215: const-string v7, 'x96_p2dcg426_off.txt'
+  217: invoke-static {v7}, Lacquire;->flag154(Ljava/lang/String;)Z
+  220: move-result v7
+  221: aput-boolean v7, v5, v6
+  223: nop 
+  224: nop 
+  225: nop 
+  226: nop 
+  227: nop 
+  228: nop 
+  229: nop 
+  230: nop 
+  231: nop 
+  232: nop 
+  233: nop 
+  234: nop 
+  235: nop 
+  236: nop 
+  237: nop 
+  238: nop 
+  239: nop 
+  240: nop 
+  241: nop 
+  242: nop 
+  243: nop 
+  244: nop 
+  245: nop 
+  246: nop 
+  247: nop 
+  248: nop 
+  249: nop 
+  250: nop 
+  251: nop 
+  252: nop 
+  253: nop 
+  254: nop 
+  255: nop 
+  256: nop 
+  257: nop 
+  258: nop 
+  259: nop 
+  260: nop 
+  261: nop 
+  262: nop 
+  263: nop 
+  264: nop 
+  265: nop 
+  266: nop 
+  267: nop 
+  268: nop 
+  269: nop 
+  270: nop 
+  271: nop 
+  272: nop 
+  273: nop 
+  274: nop 
+  275: nop 
+  276: nop 
+  277: nop 
+  278: nop 
+  279: nop 
+  280: nop 
+  281: nop 
+  282: nop 
+  283: nop 
+  284: nop 
+  285: nop 
+  286: nop 
+  287: nop 
+  288: nop 
+  289: nop 
+  290: nop 
+  291: nop 
+  292: nop 
+  293: nop 
+  294: nop 
+  295: nop 
+  296: nop 
+  297: nop 
+  298: nop 
+  299: nop 
+  300: nop 
+  301: nop 
+  302: nop 
+  303: nop 
+  304: nop 
+  305: nop 
+  306: nop 
+  307: nop 
+  308: nop 
+  309: nop 
+  310: nop 
+  311: nop 
+  312: nop 
+  313: nop 
+  314: nop 
+  315: nop 
+  316: nop 
+  317: nop 
+  318: nop 
+  319: nop 
+  320: nop 
+  321: nop 
+  322: nop 
+  323: nop 
+  324: nop 
+  325: nop 
+  326: nop 
+  327: nop 
+  328: nop 
+  329: nop 
+  330: nop 
+  331: nop 
+  332: nop 
+  333: nop 
+  334: nop 
+  335: nop 
+  336: nop 
+  337: nop 
+  338: nop 
+  339: nop 
+  340: nop 
+  341: nop 
+  342: nop 
+  343: nop 
+  344: nop 
+  345: nop 
+  346: nop 
+  347: nop 
+  348: nop 
+  349: nop 
+  350: nop 
+  351: nop 
+  352: nop 
+  353: nop 
+  354: nop 
+  355: invoke-virtual {v2, v4, v5, v9}, Landroid/app/AlertDialog$Builder;->setMultiChoiceItems([Ljava/lang/CharSequence;[ZLandroid/content/DialogInterface$OnMultiChoiceClickListener;)Landroid/app/AlertDialog$Builder;
+  358: const/4 v6, 1
+  359: iput v6, v9, LX96E;->m:I
+  361: const-string v6, 'Done'
+  363: invoke-virtual {v2, v6, v9}, Landroid/app/AlertDialog$Builder;->setPositiveButton(Ljava/lang/CharSequence;Landroid/content/DialogInterface$OnClickListener;)Landroid/app/AlertDialog$Builder;
+  366: nop 
+  367: nop 
+  368: nop 
+  369: nop 
+  370: nop 
+  371: invoke-virtual {v2}, Landroid/app/AlertDialog$Builder;->show()Landroid/app/AlertDialog;
+  374: return-void 
+  375: move-exception v0
+  376: return-void 
+
+# LX96E;->onClick(Landroid/content/DialogInterface;IZ)V regs=10 ins=4 outs=2 tries=1
+    0: const/16 v0, 7
+    2: new-array v1, v0, [Ljava/lang/String;
+    4: const/4 v2, 0
+    5: const-string v3, 'x96_long314_on.txt'
+    7: aput-object v3, v1, v2
+    9: const/4 v2, 1
+   10: const-string v3, 'x96_hp278_on.txt'
+   12: aput-object v3, v1, v2
+   14: const/4 v2, 2
+   15: const-string v3, 'x96_rawdump214_on.txt'
+   17: aput-object v3, v1, v2
+   19: const/4 v2, 3
+   20: const-string v3, 'x96_bright291_on.txt'
+   22: aput-object v3, v1, v2
+   24: const/4 v2, 4
+   25: const-string v3, 'x96_main424_off.txt'
+   27: aput-object v3, v1, v2
+   29: const/4 v2, 5
+   30: const-string v3, 'x96_day425_off.txt'
+   32: aput-object v3, v1, v2
+   34: const/4 v2, 6
+   35: const-string v3, 'x96_p2dcg426_off.txt'
+   37: aput-object v3, v1, v2
+   39: nop 
+   40: nop 
+   41: nop 
+   42: nop 
+   43: nop 
+   44: nop 
+   45: nop 
+   46: nop 
+   47: nop 
+   48: nop 
+   49: nop 
+   50: nop 
+   51: nop 
+   52: nop 
+   53: nop 
+   54: nop 
+   55: nop 
+   56: nop 
+   57: nop 
+   58: nop 
+   59: nop 
+   60: nop 
+   61: nop 
+   62: nop 
+   63: nop 
+   64: nop 
+   65: nop 
+   66: nop 
+   67: nop 
+   68: nop 
+   69: nop 
+   70: nop 
+   71: nop 
+   72: nop 
+   73: nop 
+   74: nop 
+   75: nop 
+   76: nop 
+   77: nop 
+   78: nop 
+   79: nop 
+   80: nop 
+   81: nop 
+   82: nop 
+   83: nop 
+   84: nop 
+   85: nop 
+   86: nop 
+   87: nop 
+   88: nop 
+   89: nop 
+   90: nop 
+   91: aget-object v2, v1, v8
+   93: const-string v3, 'x96x_'
+   95: invoke-virtual {v3, v2}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+   98: move-result-object v3
+   99: const-string v4, '1'
+  101: if-nez v9, -> 105
+  103: const-string v4, '0'
+  105: invoke-static {v3, v4}, Lmod/Fix/Pref;->setKeyStringSync(Ljava/lang/String;Ljava/lang/String;)V
+  108: invoke-static {}, Ljava/lang/System;->getProperties()Ljava/util/Properties;
+  111: move-result-object v0
+  112: invoke-interface {v0, v2}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+  115: invoke-static {v2}, Lacquire;->flag154(Ljava/lang/String;)Z
+  118: const/4 v5, 1
+  119: iput v5, v6, LX96E;->d:I
+  121: const-string v5, 'X96HP278'
+  123: invoke-interface {v0, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+  126: const-string v5, 'X96HI278'
+  128: invoke-interface {v0, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+  131: const-string v5, 'X96LS278'
+  133: invoke-interface {v0, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+  136: const-string v5, 'X96HT278'
+  138: invoke-interface {v0, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+  141: const-string v5, 'X96BA291Share'
+  143: invoke-interface {v0, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+  146: const-string v5, 'X96BA291Held'
+  148: invoke-interface {v0, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+  151: const-string v5, 'X96BA291Low'
+  153: invoke-interface {v0, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+  156: const-string v5, 'X96BA291Start'
+  158: invoke-interface {v0, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+  161: const-string v5, 'X96BA291Time'
+  163: invoke-interface {v0, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+  166: const-string v5, 'X96BA291Log'
+  168: invoke-interface {v0, v5}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+  171: const-string v3, 'X96_275 experimental switch '
+  173: invoke-virtual {v3, v2}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+  176: move-result-object v3
+  177: const-string v5, ' = '
+  179: invoke-virtual {v3, v5}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+  182: move-result-object v3
+  183: invoke-virtual {v3, v4}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+  186: move-result-object v3
+  187: invoke-static {v3}, Lacquire;->lg(Ljava/lang/String;)V
+  190: return-void 
+  191: move-exception v0
+  192: return-void 
+
+# Lacquire;->pf()Z regs=4 ins=0 outs=3 tries=1
+    0: const-string v0, 'android.app.ActivityThread'
+    2: invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+    5: move-result-object v0
+    6: const/4 v1, 0
+    7: new-array v2, v1, [Ljava/lang/Class;
+    9: const-string v3, 'currentApplication'
+   11: invoke-virtual {v0, v3, v2}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+   14: move-result-object v0
+   15: new-array v2, v1, [Ljava/lang/Object;
+   17: const/4 v3, 0
+   18: invoke-virtual {v0, v3, v2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+   21: move-result-object v0
+   22: check-cast v0, Landroid/content/Context;
+   24: invoke-static {v0}, Landroid/preference/PreferenceManager;->getDefaultSharedPreferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
+   27: move-result-object v0
+   28: const-string v1, 'pref_lib_profile_selection_key'
+   30: const-string v2, '0'
+   32: invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+   35: move-result-object v1
+   36: const-string v2, '1'
+   38: invoke-virtual {v2, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   41: move-result v1
+   42: if-eqz v1, -> 54
+   44: const-string v1, 'x96_p2dcg426_off.txt'
+   46: invoke-static {v1}, Lacquire;->flag154(Ljava/lang/String;)Z
+   49: move-result v1
+   50: if-nez v1, -> 54
+   52: const/4 v1, 0
+   53: return v1
+   54: const-string v1, 'pref_capture_resolution'
+   56: const-string v2, '0'
+   58: invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+   61: move-result-object v0
+   62: const-string v1, '1'
+   64: invoke-virtual {v1, v0}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   67: move-result v1
+   68: return v1
+   69: const/4 v1, 0
+   70: return v1
