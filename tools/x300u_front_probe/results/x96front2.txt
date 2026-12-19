@@ -1,0 +1,223 @@
+Xenius X300 Ultra front-camera 50 MP probe 2 (Xenius-style session: RAW16 + YUV, AE warm-up, forceSensorMode int[] on the still only)
+model=V2562 build=PD2547BF_EX_A_17.1.7.7.W20 sdk=37
+all vivo keys at start (not -1 / -999): k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+keys at start: key1=1 key33=2 key40=0
+flags: 2 vivo keys as session parameters, 8 vivo keys (ai_highresolution 1, ultra_highresolution 0, is_ProRaw_on 2, echo.mode 2, uiSwitch_state 0, is_pro_mode 1, ui_module 74) on every request, 4 viewfinder 1920x1440, 128 YUV 640x480 in the session + 1.5 s AE warm-up, 32 manual 30 ms ISO 800, 64 no forceSensorMode; forceSensorMode = int[]{n} on the still request only; key40=1 in every test (restored after)
+native lib loaded
+
+== T1 camera 4 RAW16 8192x6144 forceSensorMode=4 flags=138 XENIUS-VIVO-KEYS VIVO-KEYS-AS-SESSION-PARAMS +YUV-640x480 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 26 ms
+   session parameters (vivo keys) set
+   configure (173 ms): OK
+   AE warm-up 1.5 s on YUV 640x480 done
+   NO still frame within 8 s
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T2 camera 3 RAW16 8192x6144 forceSensorMode=3 flags=138 XENIUS-VIVO-KEYS VIVO-KEYS-AS-SESSION-PARAMS +YUV-640x480 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 18 ms
+   session parameters (vivo keys) set
+   configure (77 ms): OK
+   AE warm-up 1.5 s on YUV 640x480 done
+   NO still frame within 8 s
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T3 camera 1 RAW16 8192x6144 forceSensorMode=0 flags=202 XENIUS-VIVO-KEYS VIVO-KEYS-AS-SESSION-PARAMS NO-forceSensorMode +YUV-640x480 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 16 ms
+   session parameters (vivo keys) set
+   configure (60 ms): OK
+   AE warm-up 1.5 s on YUV 640x480 done
+   still frame in 1334 ms: 8192x6144 format=32
+   result: exposure ns=25000000000 ISO=800 frameDuration ns=682549743 aeMode=1 aeState=null focusDist=1.8207594 postRawBoost=1145
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=0 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=0 max=0 mean=0 clipped(>=1020) permille=0 near-black(<=70) permille=1000
+   best-exposed 512x512 tile at x=3840 y=2816 (well-exposed samples permille=0)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=0 across=0 | V inside=0 across=0 => no 2x2 quad pattern (Bayer, remosaiced or binned)
+   64x64 means TL=0 TR=0 BL=0 BR=0 C=0
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front2_T3_cam1_crop512x512_x3840_y2816.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front2_T3_cam1_preview1024x768.raw
+   device closed after 1 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T4 camera 1 RAW16 8192x6144 forceSensorMode=0 flags=138 XENIUS-VIVO-KEYS VIVO-KEYS-AS-SESSION-PARAMS +YUV-640x480 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 13 ms
+   session parameters (vivo keys) set
+   configure (60 ms): OK
+   AE warm-up 1.5 s on YUV 640x480 done
+   still frame in 1086 ms: 8192x6144 format=32
+   result: exposure ns=25000000000 ISO=800 frameDuration ns=682549743 aeMode=1 aeState=null focusDist=2.1481855 postRawBoost=1145
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=0 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=0 max=0 mean=0 clipped(>=1020) permille=0 near-black(<=70) permille=1000
+   best-exposed 512x512 tile at x=3840 y=2816 (well-exposed samples permille=0)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=0 across=0 | V inside=0 across=0 => no 2x2 quad pattern (Bayer, remosaiced or binned)
+   64x64 means TL=0 TR=0 BL=0 BR=0 C=0
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front2_T4_cam1_crop512x512_x3840_y2816.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front2_T4_cam1_preview1024x768.raw
+   device closed after 3 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T5 camera 1 RAW16 8192x6144 forceSensorMode=1 flags=138 XENIUS-VIVO-KEYS VIVO-KEYS-AS-SESSION-PARAMS +YUV-640x480 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 15 ms
+   session parameters (vivo keys) set
+   configure (60 ms): OK
+   AE warm-up 1.5 s on YUV 640x480 done
+   still frame in 784 ms: 8192x6144 format=32
+   result: exposure ns=25000000000 ISO=8000 frameDuration ns=396496671 aeMode=1 aeState=null focusDist=2.0827003 postRawBoost=197
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=0 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=0 max=0 mean=0 clipped(>=1020) permille=0 near-black(<=70) permille=1000
+   best-exposed 512x512 tile at x=3840 y=2816 (well-exposed samples permille=0)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=0 across=0 | V inside=0 across=0 => no 2x2 quad pattern (Bayer, remosaiced or binned)
+   64x64 means TL=0 TR=0 BL=0 BR=0 C=0
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front2_T5_cam1_crop512x512_x3840_y2816.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front2_T5_cam1_preview1024x768.raw
+   device closed after 1 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T6 camera 1 RAW16 8192x6144 forceSensorMode=2 flags=138 XENIUS-VIVO-KEYS VIVO-KEYS-AS-SESSION-PARAMS +YUV-640x480 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 17 ms
+   session parameters (vivo keys) set
+   configure (54 ms): OK
+   AE warm-up 1.5 s on YUV 640x480 done
+   still frame in 787 ms: 8192x6144 format=32
+   result: exposure ns=25000000000 ISO=8000 frameDuration ns=396496671 aeMode=1 aeState=null focusDist=2.017215 postRawBoost=197
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=0 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=0 max=0 mean=0 clipped(>=1020) permille=0 near-black(<=70) permille=1000
+   best-exposed 512x512 tile at x=3840 y=2816 (well-exposed samples permille=0)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=0 across=0 | V inside=0 across=0 => no 2x2 quad pattern (Bayer, remosaiced or binned)
+   64x64 means TL=0 TR=0 BL=0 BR=0 C=0
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front2_T6_cam1_crop512x512_x3840_y2816.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front2_T6_cam1_preview1024x768.raw
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T7 camera 1 RAW16 8192x6144 forceSensorMode=3 flags=138 XENIUS-VIVO-KEYS VIVO-KEYS-AS-SESSION-PARAMS +YUV-640x480 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 14 ms
+   session parameters (vivo keys) set
+   configure (57 ms): OK
+   AE warm-up 1.5 s on YUV 640x480 done
+   still frame in 723 ms: 8192x6144 format=32
+   result: exposure ns=25000000000 ISO=8000 frameDuration ns=396496671 aeMode=1 aeState=null focusDist=2.017215 postRawBoost=197
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=0 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=0 max=0 mean=0 clipped(>=1020) permille=0 near-black(<=70) permille=1000
+   best-exposed 512x512 tile at x=3840 y=2816 (well-exposed samples permille=0)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=0 across=0 | V inside=0 across=0 => no 2x2 quad pattern (Bayer, remosaiced or binned)
+   64x64 means TL=0 TR=0 BL=0 BR=0 C=0
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front2_T7_cam1_crop512x512_x3840_y2816.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front2_T7_cam1_preview1024x768.raw
+   device closed after 1 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T8 camera 1 RAW16 8192x6144 forceSensorMode=4 flags=138 XENIUS-VIVO-KEYS VIVO-KEYS-AS-SESSION-PARAMS +YUV-640x480 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 21 ms
+   session parameters (vivo keys) set
+   configure (58 ms): OK
+   AE warm-up 1.5 s on YUV 640x480 done
+   still frame in 784 ms: 8192x6144 format=32
+   result: exposure ns=25000000000 ISO=8000 frameDuration ns=396496671 aeMode=1 aeState=null focusDist=2.066329 postRawBoost=197
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=0 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=0 max=0 mean=0 clipped(>=1020) permille=0 near-black(<=70) permille=1000
+   best-exposed 512x512 tile at x=3840 y=2816 (well-exposed samples permille=0)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=0 across=0 | V inside=0 across=0 => no 2x2 quad pattern (Bayer, remosaiced or binned)
+   64x64 means TL=0 TR=0 BL=0 BR=0 C=0
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front2_T8_cam1_crop512x512_x3840_y2816.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front2_T8_cam1_preview1024x768.raw
+   device closed after 1 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T9 camera 1 RAW16 8192x6144 forceSensorMode=5 flags=138 XENIUS-VIVO-KEYS VIVO-KEYS-AS-SESSION-PARAMS +YUV-640x480 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 16 ms
+   session parameters (vivo keys) set
+   configure (58 ms): OK
+   AE warm-up 1.5 s on YUV 640x480 done
+   still frame in 784 ms: 8192x6144 format=32
+   result: exposure ns=25000000000 ISO=8000 frameDuration ns=422157418 aeMode=1 aeState=null focusDist=2.0499578 postRawBoost=185
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=0 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=0 max=0 mean=0 clipped(>=1020) permille=0 near-black(<=70) permille=1000
+   best-exposed 512x512 tile at x=3840 y=2816 (well-exposed samples permille=0)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=0 across=0 | V inside=0 across=0 => no 2x2 quad pattern (Bayer, remosaiced or binned)
+   64x64 means TL=0 TR=0 BL=0 BR=0 C=0
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front2_T9_cam1_crop512x512_x3840_y2816.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front2_T9_cam1_preview1024x768.raw
+   device closed after 2 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T10 camera 1 RAW16 8192x6144 forceSensorMode=6 flags=138 XENIUS-VIVO-KEYS VIVO-KEYS-AS-SESSION-PARAMS +YUV-640x480 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 13 ms
+   session parameters (vivo keys) set
+   configure (56 ms): OK
+   AE warm-up 1.5 s on YUV 640x480 done
+   still frame in 785 ms: 8192x6144 format=32
+   result: exposure ns=25000000000 ISO=8000 frameDuration ns=422157418 aeMode=1 aeState=null focusDist=2.066329 postRawBoost=185
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=0 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=0 max=0 mean=0 clipped(>=1020) permille=0 near-black(<=70) permille=1000
+   best-exposed 512x512 tile at x=3840 y=2816 (well-exposed samples permille=0)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=0 across=0 | V inside=0 across=0 => no 2x2 quad pattern (Bayer, remosaiced or binned)
+   64x64 means TL=0 TR=0 BL=0 BR=0 C=0
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front2_T10_cam1_crop512x512_x3840_y2816.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front2_T10_cam1_preview1024x768.raw
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T11 camera 4 RAW16 8192x6144 forceSensorMode=4 flags=136 XENIUS-VIVO-KEYS +YUV-640x480 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 16 ms
+   configure (57 ms): OK
+   AE warm-up 1.5 s on YUV 640x480 done
+   NO still frame within 8 s
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T12 camera 1 RAW16 8192x6144 forceSensorMode=0 flags=206 VIEWFINDER XENIUS-VIVO-KEYS VIVO-KEYS-AS-SESSION-PARAMS NO-forceSensorMode +YUV-640x480 + AE-WARMUP 1.5 s
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 15 ms
+   session parameters (vivo keys) set
+   configure (31 ms): OK
+   viewfinder frames in 1.5 s: 0
+   EXCEPTION: android.hardware.camera2.CameraAccessException: CAMERA_ERROR (3): The camera device has encountered a serious error
+   device closed after 0 ms
+   all keys after: k0=0 k1=0 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=0 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k55=-2 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=-1
+
+DONE. Please send Download/x96front2.txt and the x96front2_T*.raw files.

@@ -34,3 +34,18 @@ Build: `python3 mkfront1.py` (uses ../x200u_probe/mkprobe.py and ../x200u_probe/
   the binned 12 MP frame. Not 50 MP.
 - Probe 2 (`mkfront2.py`): Xenius-style session (RAW16 8192x6144 + YUV, vivo keys as session parameters and on every
   request, 1.5 s AE warm-up, forceSensorMode as int[] on the still only), UW and main controls, front modes none / 0..6.
+
+## Probe 2 result (08:17)
+- UW (T1, T11) and main (T2) controls: no frame in 8 s again.
+- Front with vivo keys (T3-T10): a frame arrives, but the whole buffer is zero (all previews 0) and the metadata is
+  garbage (exposure 25 s, ISO 800/8000).
+- T12 (front + 1920x1440 viewfinder): CAMERA_ERROR; key33 went to -1 and key1 to 0 afterwards.
+- Missed: the 418c / RawR rule. The HAL keeps its last full-size/binned choice until a **decision frame** (preview
+  template, YUV companion only, `current_ui_module 74`). And `ui_module 74` on the session blocks shots (417);
+  probe 2 put it there.
+
+## Probe 3 (`mkfront3.py`)
+Xenius 423 / RawR sequence: session keys (ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0), YUV 320x240 + RAW16 8192x6144,
+1.5 s AE warm-up on the YUV (no vivo keys), decision frame waited for (3 s), then the still with the warm282 key set
+(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) + forceSensorMode int[] + manual
+30 ms ISO 800. Controls UW 4 / main 3 / tele 1, front none / 4 / 0 / 1 / 2 / 3 / 5, UW without the decision frame.
