@@ -1,0 +1,136 @@
+Xenius X300 Ultra front-camera 50 MP probe 1 (camera 1, RAW16 8192x6144)
+model=V2562 build=PD2547BF_EX_A_17.1.7.7.W20 sdk=37
+all vivo keys at start (not -1 / -999): k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+keys at start: key1=1 key33=2 key40=0
+flags: 2 session parameters, 8 Xenius X300U vivo keys (ai_highresolution 1, ultra_highresolution 0, is_ProRaw_on 2, echo.mode 2, uiSwitch_state 0, is_pro_mode 1, ui_module 74) on session + still, 32 manual 30 ms ISO 800, 64 no forceSensorMode; key40=1 in every test (restored after); RAW16 reader uses GPU_DATA_BUFFER; one still per test
+native lib loaded
+
+== T1 camera 4 RAW16 8192x6144 forceSensorMode=4 flags=42 SESSION-PARAM XENIUS-VIVO-KEYS MANUAL(30 ms, ISO 800) (50 MP session holds the RAW16 stream ONLY, like RawR's photo session)
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 61 ms
+   session parameters set
+   configure (136 ms): OK
+   NO still frame within 8 s
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T2 camera 1 RAW16 8192x6144 forceSensorMode=0 flags=106 SESSION-PARAM XENIUS-VIVO-KEYS MANUAL(30 ms, ISO 800) NO-forceSensorMode (50 MP session holds the RAW16 stream ONLY, like RawR's photo session)
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 14 ms
+   session parameters set
+   configure (27 ms): OK
+   NO still frame within 8 s
+   device closed after 1 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T3 camera 1 RAW16 8192x6144 forceSensorMode=0 flags=42 SESSION-PARAM XENIUS-VIVO-KEYS MANUAL(30 ms, ISO 800) (50 MP session holds the RAW16 stream ONLY, like RawR's photo session)
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 11 ms
+   session parameters set
+   configure (25 ms): OK
+   NO still frame within 8 s
+   device closed after 1 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T4 camera 1 RAW16 8192x6144 forceSensorMode=1 flags=42 SESSION-PARAM XENIUS-VIVO-KEYS MANUAL(30 ms, ISO 800) (50 MP session holds the RAW16 stream ONLY, like RawR's photo session)
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 15 ms
+   session parameters set
+   configure (25 ms): OK
+   NO still frame within 8 s
+   device closed after 1 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T5 camera 1 RAW16 8192x6144 forceSensorMode=2 flags=42 SESSION-PARAM XENIUS-VIVO-KEYS MANUAL(30 ms, ISO 800) (50 MP session holds the RAW16 stream ONLY, like RawR's photo session)
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 14 ms
+   session parameters set
+   configure (27 ms): OK
+   NO still frame within 8 s
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T6 camera 1 RAW16 8192x6144 forceSensorMode=3 flags=42 SESSION-PARAM XENIUS-VIVO-KEYS MANUAL(30 ms, ISO 800) (50 MP session holds the RAW16 stream ONLY, like RawR's photo session)
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 16 ms
+   session parameters set
+   configure (24 ms): OK
+   NO still frame within 8 s
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T7 camera 1 RAW16 8192x6144 forceSensorMode=4 flags=42 SESSION-PARAM XENIUS-VIVO-KEYS MANUAL(30 ms, ISO 800) (50 MP session holds the RAW16 stream ONLY, like RawR's photo session)
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 17 ms
+   session parameters set
+   configure (24 ms): OK
+   NO still frame within 8 s
+   device closed after 1 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T8 camera 1 RAW16 8192x6144 forceSensorMode=5 flags=42 SESSION-PARAM XENIUS-VIVO-KEYS MANUAL(30 ms, ISO 800) (50 MP session holds the RAW16 stream ONLY, like RawR's photo session)
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 19 ms
+   session parameters set
+   configure (25 ms): OK
+   NO still frame within 8 s
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T9 camera 1 RAW16 8192x6144 forceSensorMode=0 flags=98 SESSION-PARAM MANUAL(30 ms, ISO 800) NO-forceSensorMode (50 MP session holds the RAW16 stream ONLY, like RawR's photo session)
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 11 ms
+   session parameters set
+   configure (119 ms): OK
+   still frame in 241 ms: 8192x6144 format=32
+   result: exposure ns=29999980 ISO=800 frameDuration ns=33336334 aeMode=0 aeState=0 focusDist=2.5083542 postRawBoost=100
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=0 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908288 lock=0
+   whole frame (every 4th px): min=0 max=1023 mean=28 clipped(>=1020) permille=0 near-black(<=70) permille=765
+   best-exposed 512x512 tile at x=3584 y=1024 (well-exposed samples permille=1000)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=279135 across=278237 | V inside=211233 across=209887 => no 2x2 quad pattern (Bayer, remosaiced or binned)
+   64x64 means TL=123 TR=127 BL=0 BR=0 C=0
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front1_T9_cam1_crop512x512_x3584_y1024.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front1_T9_cam1_preview1024x768.raw
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+== T10 camera 1 RAW16 4096x3072 forceSensorMode=0 flags=98 SESSION-PARAM MANUAL(30 ms, ISO 800) NO-forceSensorMode (50 MP session holds the RAW16 stream ONLY, like RawR's photo session)
+   all keys before: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys before: key40=0 key33=2 -> set: key40=1 key33=2
+   opened in 15 ms
+   session parameters set
+   configure (47 ms): OK
+   still frame in 241 ms: 4096x3072 format=32
+   result: exposure ns=29999980 ISO=800 frameDuration ns=33336334 aeMode=0 aeState=0 focusDist=2.5083542 postRawBoost=100
+   Java plane read OK: rowStride=8192 bytes=25165824 centre 64x64 mean=85 (compare the native C= below)
+   native rc=0 buffer 4096x3072 stride=4096 format=32 usage=16908288 lock=0
+   whole frame (every 4th px): min=62 max=1023 mean=134 clipped(>=1020) permille=3 near-black(<=70) permille=8
+   best-exposed 512x512 tile at x=1280 y=768 (well-exposed samples permille=1000)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=1427787 across=1427764 | V inside=1430673 across=1426649 => no 2x2 quad pattern (Bayer, remosaiced or binned)
+   64x64 means TL=86 TR=116 BL=78 BR=110 C=85
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front1_T10_cam1_crop512x512_x1280_y768.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front1_T10_cam1_preview512x384.raw
+   device closed after 0 ms
+   all keys after: k0=0 k1=1 k2=0 k3=0 k4=0 k5=0 k8=0 k9=0 k10=0 k11=0 k13=0 k14=0 k15=0 k16=0 k17=0 k18=0 k19=0 k21=0 k22=1 k23=0 k24=0 k25=0 k26=0 k27=0 k28=0 k30=0 k32=0 k33=2 k35=0 k36=0 k37=0 k38=0 k40=0 k41=0 k45=0 k46=0 k47=0 k48=0 k49=0 k52=0 k56=0 k57=0 k63=0 k67=0
+   keys restored: key40=0 key33=2
+
+DONE. Please send Download/x96front1.txt and the x96front1_T*.raw files.

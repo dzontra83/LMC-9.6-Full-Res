@@ -25,3 +25,12 @@ any test reports a configure failure or no frame. No root needed. key40 is resto
 
 Build: `python3 mkfront1.py` (uses ../x200u_probe/mkprobe.py and ../x200u_probe/native, clang) ->
 /tmp/X96_FRONTPROBE1_UNSIGNED.apk.
+
+## Result (2026-12-19 08:13)
+- T1 (UW control) failed: configure OK, no frame in 8 s. So the probe-1 recipe (forceSensorMode as a session parameter,
+  RAW16-only session, manual still with no warm-up) is not how the X300U gives 50 MP - T2-T8 prove nothing.
+- T9 (key40 only): a frame arrived, but only the top quarter of the 8192x6144 buffer holds data: exactly 25,165,824
+  bytes = one 4096x3072 RAW16 frame, laid out at an 8192 stride (corr 0.95 with T10). The HAL ignored the size and sent
+  the binned 12 MP frame. Not 50 MP.
+- Probe 2 (`mkfront2.py`): Xenius-style session (RAW16 8192x6144 + YUV, vivo keys as session parameters and on every
+  request, 1.5 s AE warm-up, forceSensorMode as int[] on the still only), UW and main controls, front modes none / 0..6.
