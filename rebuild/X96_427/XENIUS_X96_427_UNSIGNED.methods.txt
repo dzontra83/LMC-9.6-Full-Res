@@ -1,0 +1,150 @@
+# Lacquire;->pf()Z regs=10 ins=0 outs=3 tries=1
+    0: const-string v0, 'android.app.ActivityThread'
+    2: invoke-static {v0}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+    5: move-result-object v0
+    6: const/4 v1, 0
+    7: new-array v2, v1, [Ljava/lang/Class;
+    9: const-string v3, 'currentApplication'
+   11: invoke-virtual {v0, v3, v2}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+   14: move-result-object v0
+   15: new-array v2, v1, [Ljava/lang/Object;
+   17: const/4 v3, 0
+   18: invoke-virtual {v0, v3, v2}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+   21: move-result-object v0
+   22: check-cast v0, Landroid/content/Context;
+   24: invoke-static {v0}, Landroid/preference/PreferenceManager;->getDefaultSharedPreferences(Landroid/content/Context;)Landroid/content/SharedPreferences;
+   27: move-result-object v0
+   28: const-string v1, 'pref_lib_profile_selection_key'
+   30: const-string v2, '0'
+   32: invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+   35: move-result-object v1
+   36: const-string v2, '1'
+   38: invoke-virtual {v2, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   41: move-result v1
+   42: if-eqz v1, -> 155
+   44: const-string v1, 'x96_p2dcg426_off.txt'
+   46: invoke-static {v1}, Lacquire;->flag154(Ljava/lang/String;)Z
+   49: move-result v1
+   50: if-nez v1, -> 155
+   52: const-string v1, 'pref_capture_resolution'
+   54: const-string v2, '0'
+   56: invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+   59: move-result-object v1
+   60: const-string v2, '1'
+   62: invoke-virtual {v2, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+   65: move-result v1
+   66: if-eqz v1, -> 153
+   68: invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+   71: move-result-object v4
+   72: const-string v5, 'android.content.SharedPreferences$Editor'
+   74: invoke-static {v5}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+   77: move-result-object v5
+   78: const/4 v8, 2
+   79: new-array v6, v8, [Ljava/lang/Class;
+   81: const-class v7, Ljava/lang/String;
+   83: const/4 v8, 0
+   84: aput-object v7, v6, v8
+   86: const/4 v8, 1
+   87: aput-object v7, v6, v8
+   89: const-string v7, 'putString'
+   91: invoke-virtual {v5, v7, v6}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+   94: move-result-object v5
+   95: const/4 v8, 2
+   96: new-array v6, v8, [Ljava/lang/Object;
+   98: const-string v7, 'x96_p1_capres426'
+  100: const/4 v8, 0
+  101: aput-object v7, v6, v8
+  103: const-string v7, '1'
+  105: const/4 v8, 1
+  106: aput-object v7, v6, v8
+  108: invoke-virtual {v5, v4, v6}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+  111: const-string v5, 'android.content.SharedPreferences$Editor'
+  113: invoke-static {v5}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+  116: move-result-object v5
+  117: const/4 v8, 2
+  118: new-array v6, v8, [Ljava/lang/Class;
+  120: const-class v7, Ljava/lang/String;
+  122: const/4 v8, 0
+  123: aput-object v7, v6, v8
+  125: const/4 v8, 1
+  126: aput-object v7, v6, v8
+  128: const-string v7, 'putString'
+  130: invoke-virtual {v5, v7, v6}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+  133: move-result-object v5
+  134: const/4 v8, 2
+  135: new-array v6, v8, [Ljava/lang/Object;
+  137: const-string v7, 'pref_capture_resolution'
+  139: const/4 v8, 0
+  140: aput-object v7, v6, v8
+  142: const-string v7, '0'
+  144: const/4 v8, 1
+  145: aput-object v7, v6, v8
+  147: invoke-virtual {v5, v4, v6}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+  150: invoke-interface {v4}, Landroid/content/SharedPreferences$Editor;->commit()Z
+  153: const/4 v1, 0
+  154: return v1
+  155: const-string v1, 'x96_p1_capres426'
+  157: const-string v2, '0'
+  159: invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+  162: move-result-object v1
+  163: const-string v2, '1'
+  165: invoke-virtual {v2, v1}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  168: move-result v1
+  169: if-eqz v1, -> 256
+  171: invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+  174: move-result-object v4
+  175: const-string v5, 'android.content.SharedPreferences$Editor'
+  177: invoke-static {v5}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+  180: move-result-object v5
+  181: const/4 v8, 2
+  182: new-array v6, v8, [Ljava/lang/Class;
+  184: const-class v7, Ljava/lang/String;
+  186: const/4 v8, 0
+  187: aput-object v7, v6, v8
+  189: const/4 v8, 1
+  190: aput-object v7, v6, v8
+  192: const-string v7, 'putString'
+  194: invoke-virtual {v5, v7, v6}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+  197: move-result-object v5
+  198: const/4 v8, 2
+  199: new-array v6, v8, [Ljava/lang/Object;
+  201: const-string v7, 'pref_capture_resolution'
+  203: const/4 v8, 0
+  204: aput-object v7, v6, v8
+  206: const-string v7, '1'
+  208: const/4 v8, 1
+  209: aput-object v7, v6, v8
+  211: invoke-virtual {v5, v4, v6}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+  214: const-string v5, 'android.content.SharedPreferences$Editor'
+  216: invoke-static {v5}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
+  219: move-result-object v5
+  220: const/4 v8, 2
+  221: new-array v6, v8, [Ljava/lang/Class;
+  223: const-class v7, Ljava/lang/String;
+  225: const/4 v8, 0
+  226: aput-object v7, v6, v8
+  228: const/4 v8, 1
+  229: aput-object v7, v6, v8
+  231: const-string v7, 'putString'
+  233: invoke-virtual {v5, v7, v6}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+  236: move-result-object v5
+  237: const/4 v8, 2
+  238: new-array v6, v8, [Ljava/lang/Object;
+  240: const-string v7, 'x96_p1_capres426'
+  242: const/4 v8, 0
+  243: aput-object v7, v6, v8
+  245: const-string v7, '0'
+  247: const/4 v8, 1
+  248: aput-object v7, v6, v8
+  250: invoke-virtual {v5, v4, v6}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+  253: invoke-interface {v4}, Landroid/content/SharedPreferences$Editor;->commit()Z
+  256: const-string v1, 'pref_capture_resolution'
+  258: const-string v2, '0'
+  260: invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+  263: move-result-object v0
+  264: const-string v1, '1'
+  266: invoke-virtual {v1, v0}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+  269: move-result v1
+  270: return v1
+  271: const/4 v1, 0
+  272: return v1
