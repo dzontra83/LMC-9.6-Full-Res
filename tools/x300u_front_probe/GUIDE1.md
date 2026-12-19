@@ -62,3 +62,14 @@ Standard Android maximum-resolution path (the front lists 8192x6144 in the Maxim
 sensorPixelMode MAXIMUM_RESOLUTION and SENSOR_PIXEL_MODE 1 on the still, no vivo keys, no key40. Tests: UW vivo control,
 UW standard path, front standard, front standard + key40, front standard + vivo session/still keys, front 12 MP baseline.
 X200U-era key33 / key1 handling and logging removed; only key40 is touched.
+
+## Probe 4 result (08:33) - standard path not available
+- UW vivo control (T1): full 50 MP quad frame again.
+- Standard max-res path (sensorPixelMode MAXIMUM_RESOLUTION): configure FAILED in 1-3 ms on the UW (T2) and the front
+  (T3-T5), with or without key40 / vivo keys. Rejected before the HAL is involved (no ULTRA_HIGH_RESOLUTION_SENSOR
+  capability on any camera). Front 12 MP baseline (T6) fine.
+
+## Verdict
+Front camera 50 MP is not reachable from a third-party app on this firmware: the vivo full-size path crashes the front
+pipeline (probe 3), the standard Android path is refused for every camera (probe 4), and key40 alone gives the binned
+frame (probe 1). Only open lead: if the stock vivo camera takes 50 MP selfies, its front module keys (VivoCamera.apk).

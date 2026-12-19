@@ -1,0 +1,78 @@
+Xenius X300 Ultra front-camera 50 MP probe 4 (standard Android maximum-resolution path)
+model=V2562 build=PD2547BF_EX_A_17.1.7.7.W20 sdk=37
+key40 at start=0
+Probe 4: the standard Android maximum-resolution path (no vivo full-size keys) vs the vivo path. Flag 1 = RAW16 output with sensorPixelMode MAXIMUM_RESOLUTION + SENSOR_PIXEL_MODE 1 on the still; 4096 = key40 not set; 2/8 vivo session/still keys; 16 decision frame; 32 manual 30 ms ISO 800; 64 no forceSensorMode; 128 YUV 320x240 + AE warm-up
+native lib loaded
+
+== T1 camera 4 RAW16 8192x6144 forceSensorMode=4 flags=186 DECISION-FRAME(ui_module 74, YUV only) STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) +YUV-320x240 + AE-WARMUP 1.5 s
+   key40 before=0 -> set: key40=1
+   opened in 30 ms
+   session parameters (vivo keys) set
+   configure (122 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   decision frame (471 ms): result OK
+   still frame in 422 ms: 8192x6144 format=32
+   result: exposure ns=30000000 ISO=800 frameDuration ns=33333333 aeMode=0 aeState=null focusDist=5.9168863 postRawBoost=100
+   Java plane read OK: rowStride=16384 bytes=100663296 centre 64x64 mean=382 (compare the native C= below)
+   native rc=0 buffer 8192x6144 stride=8192 format=32 usage=16908291 lock=0
+   whole frame (every 4th px): min=56 max=1023 mean=250 clipped(>=1020) permille=7 near-black(<=70) permille=3
+   best-exposed 512x512 tile at x=3584 y=2816 (well-exposed samples permille=1000)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=781128 across=5744790 | V inside=773084 across=5762175 => 2x2 QUAD data (not remosaiced)
+   64x64 means TL=134 TR=219 BL=695 BR=522 C=382
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front4_T1_cam4_crop512x512_x3584_y2816.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front4_T1_cam4_preview1024x768.raw
+   device closed after 0 ms
+   key40 restored=0
+
+== T2 camera 4 RAW16 8192x6144 forceSensorMode=0 flags=4321 NO-KEY40 MAX-RES PIXEL MODE (Android: OutputConfiguration sensorPixelMode 1 + SENSOR_PIXEL_MODE 1) MANUAL(30 ms, ISO 800) NO-forceSensorMode +YUV-320x240 + AE-WARMUP 1.5 s
+   key40 before=0 -> set: key40=0
+   opened in 25 ms
+   RAW16 output: sensorPixelMode MAXIMUM_RESOLUTION
+   configure (3 ms): configure FAILED (onConfigureFailed)
+   device closed after 1 ms
+   key40 restored=0
+
+== T3 camera 1 RAW16 8192x6144 forceSensorMode=0 flags=4321 NO-KEY40 MAX-RES PIXEL MODE (Android: OutputConfiguration sensorPixelMode 1 + SENSOR_PIXEL_MODE 1) MANUAL(30 ms, ISO 800) NO-forceSensorMode +YUV-320x240 + AE-WARMUP 1.5 s
+   key40 before=0 -> set: key40=0
+   opened in 18 ms
+   RAW16 output: sensorPixelMode MAXIMUM_RESOLUTION
+   configure (2 ms): configure FAILED (onConfigureFailed)
+   device closed after 0 ms
+   key40 restored=0
+
+== T4 camera 1 RAW16 8192x6144 forceSensorMode=0 flags=225 MAX-RES PIXEL MODE (Android: OutputConfiguration sensorPixelMode 1 + SENSOR_PIXEL_MODE 1) MANUAL(30 ms, ISO 800) NO-forceSensorMode +YUV-320x240 + AE-WARMUP 1.5 s
+   key40 before=0 -> set: key40=1
+   opened in 16 ms
+   RAW16 output: sensorPixelMode MAXIMUM_RESOLUTION
+   configure (2 ms): configure FAILED (onConfigureFailed)
+   device closed after 0 ms
+   key40 restored=0
+
+== T5 camera 1 RAW16 8192x6144 forceSensorMode=0 flags=4331 NO-KEY40 MAX-RES PIXEL MODE (Android: OutputConfiguration sensorPixelMode 1 + SENSOR_PIXEL_MODE 1) STILL-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, scenery 5, uiSwitch 2, pro_mode 1, ui_module 74) MANUAL(30 ms, ISO 800) SESSION-KEYS(ai 1, ultra 0, ProRaw 2, echo 2, uiSwitch 0) NO-forceSensorMode +YUV-320x240 + AE-WARMUP 1.5 s
+   key40 before=0 -> set: key40=0
+   opened in 15 ms
+   RAW16 output: sensorPixelMode MAXIMUM_RESOLUTION
+   session parameters (vivo keys) set
+   configure (1 ms): configure FAILED (onConfigureFailed)
+   device closed after 0 ms
+   key40 restored=0
+
+== T6 camera 1 RAW16 4096x3072 forceSensorMode=0 flags=4320 NO-KEY40 MANUAL(30 ms, ISO 800) NO-forceSensorMode +YUV-320x240 + AE-WARMUP 1.5 s
+   key40 before=0 -> set: key40=0
+   opened in 12 ms
+   configure (65 ms): OK
+   AE warm-up 1.5 s on YUV 320x240 done
+   still frame in 183 ms: 4096x3072 format=32
+   result: exposure ns=29999980 ISO=800 frameDuration ns=33336334 aeMode=0 aeState=0 focusDist=1.3787341 postRawBoost=100
+   Java plane read OK: rowStride=8192 bytes=25165824 centre 64x64 mean=998 (compare the native C= below)
+   native rc=0 buffer 4096x3072 stride=4096 format=32 usage=16908288 lock=0
+   whole frame (every 4th px): min=84 max=1023 mean=553 clipped(>=1020) permille=185 near-black(<=70) permille=0
+   best-exposed 512x512 tile at x=2816 y=512 (well-exposed samples permille=1000)
+   quad test (best tile, 256x256, sums of |neighbour difference|): H inside 2x2=2268548 across=2268313 | V inside=2268548 across=2269961 => no 2x2 quad pattern (Bayer, remosaiced or binned)
+   64x64 means TL=513 TR=174 BL=492 BR=626 C=998
+   saved 512x512 best-tile crop (RAW16 little-endian): x96front4_T6_cam1_crop512x512_x2816_y512.raw
+   saved whole-frame preview (8x8 means, RAW16 little-endian, rows packed): x96front4_T6_cam1_preview512x384.raw
+   device closed after 1 ms
+   key40 restored=0
+
+DONE. Please send Download/x96front4.txt and the x96front4_T*.raw files.
