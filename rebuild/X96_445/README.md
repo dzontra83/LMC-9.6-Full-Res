@@ -1,4 +1,4 @@
-# X96_445 (tested as 445c) — ultra-wide lens distortion correction, 12 MP / DCG and 50 MP
+# X96_445 (final 445d: vivo factory calibration, see docs/X96_446_HANDOFF.md §1; text below describes 445c) — ultra-wide lens distortion correction, 12 MP / DCG and 50 MP
 
 Parent: X96_444 (checked by `classes5` / `classes7` / `libx96hl382.so` hashes). Changes: `classes5.dex` (`acquire.rg` +
 startup marker, `temp445.py`) and `lib/arm64-v8a/libx96hl382.so` (`native/hl445.c` = X96_382 `hl382.c` modes 1–3 unchanged

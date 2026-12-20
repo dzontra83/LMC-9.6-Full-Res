@@ -11,7 +11,7 @@ fixes on top.
 
 | Phone | Line | Current build | Handoff |
 |---|---|---|---|
-| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_444](rebuild/X96_444/README.md)** | **[X96_444 handoff](docs/X96_444_HANDOFF.md)** |
+| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_446c](rebuild/X96_446/)** — 444 + UW lens correction (vivo calibration) + front = main / 12 MP; DCG brightness via patched GCam library (`tools/lib_patch`) | **[X96_446 handoff](docs/X96_446_HANDOFF.md)** |
 | **OPPO Find X9 Ultra** | X9U | **[X9U_006](rebuild/X9U_006/READMEX9U_006.md)** — X96_362 base, burst 32 + 8, skip moving-lens frames, done toast | [X9U handoff](docs/X9U_HANDOFF.md) |
 | **vivo X200 Ultra** | X200U | **[V2.6](rebuild/X200U_V2_1/README_X200U_V21.md)** — X96_174 + 281 code, X300 noise defaults, done toast | [X200U handoff](docs/X200U_HANDOFF.md) |
 
