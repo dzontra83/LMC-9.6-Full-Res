@@ -146,6 +146,41 @@ established by this specific trace; code unchanged. Owner visual verdict
    one prior-lens photo in flight can still present deferred libgcam patch
    timing risk. No fix claimed here.
 
+## 444 owner test round 2 (2026-12-19 23:30 – 2026-12-20 08:06, x96.txt only)
+
+Verdict: **444 is the daily baseline.** Every test below passed; nothing needs a build.
+
+| Test | Result |
+|---|---|
+| Night snapshot, two overlapping 85 mm 50 MP shots (dark, then lamp) | `push … size=2`; A popped its own ISO 10459 (s=256), B its own 527 (s=0) ✓ |
+| Overlap across a lens switch (85 mm B in flight, then 35 mm) | queue size=2 across the switch; each photo popped its own value ✓ |
+| Lens switch while previous photo processes | frame data at next shutter, libgcam patches at previous photo's final RGB, every time ✓ |
+| Morning daylight round 35 → 85 → 14 → 35 → 35 | libpatch `''` / `_3` / `_2` / `''` / `''`; gidx 0 / 2 / 1 (start lens 35 mm); sensor sizes 8160×6128 / 8160×6144 / 8192×6144; no HDR+ errors ✓ |
+| 35 mm overblown once | not a switch fault: shot before viewfinder AE settled. Fresh-start 35 mm and switched 35 mm plan identically (GCam plans main ~2 EV under VF: 1/125 s ISO ~97, p99.9 243–248) ✓ |
+| Manual exposure | 35 mm 1/60 ISO 800 ✓; 85 mm 1/30 ISO 1600 ✓; 35 mm 1/15 ISO 3200 → sensor 1600 (known 50 MP HAL cap main 1600 / tele 3200) with `postRawBoost=200` (×2) restoring brightness ✓ |
+| 444 motion off, 85 mm dim 12 MP | DCG night 6 frames at 1/15 s (ISO 799 + 5100), no 1/100 s ✓ |
+
+Notes from the round:
+- `SENSOR_RESULT` requested ≠ delivered when GCam plans two different frames (UW daylight: 1.76 ms ISO 72 short frame +
+  8 ms ISO 130). The line compares against the short frame; the burst follows the plan. Not a fault.
+- UW 50 MP `X96_283 RAW_COLUMN v285 result=255` (main / tele return 0). Already present in the 19:12 log on 2026-12-19
+  with LMC app-restart switching, so not from the soft switch. Meaning of 255 in `LX96Cfa187.z` not checked; look only
+  if UW 50 MP shows vertical stripes.
+- One native crash, 2026-12-19 23:46:10, first 12 MP DCG night shot (85 mm) after a cold start: `GcamTasks:2` in
+  `files/libgcastartup.so`, abort "stack corruption detected (-fstack-protector)", ~0.25 s after shutter while the 6
+  ZSL frames were handed to HDR+. No Xenius native lib in the thread, no lens switch before it. Not symbolizable: the
+  loaded copy is not the APK's libgcastartup.so (rel pc 0xa193dc falls in the APK copy's .rodata). Same mode worked on
+  the next shots. Not reproduced since. If it repeats: tombstone `.pb` + x96.txt + logcat, note lens / mode /
+  first-shot-after-start.
+
+Still untested (rare): a lens switch while **two** old-lens photos are both still before final RGB. In low light the
+50 MP shutter stays blocked ~10 s, so the second shot arrives only ~1 s before the first finishes; four attempts
+missed. If it happens, the second old photo finishes with the new lens's libgcam patches (it still saves). Fix if seen:
+make the deferred re-patch wait until the night queue (`X96SQ443`, `left=`) holds no old-lens entries.
+
+Open, low priority: EXIF ISO shows 1600 for manual 3200 on main 50 MP (could write the requested value); EXIF 35 mm
+equivalent focal length wrong; 429 cap −12 steps = −1.2 EV (−20 for −2 EV).
+
 ## Reproducible logs with root (optional)
 
 Use LADB and KernelSU root for capture, not camera operation. Before test:
