@@ -70,6 +70,12 @@ unzip -p XENIUS_X96_423_UNSIGNED.apk classes5.dex > c5.dex && python3 rebuild/X9
   replace bytecode blocks, new strings allowed, no new methods). Checkers: `tools/dex/` (`tyck`, `outsck`,
   `dexlayck`, `refck`).
 
+## Credits
+
+- **MSL** GCam mod by **Juhana**: its "lens restart mode" (re-initialising the running camera activity after clearing
+  GCam's cached back-camera choice) is the idea behind X96's soft lens switch (builds 430–442), which changes lenses
+  without killing the app, even while a photo is still processing. Thank you, Juhana.
+
 ## Repository layout
 
 | Path | Contents |

@@ -181,6 +181,10 @@ make the deferred re-patch wait until the night queue (`X96SQ443`, `left=`) hold
 Open, low priority: EXIF ISO shows 1600 for manual 3200 on main 50 MP (could write the requested value); EXIF 35 mm
 equivalent focal length wrong; 429 cap −12 steps = −1.2 EV (−20 for −2 EV).
 
+## Credits
+
+Soft lens switch (430–442) is built on the "lens restart mode" idea from the **MSL** GCam mod by **Juhana**.
+
 ## Reproducible logs with root (optional)
 
 Use LADB and KernelSU root for capture, not camera operation. Before test:
