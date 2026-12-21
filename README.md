@@ -11,7 +11,7 @@ fixes on top.
 
 | Phone | Line | Current build | Handoff |
 |---|---|---|---|
-| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_446c](rebuild/X96_446/)** — 444 + UW lens correction (vivo calibration) + front = main / 12 MP; DCG brightness via patched GCam library (`tools/lib_patch`) | **[X96_446 handoff](docs/X96_446_HANDOFF.md)** |
+| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_447b](rebuild/X96_447/)** — 446c + LMC JPG Uncompressed switch per profile (kept off; owner uses HEX patches: DCG scale 1 + 4:4:4, 50 MP 4:4:4) | **[X96_447 handoff](docs/X96_447_HANDOFF.md)** |
 | **OPPO Find X9 Ultra** | X9U | **[X9U_006](rebuild/X9U_006/READMEX9U_006.md)** — X96_362 base, burst 32 + 8, skip moving-lens frames, done toast | [X9U handoff](docs/X9U_HANDOFF.md) |
 | **vivo X200 Ultra** | X200U | **[V2.6](rebuild/X200U_V2_1/README_X200U_V21.md)** — X96_174 + 281 code, X300 noise defaults, done toast | [X200U handoff](docs/X200U_HANDOFF.md) |
 
@@ -20,7 +20,7 @@ prints the SHA-256 of the result; the owner signs the unsigned APK.
 
 ## X300 Ultra — what the current build does
 
-On this development branch, 444 supersedes 423–443. See the [444 handoff](docs/X96_444_HANDOFF.md) for the latest verified state; the older table below is historical context.
+Latest state: [447 handoff](docs/X96_447_HANDOFF.md) (447b, JPEG quality / 4:4:4 HEX patches, crash analysis, upgrade ideas); 446c: [446 handoff](docs/X96_446_HANDOFF.md); 444: [444 handoff](docs/X96_444_HANDOFF.md). The older table below is historical context.
 
 | Build | Change | Off switch (empty file in `Download/`) |
 |---|---|---|
