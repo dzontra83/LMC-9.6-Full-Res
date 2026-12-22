@@ -11,7 +11,7 @@ fixes on top.
 
 | Phone | Line | Current build | Handoff |
 |---|---|---|---|
-| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_447b](rebuild/X96_447/)** — 446c + LMC JPG Uncompressed switch per profile (kept off; owner uses HEX patches: DCG scale 1 + 4:4:4, 50 MP 4:4:4) | **[X96_447 handoff](docs/X96_447_HANDOFF.md)** |
+| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_451](rebuild/X96_451/)** — per-lens static metadata (pink fix), LMC JPG switch kept off, tele ZSL crash fix, lens-switching zoom, onStop logging | **[X96_451 handoff](docs/X96_451_HANDOFF.md)** |
 | **OPPO Find X9 Ultra** | X9U | **[X9U_006](rebuild/X9U_006/READMEX9U_006.md)** — X96_362 base, burst 32 + 8, skip moving-lens frames, done toast | [X9U handoff](docs/X9U_HANDOFF.md) |
 | **vivo X200 Ultra** | X200U | **[V2.6](rebuild/X200U_V2_1/README_X200U_V21.md)** — X96_174 + 281 code, X300 noise defaults, done toast | [X200U handoff](docs/X200U_HANDOFF.md) |
 
@@ -20,22 +20,45 @@ prints the SHA-256 of the result; the owner signs the unsigned APK.
 
 ## X300 Ultra — what the current build does
 
-Latest state: [447 handoff](docs/X96_447_HANDOFF.md) (447b, JPEG quality / 4:4:4 HEX patches, crash analysis, upgrade ideas); 446c: [446 handoff](docs/X96_446_HANDOFF.md); 444: [444 handoff](docs/X96_444_HANDOFF.md). The older table below is historical context.
+Build **X96_451** (2026-12-22). Details and build commands: [451 handoff](docs/X96_451_HANDOFF.md); earlier:
+[447](docs/X96_447_HANDOFF.md), [446](docs/X96_446_HANDOFF.md), [444](docs/X96_444_HANDOFF.md).
 
-| Build | Change | Off switch (empty file in `Download/`) |
-|---|---|---|
-| **423** | Cleanup: 382 highlight clip, 400 Smart AF diagnostic, 367 tele ISO 800 cap / noise ×0.75, 350/379 DCG brightness and 10 dead opt-ins pinned off | — |
-| 422 | DCG ISO from the measured sensor gains: 200 mm no ÷8 (was 3 stops dark), tele / UW DCG top ISO 6400 (main 3200) | `x96_dcg200_422_off.txt`, `x96_dcgtop422_off.txt` |
-| 421b | Tele / 200 mm ZSL above viewfinder ISO 3200: ISO 3200 (the 50 MP HAL ceiling) + shutter up to 1/15 s | `x96_zslvf421_tele_off.txt` |
-| 420 | Manual shutter / ISO from GCam's controls always win; shutter alone keeps the metered ISO | — |
-| 418c | Decision frame before the first cold 50 MP burst: no provider crash after using the stock camera | `x96_dec418_off.txt` |
-| 413 | Idle 320×240 YUV companion output (needed by 418c) | `x96_yuv413_off.txt` |
-| 412 | Warm same-session shots skip the first-frame wait (~0.5 s faster) | `x96_warm411_off.txt` |
-| 404–410 | AF temperature correction, thermal default, 50 MP burst pacing, main AE guard | — |
+### Capture
+- **50 MP quad RAW on every rear lens** (UW 14 mm, main 35 mm, tele 85 mm, 200 mm) through GCam's HDR+, in four modes
+  (table below). The owner shoots **GR1**: quad RAW to GCam's Sabre merge with quad-corrected shaders.
+- **12 MP DCG** (dual conversion gain, 14-bit) on main / tele / UW, with ISO from the measured sensor gains (422).
+- **Night:** DCG night ZSL with 6 fresh frames on main and UW (339); tele and 200 mm use GCam's own count (448,
+  after two GCam crashes there). Tele / 200 mm ZSL up to ISO 3200 and 1/15 s (421b). Per-shot night snapshot queue (443).
+- **Manual** shutter / ISO always win over the auto limits (420). AF temperature correction (404).
+
+### Lenses
+- **Soft lens switch:** lenses change without restarting the app, even while a photo is processing (430–442;
+  idea from MSL by Juhana). Each lens gets its own white level, AWB table and GR/GB from LMC (**448d**, the pink fix).
+- **Zoom chain** (449c): pinch or slide past ~2.5× on UW → main, past ~2.43× on main → tele; pinch out at 1.0× (or
+  hold the slider at its left end) → the lens below. Each step is a lens switch with a short glitch, not logical-camera
+  zoom. 200 mm and front are left alone. Two-finger gestures no longer open LMC's swipe menus.
+- **Ultra-wide distortion correction** with vivo's factory calibration on the final image, 12 MP and 50 MP (445d).
+- **Front camera:** 12 MP with the main profile; the app restarts when the profile changes (446c).
+
+### Stability
+- No provider crash after the stock camera (418c decision frame + 413 companion stream); faster warm shots (412).
+- LMC's **JPG Uncompressed** switch is kept off (448b): its scale-0 JPEG patch turns highlights pink. JPEG quality
+  and 4:4:4 are set with LMC HEX Manual instead (owner's values in the [447 handoff](docs/X96_447_HANDOFF.md)).
+- onStop reason logging (451, diagnostic only; `X96_451 stop:` in the log).
+
+### Off switches (empty file in `Download/`, then force-stop Xenius)
+
+| File | Turns off / on |
+|---|---|
+| `x96_zoom449_off.txt` | zoom chain off |
+| `x96_sm448d_off.txt` | per-lens static metadata off (start lens's data for all, the old pink behaviour) |
+| `x96_jpg448b_off.txt` | LMC's JPG Uncompressed switch handed back to LMC |
+| `x96_tele339_on.txt` / `x96_dcgzsl339_off.txt` | 6-frame DCG night ZSL on tele / 200 mm too / off on every lens |
+| `x96_dcg200_422_off.txt`, `x96_dcgtop422_off.txt` | 422 DCG ISO changes |
+| `x96_zslvf421_tele_off.txt`, `x96_dec418_off.txt`, `x96_yuv413_off.txt`, `x96_warm411_off.txt` | 421b, 418c, 413, 412 |
 
 **LMC settings that belong to it:** tele / 200 mm white level **16000** (clean lamp cores), noise model coefficient
-to taste (~0.1). Switch files are read once per app start: **force-stop Xenius** after adding or removing one.
-Older features (DCG path, 50 MP modes, noise models, toasts, stall recovery, …) are described in the
+to taste (~0.1). Older features (noise models, toasts, stall recovery, …) are described in the
 [archived README](archive/docs/README_ARCHIVE_2026-12-15.md) and the per-build READMEs.
 
 ### 50 MP modes
@@ -54,20 +77,31 @@ Older features (DCG path, 50 MP modes, noise models, toasts, stall recovery, …
 - **DCG (12 MP):** main / tele / UW run real dual conversion gain (high / low ratio 8), the driver reports 8× the
   requested ISO and ISO = 50 × high gain; high gain tops at 64× main, 128× tele / UW. The 200 mm runs a single gain.
   GCam books analog only up to 32× / 16× / 44×. Details: [DCG findings](docs/X96_DCG_FINDINGS.md).
+- **Pink after a lens switch:** GCam builds every camera's static metadata once at app start with the start lens's
+  LMC data; fixed per lens in 448d.
+- **Sensors / speed:** main and tele are 200 MP (16320×12256 / 16320×12288) read 2×2-binned to 50 MP; the UW 50 MP
+  sensor runs 33 ms per frame, the HAL hands frames over in batches. A whole 50 MP shot: UW 2.7 s, main 2.25 s, tele 2.4 s.
+- **In-sensor zoom on 50 MP:** not possible with `forceSensorMode` (the 50 MP path overrides it):
+  [research note](research/x300u_isz_450/README.md).
 - **Noise:** clean in practice (owner); calibration [parked](docs/X96_NOISE_PLAN.md).
 
 ## Building
 
+From the repository root, with the exact unsigned 446c APK (each script checks its parent's hashes):
+
 ```sh
-python3 rebuild/X96_423/build423.py XENIUS_X96_422_UNSIGNED.apk XENIUS_X96_423_UNSIGNED.apk   # run in an empty folder
-unzip -p XENIUS_X96_423_UNSIGNED.apk classes5.dex > c5.dex && python3 rebuild/X96_423/verify423.py c5.dex
+python3 rebuild/X96_448/build448b.py XENIUS_X96_446c_UNSIGNED.apk XENIUS_X96_448b_UNSIGNED.apk
+python3 rebuild/X96_448/build448d.py XENIUS_X96_448b_UNSIGNED.apk XENIUS_X96_448d_UNSIGNED.apk
+python3 rebuild/X96_449/build449.py  XENIUS_X96_448d_UNSIGNED.apk XENIUS_X96_449_UNSIGNED.apk
+python3 rebuild/X96_449/build449c.py XENIUS_X96_449_UNSIGNED.apk  XENIUS_X96_449c_UNSIGNED.apk
+python3 rebuild/X96_451/build451.py  XENIUS_X96_449c_UNSIGNED.apk XENIUS_X96_451_UNSIGNED.apk
 ```
 
-- Parent chain for X96: 404 → 406–410 → 411–412 → 413–418c → 420 → 421b (`X96_421`) → 422 → **423**. Each folder:
-  build script, `SHA256SUMS.txt`, changed-method listing, host verifier where the logic branches.
-- Scripts assert the parent `classes5.dex` hash, edit only `classes5.dex`, compare every unchanged method with the
-  parent, and repack with all other APK entries byte-identical. Patches are assembled with `reloc306.py` (insert /
-  replace bytecode blocks, new strings allowed, no new methods). Checkers: `tools/dex/` (`tyck`, `outsck`,
+- Parent chain for X96: 404 → … → 423 → 424–442 (soft lens switch) → 443 → 444 → 445d → 446c → 448b → 448d → 449 →
+  449c → **451**. Each folder: build script(s), `SHA256SUMS.txt`, patch sources.
+- Scripts assert the parent dex hashes, compare every unchanged method with the parent, and repack with all other APK
+  entries byte-identical. Existing code is patched with `reloc306.py` (insert / replace bytecode blocks); new classes
+  (`classes8.dex`: zoom chain) are generated with `tools/dex/xasm.py`. Checkers: `tools/dex/` (`tyck`, `outsck`,
   `dexlayck`, `refck`).
 
 ## Credits
@@ -80,9 +114,10 @@ unzip -p XENIUS_X96_423_UNSIGNED.apk classes5.dex > c5.dex && python3 rebuild/X9
 
 | Path | Contents |
 |---|---|
-| `docs/` | Current handoffs (X96 423, X9U, X200U), DCG findings, noise plan (parked), vivo camera key reference |
-| `rebuild/` | Current builds and the parents their scripts need: `X96_382` / `X96_383` (helpers), `X96_404` … `X96_423`, `X9U_006`, `X200U_V2_1` |
+| `docs/` | Handoffs (X96 423 … 451, X9U, X200U), DCG findings, noise plan (parked), vivo camera key reference |
+| `rebuild/` | Current builds and the parents their scripts need: `X96_382` / `X96_383` (helpers), `X96_404` … `X96_451`, `X9U_006`, `X200U_V2_1` |
 | `research/probes/` | Root-only, read-only uprobe tools: sensor gain, DCG (all four rear sensors), `createRdiMap`, crash watcher |
+| `research/x300u_isz_450/` | In-sensor zoom tests 450–450d and the camera characteristics probe (dead end) |
 | `research/traces_2026-12-18/` | Raw DCG gain traces behind the findings |
 | `tools/` | dex reader and checkers, GCam shot-log decoder, noise analysis |
 | `archive/` | Everything superseded: old builds and handoffs (incl. X96 410–420), source zips, old probes, history |
