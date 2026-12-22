@@ -20,7 +20,7 @@ prints the SHA-256 of the result; the owner signs the unsigned APK.
 
 ## X300 Ultra — what the current build does
 
-Build **X96_453** (2026-12-22) = 451 + tele night shutter up to 1/8 s ([452](rebuild/X96_452/READMEX96_452.md)) + tele 12 MP DCG black level from a dark frame ([454](rebuild/X96_454/READMEX96_454.md); 453 superseded). Details: [451 handoff](docs/X96_451_HANDOFF.md); earlier:
+Build **X96_454** (2026-12-22) = 451 + tele night shutter up to 1/8 s ([452](rebuild/X96_452/READMEX96_452.md)) + tele 12 MP DCG black level from a dark frame ([454](rebuild/X96_454/READMEX96_454.md); 453 superseded). Details: [451 handoff](docs/X96_451_HANDOFF.md); earlier:
 [447](docs/X96_447_HANDOFF.md), [446](docs/X96_446_HANDOFF.md), [444](docs/X96_444_HANDOFF.md).
 
 ### Capture
