@@ -108,3 +108,8 @@ X9U_001–006 changes re-mapped onto X96_451 (soft lens switch, 448d with LMC le
 with OPPO ratios), vivo-only parts off (DCG, vivo keys, 413, 418c, 445). New: viewfinder OIS on (10x jitter; off
 `x9u_vfois007_off.txt`), 230 mm preview EIS opt-in (`x9u_vfeis007_on.txt`). 70 mm blotchy low light: try LMC white
 level 1023 (MSL uses 1023, RAW is 10-bit). See `rebuild/X9U_007/READMEX9U_007.md`. Awaiting DB's log.
+
+## X9U_008 (22 Dec) — EIS on 70 / 230 mm, no vivo column fix
+DB (x96_7.txt): 230 mm much more stable with 007's EIS opt-in → EIS on by default for 70 mm and 230 mm
+(`x9u_vfeis008_off.txt`). UW toast 4–5 s late: X96_283 column-stripe fix took ~245 ms per UW 50 MP frame → opt-in on
+OPPO (`x9u_stripe283_on.txt`). 448d LMC slots and burst mode keys confirmed in the log. See `rebuild/X9U_008/READMEX9U_008.md`.
