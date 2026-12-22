@@ -1,4 +1,4 @@
-# X96_453 — X300 Ultra: tele 12 MP (DCG) black level fix
+# X96_453 — (SUPERSEDED by X96_454: values were wrong, see ../X96_454) X300 Ultra: tele 12 MP (DCG) black level fix
 
 Parent **X96_452** (tele night shutter up to 1/8 s). One change, in `acquire.apply`'s X96_375 branch (GCam's per-frame
 black level, `Ltbt;->w` → `BiFunction.apply(driver black, LMC black)`):
