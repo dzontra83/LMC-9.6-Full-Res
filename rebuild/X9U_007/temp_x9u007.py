@@ -1,0 +1,290 @@
+"""X9U_007 classes5 (on X96_451): OPPO Find X9 Ultra (CPH2841) full-res build. No DCG, no vivo keys.
+
+Re-applies the X9U_001-006 changes (archive/rebuild/X9U_00N, rebuild/X9U_006) to X96_451's code, and turns off the
+X96 363-451 parts that are vivo-only. All offsets refer to the hash-checked X96_451 classes5.
+
+OPPO camera ids: 2 = main 23 mm, 3 = UW 14 mm, 4 = 3x 70 mm, 5 = 10x 230 mm, 1 = front.
+X96 code works on lens ROLES (vivo ids): 3 = main, 4 = UW, 5 = tele. Role map: 2->3, 3->4, 4->5, 5->5.
+
+ 1. Roles: X96CAM (open), X96SM (static metadata), X96ID (onConfigured), session hook, and the real-id checks in
+    fire150 (AF 383/385/208). The camera is still opened with its real id; X96_388_device keeps the real id.
+ 2. 448d per-lens LMC data: the LMC suffix comes from LMC's own lens slots (IdentifyIds.GetBackId_Main/_2.._5),
+    not from vivo ids. No slot found -> start-lens data kept (logged).
+ 3. 50 MP reader 8160x6128 for the main role (X9U main delivers 8160x6128), else 8192x6144.
+ 4. No vivo keys: 50 MP session keys (apply), burst keys + extLensInfo (fire150), forceSensorMode reads (pv -> no DCG),
+    418c decision frame (vivo keys), 413 YUV companion stream, 445 UW distortion correction (vivo calibration).
+ 5. Full-res burst: com.oplus.engineercamera.agingtest.mode.select (int[]) + com.qti.sensorbps.mode_index (Integer)
+    = 13 / 5 / 8 / 25 for real camera 2 / 3 / 4 / 5 (X9U_003).
+ 6. Exposure: plan / VF ISO limits 3200 -> 12800 (valid149, fire150 VF policy), X96_209 caps off.
+ 7. Tele ZSL shutter: 70 mm 1/50 s, 230 mm 1/125 s (X9U_004) in the 421b and 368 paths.
+ 8. Burst 32 at once + 8 paced (Jacob's port); 358 sizing opt-in x96_burst358_on.txt (X9U_004).
+ 9. 50 MP frames with the lens moving / refocused skipped, max 8 per shot (X9U_005; off x9u_lensskip005_off.txt).
+10. NEW: viewfinder OIS on for main / 70 mm / 230 mm (repeating preview + ZSL requests; GCam/LMC can leave it off,
+    which shakes the 10x viewfinder). Off: x9u_vfois007_off.txt. Opt-in preview EIS on the 230 mm:
+    x9u_vfeis007_on.txt (CONTROL_VIDEO_STABILIZATION_MODE = PREVIEW_STABILIZATION).
+"""
+import struct as s
+import dexinfo as d
+import reloc306 as p
+from af383 import A, method, ops, TYPE
+
+p.INS = False
+AC = 'Lacquire;'; V = 'LX96V;'; OBJ = 'Ljava/lang/Object;'; STR = 'Ljava/lang/String;'; CLS = 'Ljava/lang/Class;'
+FLD = 'Ljava/lang/reflect/Field;'; MAP = 'Ljava/util/Map;'; SYS = 'Ljava/lang/System;'; INT = 'Ljava/lang/Integer;'
+FLT = 'Ljava/lang/Float;'; LNG = 'Ljava/lang/Long;'
+C2 = 'Landroid/hardware/camera2/'
+KEY = C2 + 'CaptureRequest$Key;'; BU = C2 + 'CaptureRequest$Builder;'; RQ = C2 + 'CaptureRequest;'
+RS = C2 + 'CaptureResult;'; CD = C2 + 'CameraDevice;'
+QK = 'com.qti.sensorbps.mode_index'; AG = 'com.oplus.engineercamera.agingtest.mode.select'
+L1, L2 = 'X9U_007 full-res agingtest.mode.select + com.qti.sensorbps.mode_index=', ' camera '
+LNOID = 'X9U_007 full-res: camera not in the OPPO mode table, no mode keys'
+LSM1, LSM2 = 'X9U_007 static metadata camera ', ' lens role '
+L48A, L48B = 'X9U_007 448d camera ', " -> LMC lens suffix '"
+L48N = 'X9U_007 448d: camera has no LMC lens slot, start-lens data kept: '
+BOFF, BON = 'x96_burst358_off.txt', 'x96_burst358_on.txt'
+P20 = ('X96_158 PACE base initial=20 paced=8 total=28 auto eligible rear HDR+E',
+       'X96_158 PACE base initial=20 paced=8 total=28 auto eligible rear ZSL')
+P32 = tuple(x.replace('initial=20 paced=8 total=28', 'initial=32 paced=8 total=40') for x in P20)
+SKOFF, SKG, SKN, SKR = 'x9u_lensskip005_off.txt', 'X9U5G', 'X9U5N', 'X9U5R'
+SKLOG = "X9U_005 skipped a 50 MP frame (lens moving or focus moved > 0.05 dpt from the shot's first frame), rawTS="
+OISOFF, EISON, OISK = 'x9u_vfois007_off.txt', 'x9u_vfeis007_on.txt', 'X9U7OIS'
+OISLOG = 'X9U_007 viewfinder OIS on (main / 70 mm / 230 mm; off: x9u_vfois007_off.txt), first request camera '
+EISLOG = 'X9U_007 230 mm viewfinder EIS PREVIEW_STABILIZATION (opt-in x9u_vfeis007_on.txt)'
+EISK = 'X9U7EIS'
+VSM = 'CONTROL_VIDEO_STABILIZATION_MODE'
+DEV = 'X96_388_device'
+SLOTS = (('GetBackId_Main', ''), ('GetBackId_2', '_2'), ('GetBackId_3', '_3'), ('GetBackId_4', '_4'), ('GetBackId_5', '_5'))
+NEWS = [QK, AG, L1, L2, LNOID, LSM1, LSM2, L48A, L48B, L48N, BON, *P32, SKOFF, SKG, SKN, SKR, SKLOG, OISOFF, EISON,
+        OISK, OISLOG, EISLOG, EISK, VSM, 'mod.lens.IdentifyIds', "' (white level, AWB)",
+        '2', '3', '4', '5', '_5'] + [f for f, _ in SLOTS] + [x for _, x in SLOTS]
+MARKADD = ('; X9U_007 OPPO Find X9 Ultra on X96_451: no DCG / vivo keys, roles 2>3 3>4 4>5 5>5, burst agingtest + qti '
+           'mode_index, LMC-slot 448d, 70 mm 1/50 s, 230 mm 1/125 s, burst 32+8, lens-moving skip, VF ISO 12800, '
+           'no 413/418c/445, viewfinder OIS on (x9u_vfois007_off.txt), 230 mm VF EIS opt-in (x9u_vfeis007_on.txt)')
+
+
+def S(x): return d.strings.index(x)
+
+
+def role_into(a, r, t, pfx):
+    """v{r} = camera id string -> lens role (2->3, 3->4, 4->5; anything else unchanged). v{t} = temp."""
+    for src, dst, nxt in (('2', '3', 'b'), ('3', '4', 'c'), ('4', '5', 'z')):
+        a.cs(t, src); a.call(OBJ, 'equals', t, t, r, kind=0); a.ifz(t, pfx + nxt)
+        a.cs(r, dst)
+        if nxt != 'z':
+            a.go(pfx + 'z')
+        a.label(pfx + nxt)
+
+
+def role(r, t):
+    a = A(); role_into(a, r, t, 'r'); return a
+
+
+def wide32(a, r, v):          # const-wide/32 v{r}, v
+    a.e(0x17 | r << 8, v & 65535, (v >> 16) & 65535)
+
+
+def real_is_5(a, props, key, out, label_no):   # out = (X96_388_device == '5'); jumps to label_no when not
+    a.cs(key, DEV); a.call(MAP, 'get', out, props, key, op=0x72)
+    a.cs(key, '5'); a.call(OBJ, 'equals', key, key, out, kind=0); a.ifz(key, label_no)
+
+
+def assemble():
+    (old,) = {d.strings[x[1]] for mi in d.codes for x in ops(mi).values()
+              if x[0] & 255 == 0x1a and d.strings[x[1]].startswith('X96_305 exact')}
+    assert 'X9U_007' not in old
+    new = old + MARKADD
+    for k in NEWS[:10] + [SKOFF, SKLOG, OISOFF, EISON, OISLOG, EISLOG]:
+        assert k not in d.strings, k
+    p.strings = sorted(set(d.strings + [new] + NEWS))
+    p.SI = {x: i for i, x in enumerate(p.strings)}
+    p.remap = [p.SI[x] for x in d.strings]
+    p.remap[S(old)] = p.SI[new]
+    for x, y in zip((*P20, BOFF), (*P32, BON)):
+        p.remap[S(x)] = p.SI[y]
+    oldf = [(c, t, d.strings[n]) for c, t, n in (s.unpack_from('<HHI', d.b, d.u4(84) + 8 * i) for i in range(d.u4(80)))]
+    add = [(TYPE(RQ), TYPE(KEY), VSM)]
+    assert add[0] not in oldf
+    p.FIELDS = sorted(oldf + add, key=lambda x: (x[0], x[2], x[1]))
+    p.FREMAP = [p.FIELDS.index(x) for x in oldf]
+    p.NEW_BY_CLASS = {}
+    FI = lambda c, n: [i for i, (cc, t, nn) in enumerate(p.FIELDS) if d.types[cc] == c and nn == n][0]
+    MPUT = method(MAP, 'put'); GETID = method(CD, 'getId')
+    p.IN, p.REPL, p.REGS, p.OUTS = {}, {}, {}, {}
+
+    # ================================================================== apply
+    ap = method(AC, 'apply'); ao = ops(ap)
+    # open hook: X96CAM = role (v4), camera still opened with the real id (v14)
+    assert ao[1301] == [0x011a, S('X96CAM')] and ao[1303] == [0x3072, MPUT, 0xe13] and ao[1306][0] & 255 == 0x71
+    o = A(); o.mov(4, 14); role_into(o, 4, 1, 'o')
+    # static metadata: X96SM = role (v7), v2 keeps the real id for 448d and the log
+    assert ao[3391] == [0x061a, S('X96SM')] and ao[3393] == [0x3072, MPUT, 0x265] and ao[3387][0] & 255 == 0x71
+    sm = A(); sm.mov(7, 2); role_into(sm, 7, 6, 's'); sm.msg(9, 8, LSM1, (STR, 2), LSM2, (STR, 7))
+    # 448d suffix from LMC's lens slots (v2 = real id; v4 = suffix; jumps into 448d's reflection part at 3454)
+    assert ao[3404] == [0x001a, S('3')] and ao[3412] == [0x041a, S('')] and ao[3454] == [0x001a, S('mod.lens.LensValue')]
+    assert ao[3402][0] & 255 == 0x39 and ao[3555][0] & 255 == 0x22
+    sl = A()
+    sl.cs(0, 'mod.lens.IdentifyIds'); sl.stat(CLS, 'forName', 0, 0)
+    for i, (f, suf) in enumerate(SLOTS):
+        sl.cs(1, f); sl.call(CLS, 'getDeclaredField', 1, 0, 1); sl.c(3, 0); sl.call(FLD, 'get', 1, 1, 3)
+        sl.ifz(1, 'n%d' % i); sl.call(OBJ, 'toString', 1, 1); sl.call(OBJ, 'equals', 1, 1, 2, kind=0)
+        sl.ifz(1, 'n%d' % i); sl.cs(4, suf); sl.go('found'); sl.label('n%d' % i)
+    sl.msg(9, 10, L48N, (STR, 2)); sl.go(3555)
+    sl.label('found'); sl.msg(9, 10, L48A, (STR, 2), L48B, (STR, 4), "' (white level, AWB)"); sl.go(3454)
+    # onConfigured: X96ID = role (after the X96_388 device log, which keeps the real id)
+    assert ao[5233][1] == GETID and ao[5243] == [0x3072, MPUT, 0x165] and ao[5266] == [0x021a, S('3')]
+    # session / request hook: v0 = real id -> role
+    assert ao[5587][1] == GETID and ao[5591][0] & 255 == 0x6e and ao[5594][0] & 255 == 0x20
+    # 50 MP session keys (vivo ai_highresolution, ultra_highresolution, ProRaw, echo, scenery, uiSwitch, gyro,
+    # advance_fullsize, extLensInfo, 388 probe) -> straight to fi()
+    assert ao[5740][0] & 255 == 0x1f and ao[6167][0] & 255 == 0x71 and d.methods[ao[6167][1]][1] == 'fi'
+    sk = A(); sk.go(6167)
+    # 50 MP reader size: main role 8160x6128
+    assert ao[6345] == [0x0113, 8192] and ao[6347] == [0x0213, 6144] and ao[6349] == [0x0313, 32]
+    rd = A(); rd.cs(3, '3'); rd.call(OBJ, 'equals', 3, 3, 0, kind=0); rd.ifz(3, 'k'); rd.c(1, 8160); rd.c(2, 6128); rd.label('k')
+    # 413 YUV companion stream: off (it only serves the vivo 418c decision frame)
+    assert ao[6441] == [0x011a, S('x96_yuv413_off.txt')] and ao[6447] == [0x0139, 6489 - 6447]
+    yu = A(); yu.go(6489)
+    p.IN[ap] = {1301: o, 3391: sm, 3404: sl, 5266: role(1, 2), 5594: role(0, 1), 5740: sk, 6349: rd, 6441: yu}
+    p.REPL[ap] = {1303: [0x3072, MPUT, 0x413], 3393: [0x3072, MPUT, 0x765]}
+
+    # ================================================================== fire150
+    fi = method(AC, 'fire150'); fo = ops(fi)
+    assert fo[490] == [0x0222, TYPE(KEY)] and fo[492] == [0x031a, S('vivo.control.ai_highresolution')]
+    assert fo[676] == [0x0612] and fo[634][1] == GETID
+    f1 = A(); f1.go(676)
+    assert fo[1640] == [0x0222, TYPE(KEY)] and fo[1642] == [0x031a, S('vivo.control.forceSensorMode')]
+    assert fo[1705] == [0x001a, S('X96MANUALNS')] and fo[1702][1] == method(BU, 'set')
+    q = A()
+    q.call(CD, 'getId', 6, 14); q.c(4, 0)
+    for cid, mode in (('2', 13), ('3', 5), ('4', 8), ('5', 25)):
+        q.cs(5, cid); q.call(OBJ, 'equals', 5, 5, 6, kind=0); q.ifz(5, 'n' + cid); q.c(4, mode); q.go('set'); q.label('n' + cid)
+    q.log(LNOID, 5); q.go(1705)
+    q.label('set')
+    q.e(0x22 | 2 << 8, TYPE(KEY)); q.cs(3, AG); q.e(0x1c | 5 << 8, TYPE('[I'))
+    q.call(KEY, '<init>', None, 2, 3, 5, op=0x70)
+    q.c(5, 1); q.e(0x23 | 3 << 8 | 5 << 12, TYPE('[I')); q.c(5, 0); q.e(0x4b | 4 << 8, 3 | 5 << 8)   # new int[]{mode}
+    q.call(BU, 'set', None, 12, 2, 3)
+    q.e(0x22 | 2 << 8, TYPE(KEY)); q.cs(3, QK); q.e(0x1c | 5 << 8, TYPE(INT))
+    q.call(KEY, '<init>', None, 2, 3, 5, op=0x70)
+    q.stat(INT, 'valueOf', 3, 4, sig='(I)' + INT); q.call(BU, 'set', None, 12, 2, 3)
+    q.msg(5, 2, L1, ('I', 4), L2, (STR, 6))
+    q.go(1705)
+    # real-id AF checks -> roles
+    assert fo[1713][1] == GETID and fo[1716] == [0x030c] and fo[1717] == [0x001a, S('3')]
+    assert fo[1754][1] == GETID and fo[1757] == [0x030c] and fo[1758][0] & 255 == 0x6e
+    assert fo[2022][1] == GETID and fo[2025] == [0x000c] and fo[2026] == [0x011a, S('5')]
+    # 418c decision frame (vivo keys): off
+    assert fo[3199] == [0x031a, S('x96_dec418_off.txt')] and fo[3205] == [0x0339, 3362 - 3205]
+    dc = A(); dc.go(3362)
+    p.IN[fi] = {490: f1, 1640: q, 1717: role(3, 0), 1758: role(3, 0), 2026: role(0, 1), 3199: dc}
+    # VF policy ISO caps 3200 -> 12800 (X9U viewfinder runs at ISO 9000-16000)
+    assert fo[1337] == [0x0813, 3200] and fo[1339][0] & 255 == 0x37 and fo[1414] == [0x0813, 3200] and fo[1416][0] & 255 == 0x37
+    # burst 32 + 8 (Jacob's port); 358 sizing opt-in
+    assert fo[2402] == [0x0413, 20] and fo[2406] == [0x031a, S(P20[0])] and fo[2410] == [0x031a, S(P20[1])]
+    assert fo[2666] == [0x031a, S(BOFF)] and fo[2672][0] == 0x0339
+    p.REPL[fi] = {1337: [0x0813, 12800], 1414: [0x0813, 12800], 2402: [0x0413, 32], 2672: [0x0338, fo[2672][1]]}
+
+    # ================================================================== valid149, 209 caps
+    va = method(AC, 'valid149'); vo = ops(va)
+    assert vo[24] == [0x0313, 3200] and vo[26][0] & 255 == 0x36
+    p.REPL[va] = {24: [0x0313, 12800]}
+    for nm in ('balET209', 'balISO209'):
+        mi = method(AC, nm); o2 = ops(mi)
+        assert o2[24] == [0x001a, S('x96_iso_cap209_off.txt')] and o2[30][0] == 0x0039
+        p.REPL[mi] = {30: [0x0029, o2[30][1]]}
+
+    # ================================================================== tele shutter: 70 mm 1/50 s, 230 mm 1/125 s
+    for nm, at2 in (('balET254', 454), ('balISO254', 364)):
+        mi = method(AC, nm); o2 = ops(mi)
+        assert o2[38][0] == 0x0617 and o2[41] == [0x021a, S('X96MANUALNS')]
+        assert o2[at2][0] == 0x0431 and o2[at2][1] == 0x0a08                    # cmp-long v4, v8, v10 (v10 = cap)
+        t = A(); real_is_5(t, 0, 2, 1, 't70'); wide32(t, 6, 8000000); t.go('k')
+        t.label('t70'); wide32(t, 6, 20000000); t.label('k')
+        b = A(); b.stat(SYS, 'getProperties', 3); real_is_5(b, 3, 4, 3, 'k'); wide32(b, 10, 8000000); b.label('k')
+        p.IN[mi] = {41: t, at2: b}
+
+    # ================================================================== 50 MP frames with the lens moving: skip
+    ta = method(AC, 'takeInner150'); to = ops(ta)
+    POLL = method('Ljava/util/concurrent/ConcurrentLinkedQueue;', 'poll')
+    assert to[298] == [0x106e, POLL, 1] and to[301] == [0x020c] and to[306][1] == method(AC, 'map148') and to[310] == [0x0212]
+    assert to[20] == [0x011a, S('X96Q')]
+    X96C, PNG = 'LX96C;', 'Lpng;'
+    b = A()
+    b.skip_if_off(SKOFF, 'orig', tmp=2)
+    b.cs(2, 'X96CB148'); b.call(MAP, 'get', 4, 0, 2, op=0x72); b.iof(5, 4, TYPE(X96C)); b.ifz(5, 'orig')
+    b.cast(4, TYPE(X96C)); b.e(0x54 | 4 << 8 | 4 << 12, FI(X96C, 'full153'))
+    b.cs(2, SKG); b.call(MAP, 'get', 5, 0, 2, op=0x72); b.if2(0x32, 5, 14, 'loop')
+    b.call(MAP, 'put', None, 0, 2, 14, op=0x72)
+    b.cs(2, SKN); b.c(6, 0); b.stat(INT, 'valueOf', 6, 6, sig='(I)' + INT); b.call(MAP, 'put', None, 0, 2, 6, op=0x72)
+    b.cs(2, SKR); b.call(MAP, 'remove', None, 0, 2, op=0x72)
+    b.label('loop')
+    b.call('Ljava/util/concurrent/ConcurrentLinkedQueue;', 'poll', 5, 1); b.ifz(5, 310); b.cast(5, TYPE(PNG))
+    b.cs(2, SKN); b.call(MAP, 'get', 6, 0, 2, op=0x72); b.cast(6, TYPE(INT)); b.call(INT, 'intValue', 7, 6, kind=0)
+    b.c(8, 8); b.if2(0x35, 7, 8, 'accept')
+    b.call(PNG, 'd', 8, 5, kind=1); b.stat(LNG, 'valueOf', 10, 8, 9, sig='(J)' + LNG)
+    b.call(MAP, 'get', 11, 4, 10, op=0x72); b.ifz(11, 'accept'); b.cast(11, TYPE(RS))
+    b.e(0x62 | 12 << 8, FI(RS, 'LENS_STATE')); b.call(RS, 'get', 12, 11, 12); b.ifz(12, 'dist')
+    b.cast(12, TYPE(INT)); b.call(INT, 'intValue', 13, 12, kind=0); b.ifz(13, 'skip', 0x39)
+    b.label('dist')
+    b.e(0x62 | 12 << 8, FI(RS, 'LENS_FOCUS_DISTANCE')); b.call(RS, 'get', 12, 11, 12); b.ifz(12, 'accept')
+    b.cast(12, TYPE(FLT)); b.call(FLT, 'floatValue', 13, 12, kind=0)
+    b.cs(2, SKR); b.call(MAP, 'get', 6, 0, 2, op=0x72); b.ifz(6, 'setref')
+    b.cast(6, TYPE(FLT)); b.call(FLT, 'floatValue', 6, 6, kind=0)
+    b.e(0xa7 | 6 << 8, 13 | 6 << 8)                                            # v6 = focus - first focus
+    b.cf(7, 0.05); b.e(0x2d | 8 << 8, 6 | 7 << 8); b.ifz(8, 'skip', 0x3c)
+    b.e(0x7f | 6 << 8 | 6 << 12); b.e(0x2d | 8 << 8, 6 | 7 << 8); b.ifz(8, 'skip', 0x3c)
+    b.go('accept')
+    b.label('setref'); b.call(MAP, 'put', None, 0, 2, 12, op=0x72); b.go('accept')
+    b.label('skip')
+    b.call(PNG, 'close', None, 5)
+    b.cs(2, SKN); b.call(MAP, 'get', 6, 0, 2, op=0x72); b.cast(6, TYPE(INT)); b.call(INT, 'intValue', 7, 6, kind=0)
+    b.e(0xd8 | 7 << 8, 7 | 1 << 8); b.stat(INT, 'valueOf', 6, 7, sig='(I)' + INT); b.call(MAP, 'put', None, 0, 2, 6, op=0x72)
+    b.cs(2, SKLOG); b.call(OBJ, 'toString', 3, 10); b.call(STR, 'concat', 2, 2, 3); b.stat(AC, 'lg', None, 2)
+    b.go('loop')
+    b.label('accept')
+    b.stat(AC, 'map148', None, 15, 5); b.e(0x11 | 5 << 8)
+    b.label('orig')
+    p.IN[ta] = {298: b}
+
+    # ================================================================== X96V.pv: no DCG, viewfinder OIS / EIS
+    pv = method(V, 'pv'); po = ops(pv)
+    BGET = method(BU, 'get')
+    for at in (98, 437):
+        assert po[at] == [0x206e, BGET, 0x26] and po[at + 3] == [0x0b0c] and po[at - 7][0] & 255 == 0x1a
+    assert po[1448][0] & 255 == 0x62 and po[1443][0] & 255 == 0x32 and po[1446][0] & 255 == 0x33
+    assert po[1421] == [0x061f, TYPE(BU)]
+    oi = A()
+    oi.skip_if_off(OISOFF, 'eis', tmp=0)
+    oi.stat(SYS, 'getProperties', 0); oi.cs(1, DEV); oi.call(MAP, 'get', 8, 0, 1, op=0x72); oi.ifz(8, 'end')
+    for cid in ('2', '4', '5'):
+        oi.cs(1, cid); oi.call(OBJ, 'equals', 1, 1, 8, kind=0); oi.ifz(1, 'set', 0x39)
+    oi.go('eis')
+    oi.label('set')
+    oi.c(1, 1); oi.stat(INT, 'valueOf', 1, 1, sig='(I)' + INT)
+    oi.e(0x62 | 0 << 8, FI(RQ, 'LENS_OPTICAL_STABILIZATION_MODE')); oi.call(BU, 'set', None, 6, 0, 1)
+    oi.stat(SYS, 'getProperties', 0); oi.cs(1, OISK); oi.call(MAP, 'get', 1, 0, 1, op=0x72); oi.ifz(1, 'olog')
+    oi.go('eis')
+    oi.label('olog'); oi.cs(1, OISK); oi.call(MAP, 'put', None, 0, 1, 1, op=0x72)
+    oi.msg(0, 1, OISLOG, (OBJ, 8))
+    oi.label('eis')
+    oi.cs(0, EISON); oi.stat(AC, 'flag154', 0, 0, kind=0); oi.ifz(0, 'end')
+    oi.stat(SYS, 'getProperties', 0); oi.cs(1, DEV); oi.call(MAP, 'get', 8, 0, 1, op=0x72); oi.ifz(8, 'end')
+    oi.cs(1, '5'); oi.call(OBJ, 'equals', 1, 1, 8, kind=0); oi.ifz(1, 'end')
+    oi.c(1, 2); oi.stat(INT, 'valueOf', 1, 1, sig='(I)' + INT)
+    oi.e(0x62 | 0 << 8, FI(RQ, VSM)); oi.call(BU, 'set', None, 6, 0, 1)
+    oi.stat(SYS, 'getProperties', 0); oi.cs(1, EISK); oi.call(MAP, 'get', 8, 0, 1, op=0x72); oi.ifz(8, 'elog')
+    oi.go('end')
+    oi.label('elog'); oi.call(MAP, 'put', None, 0, 1, 1, op=0x72); oi.log(EISLOG, 1)
+    oi.label('end')
+    p.IN[pv] = {1448: oi}
+    p.REPL[pv] = {98: [0x0b12, 0, 0], 101: [0], 437: [0x0b12, 0, 0], 440: [0]}   # v11 = null: no DCG
+
+    # ================================================================== rg: 445 UW distortion correction off
+    rg = method(AC, 'rg'); ro = ops(rg)
+    assert ro[274] == [0x001a, S('x96_uwldc445_off.txt')] and ro[280][0] == 0x0039
+    p.REPL[rg] = {280: [0x0029, ro[280][1]]}
+
+    users = {mi for mi in d.codes for x in ops(mi).values() if x[0] & 255 == 0x1a and x[1] == S(old)}
+    changed = set(p.IN) | set(p.REPL) | users
+    p.HELPER = b''
+    return bytes(p.build()), changed, (old, new)

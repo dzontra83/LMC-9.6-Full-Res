@@ -102,3 +102,9 @@ See `archive/rebuild/X9U_005/READMEX9U_005.md`.
 
 ## X9U_006 (14 Dec) — done toast
 X9U_005 + the X96_365 toast (toast365.py). See rebuild/X9U_006/READMEX9U_006.md.
+
+## X9U_007 (22 Dec) — rebased on X96_451, no DCG
+X9U_001–006 changes re-mapped onto X96_451 (soft lens switch, 448d with LMC lens slots, 448b, progress ring, zoom chain
+with OPPO ratios), vivo-only parts off (DCG, vivo keys, 413, 418c, 445). New: viewfinder OIS on (10x jitter; off
+`x9u_vfois007_off.txt`), 230 mm preview EIS opt-in (`x9u_vfeis007_on.txt`). 70 mm blotchy low light: try LMC white
+level 1023 (MSL uses 1023, RAW is 10-bit). See `rebuild/X9U_007/READMEX9U_007.md`. Awaiting DB's log.
