@@ -119,3 +119,8 @@ DB's foggy-night set vs MSL 3.61: the 10x burst ran on GCam's short frame only (
 limit → product_order fallback; 28x less light). 009 shoots plan frames > 200 ms at 200 ms with ISO raised (max 12800),
 removes the vivo tele ISO limits (159 clamp 3200, 367 max 800) and the 312 ISO 1600 rule. 3x blotches: not exposure;
 pending DB's GR1 / GR3 / ER and white level 1023 tests. See `rebuild/X9U_009/READMEX9U_009.md`.
+
+## X9U_010 (23 Dec) — long frames used, tele gain trick off
+009's 200 ms long frame was still rejected (`long_above_max`: limit 2× viewfinder) → 8× on OPPO. X96_379 (vivo tele: GCam told
+frames are 0.55× as bright → stronger lift and denoise on 3x / 10x) off. EIS viewfinder crop on 10x = preview stabilisation
+margin; photos are full frame.
