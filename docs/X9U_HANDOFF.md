@@ -113,3 +113,9 @@ level 1023 (MSL uses 1023, RAW is 10-bit). See `rebuild/X9U_007/READMEX9U_007.md
 DB (x96_7.txt): 230 mm much more stable with 007's EIS opt-in → EIS on by default for 70 mm and 230 mm
 (`x9u_vfeis008_off.txt`). UW toast 4–5 s late: X96_283 column-stripe fix took ~245 ms per UW 50 MP frame → opt-in on
 OPPO (`x9u_stripe283_on.txt`). 448d LMC slots and burst mode keys confirmed in the log. See `rebuild/X9U_008/READMEX9U_008.md`.
+
+## X9U_009 (22 Dec) — night HDR+e exposure
+DB's foggy-night set vs MSL 3.61: the 10x burst ran on GCam's short frame only (long 330 ms frame rejected by the 200 ms
+limit → product_order fallback; 28x less light). 009 shoots plan frames > 200 ms at 200 ms with ISO raised (max 12800),
+removes the vivo tele ISO limits (159 clamp 3200, 367 max 800) and the 312 ISO 1600 rule. 3x blotches: not exposure;
+pending DB's GR1 / GR3 / ER and white level 1023 tests. See `rebuild/X9U_009/READMEX9U_009.md`.
