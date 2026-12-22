@@ -16,3 +16,7 @@ UW / 200 mm / front unchanged. Off: `x96_teleblack454_off.txt` (tele), `x96_main
 python3 build455.py XENIUS_X96_452_UNSIGNED.apk XENIUS_X96_455_UNSIGNED.apk
 ```
 classes5 `af27ee44…31d4`, APK **`fccfaae1…6ea9`**. Checkers: no new problems (tyck's 3 crg212 notes are 451's).
+
+**Follow-up (2026-12-22 23:54):** remaining green speckle in main near-black areas was not black level (now within ~0.1 DN of
+the dark frame) but colour noise clipped by the main's colour conversion (after WB: B = 1.82·B − 0.92·G, R = 1.35·R − 0.35·G).
+Fixed in LMC settings, no code: main lens chroma / sharpness value **0.187** (owner: "better").
