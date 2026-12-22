@@ -11,7 +11,7 @@ fixes on top.
 
 | Phone | Line | Current build | Handoff |
 |---|---|---|---|
-| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_451](rebuild/X96_451/)** — per-lens static metadata (pink fix), LMC JPG switch kept off, tele ZSL crash fix, lens-switching zoom, onStop logging | **[X96_451 handoff](docs/X96_451_HANDOFF.md)** |
+| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_452](rebuild/X96_452/READMEX96_452.md)** — per-lens static metadata (pink fix), LMC JPG switch kept off, tele ZSL crash fix, lens-switching zoom, onStop logging, tele night shutter up to 1/8 s | **[X96_451 handoff](docs/X96_451_HANDOFF.md)** |
 | **OPPO Find X9 Ultra** | X9U | **[X9U_010](rebuild/X9U_010/READMEX9U_010.md)** — X96_451 + OPPO full res (no DCG), soft lens switch, viewfinder OIS + EIS (70 / 230 mm), faster UW, night HDR+e exposure and tele denoise fixes | [X9U handoff](docs/X9U_HANDOFF.md) |
 | **vivo X200 Ultra** | X200U | **[V2.6](rebuild/X200U_V2_1/README_X200U_V21.md)** — X96_174 + 281 code, X300 noise defaults, done toast | [X200U handoff](docs/X200U_HANDOFF.md) |
 
@@ -20,7 +20,7 @@ prints the SHA-256 of the result; the owner signs the unsigned APK.
 
 ## X300 Ultra — what the current build does
 
-Build **X96_451** (2026-12-22). Details and build commands: [451 handoff](docs/X96_451_HANDOFF.md); earlier:
+Build **X96_452** (2026-12-22) = 451 + tele night shutter up to 1/8 s ([452 README](rebuild/X96_452/READMEX96_452.md)). Details: [451 handoff](docs/X96_451_HANDOFF.md); earlier:
 [447](docs/X96_447_HANDOFF.md), [446](docs/X96_446_HANDOFF.md), [444](docs/X96_444_HANDOFF.md).
 
 ### Capture
@@ -28,7 +28,7 @@ Build **X96_451** (2026-12-22). Details and build commands: [451 handoff](docs/X
   (table below). The owner shoots **GR1**: quad RAW to GCam's Sabre merge with quad-corrected shaders.
 - **12 MP DCG** (dual conversion gain, 14-bit) on main / tele / UW, with ISO from the measured sensor gains (422).
 - **Night:** DCG night ZSL with 6 fresh frames on main and UW (339); tele and 200 mm use GCam's own count (448,
-  after two GCam crashes there). Tele / 200 mm ZSL up to ISO 3200 and 1/15 s (421b). Per-shot night snapshot queue (443).
+  after two GCam crashes there). Tele / 200 mm ZSL up to ISO 3200 and **1/8 s** (421b, 452; back to 1/15 s: `x96_tele452_off.txt`). Per-shot night snapshot queue (443).
 - **Manual** shutter / ISO always win over the auto limits (420). AF temperature correction (404).
 
 ### Lenses
@@ -95,6 +95,7 @@ python3 rebuild/X96_448/build448d.py XENIUS_X96_448b_UNSIGNED.apk XENIUS_X96_448
 python3 rebuild/X96_449/build449.py  XENIUS_X96_448d_UNSIGNED.apk XENIUS_X96_449_UNSIGNED.apk
 python3 rebuild/X96_449/build449c.py XENIUS_X96_449_UNSIGNED.apk  XENIUS_X96_449c_UNSIGNED.apk
 python3 rebuild/X96_451/build451.py  XENIUS_X96_449c_UNSIGNED.apk XENIUS_X96_451_UNSIGNED.apk
+python3 rebuild/X96_452/build452.py  XENIUS_X96_451_UNSIGNED.apk XENIUS_X96_452_UNSIGNED.apk
 ```
 
 - Parent chain for X96: 404 → … → 423 → 424–442 (soft lens switch) → 443 → 444 → 445d → 446c → 448b → 448d → 449 →
