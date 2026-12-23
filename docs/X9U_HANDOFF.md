@@ -142,3 +142,8 @@ leave the preview session (MSL's separate RAW session).
   3x profile is ~16× (S) / 40–200× (O) too low. The 3x merged dark frame is still ~6× noisier than the 10x one →
   red/magenta chroma blotches. Planned (after the 012 VF test): 3x-only (camera 4) noise model S ×8–16, O ×40,
   with an off switch. Quick LMC test: 3x noise model 76 (as 10x) instead of 31.
+
+## X9U_013 (23 Dec) — OPPO keys merged into GCam's session parameters + 3x noise ×8 / ×40
+012 log: GCam always sets its own session parameters → keys never added. 013 copies GCam's keys into a new request
+and adds the OPPO keys. 3x (camera 4) noise model S × 8, O × 40 (`x9u_3xnoise013_off.txt`). Open: our 10x HDR+e frames
+1/5 s vs MSL 1/8 s.
