@@ -147,3 +147,7 @@ leave the preview session (MSL's separate RAW session).
 012 log: GCam always sets its own session parameters → keys never added. 013 copies GCam's keys into a new request
 and adds the OPPO keys. 3x (camera 4) noise model S × 8, O × 40 (`x9u_3xnoise013_off.txt`). Open: our 10x HDR+e frames
 1/5 s vs MSL 1/8 s.
+
+## X9U_014 (23 Dec) — 013 crash fix
+013: VerifyError at start (3x noise block used pre-remap field ids for Pair.first/second). 014 = 013 with p.FREMAP ids.
+**Toolchain lesson:** when a build adds FIELDS, raw field ids from `ops()` must go through `p.FREMAP` in inserted code.

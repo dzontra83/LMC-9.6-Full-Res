@@ -1,4 +1,4 @@
-# X9U_013 — OPPO Find X9 Ultra: OPPO keys merged into GCam's session parameters + 3x noise model (test)
+# X9U_013 — OPPO Find X9 Ultra: OPPO keys merged into GCam's session parameters + 3x noise model (test) — **BROKEN (crash at start), use [X9U_014](../X9U_014/READMEX9U_014.md)**
 
 **DB on X9U_012 (23 Dec 07:52):** no freeze, but every session logged `GCam already set session parameters, OPPO keys
 not added`, so 012 ran without the keys; 10x viewfinder still "a clear notch" less steady than MSL.
