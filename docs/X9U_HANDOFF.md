@@ -128,3 +128,9 @@ margin; photos are full frame.
 ## X9U_011 (23 Dec) — test: no VF EIS, MSL's OPPO session params
 EIS crop on 3x / 10x removed; `com.oplus.is.sdk.camera.package=1` (Byte) + `com.oplus.is.from.extension=[1]` sent like MSL
 (off: x9u_oplusis011_off.txt). If the VF still shakes: keep the 50 MP stream out of the preview session (MSL's RAW session 32777).
+
+## X9U_012 (23 Dec) — test: OPPO keys as session parameters only
+011 froze the VF after ~1 s: HAL fatal error (CAMERA_ERROR 3, device error 4) with the OPPO keys on every request.
+012 sends them only in `SessionConfiguration.setSessionParameters` (new call in classes2 `Lpmz;->d` → acquire.apply,
+pc 30 dispatch → pc 6215 inside the catch-all). Off: `x9u_oplusis012_off.txt`. Still frozen → the 50 MP stream has to
+leave the preview session (MSL's separate RAW session).
