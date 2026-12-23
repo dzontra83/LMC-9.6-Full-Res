@@ -1,4 +1,4 @@
-# X96_456 — X300 Ultra: tele 50 MP noise model follows the sensor gain
+# X96_456 — X300 Ultra: tele 50 MP noise model follows the sensor gain — **superseded by [X96_457](../X96_457/READMEX96_457.md)** (same fix + 200 mm)
 
 Parent **X96_455**. Owner's covered-lens 50 MP night shots (2026-12-23 07:34), checked with `noise_vs_gain.py`:
 
