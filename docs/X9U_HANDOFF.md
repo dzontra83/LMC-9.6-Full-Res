@@ -151,3 +151,6 @@ and adds the OPPO keys. 3x (camera 4) noise model S × 8, O × 40 (`x9u_3xnoise0
 ## X9U_014 (23 Dec) — 013 crash fix
 013: VerifyError at start (3x noise block used pre-remap field ids for Pair.first/second). 014 = 013 with p.FREMAP ids.
 **Toolchain lesson:** when a build adds FIELDS, raw field ids from `ops()` must go through `p.FREMAP` in inserted code.
+
+## X9U_015 (23 Dec) — session mode 32777 + MSL-like quad merge
+014: keys accepted, VF not steadier. MSL also uses session type 32777 → 015 sets it (x9u_ses32777_015_off.txt). Quad merge 3x3/no fit/no stretch (x9u_quadmsl015_off.txt). XML with MSL 3x/10x sharpening: rebuild/X9U_015/x9u0.74.24_msl-sharp.ark. Analysis: docs/MSL_X9_ANALYSIS.md.
