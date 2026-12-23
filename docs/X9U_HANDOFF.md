@@ -134,3 +134,11 @@ EIS crop on 3x / 10x removed; `com.oplus.is.sdk.camera.package=1` (Byte) + `com.
 012 sends them only in `SessionConfiguration.setSessionParameters` (new call in classes2 `Lpmz;->d` → acquire.apply,
 pc 30 dispatch → pc 6215 inside the catch-all). Off: `x9u_oplusis012_off.txt`. Still frozen → the 50 MP stream has to
 leave the preview session (MSL's separate RAW session).
+
+### Dark frames 23 Dec (X9U_011, covered lens, HDR+e 1/3 s): 3x noise model far too low
+- Black: merged-DNG residual vs the fixed 64 is < 0.2 DN on every channel (3x and 10x) → no black fix needed.
+- GCam's per-frame model (noise_vs_gain.py): 3x gain 102, S 1.18e-3, O 1.0e-5 (S/g 1.2e-5, O/g² 9.7e-10);
+  10x gain 77, S 1.46e-2, O 1.19e-3 (S/g 1.9e-4, O/g² 2.0e-7). Matches OPPO's HAL profile (X96_266), so the HAL's
+  3x profile is ~16× (S) / 40–200× (O) too low. The 3x merged dark frame is still ~6× noisier than the 10x one →
+  red/magenta chroma blotches. Planned (after the 012 VF test): 3x-only (camera 4) noise model S ×8–16, O ×40,
+  with an off switch. Quick LMC test: 3x noise model 76 (as 10x) instead of 31.
