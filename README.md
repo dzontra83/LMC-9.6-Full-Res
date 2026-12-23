@@ -12,7 +12,7 @@ fixes on top.
 | Phone | Line | Current build | Handoff |
 |---|---|---|---|
 | **vivo X300 Ultra** (owner's phone) | X96 | **[X96_455](rebuild/X96_455/READMEX96_455.md)** — per-lens static metadata (pink fix), LMC JPG switch kept off, tele ZSL crash fix, lens-switching zoom, onStop logging, tele night shutter up to 1/8 s, tele DCG black level fix | **[X96_451 handoff](docs/X96_451_HANDOFF.md)** |
-| **OPPO Find X9 Ultra** | X9U | **[X9U_010](rebuild/X9U_010/READMEX9U_010.md)** — X96_451 + OPPO full res (no DCG), soft lens switch, viewfinder OIS + EIS (70 / 230 mm), faster UW, night HDR+e exposure and tele denoise fixes | [X9U handoff](docs/X9U_HANDOFF.md) |
+| **OPPO Find X9 Ultra** | X9U | **[X9U_011](rebuild/X9U_011/READMEX9U_011.md)** — X96_451 + OPPO full res (no DCG), soft lens switch, viewfinder OIS + EIS (70 / 230 mm), faster UW, night HDR+e exposure and tele denoise fixes | [X9U handoff](docs/X9U_HANDOFF.md) |
 | **vivo X200 Ultra** | X200U | **[V2.6](rebuild/X200U_V2_1/README_X200U_V21.md)** — X96_174 + 281 code, X300 noise defaults, done toast | [X200U handoff](docs/X200U_HANDOFF.md) |
 
 APKs are not stored here. Each build folder has a script that patches the **exact parent APK** (hash-checked) and
@@ -117,7 +117,7 @@ python3 rebuild/X96_455/build455.py  XENIUS_X96_452_UNSIGNED.apk XENIUS_X96_455_
 | Path | Contents |
 |---|---|
 | `docs/` | Handoffs (X96 423 … 451, X9U, X200U), DCG findings, noise plan (parked), vivo camera key reference |
-| `rebuild/` | Current builds and the parents their scripts need: `X96_382` / `X96_383` (helpers), `X96_404` … `X96_451`, `X9U_006` … `X9U_010`, `X200U_V2_1` |
+| `rebuild/` | Current builds and the parents their scripts need: `X96_382` / `X96_383` (helpers), `X96_404` … `X96_451`, `X9U_006` … `X9U_011`, `X200U_V2_1` |
 | `research/probes/` | Root-only, read-only uprobe tools: sensor gain, DCG (all four rear sensors), `createRdiMap`, crash watcher |
 | `research/x300u_isz_450/` | In-sensor zoom tests 450–450d and the camera characteristics probe (dead end) |
 | `research/traces_2026-12-18/` | Raw DCG gain traces behind the findings |

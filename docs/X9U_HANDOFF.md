@@ -124,3 +124,7 @@ pending DB's GR1 / GR3 / ER and white level 1023 tests. See `rebuild/X9U_009/REA
 009's 200 ms long frame was still rejected (`long_above_max`: limit 2× viewfinder) → 8× on OPPO. X96_379 (vivo tele: GCam told
 frames are 0.55× as bright → stronger lift and denoise on 3x / 10x) off. EIS viewfinder crop on 10x = preview stabilisation
 margin; photos are full frame.
+
+## X9U_011 (23 Dec) — test: no VF EIS, MSL's OPPO session params
+EIS crop on 3x / 10x removed; `com.oplus.is.sdk.camera.package=1` (Byte) + `com.oplus.is.from.extension=[1]` sent like MSL
+(off: x9u_oplusis011_off.txt). If the VF still shakes: keep the 50 MP stream out of the preview session (MSL's RAW session 32777).
