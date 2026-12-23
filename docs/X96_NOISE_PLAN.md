@@ -4,6 +4,8 @@
 merge and denoise behave the same at every ISO, instead of the hand-set multipliers stacked up over builds 211–367.
 The finished build must work **without root**: root is only used now, to measure.
 
+Update (2026-12-23): 50 MP dark frames: main model fine, tele profile frozen at ~16× → **X96_456** scales it (S × k, O × k², k = ISO/800 max 4). See rebuild/X96_456.
+
 Status (2026-12-19): **parked.** Owner: 50 MP low-light shots and DCG shots show very little / no visible noise, so calibration is not worth the risk now. Revisit only if blotchy shadows or waxy (over-smoothed) texture show up in real photos.
 
 Earlier status: step 1 tooling done, baseline read from the 418c test shots. Next: data collection (step 2).
