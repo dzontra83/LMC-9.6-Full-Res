@@ -1,0 +1,1 @@
+public class acquire { public static boolean on() { return true; } public static boolean he() { return true; } public static boolean flag154(String s) { return true; } public static void lg(String s) { } }

@@ -11,7 +11,7 @@ fixes on top.
 
 | Phone | Line | Current build | Handoff |
 |---|---|---|---|
-| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_457](rebuild/X96_457/READMEX96_457.md)** — per-lens static metadata (pink fix), LMC JPG switch kept off, tele ZSL crash fix, lens-switching zoom, onStop logging, tele night shutter up to 1/8 s, DCG black level fix, tele / 200 mm 50 MP noise model follows the gain | **[X96_451 handoff](docs/X96_451_HANDOFF.md)** |
+| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_479](rebuild/X96_479/READMEX96_479.md)** — GR1 faster than GR3 (merge 2.6 to 3.2 s) without saw tooth, evening and indoor exposure, 50 MP burst has the camera to itself, only the own patcher values per lens | **[X96_451 handoff](docs/X96_451_HANDOFF.md)**, then the notes of each build 458 to 479 |
 | **OPPO Find X9 Ultra** | X9U | **[X9U_015](rebuild/X9U_015/READMEX9U_015.md)** — X96_451 + OPPO full res (no DCG), soft lens switch, viewfinder OIS, OPPO session mode 32777 + keys, MSL-like quad merge, 3x noise model (test), faster UW, night HDR+e exposure and tele denoise fixes | [X9U handoff](docs/X9U_HANDOFF.md) |
 | **vivo X200 Ultra** | X200U | **[V2.6](rebuild/X200U_V2_1/README_X200U_V21.md)** — X96_174 + 281 code, X300 noise defaults, done toast | [X200U handoff](docs/X200U_HANDOFF.md) |
 
@@ -20,7 +20,21 @@ prints the SHA-256 of the result; the owner signs the unsigned APK.
 
 ## X300 Ultra — what the current build does
 
-Build **X96_457** (2026-12-23) = 451 + tele night shutter up to 1/8 s ([452](rebuild/X96_452/READMEX96_452.md)) + 12 MP DCG black levels from dark frames, tele and main ([455](rebuild/X96_455/READMEX96_455.md); 453 / 454 superseded) + tele / 200 mm 50 MP noise model × gain from dark frames ([457](rebuild/X96_457/READMEX96_457.md); 456 superseded). Details: [451 handoff](docs/X96_451_HANDOFF.md); earlier:
+Build **X96_479** (2026-12-25) = 455 + the builds below, each with its own notes in `rebuild/X96_4xx/`:
+
+| Builds | What changed |
+|---|---|
+| 458, 459, 460 | tele / 200 mm night shutter back to 1/15 s, noise scaling of 456 / 457 dropped; 200 mm recognised; DCG black = the XML's manual black |
+| 461 | normal 50 MP shots skip the first-frame wait |
+| 462, 465 | 14 mm EV: 0 outside, -0.25 with daylight indoors, -0.5 in lamp light |
+| 463, 464 | no crash when the app restarts itself; the running app keeps its profile until it is closed |
+| 466, 467 | real ISO in the info of DCG shots; Experimental menu gone, log really on / off |
+| 468, 469, 470, 475, 477 | dark rooms and lamps: exposure follows GCam's plan, down to the light of its dark frame; 85 mm brightness |
+| 471, 472 | the 50 MP burst has the camera to itself and counts as GCam's own stills |
+| 473 | each lens uses only its own patcher values |
+| 476, 477, 478, 479 | GR1 speed: frames go to the graphics chip without GCam's copy; the phone tests eight ways of writing our merge kernel once and uses the fastest right one. 474 and 477 have a saw tooth on this phone, do not use them |
+
+Earlier: 457 = 451 + tele night shutter up to 1/8 s ([452](rebuild/X96_452/READMEX96_452.md)) + 12 MP DCG black levels from dark frames, tele and main ([455](rebuild/X96_455/READMEX96_455.md); 453 / 454 superseded) + tele / 200 mm 50 MP noise model × gain from dark frames ([457](rebuild/X96_457/READMEX96_457.md); 456 superseded). Details: [451 handoff](docs/X96_451_HANDOFF.md); earlier:
 [447](docs/X96_447_HANDOFF.md), [446](docs/X96_446_HANDOFF.md), [444](docs/X96_444_HANDOFF.md).
 
 ### Capture
@@ -28,7 +42,7 @@ Build **X96_457** (2026-12-23) = 451 + tele night shutter up to 1/8 s ([452](reb
   (table below). The owner shoots **GR1**: quad RAW to GCam's Sabre merge with quad-corrected shaders.
 - **12 MP DCG** (dual conversion gain, 14-bit) on main / tele / UW, with ISO from the measured sensor gains (422).
 - **Night:** DCG night ZSL with 6 fresh frames on main and UW (339); tele and 200 mm use GCam's own count (448,
-  after two GCam crashes there). Tele / 200 mm ZSL up to ISO 3200 and **1/8 s** (421b, 452; back to 1/15 s: `x96_tele452_off.txt`). Per-shot night snapshot queue (443).
+  after two GCam crashes there). Tele / 200 mm ZSL up to ISO 3200 and **1/8 s** (421b, 452; since 458 back to 1/15 s). Per-shot night snapshot queue (443).
 - **Manual** shutter / ISO always win over the auto limits (420). AF temperature correction (404).
 
 ### Lenses
@@ -97,11 +111,34 @@ python3 rebuild/X96_449/build449c.py XENIUS_X96_449_UNSIGNED.apk  XENIUS_X96_449
 python3 rebuild/X96_451/build451.py  XENIUS_X96_449c_UNSIGNED.apk XENIUS_X96_451_UNSIGNED.apk
 python3 rebuild/X96_452/build452.py  XENIUS_X96_451_UNSIGNED.apk XENIUS_X96_452_UNSIGNED.apk
 python3 rebuild/X96_455/build455.py  XENIUS_X96_452_UNSIGNED.apk XENIUS_X96_455_UNSIGNED.apk   # 453 / 454 superseded
-python3 rebuild/X96_457/build457.py  XENIUS_X96_455_UNSIGNED.apk XENIUS_X96_457_UNSIGNED.apk   # 456 superseded
+python3 rebuild/X96_457/build457.py  XENIUS_X96_455_UNSIGNED.apk XENIUS_X96_457_UNSIGNED.apk   # 456 superseded, 457 not a parent of 458
+python3 rebuild/X96_458/build458.py  XENIUS_X96_455_UNSIGNED.apk XENIUS_X96_458_UNSIGNED.apk
+python3 rebuild/X96_459/build459.py  XENIUS_X96_458_UNSIGNED.apk XENIUS_X96_459_UNSIGNED.apk
+python3 rebuild/X96_460/build460.py  XENIUS_X96_459_UNSIGNED.apk XENIUS_X96_460_UNSIGNED.apk
+python3 rebuild/X96_461/build461.py  XENIUS_X96_460_UNSIGNED.apk XENIUS_X96_461_UNSIGNED.apk
+python3 rebuild/X96_462/build462.py  XENIUS_X96_461_UNSIGNED.apk XENIUS_X96_462_UNSIGNED.apk
+python3 rebuild/X96_463/build463.py  XENIUS_X96_462_UNSIGNED.apk XENIUS_X96_463_UNSIGNED.apk
+python3 rebuild/X96_464/build464.py  XENIUS_X96_463_UNSIGNED.apk XENIUS_X96_464_UNSIGNED.apk
+python3 rebuild/X96_465/build465.py  XENIUS_X96_464_UNSIGNED.apk XENIUS_X96_465_UNSIGNED.apk
+python3 rebuild/X96_466/build466.py  XENIUS_X96_465_UNSIGNED.apk XENIUS_X96_466_UNSIGNED.apk
+python3 rebuild/X96_467/build467.py  XENIUS_X96_466_UNSIGNED.apk XENIUS_X96_467_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_468/build468.py  XENIUS_X96_467_UNSIGNED.apk XENIUS_X96_468_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_469/build469.py  XENIUS_X96_468_UNSIGNED.apk XENIUS_X96_469_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_470/build470.py  XENIUS_X96_469_UNSIGNED.apk XENIUS_X96_470_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_471/build471.py  XENIUS_X96_470_UNSIGNED.apk XENIUS_X96_471_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_472/build472.py  XENIUS_X96_471_UNSIGNED.apk XENIUS_X96_472_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_473/build473.py  XENIUS_X96_472_UNSIGNED.apk XENIUS_X96_473_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_475/build475.py  XENIUS_X96_473_UNSIGNED.apk XENIUS_X96_475_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_476/build476.py  XENIUS_X96_475_UNSIGNED.apk XENIUS_X96_476_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_477/build477.py  XENIUS_X96_476_UNSIGNED.apk XENIUS_X96_477_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_478/build478.py  XENIUS_X96_477_UNSIGNED.apk XENIUS_X96_478_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_479/build479.py  XENIUS_X96_478_UNSIGNED.apk XENIUS_X96_479_UNSIGNED.apk apktool.jar
 ```
 
+474 (from 473) is not a parent of any later build, but the scripts of 478 and 479 read its shader text.
+
 - Parent chain for X96: 404 → … → 423 → 424–442 (soft lens switch) → 443 → 444 → 445d → 446c → 448b → 448d → 449 →
-  449c → **451**. Each folder: build script(s), `SHA256SUMS.txt`, patch sources.
+  449c → 451 → 452 → 455 → 458 → … → 473 → 475 → … → **479**. Each folder: build script(s), `SHA256SUMS.txt`, patch sources.
 - Scripts assert the parent dex hashes, compare every unchanged method with the parent, and repack with all other APK
   entries byte-identical. Existing code is patched with `reloc306.py` (insert / replace bytecode blocks); new classes
   (`classes8.dex`: zoom chain) are generated with `tools/dex/xasm.py`. Checkers: `tools/dex/` (`tyck`, `outsck`,
@@ -118,7 +155,7 @@ python3 rebuild/X96_457/build457.py  XENIUS_X96_455_UNSIGNED.apk XENIUS_X96_457_
 | Path | Contents |
 |---|---|
 | `docs/` | Handoffs (X96 423 … 451, X9U, X200U), DCG findings, noise plan (parked), vivo camera key reference |
-| `rebuild/` | Current builds and the parents their scripts need: `X96_382` / `X96_383` (helpers), `X96_404` … `X96_451`, `X9U_006` … `X9U_015`, `X200U_V2_1` |
+| `rebuild/` | Current builds and the parents their scripts need: `X96_382` / `X96_383` (helpers), `X96_404` … `X96_479`, `X9U_006` … `X9U_015`, `X200U_V2_1` |
 | `research/probes/` | Root-only, read-only uprobe tools: sensor gain, DCG (all four rear sensors), `createRdiMap`, crash watcher |
 | `research/x300u_isz_450/` | In-sensor zoom tests 450–450d and the camera characteristics probe (dead end) |
 | `research/traces_2026-12-18/` | Raw DCG gain traces behind the findings |

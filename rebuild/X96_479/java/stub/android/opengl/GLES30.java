@@ -1,0 +1,51 @@
+package android.opengl;
+public class GLES30 {
+    public static void glGenTextures(int n, int[] t, int o) {}
+    public static void glBindTexture(int a, int b) {}
+    public static void glTexStorage2D(int a, int b, int c, int d, int e) {}
+    public static void glPixelStorei(int a, int b) {}
+    public static void glTexSubImage2D(int a, int b, int c, int d, int e, int f, int g, int h, java.nio.Buffer p) {}
+    public static void glTexParameteri(int a, int b, int c) {}
+    public static void glGenFramebuffers(int n, int[] t, int o) {}
+    public static void glBindFramebuffer(int a, int b) {}
+    public static void glFramebufferTexture2D(int a, int b, int c, int d, int e) {}
+    public static void glDrawBuffers(int n, int[] t, int o) {}
+    public static int glCheckFramebufferStatus(int a) { return 0; }
+    public static void glUseProgram(int a) {}
+    public static void glActiveTexture(int a) {}
+    public static void glUniform1i(int a, int b) {}
+    public static int glGetUniformLocation(int a, String s) { return 0; }
+    public static void glViewport(int a, int b, int c, int d) {}
+    public static void glDrawArrays(int a, int b, int c) {}
+    public static void glDeleteFramebuffers(int n, int[] t, int o) {}
+    public static void glDeleteTextures(int n, int[] t, int o) {}
+    public static void glDeleteProgram(int a) {}
+    public static int glCreateProgram() { return 0; }
+    public static int glCreateShader(int a) { return 0; }
+    public static void glShaderSource(int a, String s) {}
+    public static void glCompileShader(int a) {}
+    public static void glGetShaderiv(int a, int b, int[] t, int o) {}
+    public static String glGetShaderInfoLog(int a) { return null; }
+    public static void glDeleteShader(int a) {}
+    public static void glAttachShader(int a, int b) {}
+    public static void glLinkProgram(int a) {}
+    public static void glGetProgramiv(int a, int b, int[] t, int o) {}
+    public static String glGetProgramInfoLog(int a) { return null; }
+    public static void glUniform4f(int l, float a, float b, float c, float d) {}
+    public static void glUniform2f(int l, float a, float b) {}
+    public static void glDisable(int a) {}
+    public static void glEnable(int a) {}
+    public static void glGenVertexArrays(int n, int[] t, int o) {}
+    public static void glBindVertexArray(int a) {}
+    public static int glGetError() { return 0; }
+    public static String glGetString(int a) { return null; }
+    public static void glClearColor(float a, float b, float c, float d) {}
+    public static void glClear(int a) {}
+    public static void glBlendEquation(int a) {}
+    public static void glBlendFunc(int a, int b) {}
+    public static void glScissor(int a, int b, int c, int d) {}
+    public static void glFlush() {}
+    public static void glFinish() {}
+    public static void glReadBuffer(int a) {}
+    public static void glReadPixels(int a, int b, int c, int d, int e, int f, java.nio.Buffer p) {}
+}

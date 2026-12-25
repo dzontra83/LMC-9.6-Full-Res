@@ -1,0 +1,1 @@
+public class acquire { public static void lg(String s) {} public static boolean flag154(String s) { return false; } public static String mem469(long a, byte[] b) { return null; } public static int lvl225() { return 1; } public static long balET254(long e, int i, int h) { return 0; } public static int balISO254(long e, int i, int h) { return 0; } }
