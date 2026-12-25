@@ -1,0 +1,1 @@
+public final class png { final long t; boolean closed; png(long t) { this.t = t; } public long d() { return t; } public void close() { if (closed) throw new IllegalStateException("closed twice"); closed = true; } public String toString() { return "" + t; } }

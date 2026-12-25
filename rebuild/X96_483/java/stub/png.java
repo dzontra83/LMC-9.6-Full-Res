@@ -1,0 +1,1 @@
+public final class png implements prw { public final int a() { return 0; } public final int b() { return 0; } public final int c() { return 0; } public final long d() { return 0; } public final java.util.List g() { return null; } public final void close() {} }
