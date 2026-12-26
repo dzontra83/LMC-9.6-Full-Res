@@ -1,0 +1,1 @@
+package android.graphics; public final class Bitmap { public enum Config { ARGB_8888 } public int[] px; public static Bitmap createBitmap(int w, int h, Config c) { if (w != 512 || h != 512) throw new IllegalStateException(); return new Bitmap(); } public void setPixels(int[] p, int o, int s, int x, int y, int w, int h) { px = p; } }

@@ -1,0 +1,1 @@
+public class acquire { static java.util.List<String> log = new java.util.ArrayList<>(); static boolean off; public static void lg(String s) { log.add(s); } public static boolean flag154(String s) { return off && s.equals("x96_lutsave495_off.txt"); } }

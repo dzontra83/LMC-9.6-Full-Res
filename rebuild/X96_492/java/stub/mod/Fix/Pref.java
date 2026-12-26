@@ -1,0 +1,1 @@
+package mod.Fix; public class Pref { public static int MenuValue(String s) { return 0; } public static String getKey(String s) { return null; } public static String getStringValue(String s) { return null; } public static void SetDefaultMenuString(String k, String v) {} }

@@ -1,0 +1,1 @@
+package android.hardware; public final class HardwareBuffer { public static HardwareBuffer create(int w, int h, int f, int l, long u) { return null; } public static boolean isSupported(int w, int h, int f, int l, long u) { return true; } public int getWidth() { return 0; } public int getHeight() { return 0; } public int getFormat() { return 0; } public void close() {} }

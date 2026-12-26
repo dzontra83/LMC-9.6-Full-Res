@@ -1,0 +1,1 @@
+package com.google.android.libraries.oliveoil.gl; public class EGLImage { public final long b = System.nanoTime(); public EGLImage(android.hardware.HardwareBuffer h) {} public static void attachToRbo(long i) {} public static void attachToTexture(long i) {} public void close() {} }
