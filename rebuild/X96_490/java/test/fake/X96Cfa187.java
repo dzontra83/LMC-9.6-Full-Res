@@ -1,0 +1,1 @@
+public class X96Cfa187 { static int[] x = new int[32]; static int answer = 1, installs; public static int d(int what, long at, int v) { if (what == 0x490) { installs++; return answer; } if (what == 0x491) return x[(int) at]; if (what == 0x492) return x[(int) at] = v; throw new IllegalStateException("d " + what); } }

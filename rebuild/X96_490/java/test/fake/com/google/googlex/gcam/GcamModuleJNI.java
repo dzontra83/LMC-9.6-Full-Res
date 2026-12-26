@@ -1,0 +1,2 @@
+package com.google.googlex.gcam; public class GcamModuleJNI { static void c(long a, ShotParams p) { if (a != p.a) throw new IllegalStateException(); }
+    public static void ShotParams_merge_method_override_set(long a, ShotParams p, int i) { c(a, p); p.merge = i; } public static void ShotParams_bento_enabled_set(long a, ShotParams p, boolean b) { c(a, p); p.bento = b; } public static void ShotParams_bento_force_apply_set(long a, ShotParams p, boolean b) { c(a, p); p.force = b; } }

@@ -1,0 +1,1 @@
+public class acquire { public static void lg(String s) {} public static boolean flag154(String s) { return false; } public static png next150(prw q) { return null; } public static boolean cls223(prw q) { return false; } }
