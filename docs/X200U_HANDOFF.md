@@ -1,7 +1,7 @@
 # Hand-off — vivo X200 Ultra (X200U) port investigation (state 2026-11-30)
 
 > **State 29 Dec 2026: [X200U_V3_0](../rebuild/X200U_V3_0/README_X200U_V3_0.md)**, sent 27 Dec, not run on a phone yet. The whole X300 Ultra build 499 with this phone's own way to its 50 MP frames (a session with nothing beside them); 50 MP only, three lenses, no DCG. The last build that ran is V2.6.
-> To test: a photo with each lens in GR1 and HDR+ Enhanced, SR on the 35 mm, two photos right after each other, then `x96.txt`. Open: lowest ISO of its sensors (the OPPO needed one, X9U_024); 500, 501, 505, 507 are not in this line. Settings file: `tools/xml_port.py`. Everything below is older.
+> To test: a photo with each lens in GR1 and HDR+ Enhanced, SR on the 35 mm, two photos right after each other, then `x96.txt`. Open: lowest ISO of its sensors (the OPPO needed one, X9U_024); 500, 501, 505, 507, 514, 515 are not in this line. Settings file: `tools/xml_port.py`. Everything below is older.
 
 Separate from the X300 Ultra work in [`HANDOFF.md`](../archive/docs/HANDOFF_2026-12-04.md). The project rules from that file apply here too:
 - Answer in English.

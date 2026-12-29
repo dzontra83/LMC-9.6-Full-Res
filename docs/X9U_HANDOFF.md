@@ -1,6 +1,6 @@
 # X9U handoff — OPPO Find X9 Ultra
 
-> **State 29 Dec 2026: X9U_029**, sent, not tested yet (028 neither). On X96_499 since 016, 50 MP only, no DCG. What the tester confirmed: 022 (colours, 12 MP, 3x / 10x steady). Everything below the line is older (001 to 015).
+> **State 29 Dec 2026: X9U_029**, sent, not tested yet (028 neither). On X96_499 since 016, 50 MP only, no DCG. Confirmed on the phone: 022 (colours, 12 MP, 3x / 10x steady) and 025 ("Works fine, great"). Everything below the line is older (001 to 015).
 >
 > | Build | What | Off file |
 > |---|---|---|
@@ -19,7 +19,7 @@
 > | [028](../rebuild/X9U_028/READMEX9U_028.md) | photos with a LUT stay UHDR (as X96_506) | `x96_lutuhdr506_off.txt` |
 > | [029](../rebuild/X9U_029/READMEX9U_029.md) | no spots of grain in the darkest places at night | `x9u_dark029_off.txt` |
 >
-> **Open:** the tester's word on 028 and 029; ultrawide corners a little green at night; ultrawide under lamps (a shutter of 10 ms and more would help, the owner has not said yes); 500, 501, 505, 507 of the X300 Ultra are not in this line.
+> **Open:** the tester's word on 028 and 029; ultrawide corners a little green at night; ultrawide under lamps (a shutter of 10 ms and more would help, the owner has not said yes); 500, 501, 505, 507, 514 and 515 (outdoors at dusk) of the X300 Ultra are not in this line; the last two need this phone's own values of light, colour and focus first, see [X96_515](X96_515_HANDOFF.md).
 
 ---
 

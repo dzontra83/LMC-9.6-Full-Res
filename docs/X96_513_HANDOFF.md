@@ -1,8 +1,10 @@
 # Handoff: X300 Ultra line at X96_513, 200 MP mode (29 Dec 2026, evening)
 
-Read this first when you go on with the vivo X300 Ultra. Older: [451](X96_451_HANDOFF.md) (basics of the line), [DCG](X96_DCG_FINDINGS.md). OPPO: [X9U](X9U_HANDOFF.md). X200 Ultra: [X200U](X200U_HANDOFF.md).
+> **The newest handoff of the line is [X96_515](X96_515_HANDOFF.md)** (state, exposure, outdoors at dusk, next builds). This one is the place for everything about the **200 MP mode**, which 514 and 515 left as it is; its plan below has the new build numbers.
 
-## 1. Where things stand
+Older: [451](X96_451_HANDOFF.md) (basics of the line), [DCG](X96_DCG_FINDINGS.md). OPPO: [X9U](X9U_HANDOFF.md). X200 Ultra: [X200U](X200U_HANDOFF.md).
+
+## 1. Where things stood with 513
 
 | Line | Newest build | State |
 |---|---|---|
@@ -81,8 +83,8 @@ In this order, one thing per build, each with an off file, nothing in other mode
 | Step | What | How it is checked here | Asks of the owner |
 |---|---|---|---|
 | **0. The pair** | nothing to build: one scene in daylight, phone held still, GR1, 200MP, 200MP with `x96_200raw513_off.txt`; normal mode, not HDR+ Enhanced; 35 and 85 mm | compare at the same size | 6 photos + `x96.txt` |
-| **1. X96_514: repair the sorting** | `ADD` 64 -> 8; near full lenses red and blue keep what their own lens measured, no jump | `lines.py`, `blown.py`, `native513.py`, his cells from the test app | a wall with lines in the sun, a blown window |
-| **2. X96_515: use all three frames** | tell GCam the noise as it is over 8 pixels, not between neighbours (35 mm .8 to 1.4, 85 mm .25 to .3 of what the camera says); look at the factors in the log, they should go to .8 and more without ghosts | the log lines of the four photos replayed | same scene again |
+| **1. X96_516: repair the sorting** | `ADD` 64 -> 8; near full lenses red and blue keep what their own lens measured, no jump | `lines.py`, `blown.py`, `native513.py`, his cells from the test app | a wall with lines in the sun, a blown window |
+| **2. X96_517: use all three frames** | tell GCam the noise as it is over 8 pixels, not between neighbours (35 mm .8 to 1.4, 85 mm .25 to .3 of what the camera says); look at the factors in the log, they should go to .8 and more without ghosts | the log lines of the four photos replayed | same scene again |
 | **3. Shadows in HDR+ Enhanced** | the shadow curve of the 200 MP mode there too, at half strength first | on the four photos | his yes: it changes the look |
 | **4. Decide with the pair of step 0** | GR1 better at the same size: leave the mode as it is, as a quick large file, and put the work into GR1. 200 MP better: 6 frames (3, viewfinder, 3) | | his choice |
 
