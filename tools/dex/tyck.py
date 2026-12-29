@@ -32,14 +32,18 @@ def parse_proto(p):
     return ps, p[b + 1:]
 
 
+# instructions that can throw: only these lead into a handler (as in ART; D8 lets a try block reach over others too)
+THROWS = {*range(0x1a, 0x28), *range(0x44, 0x73), *range(0x74, 0x79), 0x93, 0x94, 0x9e, 0x9f, 0xb3, 0xb4, 0xbe, 0xbf, 0xd3, 0xd4, 0xdb, 0xdc, *range(0xfa, 0x100)}
+
+
 def merge(a, b):
     if a == b: return a
     if U in (a, b): return U
     s = {a, b}
+    if s <= {Z, K}: return K                     # two constants stay a constant, int or float (as in ART)
     if s <= {Z, K, I}: return I
     if s <= {Z, K, F}: return F
     if s <= {Z, R}: return R
-    if s <= {Z, K}: return K
     return X
 
 
@@ -121,7 +125,7 @@ class Checker:
                 setr(rg, JL); setr(rg + 1, JH)
             # exception edges (state before the instruction)
             for a_, b_, hs in tries:
-                if a_ <= pc < b_:
+                if a_ <= pc < b_ and o in THROWS:
                     for h in hs:
                         flow(h, s)
             nxt = [pc + ln]; ok_ft = True
@@ -197,7 +201,7 @@ class Checker:
             elif 0x38 <= o <= 0x3d:
                 need(AA, (I, Z, K, R) if o in (0x38, 0x39) else (I, Z, K))
                 nxt = [pc + ln, pc + s16(w[pc + 1])]
-            elif 0x44 <= o <= 0x50:
+            elif 0x44 <= o <= 0x51:
                 v, arr, idx = AA, w[pc + 1] & 0xff, w[pc + 1] >> 8
                 need(arr, (R,), 'array'); need(idx, (I, Z, K), 'index')
                 get = o <= 0x4a; base = o - (0x44 if get else 0x4b)

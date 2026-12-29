@@ -1,0 +1,1 @@
+public class acquire { public static java.util.List<String> log = Test498.log; public static boolean on = true; public static void lg(String s) { Test498.log.add(s); } public static boolean flag154(String s) { return Test498.files.contains(s); } public static boolean on() { return on; } }

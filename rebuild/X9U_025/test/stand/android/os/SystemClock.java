@@ -1,0 +1,1 @@
+package android.os; public class SystemClock { public static long boot; public static long elapsedRealtime() { return System.currentTimeMillis() - boot; } public static long elapsedRealtimeNanos() { return Handler.now * 1000000; } }

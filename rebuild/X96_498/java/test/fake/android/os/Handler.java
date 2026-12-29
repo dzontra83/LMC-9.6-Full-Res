@@ -1,0 +1,1 @@
+package android.os; public class Handler { public static java.util.TreeMap<Long, Runnable> q = new java.util.TreeMap<>(); public Handler(Looper l) { } public final boolean postDelayed(Runnable r, long ms) { long t = SystemClock.ns + ms * 1000000; while (q.containsKey(t)) t++; q.put(t, r); return true; } }

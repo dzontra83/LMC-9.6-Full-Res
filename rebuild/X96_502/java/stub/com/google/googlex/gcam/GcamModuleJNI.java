@@ -1,0 +1,1 @@
+package com.google.googlex.gcam; public class GcamModuleJNI { public static final native void ShotParams_extra_finish_vignetting_enabled_set(long a, ShotParams p, boolean on); public static final native void AeShotParams_general_brightness_preference_set(long p, AeShotParams o, float v); }

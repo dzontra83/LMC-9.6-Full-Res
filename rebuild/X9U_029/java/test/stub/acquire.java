@@ -1,0 +1,1 @@
+public class acquire { static long light; static boolean off; public static void lg(String s) { System.out.println("      " + s); } public static boolean flag154(String s) { return off; } public static long vt468() { return light; } }

@@ -11,18 +11,18 @@ fixes on top.
 
 | Phone | Line | Current build | Handoff |
 |---|---|---|---|
-| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_495](rebuild/X96_495/READMEX96_495.md)** (26 Dec; tested by the owner up to 494: "All good", 495 fixes the one photo without LUT he found and waits for his test) — FILTERS shows the LUT live in the viewfinder, every saved photo gets it, white stays white, every lens keeps its own settings at the start of the app, the 50 MP shutter follows movement, blurred frames stay out of the photo, dark frames for lamps in GR1, one white balance for 50 MP and DCG, the right frame count on every lens, no more black and white patches on bright areas (rare, see [481](rebuild/X96_481/READMEX96_481.md)), GR1 faster than GR3 (merge 2.6 to 3.2 s) without saw tooth, evening and indoor exposure, 50 MP burst has the camera to itself, only the own patcher values per lens | **[X96_451 handoff](docs/X96_451_HANDOFF.md)**, then the notes of each build 458 to 495 |
-| **OPPO Find X9 Ultra** | X9U | **[X9U_015](rebuild/X9U_015/READMEX9U_015.md)** — X96_451 + OPPO full res (no DCG), soft lens switch, viewfinder OIS, OPPO session mode 32777 + keys, MSL-like quad merge, 3x noise model (test), faster UW, night HDR+e exposure and tele denoise fixes | [X9U handoff](docs/X9U_HANDOFF.md) |
-| **vivo X200 Ultra** | X200U | **[V2.6](rebuild/X200U_V2_1/README_X200U_V21.md)** — X96_174 + 281 code, X300 noise defaults, done toast | [X200U handoff](docs/X200U_HANDOFF.md) |
+| **vivo X300 Ultra** (owner's phone) | X96 | **[X96_513](rebuild/X96_513/READMEX96_513.md)** (29 Dec): every mode but 200MP is as in [X96_507](rebuild/X96_507/READMEX96_507.md); 200MP (the old ER slot, 35 and 85 mm) takes raw 200 MP frames and puts their colours in order itself. Works on the phone, **its pictures are not good yet**: causes and plan in the handoff | **[X96_513 handoff](docs/X96_513_HANDOFF.md)**, older: [451](docs/X96_451_HANDOFF.md) |
+| **OPPO Find X9 Ultra** | X9U | **[X9U_029](rebuild/X9U_029/READMEX9U_029.md)** (28 Dec; on X96_499, 50 MP only; the tester confirmed 022: colours, 12 MP, steady 3x / 10x; 028 and 029 wait for his test) | [X9U handoff](docs/X9U_HANDOFF.md) |
+| **vivo X200 Ultra** | X200U | **[V3.0](rebuild/X200U_V3_0/README_X200U_V3_0.md)** (27 Dec; on X96_499, 50 MP only, three lenses; not run on a phone yet). Last one that ran: [V2.6](rebuild/X200U_V2_1/README_X200U_V21.md) | [X200U handoff](docs/X200U_HANDOFF.md) |
 
-The black and white patches fixed in X96_481 can still happen in X9U_015 and X200U V2.6: both contain the same highlight stretch.
+The black and white patches fixed in X96_481 can still happen in X9U_015 and X200U V2.6 and older; X9U_016 and V3.0 have the fix.
 
 APKs are not stored here. Each build folder has a script that patches the **exact parent APK** (hash-checked) and
 prints the SHA-256 of the result; the owner signs the unsigned APK.
 
 ## X300 Ultra — what the current build does
 
-Build **X96_495** (2026-12-26) = 455 + the builds below, each with its own notes in `rebuild/X96_4xx/`:
+Build **X96_513** (2026-12-29) = 455 + the builds below, each with its own notes in `rebuild/X96_4xx/`:
 
 | Builds | What changed |
 |---|---|
@@ -45,6 +45,17 @@ Build **X96_495** (2026-12-26) = 455 + the builds below, each with its own notes
 | 493 | LUT files are read correctly up to white; LMC's reader turned white into 247 of 255, in photo and viewfinder. Off: `x96_lutwhite493_off.txt` |
 | 494 | every lens reads its own settings while the app starts too; before, the 85 mm in DCG sometimes started with the 35 mm's sensor mode and looked zoomed in, most often after a tap on FILTERS, which restarts the app. Off: `x96_side494_off.txt` |
 | 495 | the LUT gets into the photo also when the gallery is opened before the photo is ready (HDR+ Enhanced); LMC gave up after 0.3 s. Off: `x96_lutsave495_off.txt` |
+| 496 | the end of the highlight step is soft, so lamps and clouds keep steps up to white (`x96_soft496_off.txt`); GR1 is darkened for lamps only if enough of the photo is blown (`x96_few496_off.txt`) |
+| 497 | warm lamps keep their gold tone up to white (`x96_glow497_off.txt`); 14 mm: colour edges out of the corners, sharper lens correction (`x96_uwca497_off.txt`) |
+| 498, 499 | viewfinder 1920 x 1440 instead of 1440 x 1080 (`x96_view498_off.txt`), faster 14 mm stripe fix (`x96_fast498_off.txt`). Do not use 498: it closes the app on 14 mm 50 MP photos, fixed in 499 |
+| 500 | after a tap to focus the photo is not darker than the viewfinder (`x96_tap500_off.txt`) |
+| 501 | no patches of colour in dark skies and walls (`x96_sky501_off.txt`) |
+| 502, 503 | GCam's own darkening of the corners is off (`x96_corner502_off.txt`); brighter shadows in daylight (`x96_shade503_off.txt`) |
+| 504 | a tap to focus brings up GCam's exposure bar, back to 0 after the photo (`x96_tapev504_off.txt`) |
+| 505 | outdoors the sky keeps its clouds with the sun behind branches (`x96_sky505_off.txt`); 85 mm 50 MP gets the colour of DCG in daylight (`x96_wb505_off.txt`) |
+| 506 | photos with a LUT stay UHDR (`x96_lutuhdr506_off.txt`) |
+| 507 | 85 and 14 mm: more real detail, lens blur taken out (`x96_detail507_off.txt`); bright clouds stay natural (`x96_cloud507_off.txt`); 14 mm: the UHDR glow in its right place (`x96_uhdr507_off.txt`) |
+| 508 to 513 | the 200 MP mode in the old ER slot: 508 first try, merge 0; 509 merge 3; 510 more light, clean dark places; 511 more frames, longer shutter, detail step, tile "200MP"; 512 memory limits; 513 raw frames put in order by ourselves (`x96_200raw513_off.txt`). All its files: [handoff](docs/X96_513_HANDOFF.md) |
 
 Earlier: 457 = 451 + tele night shutter up to 1/8 s ([452](rebuild/X96_452/READMEX96_452.md)) + 12 MP DCG black levels from dark frames, tele and main ([455](rebuild/X96_455/READMEX96_455.md); 453 / 454 superseded) + tele / 200 mm 50 MP noise model × gain from dark frames ([457](rebuild/X96_457/READMEX96_457.md); 456 superseded). Details: [451 handoff](docs/X96_451_HANDOFF.md); earlier:
 [447](docs/X96_447_HANDOFF.md), [446](docs/X96_446_HANDOFF.md), [444](docs/X96_444_HANDOFF.md).
@@ -91,7 +102,8 @@ to taste (~0.1). Older features (noise models, toasts, stall recovery, …) are 
 
 | Mode | What it is |
 |---|---|
-| **ER**, **SR** | quad RAW remosaiced to Bayer before GCam |
+| **200MP** (old **ER**) | 35 and 85 mm: up to 3 raw frames of 200 MP, put in order by us, merge 3. 14 and 200 mm: 50 MP as ER was |
+| **SR** | quad RAW remosaiced to Bayer before GCam |
 | **GR3** | quad RAW to GCam, merge 3 |
 | **GR1** | quad RAW to GCam's Sabre merge (merge 1) with quad-corrected shaders |
 
@@ -161,12 +173,35 @@ python3 rebuild/X96_492/build492.py  XENIUS_X96_491_UNSIGNED.apk XENIUS_X96_492_
 python3 rebuild/X96_493/build493.py  XENIUS_X96_492_UNSIGNED.apk XENIUS_X96_493_UNSIGNED.apk apktool.jar
 python3 rebuild/X96_494/build494.py  XENIUS_X96_493_UNSIGNED.apk XENIUS_X96_494_UNSIGNED.apk apktool.jar
 python3 rebuild/X96_495/build495.py  XENIUS_X96_494_UNSIGNED.apk XENIUS_X96_495_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_496/build496.py  XENIUS_X96_495_UNSIGNED.apk XENIUS_X96_496_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_497/build497.py  XENIUS_X96_496_UNSIGNED.apk XENIUS_X96_497_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_498/build498.py  XENIUS_X96_497_UNSIGNED.apk XENIUS_X96_498_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_499/build499.py  XENIUS_X96_498_UNSIGNED.apk XENIUS_X96_499_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_500/build500.py  XENIUS_X96_499_UNSIGNED.apk XENIUS_X96_500_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_501/build501.py  XENIUS_X96_500_UNSIGNED.apk XENIUS_X96_501_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_502/build502.py  XENIUS_X96_501_UNSIGNED.apk XENIUS_X96_502_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_503/build503.py  XENIUS_X96_502_UNSIGNED.apk XENIUS_X96_503_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_504/build504.py  XENIUS_X96_503_UNSIGNED.apk XENIUS_X96_504_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_505/build505.py  XENIUS_X96_504_UNSIGNED.apk XENIUS_X96_505_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_506/build506.py  XENIUS_X96_505_UNSIGNED.apk XENIUS_X96_506_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_507/build507.py  XENIUS_X96_506_UNSIGNED.apk XENIUS_X96_507_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_508/build508.py  XENIUS_X96_507_UNSIGNED.apk XENIUS_X96_508_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_509/build509.py  XENIUS_X96_508_UNSIGNED.apk XENIUS_X96_509_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_510/build510.py  XENIUS_X96_509_UNSIGNED.apk XENIUS_X96_510_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_511/build511.py  XENIUS_X96_510_UNSIGNED.apk XENIUS_X96_511_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_512/build512.py  XENIUS_X96_511_UNSIGNED.apk XENIUS_X96_512_UNSIGNED.apk apktool.jar
+python3 rebuild/X96_513/build513.py  XENIUS_X96_512_UNSIGNED.apk XENIUS_X96_513_UNSIGNED.apk apktool.jar
+# OPPO Find X9 Ultra: from X96_499, then each on the one before, 017 to 029
+python3 rebuild/X9U_016/build016.py  XENIUS_X96_499_UNSIGNED.apk XENIUS_X9U_016_UNSIGNED.apk apktool.jar
+python3 rebuild/X9U_017/build017.py  XENIUS_X9U_016_UNSIGNED.apk XENIUS_X9U_017_UNSIGNED.apk apktool.jar
+# vivo X200 Ultra
+python3 rebuild/X200U_V3_0/build200.py  XENIUS_X96_499_UNSIGNED.apk XENIUS_X200U_V3_0_UNSIGNED.apk apktool.jar
 ```
 
 474 (from 473) is not a parent of any later build, but the scripts of 478 and 479 read its shader text.
 
 - Parent chain for X96: 404 → … → 423 → 424–442 (soft lens switch) → 443 → 444 → 445d → 446c → 448b → 448d → 449 →
-  449c → 451 → 452 → 455 → 458 → … → 473 → 475 → … → **495**. Each folder: build script(s), `SHA256SUMS.txt`, patch sources.
+  449c → 451 → 452 → 455 → 458 → … → 473 → 475 → … → **513**. Each folder: build script(s), `SHA256SUMS.txt`, patch sources.
 - Scripts assert the parent dex hashes, compare every unchanged method with the parent, and repack with all other APK
   entries byte-identical. Existing code is patched with `reloc306.py` (insert / replace bytecode blocks); new classes
   (`classes8.dex`: zoom chain) are generated with `tools/dex/xasm.py`. Checkers: `tools/dex/` (`tyck`, `outsck`,
@@ -182,9 +217,10 @@ python3 rebuild/X96_495/build495.py  XENIUS_X96_494_UNSIGNED.apk XENIUS_X96_495_
 
 | Path | Contents |
 |---|---|
-| `docs/` | Handoffs (X96 423 … 451, X9U, X200U), DCG findings, noise plan (parked), vivo camera key reference |
-| `rebuild/` | Current builds and the parents their scripts need: `X96_382` / `X96_383` (helpers), `X96_404` … `X96_495`, `X9U_006` … `X9U_015`, `X200U_V2_1` |
+| `docs/` | Handoffs (X96 423 … 451, **513**, X9U, X200U), DCG findings, noise plan (parked), vivo camera key reference |
+| `rebuild/` | Current builds and the parents their scripts need: `X96_382` / `X96_383` (helpers), `X96_404` … `X96_513`, `X9U_006` … `X9U_029`, `X200U_V2_1`, `X200U_V3_0`; `PROBE200`: a small app of its own for questions about vivo's 200 MP frames |
 | `research/probes/` | Root-only, read-only uprobe tools: sensor gain, DCG (all four rear sensors), `createRdiMap`, crash watcher |
+| `research/x300u_200mp/` | The measurements behind the 200 MP plan |
 | `research/x300u_isz_450/` | In-sensor zoom tests 450–450d and the camera characteristics probe (dead end) |
 | `research/traces_2026-12-18/` | Raw DCG gain traces behind the findings |
 | `tools/` | dex reader and checkers, GCam shot-log decoder, noise analysis |

@@ -1,0 +1,2 @@
+package android.util;
+public class Pair<F, S> { public final F first; public final S second; public Pair(F a, S b) { first = a; second = b; } }

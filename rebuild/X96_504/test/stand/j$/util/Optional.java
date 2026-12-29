@@ -1,0 +1,2 @@
+package j$.util;
+public final class Optional { final Object v; Optional(Object v) { this.v = v; } static final Optional E = new Optional(null); public static Optional of(Object o) { return new Optional(java.util.Objects.requireNonNull(o)); } public static Optional empty() { return E; } public boolean isPresent() { return v != null; } public Object get() { if (v == null) throw new java.util.NoSuchElementException(); return v; } public Object orElse(Object o) { return v != null ? v : o; } public String toString() { return "" + v; } }

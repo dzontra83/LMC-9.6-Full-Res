@@ -1,0 +1,1 @@
+public class acquire { static boolean off; static String last = ""; public static void lg(String s) { last = s; } public static boolean flag154(String s) { if (!s.equals("x96_lutuhdr506_off.txt")) throw new IllegalStateException(s); return off; } }

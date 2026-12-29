@@ -1,0 +1,1 @@
+package android.hardware.camera2; public class CameraCharacteristics { public static final Key<android.hardware.camera2.params.StreamConfigurationMap> SCALER_STREAM_CONFIGURATION_MAP = null; public static final class Key<T> { } public <T> T get(Key<T> k) { return null; } }

@@ -140,7 +140,7 @@ class VM:
                 elif op.startswith('const'): r[a[0]] = s.lit(a[1])
                 elif op == 'new-instance': r[a[0]] = s.new(a[1])
                 elif op == 'new-array': r[a[0]] = Arr(a[2][1:], r[a[1]])
-                elif op == 'filled-new-array': last = Arr(ref[1:], len(a)); last.a = [r[x] for x in a]
+                elif op in ('filled-new-array', 'filled-new-array/range'): last = Arr(ref[1:], len(a)); last.a = [r[x] for x in a]
                 elif op == 'array-length': r[a[0]] = len(s.nn(r[a[1]]).a)
                 elif op.startswith('aget'): r[a[0]] = s.nn(r[a[1]]).a[r[a[2]]]
                 elif op.startswith('aput'): s.nn(r[a[1]]).a[r[a[2]]] = r[a[0]]

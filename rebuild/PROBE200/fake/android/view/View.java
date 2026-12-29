@@ -1,0 +1,2 @@
+package android.view; 
+public class View { public View(android.content.Context c) {} public OnClickListener click; public int visible; public interface OnClickListener { void onClick(View v); } public void setOnClickListener(OnClickListener l) { click = l; } public void setBackgroundColor(int c) {} public void setPadding(int a, int b, int c, int d) {} public void setVisibility(int v) { visible = v; } }

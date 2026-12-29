@@ -1,0 +1,2 @@
+package android.os; 
+public class Handler { public final Looper l; public Handler(Looper l) { this.l = l; } public final boolean post(Runnable r) { return later(r, 0); } public boolean later(Runnable r, long ms) { try { l.e.schedule(() -> { try { r.run(); } catch (Throwable t) { t.printStackTrace(); android.hardware.camera2.Cam.errors.add("handler: " + t); } }, ms, java.util.concurrent.TimeUnit.MILLISECONDS); return true; } catch (java.util.concurrent.RejectedExecutionException t) { return false; } } }

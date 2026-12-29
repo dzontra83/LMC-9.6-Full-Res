@@ -1,0 +1,5 @@
+package android.hardware.camera2.params; import android.hardware.camera2.*; import java.util.List; import java.util.concurrent.Executor;
+public class SessionConfiguration { final int t; final List<OutputConfiguration> o; final Executor e; final CameraCaptureSession.StateCallback c; CaptureRequest r; InputConfiguration i;
+    public SessionConfiguration(int type, List<OutputConfiguration> outputs, Executor e, CameraCaptureSession.StateCallback cb) { t = type; o = outputs; this.e = e; c = cb; }
+    public int getSessionType() { return t; } public List<OutputConfiguration> getOutputConfigurations() { return o; } public Executor getExecutor() { return e; } public CameraCaptureSession.StateCallback getStateCallback() { return c; }
+    public CaptureRequest getSessionParameters() { return r; } public void setSessionParameters(CaptureRequest r) { this.r = r; } public InputConfiguration getInputConfiguration() { return i; } public void setInputConfiguration(InputConfiguration i) { if (i == null) throw new NullPointerException(); this.i = i; } }

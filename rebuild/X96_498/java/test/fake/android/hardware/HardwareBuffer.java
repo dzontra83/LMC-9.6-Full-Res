@@ -1,0 +1,1 @@
+package android.hardware; public class HardwareBuffer { final int w, h; public HardwareBuffer(int w, int h) { this.w = w; this.h = h; } public int getWidth() { return w; } public int getHeight() { return h; } }

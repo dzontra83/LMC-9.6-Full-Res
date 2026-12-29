@@ -1,0 +1,2 @@
+package android.hardware.vivocamera; 
+public class VivoCameraManager { private static final VivoCameraManager I = new VivoCameraManager(); public static VivoCameraManager getInstance() { return I; } public static final java.util.Map<Integer, Integer> m = new java.util.concurrent.ConcurrentHashMap<>(java.util.Map.of(1, 0, 33, 7, 40, 0)); public int getInfo(int k) { return m.get(k); } public void setValue(int k, int v) { m.put(k, v); } }

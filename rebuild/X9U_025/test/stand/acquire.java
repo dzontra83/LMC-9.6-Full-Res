@@ -1,0 +1,1 @@
+public class acquire { public static final java.util.List<String> log = new java.util.ArrayList<>(); public static final java.util.Set<String> files = new java.util.HashSet<>(); public static boolean on = true; public static void lg(String s) { log.add(s); } public static boolean flag154(String f) { return files.contains(f); } public static boolean on() { return on; } }

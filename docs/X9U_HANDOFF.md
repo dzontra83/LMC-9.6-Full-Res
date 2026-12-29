@@ -1,4 +1,29 @@
-# X9U handoff — OPPO Find X9 Ultra port, X9U_001 test result and next changes (13 Dec 2026, 23:35)
+# X9U handoff — OPPO Find X9 Ultra
+
+> **State 29 Dec 2026: X9U_029**, sent, not tested yet (028 neither). On X96_499 since 016, 50 MP only, no DCG. What the tester confirmed: 022 (colours, 12 MP, 3x / 10x steady). Everything below the line is older (001 to 015).
+>
+> | Build | What | Off file |
+> |---|---|---|
+> | [016](../rebuild/X9U_016/READMEX9U_016.md) | the whole X300 Ultra build 499; only the way this phone gives its 50 MP frames is its own | |
+> | [017](../rebuild/X9U_017/READMEX9U_017.md) | GCam's normal viewfinder session (clear, but 3x / 10x not steady: taken back in 019) | |
+> | [018](../rebuild/X9U_018/READMEX9U_018.md) | 14 and 230 mm: the real ISO, photos as bright as 1x and 3x | `x9u_realiso018_off.txt` |
+> | [019](../rebuild/X9U_019/READMEX9U_019.md) | steady session of 016 back, brighter shadows by day, still lens on 3x / 10x, no fine lines | `x9u_ses019_off.txt`, `x9u_shade019_off.txt`, `x9u_focus019_off.txt`, `x9u_lines019_off.txt` |
+> | [020](../rebuild/X9U_020/READMEX9U_020.md) | 10x without grid and with more detail, clean ultrawide, brighter corners | `x9u_grid020_off.txt`, `x9u_edges020_off.txt`, `x9u_even020_off.txt`, `x9u_merge020_off.txt`, `x9u_sharp020_off.txt`, `x9u_corner020_off.txt` |
+> | [021](../rebuild/X9U_021/READMEX9U_021.md) | 10x: right colours, darker blacks | `x9u_color021_off.txt`, `x9u_tone021_off.txt` |
+> | [022](../rebuild/X9U_022/READMEX9U_022.md) | 12 MP photos no longer white | `x9u_12mp022_off.txt` |
+> | [023](../rebuild/X9U_023/READMEX9U_023.md) | 3x / 10x viewfinder without the grey veil | `x9u_view023_off.txt` |
+> | [024](../rebuild/X9U_024/READMEX9U_024.md) | no 50 MP frame under ISO 100: no patches beside strong lights with a LUT | `x9u_iso100_024_off.txt` |
+> | [025](../rebuild/X9U_025/READMEX9U_025.md) | 3x / 10x viewfinder in session kind 32943, back to 32777 by itself | `x9u_vfmode025_off.txt` |
+> | [026](../rebuild/X9U_026/READMEX9U_026.md) | exposure bar after a tap to focus (as X96_504) | `x96_tapev504_off.txt` |
+> | [027](../rebuild/X9U_027/READMEX9U_027.md) | ultrawide: no blue night sky | `x9u_uwsky027_off.txt` |
+> | [028](../rebuild/X9U_028/READMEX9U_028.md) | photos with a LUT stay UHDR (as X96_506) | `x96_lutuhdr506_off.txt` |
+> | [029](../rebuild/X9U_029/READMEX9U_029.md) | no spots of grain in the darkest places at night | `x9u_dark029_off.txt` |
+>
+> **Open:** the tester's word on 028 and 029; ultrawide corners a little green at night; ultrawide under lamps (a shutter of 10 ms and more would help, the owner has not said yes); 500, 501, 505, 507 of the X300 Ultra are not in this line.
+
+---
+
+## Older: port investigation, X9U_001 test result and next changes (13 Dec 2026, 23:35)
 
 Read first: `archive/rebuild/X9U_001/READMEX9U_001.md` (what X9U_001 does, lens table, build script) and
 [X96_356_HANDOFF_SECOND_OPINION.md](../archive/docs/X96_356_HANDOFF_SECOND_OPINION.md) (pipeline overview, rules).

@@ -1,0 +1,6 @@
+package android.content; import java.util.*;
+public class Prefs implements SharedPreferences { public final TreeMap<String, Object> m = new TreeMap<>();
+    public int getInt(String k, int d) { return m.containsKey(k) ? (Integer) m.get(k) : d; } public long getLong(String k, long d) { return m.containsKey(k) ? (Long) m.get(k) : d; } public String getString(String k, String d) { return m.containsKey(k) ? (String) m.get(k) : d; }
+    public Map<String, ?> getAll() { return new HashMap<>(m); }
+    public Editor edit() { return new Editor() { final List<Runnable> l = new ArrayList<>(); public Editor putInt(String k, int v) { l.add(() -> m.put(k, v)); return this; } public Editor putLong(String k, long v) { l.add(() -> m.put(k, v)); return this; } public Editor putString(String k, String v) { l.add(() -> m.put(k, v)); return this; }
+        public Editor remove(String k) { l.add(() -> m.remove(k)); return this; } public boolean commit() { l.forEach(Runnable::run); l.clear(); return true; } public void apply() { commit(); } }; } }

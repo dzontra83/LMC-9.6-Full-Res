@@ -1,0 +1,1 @@
+package android.hardware.camera2.params; public final class SessionConfiguration { public SessionConfiguration(int type, java.util.List<OutputConfiguration> l, java.util.concurrent.Executor e, android.hardware.camera2.CameraCaptureSession.StateCallback c) {} public void setSessionParameters(android.hardware.camera2.CaptureRequest q) {} }

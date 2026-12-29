@@ -1,0 +1,1 @@
+package mod.lens; public class LensValue { public static String tag = ""; public static String SetLensKeyValue(String s) { return s + tag; } public static String getCurrentProfileTag() { return tag; } }

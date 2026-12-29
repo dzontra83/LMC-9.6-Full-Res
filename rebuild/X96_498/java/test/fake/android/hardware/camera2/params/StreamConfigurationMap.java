@@ -1,0 +1,1 @@
+package android.hardware.camera2.params; public class StreamConfigurationMap { public static long slow = 16666666; public long getOutputMinFrameDuration(int f, android.util.Size s) { return s.w > 1440 ? slow : 16666666; } }

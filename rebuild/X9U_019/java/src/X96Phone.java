@@ -1,0 +1,282 @@
+import android.app.ActivityThread;
+import android.graphics.Rect;
+import android.hardware.camera2.CameraCaptureSession;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraDevice;
+import android.hardware.camera2.CameraManager;
+import android.hardware.camera2.CaptureRequest;
+import android.hardware.camera2.CaptureResult;
+import android.hardware.camera2.TotalCaptureResult;
+import android.hardware.camera2.params.SessionConfiguration;
+import android.os.Handler;
+import android.os.SystemClock;
+import android.util.Pair;
+import com.google.googlex.gcam.AeShotParams;
+import com.google.googlex.gcam.GcamModuleJNI;
+import java.util.Map;
+import mod.Fix.Pref;
+import mod.deeznutz.NoiseMODELer;
+import mod.lens.IdentifyIds;
+
+/**
+ * X9U_016: what the OPPO Find X9 Ultra needs in the code of X96_499 (vivo X300 Ultra). Everything else is that code.
+ *   camera 2 main 23 mm, 3 = 14 mm, 4 = 70 mm, 5 = 230 mm, 1 front. Our code knows the lenses by the vivo's numbers: 3 main, 4 = 14 mm, 5 = tele, 9 = the longest tele (its session counts as 5).
+ *   50 MP: a sensor mode per lens on the burst (com.oplus.engineercamera.agingtest.mode.select + com.qti.sensorbps.mode_index), no vivo keys anywhere. SR takes the modes in which the camera puts the
+ *   colours in order itself (RawR's list, Ed); the 70 mm has none, there SR is GR1.
+ *   X9U_019: type(), focus(), shade().
+ *   X9U_018: the 50 MP frames of 14 and 230 mm hold ISO 1600 at most, whatever is asked for. See "the ISO that is there".
+ * From X9U_001 to 015, found with DB's logs: sizes, keys, session (012, 013, 015), exposure limits (002, 009, 010), shutter of the teles (004), OIS (007), noise of the 70 mm (013), frames with the lens on its way (005).
+ */
+public final class X96Phone {
+    private X96Phone() {}
+
+    private static final String OIS = "x9u_vfois007_off.txt", KEYS = "x9u_oplusis012_off.txt", TYPE = "x9u_ses019_off.txt", FOCUS = "x9u_focus019_off.txt", SHADE = "x9u_shade019_off.txt", NOISE = "x9u_3xnoise013_off.txt", STILL = "x9u_lensskip005_off.txt", REAL = "x9u_realiso018_off.txt";
+    static final long LONGEST = 200000000L; static final int TOP = 12800;              // of a 50 MP frame: ns, ISO
+    private static volatile String cam = "", sheet = "";                                 // the camera that is open / whose data sheet GCam reads, its own number
+    private static boolean ois, noise; private static Object gen; private static int gone; private static float first;
+
+    /** the lens behind a camera, as a session (X96ID) */
+    static String role(String id) { String r = lens(id); return "9".equals(r) ? "5" : r; }
+    /** the same as an opened camera or a data sheet (X96CAM, X96SM) */
+    static String lens(String id) { return id == null || id.length() != 1 ? id : "2".equals(id) ? "3" : "3".equals(id) ? "4" : "4".equals(id) ? "5" : "5".equals(id) ? "9" : id; }
+    private static boolean rear(String id) { return id != null && id.length() == 1 && "2345".contains(id); }
+
+    static Object put(Map p, Object key, Object id) {
+        if ("X96CAM".equals(key)) { cam = String.valueOf(id); ois = noise = false; } else sheet = String.valueOf(id);
+        return p.put(key, id instanceof String ? lens((String) id) : id);
+    }
+
+    /** LMC's settings for this camera: its lens button. null: it has none */
+    static String suffix(String id) {
+        int c; try { c = Integer.parseInt(id); } catch (NumberFormatException e) { return null; }
+        return c == IdentifyIds.GetBackId_Main ? "" : c == IdentifyIds.GetBackId_2 ? "_2" : c == IdentifyIds.GetBackId_3 ? "_3" : c == IdentifyIds.GetBackId_4 ? "_4" : c == IdentifyIds.GetBackId_5 ? "_5" : null;
+    }
+
+    // ---- the 50 MP mode (menu)
+
+    private static final CharSequence[] NAMES = {"ER (Ed remosaic, merge 1)", "SR (OPPO remosaic, merge 1; 3x: GR1)", "GR3 (quad RAW, merge 3)", "GR1 (quad RAW, Sabre merge 1)"};
+    static CharSequence[] names() { return NAMES.clone(); }
+    static int line(int mode) { return mode; }
+    static int chosen(int line) { return line; }
+    /** quick_save as it is used for the open lens: 0 ER, 1 SR, 2 GR3, 3 GR1 */
+    static int mode(String key) { return of(cam, Pref.MenuValue(key)); }
+    /** the same for the camera whose data sheet GCam reads (at the start of the app all of them, one after the other) */
+    static int sheet(String key) { return of(sheet, Pref.MenuValue(key)); }
+    private static int of(String id, int m) { return m == 1 && "4".equals(id) ? 3 : m; }
+
+    // ---- the 50 MP frames
+
+    static int wide(String role) { return "3".equals(role) ? 8160 : 8192; }
+    static int high(String role) { return "3".equals(role) ? 6128 : 6144; }
+
+    static int sensor(String id, boolean sr) { return "2".equals(id) ? sr ? 5 : 13 : "3".equals(id) ? sr ? 0 : 5 : "4".equals(id) ? 8 : "5".equals(id) ? sr ? 0 : 25 : -1; }
+
+    static void burst(CameraDevice d, CaptureRequest.Builder b) {
+        String id = d.getId(); int m = sensor(id, mode("quick_save") == 1);
+        if (m < 0) { acquire.lg("X9U_016 camera " + id + " has no 50 MP mode"); return; }
+        b.set(new CaptureRequest.Key("com.oplus.engineercamera.agingtest.mode.select", int[].class), new int[] {m});
+        b.set(new CaptureRequest.Key("com.qti.sensorbps.mode_index", Integer.class), Integer.valueOf(m));
+        acquire.lg("X9U_016 50 MP burst: camera " + id + ", sensor mode " + m);
+    }
+
+    /** the whole burst at once (32 frames fit into the reader), until a frame got lost on this lens */
+    static boolean whole() { Map m = System.getProperties(); return !acquire.flag154("x96_burst467_off.txt") && m.get("X96LOSS467_" + m.get("X96CAM")) == null; }
+
+    // ---- the viewfinder
+
+    /**
+     * pmz.d: GCam is about to make its session. t = the kind it wants, 0 = normal. X9U_019: 32777 again, OPPO's "Professional", as 015 and 016 (017 and 018 left it normal). 3x and 10x stand steadier with it (DB, and the owner
+     * asked for it back on 28 Dec); the viewfinder of these two is grey and flat in the dark with it (DB, 27 Dec). GCam's normal one: x9u_ses019_off.txt
+     */
+    public static int type(int t) { return t == 0 && rear(cam) && !acquire.flag154(TYPE) ? 32777 : t; }
+
+    /** pmz.d, right before it: OPPO's two keys among GCam's own session parameters (never on a request: 011 lost the camera) */
+    public static void session(SessionConfiguration c, CameraDevice d) {
+        try {
+            String id = d.getId(); if (!rear(id) || acquire.flag154(KEYS)) return;
+            CaptureRequest own = c.getSessionParameters(); CaptureRequest.Builder b = d.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW); int n = 0;
+            if (own != null) for (Object k : own.getKeys()) { Object v = own.get((CaptureRequest.Key) k); if (v != null) { b.set((CaptureRequest.Key) k, v); n++; } }
+            b.set(new CaptureRequest.Key("com.oplus.is.sdk.camera.package", Byte.class), Byte.valueOf((byte) 1)); b.set(new CaptureRequest.Key("com.oplus.is.from.extension", int[].class), new int[] {1});
+            c.setSessionParameters(b.build()); acquire.lg("X9U_016 session of camera " + id + ", kind " + c.getSessionType() + ": " + n + " keys of GCam and OPPO's two");
+        } catch (Throwable t) { acquire.lg("X9U_016 session as GCam wants it: " + t); }
+    }
+
+    /** X96V.pv, a request of the viewfinder (b): OIS on, GCam / LMC can leave it off */
+    static void view(CaptureRequest.Builder b) {
+        String c = cam; if (!"2".equals(c) && !"4".equals(c) && !"5".equals(c) || acquire.flag154(OIS)) return;
+        b.set(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, Integer.valueOf(1)); if (!ois) { ois = true; acquire.lg("X9U_016 viewfinder: OIS on, camera " + c); }
+    }
+
+    /**
+     * fire150, the request of the burst is finished but for its target: 3x and 10x, the lens stays where the viewfinder left it. The burst went out with continuous focus, and in DB's log (018, 27 Dec) the camera began to
+     * look for focus again in 5 of 6 bursts of these lenses, mostly after five frames; once the 10x went from 0.004 to 0.066 dioptres while the frames were taken. AUTO without a trigger never moves the lens. A distance set by hand
+     * or by 208 / 384 (focus OFF) and a tap (AUTO already) stay as they are.
+     */
+    static void focus(CaptureRequest.Builder b) {
+        try {
+            if (!"4".equals(cam) && !"5".equals(cam) || acquire.flag154(FOCUS)) return;
+            Object m = b.get(CaptureRequest.CONTROL_AF_MODE), t = b.get(CaptureRequest.CONTROL_AF_TRIGGER); if (!(m instanceof Integer) || (Integer) m != 3 && (Integer) m != 4 || t instanceof Integer && (Integer) t != 0) return;
+            b.set(CaptureRequest.CONTROL_AF_MODE, Integer.valueOf(1)); acquire.lg("X9U_019 camera " + cam + ": the lens stays still during the burst (off: " + FOCUS + ")");
+        } catch (Throwable e) { acquire.lg("X9U_019 focus as before: " + e); }
+    }
+
+    // ---- exposure: the camera takes ISO 12800 in 50 MP (the vivo 3200), a frame at most 200 ms
+
+    static Object planIso(Object et, Object iso) {
+        if (!(et instanceof Long) || !(iso instanceof Integer) || (Long) et <= LONGEST) return iso;
+        long i = (Long) et * (long) (Integer) iso / LONGEST; acquire.lg("X9U_016 HDR+E plans " + et + " ns ISO " + iso + ": 200 ms, ISO " + Math.min(i, TOP)); return Integer.valueOf((int) Math.min(i, TOP));
+    }
+    static Object planEt(Object et) { return et instanceof Long && (Long) et > LONGEST ? Long.valueOf(LONGEST) : et; }
+    /** longest shutter of the teles in a normal photo: 70 mm 1/50 s, 230 mm 1/125 s */
+    static long longest() { return "5".equals(cam) ? 8000000L : 20000000L; }
+    static long longest(long t) { return "5".equals(cam) ? Math.min(t, 8000000L) : acquire.uw469(t); }
+
+    // ---- the ISO that is there (018). In these sensor modes the gain of 14 mm and 230 mm ends at 16 (ISO 1600). Asked for more, the camera brightens only its own pictures by the rest and says so in
+    // CONTROL_POST_RAW_SENSITIVITY_BOOST (100 = nothing), while SENSOR_SENSITIVITY counts both. In GCam's reports of DB's night photos (27 Dec): 230 mm ISO 938 > 100, 1876 > 117, 3753 > 234, 7131 > 445;
+    // 14 mm ISO 5669 > 357; 23 mm ISO 2556 and 70 mm ISO 1200 > 100. GCam took the frames for 3.6 and 4.5 times brighter than they were and brightened them too little (it stops at gain 102): UW 0.4 EV
+    // darker than 1x and 3x, 10x 2 EV. All of it off: x9u_realiso018_off.txt, then as 017.
+
+    private static String told = ""; private static long at;                             // what the log knows about the viewfinder's frames, and since when
+    private static float share = 1;                                                      // how much of the viewfinder's ISO is in its RAW
+
+    private static boolean ends(String id) { return "3".equals(id) || "5".equals(id); }
+    /** the highest ISO of a 50 MP frame of this lens */
+    private static int top() { return ends(cam) && !acquire.flag154(REAL) ? 1600 : TOP; }
+    /** the same for the shutter that follows the scene (490): on the teles up to 3200 */
+    static int top490() { return Math.min(3200, top()); }
+
+    /**
+     * More ISO than there is: the same light with a longer shutter, as on the X300 Ultra's 35 mm since 209 / 468 (HDR+ Enhanced 200 ms, else 100 ms, 230 mm 66.7 ms). What is still missing then is missing, and GCam knows.
+     * Shutter or ISO set by hand stay as they are.
+     */
+    private static Object[] fit(Object t, Object s, boolean log) {
+        int top = top(); if (!(t instanceof Long) || !(s instanceof Integer) || (Integer) s <= top) return new Object[] {t, s};
+        Map m = System.getProperties(); if (m.get("X96MANUALNS") != null || m.get("x96_manualiso238_off.txt") != null) return new Object[] {t, s};
+        long e = (Long) t, light = e * (Integer) s, n = Math.max(e, Math.min(light / top, acquire.he() ? LONGEST : "5".equals(cam) ? 66666667L : 100000000L)); int i = (int) Math.min(top, light / n);
+        if (log) acquire.lg("X9U_018 the frames of camera " + cam + " end at ISO " + top + ": " + t + " ns ISO " + s + " -> " + n + " ns ISO " + i + " (off: " + REAL + ")");
+        return new Object[] {Long.valueOf(n), Integer.valueOf(i)};
+    }
+    /** fire150 (viewfinder policy), GCam's own dark frame in bracket149 and zsl186, and cap158 */
+    static Object lastIso(Object t, Object s) { return fit(t, s, true)[1]; }
+    static Object lastEt(Object t, Object s) { return fit(t, s, false)[0]; }
+    /** GCam's plan in bracket149 and zsl186, in place of X96Move490.iso and et */
+    static Object iso(Object t, Object s) {
+        Object[] a = plan(t, s, true); was = 0; if (a[0] instanceof Long && t instanceof Long && (Long) a[0] > (Long) t && s instanceof Integer && (Integer) s > top()) { was = (Long) t; full = (Long) a[0] * (Integer) a[1]; } return a[1];
+    }
+    static Object et(Object t, Object s) { return plan(t, s, false)[0]; }
+    private static Object[] plan(Object t, Object s, boolean log) { Object[] a = fit(t, s, log); return fit(X96Move490.et(a[0], a[1]), X96Move490.iso(a[0], a[1]), false); }
+
+    private static long was, full;                                                       // iso() made the shutter longer: from this, and the light the frames were to have
+    /** right after 469 / 470 (regular frames as dark as GCam's own dark frame): they need less light now, so back towards the planned shutter */
+    private static Object[] back(Object t, Object s) {
+        if (was > 0 && t instanceof Long && s instanceof Integer && (Long) t > was) { long l = (Long) t * (Integer) s, n = Math.max(was, l / 1600); if (l < full * .97 && n < (Long) t) return new Object[] {Long.valueOf(n), Integer.valueOf((int) Math.min(1600, l / n))}; }
+        return new Object[] {t, s};
+    }
+    static Object backIso(Object t, Object s) { return back(t, s)[1]; }
+    static Object backEt(Object t, Object s) { return back(t, s)[0]; }
+
+    /**
+     * The brightening of a frame beside its RAW, in percent (100: none). Of the viewfinder's frames of the two lenses at least what GCam's two measurements of one place say (night photos of 27 Dec: the
+     * viewfinder's RAW 2.1 times darker than ISO 6400 on 14 mm, 1.8 times darker than ISO 16000 on 230 mm; 23 and 70 mm agree), should the phone not tell it there.
+     */
+    private static int boost(pro p, String id, boolean burst) {
+        Object b = p.a(CaptureResult.CONTROL_POST_RAW_SENSITIVITY_BOOST), s = p.a(CaptureResult.SENSOR_SENSITIVITY); int x = b instanceof Integer && (Integer) b <= 6400 ? Math.max(100, (Integer) b) : 100;
+        return burst || !ends(id) || !(s instanceof Integer) ? x : Math.max(x, (Integer) s / ("3".equals(id) ? 32 : 88));
+    }
+    /** acquire.apply("ISO", data of the viewfinder frame), the shutter was pressed: 0 to 1 of its ISO is in its RAW */
+    static void look(Object r) {
+        float f = 1; try { if (ends(cam) && r instanceof pro && !acquire.flag154(REAL)) f = 100f / boost((pro) r, cam, false); } catch (Throwable t) { acquire.lg("X9U_018 viewfinder as shown: " + t); }
+        share = f;
+    }
+    /** its light, to which bracket149 and zsl186 compare GCam's plan: the plan knows the true one now (gain) */
+    static long vf(Object t, Object s) { return (long) (acquire.vf158(t, s) * (double) share); }
+
+    /**
+     * acquire.apply(data of a frame, its gains), the last step before GCam is told them: the gain that is in the RAW. All frames of a burst; of the viewfinder's frames, on which GCam plans a photo, only
+     * those of the two lenses (1x and 3x are right as they are, DB).
+     */
+    static Object gain(Object r, Object g) {
+        try {
+            if (!(r instanceof pro) || !(g instanceof float[]) || ((float[]) g).length < 2) return g;
+            pro p = (pro) r; String id = p.b(); if (!rear(id)) id = cam; if (!rear(id) || !acquire.on() || acquire.flag154(REAL)) return g;
+            Object c = System.getProperties().get("X96CB148"), z = p.a(CaptureResult.SENSOR_TIMESTAMP); boolean burst = r instanceof X96Meta153 || c instanceof X96C && z != null && ((X96C) c).meta.containsKey(z), use = burst || ends(id);
+            int b = boost(p, id, burst); if (b < 104) return g;
+            float f = 100f / b; int iso = NoiseMODELer.ISO_RESULT, real = Math.round(iso * f); long now = SystemClock.elapsedRealtime(); String what = id + burst + b / 25;
+            if (!what.equals(told) && now - at > 2000) { told = what; at = now; acquire.lg("X9U_018 " + (burst ? "50 MP frame" : "viewfinder") + " of camera " + id + ": ISO " + iso + " shown, " + real + " in its RAW (x " + f + ", the phone says " + p.a(CaptureResult.CONTROL_POST_RAW_SENSITIVITY_BOOST) + ")" + (use ? "" : ", GCam keeps the one shown")); }
+            if (!use) return g;
+            float[] n = ((float[]) g).clone(); float a = n[0] * f; if (a < 1) { n[1] *= a; a = 1; } n[0] = a; NoiseMODELer.ISO_RESULT = real; return n;
+        } catch (Throwable t) { acquire.lg("X9U_018 gain as shown: " + t); return g; }
+    }
+
+    /** X96Dark483.fits, dark frames for lamps: the white of GCam's plan in ms at gain 1. Frames that cannot have the planned light have their own */
+    static float white(float w, long t, int s) { float r = (float) (t * (double) s / 1e8); return ends(cam) && r < w && !acquire.flag154(REAL) ? r : w; }
+    /** and the light it plans for the room: it never gets more than gain 102 at the shutter of the frames */
+    static float room(float b, long t) { float m = t / 1e6f * 102; return ends(cam) && m < b && !acquire.flag154(REAL) ? m : b; }
+
+    /**
+     * EV offsets by the light of the viewfinder, now that the photos have the light GCam is told. DB finds 1x and 3x right: 141 000 and 150 000 (final long TET x sensitivity) in the same street, at -1.3 and -0.7 EV.
+     * 14 mm: GCam would like 265 000 there. In the dark on from -0.5 (462) to -0.9 = 142 000, over the same light as on the 23 mm (468; f/2.05 instead of f/1.58: 1.7 times as much ns x ISO).
+     */
+    static float uw(float ev, Object slider) {
+        if (!"3".equals(cam) || !acquire.on() || acquire.flag154(REAL)) return ev;                       // 12 MP: as before
+        float d = acquire.dark468((long) (acquire.vt468() * .594), 0, slider); return d < 0 ? ev + .4f * (d + .3f) : ev;
+    }
+    /**
+     * acquire.apply(AeShotParams), GCam plans a photo: in daylight its shadows and middle tones 20 of 255 brighter, by GCam's own long_ae_brightness_bias (at 0x5c of AeShotParams, no setter of its own: the one of
+     * general_brightness_preference, 0x54, eight bytes on). The highlights keep their own plan (the short exposure). In DB's four daylight pairs with MSL (28 Dec) GCam planned 115 to 132 for our photos and 147 to 153
+     * for MSL's; between its two plans lay 0.85 to 1.15 times the light, MSL 1.26 to 1.69. Under 1.2 GCam leaves its local tone mapping out altogether, over 1.5 it is there in full: that is why the trees were so dark.
+     * Full in daylight, nothing from about 1000 lux down (rooms, evenings).
+     */
+    static void shade(Object o) {
+        try {
+            if (!(o instanceof AeShotParams) || !rear(cam) || !acquire.on()) return; Map m = System.getProperties(); Object t = m.get("X96VET"), s = m.get("X96VISO");
+            if (!(t instanceof Long) || !(s instanceof Integer) || m.get("X96MANUALNS") != null || acquire.flag154(SHADE)) return;
+            float v = bright((Long) t * (double) (Integer) s); if (v <= 0) return;
+            AeShotParams a = (AeShotParams) o; GcamModuleJNI.AeShotParams_general_brightness_preference_set(a.a + 8, a, v);
+            acquire.lg("X9U_019 daylight: shadows and middle tones planned " + v + " of 255 brighter (off: " + SHADE + ")");
+        } catch (Throwable e) { acquire.lg("X9U_019 brightness as before: " + e); }
+    }
+    /** l: ns x ISO of the viewfinder. The lenses let in different amounts of light (f/1.6, 2.05, 2.1, 3.5) */
+    static float bright(double l) { float k = "2".equals(cam) ? 1 : "5".equals(cam) ? 3 : 1.5f, x = l <= 0 ? 0 : (float) (2 - l / (4e8 * k)); return 20 * Math.max(0, Math.min(1, x)); }
+
+    /** 230 mm: GCam would like 150 000 there, that is what it gets: 477 (down to -0.7, made for the 85 mm) stays off. 231 / 469 (-0.3 in lamp light, back to 0 in the dark) as before */
+    static float tele(long l, float ev, Object slider) { return "5".equals(cam) && acquire.on() && !acquire.flag154(REAL) ? ev : X96Tele477.ev(l, ev, slider); }
+
+    // ---- noise: OPPO's values for the 70 mm are far too low (013: S x 8, O x 40)
+
+    static Object noise(Object o) {
+        if (!"4".equals(cam) || !(o instanceof Pair[]) || acquire.flag154(NOISE)) return o;
+        Pair[] p = (Pair[]) o, r = new Pair[p.length];
+        for (int i = 0; i < p.length; i++) r[i] = p[i] == null ? null : new Pair(Double.valueOf(((Double) p[i].first).doubleValue() * 8), Double.valueOf(((Double) p[i].second).doubleValue() * 40));
+        if (!noise) { noise = true; acquire.lg("X9U_016 70 mm: noise S x 8, O x 40"); } return r;
+    }
+
+    // ---- a frame that was taken with the lens on its way (autofocus in the dark) stays out, another one is asked for, at most 8 times
+
+    static boolean moving(png p) {
+        try {
+            Map m = System.getProperties(); Object g = m.get("X96GEN150"), c = m.get("X96CB148"); if (g == null || !(c instanceof X96C)) return false;
+            if (g != gen) { gen = g; gone = 0; first = -1; }
+            Object o = ((X96C) c).full153.get(Long.valueOf(p.d())); if (!(o instanceof TotalCaptureResult) || gone >= 8) return false;
+            CaptureResult r = (CaptureResult) o; Object e = r.get(CaptureResult.SENSOR_EXPOSURE_TIME), i = r.get(CaptureResult.SENSOR_SENSITIVITY), s = r.get(CaptureResult.LENS_STATE), f = r.get(CaptureResult.LENS_FOCUS_DISTANCE);
+            CaptureRequest q = (CaptureRequest) m.get("X96REQ"); if (q == null || e == null || i == null || !like(q.get(CaptureRequest.SENSOR_EXPOSURE_TIME), e) || !like(q.get(CaptureRequest.SENSOR_SENSITIVITY), i)) return false;       // dark frames are few and stay
+            boolean way = s instanceof Integer && (Integer) s != 0;
+            if (!way && f instanceof Float) { if (first < 0) first = (Float) f; else way = Math.abs((Float) f - first) > .05f; }
+            if (!way || m.get("X96S") == null || acquire.flag154(STILL)) return false;
+            ((CameraCaptureSession) m.get("X96S")).capture(q, (X96C) c, (Handler) m.get("X96H")); gone++; p.close();
+            acquire.lg("X9U_016 lens on its way: this 50 MP frame stays out, another one is asked for (" + gone + ")"); return true;
+        } catch (Throwable t) { acquire.lg("X9U_016 lens: " + t); return false; }
+    }
+    private static boolean like(Object a, Object b) { if (!(a instanceof Number) || !(b instanceof Number)) return false; double x = ((Number) a).doubleValue(), y = ((Number) b).doubleValue(); return Math.abs(x - y) <= .1 * x; }
+
+    // ---- the front camera
+
+    private static int front = -1;
+    /** the X300 Ultra's gives 4096 x 3072 for an active area of 4080 x 3064 and gets a cut (135): only where it is the same */
+    static boolean front() {
+        if (front < 0) try {
+            Rect r = (Rect) ((CameraManager) ActivityThread.currentApplication().getSystemService("camera")).getCameraCharacteristics("1").get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE); front = r.width() == 4080 && r.height() == 3064 ? 1 : 0;
+        } catch (Throwable t) { front = 0; }
+        return front == 1;
+    }
+}

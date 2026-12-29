@@ -1,0 +1,4 @@
+package android.os; import java.util.*;
+public class Handler { public static long now = 1000000; public static final List<Object[]> q = new ArrayList<>(); public Handler(Looper l) { }
+    public final boolean postDelayed(Runnable r, long ms) { q.add(new Object[] {now + ms, r}); return true; }
+    /** time goes by */ public static void go(long ms) { long end = now + ms; while (true) { Object[] f = null; for (Object[] o : q) if ((Long) o[0] <= end && (f == null || (Long) o[0] < (Long) f[0])) f = o; if (f == null) break; q.remove(f); now = Math.max(now, (Long) f[0]); ((Runnable) f[1]).run(); } now = end; } }

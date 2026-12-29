@@ -1,0 +1,1 @@
+public class ows implements pci { java.util.List<pci> c = new java.util.ArrayList<>(); public synchronized void close() { if (c == null) return; for (int i = c.size() - 1; i >= 0; i--) c.get(i).close(); c = null; } public final synchronized void d(pci x) { if (c == null) x.close(); else c.add(x); } }

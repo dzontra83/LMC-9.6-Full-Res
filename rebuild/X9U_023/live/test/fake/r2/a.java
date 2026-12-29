@@ -1,0 +1,1 @@
+package r2; public class a { public static int reads, slow; public static boolean broken; public static android.graphics.Bitmap c(String s) { reads++; if (broken) throw new NullPointerException("line"); try { Thread.sleep(slow); } catch (InterruptedException e) { } return new android.graphics.Bitmap(true); } }

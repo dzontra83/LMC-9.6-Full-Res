@@ -1,0 +1,1 @@
+package android.hardware.camera2; public class CameraManager { public static int asked; public CameraCharacteristics getCameraCharacteristics(String s) { asked++; return new CameraCharacteristics(); } }

@@ -1,0 +1,1 @@
+package android.media; public class ImageReader implements AutoCloseable { public static ImageReader newInstance(int w, int h, int f, int n, long u) { return null; } public android.view.Surface getSurface() { return null; } public Image acquireNextImage() { return null; } public void close() { } }

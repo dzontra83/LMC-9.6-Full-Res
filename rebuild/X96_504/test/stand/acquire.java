@@ -1,0 +1,1 @@
+public class acquire { static boolean off, print; static String last = ""; public static void lg(String s) { last = s; if (print) System.out.println("   " + android.os.SystemClock.now % 1000000 + " " + s); if (s.contains("Exception")) throw new RuntimeException(s); } public static boolean flag154(String s) { return off; } public static long vt468() { return 1234567; } }

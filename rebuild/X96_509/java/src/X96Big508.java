@@ -1,0 +1,514 @@
+import android.app.ActivityManager;
+import android.app.ActivityThread;
+import android.app.Application;
+import android.app.ApplicationExitInfo;
+import android.content.SharedPreferences;
+import android.graphics.BitmapFactory;
+import android.hardware.camera2.CameraCaptureSession;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraDevice;
+import android.hardware.camera2.CameraManager;
+import android.hardware.camera2.CaptureFailure;
+import android.hardware.camera2.CaptureRequest;
+import android.hardware.camera2.CaptureResult;
+import android.hardware.camera2.TotalCaptureResult;
+import android.media.Image;
+import android.media.ImageReader;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Pair;
+import android.util.Range;
+import android.view.Surface;
+import android.widget.Toast;
+import com.google.googlex.gcam.GcamModuleJNI;
+import com.google.googlex.gcam.ShotParams;
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Queue;
+import java.util.zip.GZIPInputStream;
+import mod.Fix.Pref;
+import mod.add;
+import mod.lens.LensValue;
+
+/**
+ * X96_508, a test: 200 MP. The slot ER takes 3 frames of 200 MP at most from vivo's camera on the 35 mm (camera 3) and the 85 mm (camera 5), tells GCam the real size, and GCam makes one 200 MP photo out of them. The 14 and the
+ * 200 mm stay ER with 50 MP, every other mode stays as it is. Off: x96_200mp508_off.txt
+ * How vivo's camera hands the frames out was found by RawR (Ed) and tried on this phone with the project's own app P29 (archive/root/XENIUS_P29_F200_2DNG_SOURCE.zip): the keys on the session and on every request, first a short
+ * "decision" frame at the lowest gain into the small YUV stream, on which the camera chooses its full sensor mode, then the photos with numbers of their own, nothing repeating meanwhile. They come as plain RGGB, 10 bits in 16.
+ * GCam: the frames go in as RAW16 (as RAW10 a row is 20400 bytes long, more than a texture may be wide). X96_508 merged them with 0 (worked at once: 8 to 9 s). X96_509: merge 3, which finds the shift on the graphics chip (1.7 to 2.1 GB of memory, given
+ * back before the merge itself runs on the processor). Merge 1 would need 4.3 GB there. Merge 3 takes frames of 16 bits when LMC's "Sabre fix" is on (it is, for all lenses) and when GCam's dark frame (Bento) is off: that step reads frames of 10 bits only.
+ * Merge 0 with x96_200merge0_on.txt, when there is too little memory for 3, or when 3 fails.
+ * It is a test, so it looks after itself: what does not work is written down (SharedPreferences x96big508) and the next photo, or the next start of the app, takes the next way: RECIPE. When none is left, or when the camera
+ * does not even take the stream, ER is the old ER again. Choosing ER in the menu forgets all of that and starts anew.
+ */
+public final class X96Big508 {
+    private X96Big508() {}
+
+    static final String OFF = "x96_200mp508_off.txt", ZERO = "x96_200merge0_on.txt", KEEP = "x96big509";
+    static final int W = 16320, H35 = 12256, H85 = 12288;
+    /** merge, frames. The order is 0 1 2, with ZERO 1 2 0 */
+    static final int[][] RECIPE = {{3, 3}, {0, 3}, {0, 1}};
+    static final int DECIDE = 2000, FIRST = 10000, MORE = 8000, MAKE = 90000, REST = 25000;        // ms: for the decision frame; from the burst to its first frame (RawR: 1 s on the 85 mm, 4.5 s on the 35 mm); to each further one; for GCam's work; for the rest of it when it has given the frames back (3 s with merge 0)
+
+    private static volatile int mode, recipe, way;                                     // mode: 0 not asked yet, 1 this run of the app takes 200 MP, -1 it does not; way: the recipe of this photo, chosen when the shutter is pressed
+    private static volatile CaptureRequest.Builder built;                              // the request of a still, as acquire.fire150 made it
+    private static volatile ImageReader small35, small85;                              // GCam's own small RAW stream of the 35 and the 85 mm
+    private static volatile Shot shot;                                                 // the photo in work
+    private static volatile Object dead;                                               // X96GEN150 of the last photo that came to nothing
+    private static Handler own;
+    private static final HashSet<String> told = new HashSet<>();
+
+    static final int CHOOSE = 1, CAMERA = 2, GCAM = 3;
+    static final class Shot {
+        Object gen; CameraCaptureSession s; CameraCaptureSession.CaptureCallback cb; Handler hd; CaptureRequest.Builder b; List<CaptureRequest> l; String cam; ImageReader r;
+        int recipe, want, both; final long t0 = now();                                 // both: 1 the stills go to GCam's small RAW stream too
+        volatile int phase = CHOOSE, good, bad, given, back; volatile long at = t0, sent, last; volatile boolean twice, full, made, cued; int w, h; long mem = -1; int lines; volatile float loud;            // loud: what GCam is told about the noise, in parts of what the camera says; 0 not measured
+        synchronized void given() { given++; } synchronized boolean back() { back++; return full && given >= good && back >= given; }          // true: GCam has let go of all of them
+    }
+
+    // ---------------------------------------------------------------- when
+
+    /** does this run of the app take 200 MP in the slot ER? Asked first when GCam builds its data of the cameras, which it keeps until the app ends: so the answer stays */
+    static boolean mode() { int m = mode; return m != 0 ? m > 0 : decide(); }
+    private static synchronized boolean decide() {
+        if (mode != 0) return mode > 0;
+        Application a = ActivityThread.currentApplication(); if (a == null) return false;
+        int m = -1;
+        try {
+            if (!acquire.on() || !"0".equals(Pref.MenuValueString("quick_save")) || acquire.flag154(OFF)) { mode = m; return false; }     // chosen in the menu, not only never set
+            SharedPreferences k = keep(); int bad = k.getInt("bad", 0), starts = k.getInt("starts", 0) + 1; String open = k.getString("open", ""), why = k.getString("why", "");
+            if (why.length() == 0 && open.length() > 0) {
+                int e = ended(a); boolean closed = e == 1 || e == 10 || e == 11, memory = e == 2 || e == 3; say("the app ended while " + open + ", reason " + e + " (2, 3 memory, 4, 5 crash, 6 hanging, 1, 10, 11 closed)");
+                if (!closed) bad = tried(bad, k.getInt("recipe", 0), memory);
+            }
+            if (why.length() == 0 && starts > 3) why = "the app ended 3 times right after its start";
+            recipe = pick(bad, acquire.flag154(ZERO)); if (why.length() == 0 && recipe < 0) why = "every way to merge was tried";
+            way = Math.max(recipe, 0); k.edit().putInt("bad", bad).putInt("starts", starts).putInt("recipe", way).putString("open", "").putString("why", why).commit();
+            if (why.length() > 0) { say("off: " + why); tell("200 MP test is off: " + why + ". ER is the normal 50 MP ER. Choose ER again in the menu to start over."); mode = m; return false; }
+            m = 1; say("on: 35 and 85 mm, merge " + RECIPE[recipe][0] + ", " + RECIPE[recipe][1] + " frame(s), stills " + (k.getInt("keys", 0) == 0 ? "to both RAW streams" : "to the 200 MP stream only") + ", given up so far " + bad + (starts > 1 ? ", start " + starts : "") + "; off: " + OFF);
+        } catch (Throwable t) { m = -1; say("off: " + t); }
+        mode = m; return m > 0;
+    }
+    static int tried(int bad, int r, boolean memory) { bad |= 1 << r; if (memory && r == 1) bad |= 1; return bad; }                 // merge 3 needs more memory than merge 0
+    static int pick(int bad, boolean zero) { int[] o = zero ? new int[] {1, 2, 0} : new int[] {0, 1, 2}; for (int r : o) if ((bad >> r & 1) == 0) return r; return -1; }
+    /** how many frames there is memory for: 400 MB each, and what the phone needs besides */
+    static int frames(int merge, int most, long free) { return (int) Math.min(most, Math.max(1, (free - (merge == 3 ? 1400 : 1200)) / 400)); }
+    /** the recipe of this photo: merge 3 with one frame only makes no sense, then merge 0 */
+    static int choose(int recipe, int bad, long free) { if (RECIPE[recipe][0] == 3 && frames(3, RECIPE[recipe][1], free) < 2) for (int r = 1; r < RECIPE.length; r++) if ((bad >> r & 1) == 0) return r; return recipe; }
+    private static int ended(Application a) { List<ApplicationExitInfo> l = ((ActivityManager) a.getSystemService("activity")).getHistoricalProcessExitReasons(a.getPackageName(), 0, 1); return l.isEmpty() ? 0 : l.get(0).getReason(); }
+
+    static boolean cam(Object id) { return ("3".equals(id) || "5".equals(id)) && mode(); }
+    /** the camera that is open now. (Not X96ID: that is 5 for the 200 mm as well, the 85 mm camera with its extra lens, 9) */
+    static boolean on() { return cam(p().get("X96_388_device")); }
+
+    // ---------------------------------------------------------------- what GCam is told
+
+    /** acquire.apply("sensor"): GCam's data of a camera, the size of its picture */
+    static int wide(Object id, int w) { return cam(id) ? W : w; }
+    static int high(Object id, int h) { return !cam(id) ? h : "3".equals(id) ? H35 : H85; }
+    /** X96Mem489.counts: viewfinder frames GCam puts into a photo; and GCam's HDR+ Enhanced */
+    static int few(int n) { try { return cam(LensValue.CurrentLensID()) ? Math.min(n, 3) : n; } catch (Throwable t) { return n; } }
+    static Object enhanced(Object n) { return n instanceof Integer && on() && acquire.he() ? Integer.valueOf(Math.min((Integer) n, 3)) : n; }
+    /** acquire.apply(ShotParams), after everything else */
+    static void merge(Object o) {
+        try {
+            if (!on() || !(o instanceof ShotParams)) return; ShotParams s = (ShotParams) o; int m = RECIPE[way][0];
+            GcamModuleJNI.ShotParams_merge_method_override_set(s.a, s, m); GcamModuleJNI.ShotParams_bento_enabled_set(s.a, s, false); GcamModuleJNI.ShotParams_bento_force_apply_set(s.a, s, false);
+            // the library he uses (J0qZ96x) has "Bento always on" built in: bento_enabled_set writes 1, whatever it is given. The setter of the byte behind it, given an address that is one lower, writes this one
+            boolean b = bento(s); if (b) GcamModuleJNI.ShotParams_bento_use_separable_merge_set(s.a - 1, s, false); say("GCam: merge " + m + ", dark frame (Bento) " + (!b ? "off" : bento(s) ? "STILL ON" : "off, against the library"));
+        } catch (Throwable t) { say("merge: " + t); }
+    }
+    /** ShotParams.bento_enabled. Java has no getter for it; it lies one byte behind cyclops_use_psl_for_base_frame */
+    private static boolean bento(ShotParams s) { return GcamModuleJNI.ShotParams_cyclops_use_psl_for_base_frame_get(s.a + 1, s); }
+    /** acquire.apply("noise"): what the camera says about the noise of a frame. The usual step halves it in HDR+ Enhanced, which is right for 50 MP and too little here. null: not 200 MP */
+    static Object noise(Object o) {
+        if (!(o instanceof Pair[]) || !on()) return null; Shot x = shot; double f = x != null && x.loud > 0 ? x.loud : 0.85; Pair<?, ?>[] p = (Pair<?, ?>[]) o, q = new Pair<?, ?>[p.length];
+        for (int i = 0; i < p.length; i++) q[i] = p[i] == null ? null : new Pair<>((Double) p[i].first * f, (Double) p[i].second * f); return q;
+    }
+    /** acquire.apply(black level the camera gives for a frame, what LMC makes of it): for its 200 MP frames vivo's camera says 0 (seen with P29), but black lies at 64 there as it does at 50 MP */
+    static Object black(Object said, Object lmc) {
+        if (!(lmc instanceof float[]) || !on()) return lmc; float[] f = (float[]) lmc; boolean ok = f.length >= 4; for (int i = 0; ok && i < 4; i++) ok = f[i] > 56 && f[i] < 72;
+        if (ok) return lmc; once("black: " + Arrays.toString(f) + ", GCam gets 64"); return new float[] {64, 64, 64, 64};
+    }
+    /** X96Meta153.a, X96Pro471.a: what the camera says about one of our frames. Its 200 MP frames have no white balance (found by RawR): null sends GCam to the last frame of the viewfinder, for colours and lens shading always, for noise and digital gain
+     *  when there is nothing usable */
+    static Object said(CaptureResult r, CaptureResult.Key<?> k) {
+        Object v = r.get(k); if (v == null || !on()) return v;
+        if (k.equals(CaptureResult.COLOR_CORRECTION_GAINS) || k.equals(CaptureResult.COLOR_CORRECTION_TRANSFORM) || k.equals(CaptureResult.STATISTICS_LENS_SHADING_CORRECTION_MAP)) return null;
+        if (k.equals(CaptureResult.CONTROL_POST_RAW_SENSITIVITY_BOOST)) return (Integer) v < 100 ? null : v;
+        if (k.equals(CaptureResult.SENSOR_NOISE_PROFILE)) for (Object p : (Object[]) v) if (!((Double) ((Pair<?, ?>) p).first > 0)) return null;
+        return v;
+    }
+    /** X96Pro471.j, X96Meta153.j: GCam's library reads the lens shading out of the whole result by itself: that of the viewfinder as well */
+    static Object whole(Object r, pro view) {
+        try { if (on()) { Object v = view.j().a; if (v instanceof TotalCaptureResult) { once("colours and lens shading of the 200 MP frames: from the viewfinder"); return v; } once("no result of the viewfinder for the 200 MP frames"); } } catch (Throwable t) { once("viewfinder's result: " + t); }
+        return r;
+    }
+
+    // ---------------------------------------------------------------- the session
+
+    private static final String[] KEY = {"vivo.control.ultra_highresolution", "vivo.control.is_ProRaw_on", "vivo.control.echo.mode", "vivo.control.scenery.subfunction", "vivo.control.session.uiSwitch_state"};
+    private static final int[] VAL = {1, 2, 2, 5, 2};
+
+    /** acquire.apply(CameraDevice, request of GCam): the same keys on the session and on every request. No is_pro_mode and no ui module here: the first freezes GCam's exposure, the second its picture */
+    static boolean view(Object id, Object o) {
+        if (!cam(id)) return false;
+        for (int i = 0; i < KEY.length; i++) try { ((pic) o).q(new CaptureRequest.Key<>(KEY[i], Integer.class), VAL[i]); } catch (Throwable t) { once("key " + KEY[i] + ": " + t); }
+        once("camera " + id + ": GCam's requests carry the 200 MP keys"); return true;
+    }
+    /** acquire.apply(CameraDevice, streams): our reader; null: the one for 50 MP */
+    static ImageReader reader(Object id) {
+        if (!cam(id)) return null; int h = high(id, 0); ImageReader r = ImageReader.newInstance(W, h, 32, 4, 0x1000000L); say("camera " + id + ": RAW16 stream " + W + "x" + h + " for 4 pictures"); return r;
+    }
+    /** pox.a: GCam made a picture reader */
+    public static void seen(Object o) {
+        try { ImageReader r = (ImageReader) o; if (r.getImageFormat() == 32 && r.getWidth() == 4080) { if (r.getHeight() == 3064) small35 = r; else if (r.getHeight() == 3072) small85 = r; } } catch (Throwable t) { }
+    }
+    /** acquire.apply("onConfigured"): the camera took the streams */
+    static void ready(final Object s) {
+        try {
+            if (!on()) return; final long t = now(); say("camera " + p().get("X96_388_device") + ": session ready");
+            hand().postDelayed(new Runnable() { public void run() { keep().edit().putInt("starts", 0).apply(); } }, 1500);
+            hand().postDelayed(new Runnable() { public void run() {
+                Object b = p().get("X96HB366"); if (p().get("X96S") != s || p().get("X96STOP282") != null || shot != null) return;
+                if (b instanceof Long && (Long) b >= t) say("viewfinder runs"); else refused("no picture in the viewfinder for 6 s");
+            } }, 6000);
+        } catch (Throwable t) { say("ready: " + t); }
+    }
+    /** X96View498.failed, .error */
+    static void failed(Object s) { try { if (cam(((CameraCaptureSession) s).getDevice().getId())) refused("the camera did not take the 200 MP stream"); } catch (Throwable t) { say("failed: " + t); } }
+    static void error(Object d, int code) {
+        try {
+            if (!cam(((CameraDevice) d).getId())) return; int n = keep().getInt("errors", 0) + 1; say("camera error " + code + (n > 1 ? ", number " + n : "")); Shot x = shot; if (x != null && x.phase != GCAM) { over(x, "camera error " + code); return; }
+            if (code > 3) { keep().edit().putInt("errors", n).commit(); if (n >= 3) refused("camera error " + code + ", 3 times"); }
+        } catch (Throwable t) { say("error: " + t); }
+    }
+    private static synchronized void refused(String why) {
+        if (mode < 0) return; mode = -1; say("off: " + why + ", the app starts anew with the old ER"); keep().edit().putString("why", why).putString("open", "").commit(); again();
+    }
+    private static void again() { new Handler(Looper.getMainLooper()).postDelayed(new Runnable() { public void run() { try { add.camera_fast_restart = 1; add.onRestart(); } catch (Throwable t) { say("restart: " + t); } } }, 300); }
+    /** acquire.onClick: a mode was chosen in the menu */
+    static void chosen(int m) { if (m == 0) keep().edit().putInt("bad", 0).putInt("starts", 0).putInt("errors", 0).putInt("keys", 0).putString("why", "").putString("open", "").commit(); }
+
+    // ---------------------------------------------------------------- the photo: camera
+
+    /** acquire.apply("acquire"): the shutter was pressed. True: not now, one 200 MP photo at a time */
+    static boolean busy() {
+        Shot x = shot; if (x == null) { press(); return false; }
+        tell(x.phase == GCAM ? "The 200 MP photo before is still being made (" + (now() - x.t0) / 1000 + " s)" : x.cued ? "The 200 MP frames are still coming" : "Hold still, the 200 MP frames are being taken"); return true;
+    }
+    /** which merge this photo gets; it is in the name of the file, so it is chosen before GCam makes that */
+    private static void press() {
+        try { if (!on()) return; long free = mem("MemAvailable:"); int r = choose(recipe, keep().getInt("bad", 0), free); if (r != recipe) say("only " + free + " MB free, this photo gets merge " + RECIPE[r][0]); way = r; acquire.tg(); } catch (Throwable t) { say("press: " + t); }
+    }
+    /** acquire.fire150: keys of the still. The first two (50 MP) are left out there when this is on(). True: no forceSensorMode */
+    static boolean still(Object o) {
+        if (!on()) return false; CaptureRequest.Builder b = (CaptureRequest.Builder) o; set(b, KEY[0], 1); set(b, "vivo.control.camera_scenery_pro", (byte) 1);
+        set(b, "vivo.control.onlyDng", 1); set(b, "vivo.control.isCapture", 0); set(b, "vivo.control.sensorMode", 0); set(b, "vivo.control.isUpscale", 1); set(b, "vivo.control.isPAPNeeded", (byte) 1); built = b; return true;
+    }
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void set(CaptureRequest.Builder b, String k, Object v) { try { b.set(new CaptureRequest.Key(k, v.getClass()), v); } catch (Throwable t) { once("key " + k + ": " + t); } }
+
+    /** acquire.fire150, in place of sending the 50 MP burst. GCam's thread, under the lock of acquire */
+    static void go(Object s, Object cb, Object h) {
+        Shot x = new Shot();
+        try {
+            Map<Object, Object> p = p(); x.gen = p.get("X96GEN150"); x.s = (CameraCaptureSession) s; x.cb = (CameraCaptureSession.CaptureCallback) cb; x.hd = (Handler) h; x.b = built; x.cam = String.valueOf(p.get("X96_388_device")); x.r = (ImageReader) p.get("X96R");
+            long free = mem("MemAvailable:"); x.recipe = way; x.want = frames(RECIPE[way][0], RECIPE[way][1], free); x.both = keep().getInt("keys", 0) == 0 ? 1 : 0;
+            x.l = list(x); p.put("X96N", 0); p.put("X96M358", x.want); p.put("X96ZP222", 1); p.put("X96RC", 99); p.put("X96Sent392", x.gen); p.remove("X96UREQ189"); p.remove("X96USET189"); p.remove("X96SHORT149"); p.remove("X96GF366G");
+            shot = x; X96Dark483.mix(x.l); X96Hold.arm(s, x.l);
+            CaptureRequest q = x.l.get(x.l.size() - 1); say("photo: camera " + x.cam + ", " + x.want + " frame(s) of " + q.get(CaptureRequest.SENSOR_EXPOSURE_TIME) + " ns ISO " + q.get(CaptureRequest.SENSOR_SENSITIVITY) + ", merge " + RECIPE[way][0] + ", " + free + " MB free, Java may use " + (Runtime.getRuntime().maxMemory() >> 20) + " MB");
+            hand().post(new Step(x, 0));
+        } catch (Throwable t) { say("photo: " + t); over(x, String.valueOf(t)); }
+    }
+    /** the stills; HDR+ Enhanced takes its first frame shorter. Every one has numbers of its own */
+    private static List<CaptureRequest> list(Shot x) {
+        CaptureRequest.Builder b = x.b; Surface u = small(x.cam); if (u == null) x.both = 0; if (x.both > 0) b.addTarget(u);
+        List<CaptureRequest> l = new ArrayList<>(); Object f = p().get("X96SHORT149"); Long e = b.get(CaptureRequest.SENSOR_EXPOSURE_TIME); Integer i = b.get(CaptureRequest.SENSOR_SENSITIVITY); long id = SystemClock.elapsedRealtimeNanos();
+        for (int n = 0; n < x.want; n++, id += 1000) {
+            boolean dark = n == 0 && x.want > 1 && f instanceof CaptureRequest; b.set(CaptureRequest.SENSOR_EXPOSURE_TIME, dark ? ((CaptureRequest) f).get(CaptureRequest.SENSOR_EXPOSURE_TIME) : e); b.set(CaptureRequest.SENSOR_SENSITIVITY, dark ? ((CaptureRequest) f).get(CaptureRequest.SENSOR_SENSITIVITY) : i);
+            set(b, "vivo.control.requestId", id); set(b, "vivo.control.frameFlag", id); set(b, "vivo.control.globalCaptureId", id + 5); l.add(b.build());
+        }
+        return l;
+    }
+    private static Surface small(String cam) { ImageReader r = "3".equals(cam) ? small35 : small85; try { return r == null ? null : r.getSurface(); } catch (Throwable t) { return null; } }
+
+    /** what happens on our own thread. 0: the decision frame, 1: it is there, or took too long, 2: look after the photo */
+    static final class Step implements Runnable {
+        final Shot x; final int what; final long at; Step(Shot x, int what) { this.x = x; this.what = what; at = x.at; }
+        public void run() {
+            try { if (what == 0) choose(x); else if (what == 1) { if (x.phase == CHOOSE && x.at == at) { say("no decision frame for " + DECIDE + " ms, the stills go anyway"); burst(x); } } else watch(x); }
+            catch (Throwable t) { say("step " + what + ": " + t); over(x, String.valueOf(t)); }
+        }
+    }
+    static final class Choice extends CameraCaptureSession.CaptureCallback {
+        final Shot x; Choice(Shot x) { this.x = x; }
+        public void onCaptureCompleted(CameraCaptureSession s, CaptureRequest q, TotalCaptureResult r) {
+            if (x.phase != CHOOSE) return;
+            try { say("decision frame after " + (now() - x.at) + " ms: ISO " + r.get(CaptureResult.SENSOR_SENSITIVITY) + ", sensor mode " + seamless(r)); burst(x); } catch (Throwable t) { say("burst: " + t); over(x, String.valueOf(t)); }
+        }
+        public void onCaptureFailed(CameraCaptureSession s, CaptureRequest q, CaptureFailure f) { say("decision frame failed, reason " + f.getReason()); }
+    }
+    /** closes the pictures of the small YUV stream, nobody looks at them */
+    static final class Drain implements ImageReader.OnImageAvailableListener {
+        public void onImageAvailable(ImageReader r) { try { for (Image i; (i = r.acquireLatestImage()) != null; ) i.close(); } catch (Throwable t) { once("YUV: " + t); } }
+    }
+
+    /** one frame at the lowest gain into the small YUV stream: on it the camera chooses between its full sensor mode and the binned one, for the stills to come */
+    private static void choose(Shot x) throws Exception {
+        if (gone(x)) return; x.phase = CHOOSE; x.at = now(); if (x.lines == 0) hand().postDelayed(new Step(x, 2), 200);
+        ImageReader y = (ImageReader) p().get("X96Y413"); if (y == null) { say("no YUV stream, no decision frame"); burst(x); return; }
+        Drain d = new Drain(); d.onImageAvailable(y); y.setOnImageAvailableListener(d, hand());
+        CaptureRequest.Builder b = x.s.getDevice().createCaptureRequest(1); for (int i = 0; i < KEY.length; i++) set(b, KEY[i], VAL[i]);
+        set(b, "vivo.control.is_pro_mode", 1); set(b, "vivo.control.camera_scenery_pro", (byte) 1); set(b, "com.vivo.current_ui_module", 74);
+        Object v = p().get("X96VET"); long e = v instanceof Long ? (Long) v : 33333333L; int iso = 50; Range<Integer> fps = null;
+        try {
+            CameraCharacteristics c = ((CameraManager) ActivityThread.currentApplication().getSystemService("camera")).getCameraCharacteristics(x.cam);
+            Range<Integer> i = c.get(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE); if (i != null) iso = i.getLower();
+            for (Range<Integer> f : c.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)) if (fps == null || f.getUpper() - f.getLower() > fps.getUpper() - fps.getLower()) fps = f;
+        } catch (Throwable t) { once("what the camera can do: " + t); }
+        b.set(CaptureRequest.CONTROL_AE_MODE, 0); b.set(CaptureRequest.SENSOR_SENSITIVITY, iso); b.set(CaptureRequest.SENSOR_EXPOSURE_TIME, Math.max(100000L, Math.min(e, 100000000L))); if (fps != null) b.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, fps);
+        copy(CaptureRequest.CONTROL_AF_MODE, x.b, b); copy(CaptureRequest.LENS_FOCUS_DISTANCE, x.b, b); copy(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, x.b, b);       // focus and steadiness as in the stills
+        b.addTarget(y.getSurface()); x.s.setRepeatingRequest(b.build(), new Choice(x), hand()); hand().postDelayed(new Step(x, 1), DECIDE);
+        say("decision frame asked for: ISO " + iso + ", " + e + " ns, pictures per second " + fps);
+    }
+    private static <T> void copy(CaptureRequest.Key<T> k, CaptureRequest.Builder from, CaptureRequest.Builder to) { try { T v = from.get(k); if (v != null) to.set(k, v); } catch (Throwable t) { once("copy: " + t); } }
+
+    /** nothing repeats while the stills are taken */
+    private static void burst(Shot x) throws Exception {
+        if (gone(x)) return; x.phase = CAMERA; x.at = x.sent = now(); x.last = 0; p().put("X96WD324", "X96WD324");                                                               // X96_366 would reset a camera that is silent for 6 s
+        keep().edit().putString("open", "the camera took the 200 MP frames").putInt("recipe", x.recipe).commit(); x.s.stopRepeating();
+        try { x.s.captureBurst(x.l, new Cue(x), x.hd); }
+        catch (IllegalArgumentException t) { if (x.both == 0) throw t; say("not with GCam's small stream: " + t); alone(x); x.s.captureBurst(x.l, new Cue(x), x.hd); }
+        say(x.l.size() + " still(s) sent" + (x.both > 0 ? ", to both RAW streams" : ", to the 200 MP stream only"));
+    }
+    /** the burst's callback. Everything goes on to X96C; it only notes when the last frame is exposed, which is seconds before that frame arrives. And a picture lost for GCam's small stream is no lost frame */
+    static final class Cue extends CameraCaptureSession.CaptureCallback {
+        final Shot x; private int n; Cue(Shot x) { this.x = x; }
+        public void onCaptureStarted(CameraCaptureSession s, CaptureRequest q, long at, long frame) {
+            try {
+                Long e = q.get(CaptureRequest.SENSOR_EXPOSURE_TIME); long t = now(), a = at / 1000000, end = Math.max(t, (a > t - 5000 && a < t + 5000 ? a : t) + (e == null ? 0 : e / 1000000) + 300); say("frame " + ++n + " exposed from " + (a - x.t0) + " ms after the press (told at " + (t - x.t0) + ")");
+                if (n == x.l.size()) hand().postDelayed(new Runnable() { public void run() { cue(x); } }, end - t);
+            } catch (Throwable t) { once("cue: " + t); }
+        }
+        public void onCaptureCompleted(CameraCaptureSession s, CaptureRequest q, TotalCaptureResult r) { x.cb.onCaptureCompleted(s, q, r); }
+        public void onCaptureFailed(CameraCaptureSession s, CaptureRequest q, CaptureFailure f) { x.cb.onCaptureFailed(s, q, f); }
+        public void onCaptureBufferLost(CameraCaptureSession s, CaptureRequest q, Surface u, long frame) { try { if (x.r != null && u != x.r.getSurface()) { say("GCam's small stream lost a picture, never mind"); return; } } catch (Throwable t) { } x.cb.onCaptureBufferLost(s, q, u, frame); }
+        public void onCaptureSequenceCompleted(CameraCaptureSession s, int id, long frame) { x.cb.onCaptureSequenceCompleted(s, id, frame); }
+        public void onCaptureSequenceAborted(CameraCaptureSession s, int id) { x.cb.onCaptureSequenceAborted(s, id); }
+    }
+    private static void cue(Shot x) { if (shot != x || x.cued) return; x.cued = true; tell("Captured, you can move the phone. The 200 MP photo is ready in 10 to 15 s"); }
+    private static void alone(Shot x) { Surface u = small(x.cam); if (u != null) x.b.removeTarget(u); x.both = 0; x.l = list(x); }
+
+    /** acquire.accept150: a picture came out of our stream. True: it is no 200 MP picture (or nobody waits for it) and is closed */
+    static boolean bad(Image i) {
+        try {
+            if (i == null || i.getWidth() != W || !on()) return false; Shot x = shot; long t = i.getTimestamp(); if (x == null || gone(x) || x.phase == GCAM && x.full) { i.close(); say("a 200 MP picture nobody waits for"); return true; }
+            Image.Plane pl = i.getPlanes()[0]; ByteBuffer b = pl.getBuffer().duplicate(); b.order(ByteOrder.LITTLE_ENDIAN); int rs = pl.getRowStride(), h = i.getHeight(); boolean none = !any(b, rs, h, 4200, 3200); String s = none ? any(b, rs, h, 0, 0) ? "12 MP in the corner" : "empty" : plain(b, rs, h);
+            Object r = x.cb instanceof X96C ? ((X96C) x.cb).full153.get(t) : null; TotalCaptureResult m = r instanceof TotalCaptureResult ? (TotalCaptureResult) r : null; x.last = now();
+            say("picture " + (x.good + x.bad + 1) + ", " + (x.last - x.sent) + " ms after the burst: " + s + "; row " + rs + " bytes, " + b.capacity() + " in all" + (m == null ? "" : ", " + m.get(CaptureResult.SENSOR_EXPOSURE_TIME) + " ns ISO " + m.get(CaptureResult.SENSOR_SENSITIVITY) + ", sensor mode " + seamless(m)));
+            if (!none && x.good == 0) say(light(b, rs, h, x, m == null ? null : m.get(CaptureResult.SENSOR_NOISE_PROFILE)) + (m == null ? "" : "; the camera says: black " + Arrays.toString(m.get(CaptureResult.SENSOR_DYNAMIC_BLACK_LEVEL)) + ", " + m.get(CaptureResult.COLOR_CORRECTION_GAINS) + ", lens shading " + (m.get(CaptureResult.STATISTICS_LENS_SHADING_CORRECTION_MAP) != null)
+                    + ", gain " + m.get(CaptureResult.CONTROL_POST_RAW_SENSITIVITY_BOOST)));
+            if (none) { x.bad++; i.close(); return true; }
+            if (++x.good == 1) keep().edit().putInt("keys", x.both > 0 ? 0 : 1).apply();                                                    // this way it works
+            if (x.good >= x.want) { x.full = true; cue(x); say("all " + x.good + " frame(s) are in after " + (now() - x.t0) + " ms"); }
+        } catch (Throwable t) { say("picture: " + t); }
+        return false;
+    }
+    /** is anything but 0 out there? 200 places right of x0 or under y0 (black is 64) */
+    static boolean any(ByteBuffer b, int rs, int h, int x0, int y0) {
+        for (int n = 0; n < 200; n++) { int x = (n * 2671 + 37) % W, y = (n * 1789 + 11) % h; if (x0 > 0 && x < x0 && y < y0) x += x0; if (x0 == 0) { x = x % 4000; y = y % 3000; } if (b.getShort(y * rs + x * 2) != 0) return true; }
+        return false;
+    }
+    /** for the log: the four colours in the middle, and how much a pixel differs from the 1st, 2nd, 4th one beside it (plain RGGB: much, little, little; blocks of 2 or 4 of one colour look different) */
+    static String plain(ByteBuffer b, int rs, int h) {
+        long[] c = new long[4], d = new long[3]; int x0 = W / 2 - 512 & ~7, y0 = h / 2 - 512 & ~7, n = 0;
+        for (int y = y0; y < y0 + 1024; y += 16) for (int x = x0; x < x0 + 1024; x += 16, n++) {
+            for (int k = 0; k < 4; k++) c[k] += b.getShort((y + (k >> 1)) * rs + (x + (k & 1)) * 2) & 0xffff;
+            int s = n % 4, a = b.getShort(y * rs + (x + s) * 2) & 0xffff; for (int k = 0; k < 3; k++) d[k] += Math.abs(a - (b.getShort(y * rs + (x + s + (1 << k)) * 2) & 0xffff));
+        }
+        return String.format(Locale.US, "200 MP, middle R %d G %d G %d B %d, beside 1: %d 2: %d 4: %d", c[0] / n, c[1] / n, c[2] / n, c[3] / n, d[0] / n, d[1] / n, d[2] / n);
+    }
+    /** for the log: 1 pixel in 1000 is darker, 1 in 1000 brighter than this; and the noise by brightness over black: how much a green pixel differs from the next green one, in the calmest quarter of 1500 places.
+     *  x.loud: GCam is told 1.5 x the noise measured there, as it is with the 50 MP photos (X96_131). Told less than there is, merge 3 leaves out parts of the frames, in blocks; told much more, it lets things through that have moved, and smooths. Leaves and grass all over look like noise, so 1.2 at most */
+    static String light(ByteBuffer b, int rs, int h, Shot x, Pair<?, ?>[] says) {
+        int[] v = new int[40000]; for (int n = 0; n < v.length; n++) v[n] = b.getShort((int) ((n * 1789L + 11) % h) * rs + (int) ((n * 2671L + 37) % W) * 2) & 0xffff; Arrays.sort(v);
+        double[][] d = new double[8][1500]; double[] part = new double[1500]; int[] k = new int[8]; int places = 0; StringBuilder s = new StringBuilder("darkest " + v[40] + ", brightest " + v[39959] + ", noise");
+        double shot = says != null && says.length > 1 && says[1] != null ? (Double) says[1].first * 959 : 0, read = shot > 0 ? (Double) says[1].second * 959 * 959 : 0;       // for a green pixel, white 1023 less black 64
+        for (int t = 0; t < 1500; t++) {
+            int x0 = (int) (t * 10687L % (W - 32)) | 1, y0 = (int) (t * 7159L % (h - 32)) & ~1; long m = 0, u = 0;
+            for (int y = y0; y < y0 + 24; y += 2) for (int c = x0; c < x0 + 24; c += 2) { int p = b.getShort(y * rs + c * 2) & 0xffff, q = b.getShort(y * rs + c * 2 + 4) & 0xffff; m += p; u += Math.abs(p - q); }
+            double l = m / 144.0 - 64, e = u / 144.0 / 1.128; if (l < 4 || l >= 900) continue; int c = (int) (Math.log(l / 4) / Math.log(2)); d[c][k[c]++] = e; if (shot > 0) part[places++] = e * e / (shot * l + read);
+        }
+        for (int c = 0; c < 8; c++) if (k[c] > 7) { Arrays.sort(d[c], 0, k[c]); s.append(String.format(Locale.US, " %d-%d: %.2f", 4 << c, 8 << c, d[c][k[c] / 4])); }
+        if (places > 100) { Arrays.sort(part, 0, places); x.loud = (float) Math.max(0.5, Math.min(1.2, 1.5 * part[places / 4])); s.append(String.format(Locale.US, "; that is %.2f of what the camera says, GCam is told %.2f of it", part[places / 4], x.loud)); }
+        return s.toString();
+    }
+    /** 768: the full sensor mode, 259: 50 MP */
+    private static String seamless(TotalCaptureResult r) {
+        try { return String.valueOf(r.get(new CaptureResult.Key<>("vcf.parameter.seamlessMode", Integer.class))); } catch (Throwable t) { return "?"; }
+    }
+
+    /** every 200 ms until the photo is done */
+    private static void watch(Shot x) throws Exception {
+        if (shot != x) return; if (x.phase != GCAM && gone(x)) return; x.lines++; memory(x); long t = now();
+        if (x.phase == CAMERA && x.good == 0 && (x.bad >= x.l.size() || t - x.at > FIRST)) {
+            String w = x.bad > 0 ? "the camera sent small pictures" : "no picture from the camera for " + (t - x.at) + " ms"; if (x.twice) { over(x, w); return; }
+            x.twice = true; say(w + ", once more " + (x.both > 0 ? "with the 200 MP stream only" : "with both RAW streams")); x.bad = 0; x.cued = false; tell("200 MP: once more, please hold still"); if (x.both > 0) alone(x); else { x.both = 1; x.l = list(x); } choose(x);
+        }
+        if (x.phase == GCAM && t - x.at > MAKE) { over(x, "GCam made no photo of it"); return; }
+        if (x.phase == GCAM && x.full && !x.made && x.given >= x.good && x.back >= x.given && t - x.last > REST) { over(x, "GCam gave the frames back and made no photo of them"); return; }
+        hand().postDelayed(new Step(x, 2), 200);
+    }
+    /** the photo was given up: other lens, app closed, or the next photo */
+    private static boolean gone(Shot x) {
+        if (shot == x && x.gen != null && x.gen == p().get("X96GEN150")) return false;
+        if (shot == x) { dead = x.gen; shot = null; say("photo over: lens or photo changed"); hand().post(new Runnable() { public void run() { keep().edit().putString("open", "").commit(); } }); } return true;
+    }
+    /** no 200 MP photo: the viewfinder comes back, and the next photo goes another way */
+    private static void over(Shot x, String why) {
+        if (shot != x) return; dead = x.gen; shot = null; boolean gcam = x.phase == GCAM; say("NO PHOTO: " + why + " (" + (now() - x.t0) + " ms after the press)"); loose(); tidy(x);
+        SharedPreferences k = keep(); SharedPreferences.Editor e = k.edit().putString("open", "");
+        if (gcam) { int bad = tried(k.getInt("bad", 0), x.recipe, false), r = pick(bad, acquire.flag154(ZERO)); e.putInt("bad", bad); if (r >= 0) { recipe = r; e.putInt("recipe", r); why += ". The next photo: merge " + RECIPE[r][0] + ", " + RECIPE[r][1] + " frame(s)"; } }
+        else e.putInt("keys", x.both > 0 ? 1 : 0);                                                                                             // the next photo asks the camera the other way
+        e.commit(); tell("200 MP: " + why); if (gcam && pick(k.getInt("bad", 0), acquire.flag154(ZERO)) < 0) refused("every way to merge was tried");
+    }
+    /** X96Hold: how much longer than usual the viewfinder waits (its first limit is 3 s, 0.8 s for each further frame) */
+    static long slow(long ms) { return on() ? ms + 30000 : ms; }
+    private static void loose() { try { Object h = X96Hold.field(X96Hold.class, "cur").get(null); if (h != null) X96Hold.field(X96Hold.class, "slow").setLong(h, 0); } catch (Throwable t) { say("viewfinder: " + t); } }
+
+    // ---------------------------------------------------------------- the photo: GCam
+
+    /** acquire.next150, in place of its own waiting (which sends the burst again after 2 s): GCam wants a frame for this one of its own. null: none any more, it goes on with what it has */
+    static png next(Object gen, prw o) {
+        long t = now();
+        while (p().get("X96GEN150") == gen) {
+            png f = acquire.take150(gen, o); Shot x = shot;
+            if (f != null) { if (x != null) { x.given(); if (x.given == 1) { x.phase = GCAM; x.at = now(); hand().post(new Open(x)); } x.last = now(); } return f; }
+            if (x == null) { long w = now() - t; if (gen == dead || w > 4000) return null; if (w >= 100 && p().get("X96T") == null) acquire.start150(gen); }                                                                    // GCam asks before it builds its stills
+            else if (x.gen != gen || x.full && x.given >= x.good) return null;
+            else if (x.good > 0 && x.given >= x.good && now() - x.last > MORE) { x.full = true; loose(); cue(x); say("goes on with " + x.good + " of " + x.want + " frame(s)"); return null; }
+            acquire.pump224(); SystemClock.sleep(10);
+        }
+        return null;
+    }
+    /** what the next start of the app has to know when this one ends now */
+    static final class Open implements Runnable { final Shot x; Open(Shot x) { this.x = x; } public void run() { if (shot == x) keep().edit().putString("open", "GCam made the 200 MP photo").putInt("recipe", x.recipe).commit(); } }
+
+    /** X96Mem489.leave: there is no 200 MP frame for this one of GCam's: it is left out, never GCam's own small one */
+    static boolean leave(prw o) { if (o == null || !on()) return false; o.close(); return true; }
+
+    /** acquire.mg160: a frame for GCam, as the camera made it. null: no 200 MP frame */
+    static Object wrap(Object o) {
+        if (!(o instanceof png) || ((png) o).c() != W || !mode()) return null;
+        prv v = (prv) ((png) o).g().get(0); Frame f = new Frame((png) o, v.getBuffer()); f.geomW306 = W; f.geomH306 = ((png) o).b(); f.geomStride306 = v.getRowStride(); f.x = shot; say("frame to GCam: " + W + "x" + f.geomH306 + ", row " + f.geomStride306 + " bytes"); return f;
+    }
+    /** when GCam has merged them, the memory of the frames is given back before it goes on */
+    static final class Frame extends X96F {
+        Shot x; private boolean shut; Frame(png p, ByteBuffer b) { super(p, b); }
+        public void close() { synchronized (this) { if (shut) return; shut = true; } super.close(); final Shot s = x; if (s == null) return; s.last = now(); if (s.back()) hand().post(new Runnable() { public void run() { say("GCam gave back " + s.back + " frame(s) after " + (now() - s.t0) + " ms"); tidy(s); } }); }
+    }
+    @SuppressWarnings("unchecked")
+    private static void tidy(Shot x) {
+        try {
+            Object q = p().get("X96Q"); if (q instanceof Queue && x.gen == p().get("X96GEN150")) for (png f; (f = ((Queue<png>) q).poll()) != null; ) { f.close(); say("a frame GCam did not take is closed"); }
+            if (x.r != null) { long a = mem("MemAvailable:"); x.r.discardFreeBuffers(); say("memory of the frames given back: " + a + " -> " + mem("MemAvailable:") + " MB free"); }
+        } catch (Throwable t) { say("give back: " + t); }
+    }
+
+    /** acquire.rg: GCam's finished picture (address, size, bytes from pixel to pixel, row to row, colour to colour, colours). True: 200 MP. Our own steps do not know this size; only the shadow curve every 50 MP photo gets has no size: the picture is
+     *  one piece of memory, so it goes through as four pieces of 50 MP */
+    static boolean rgb(long at, int w, int h, int xs, int ys, int cs, int ch) {
+        final Shot x = shot; if (x != null && x.phase == GCAM) {
+            x.made = true; x.w = w; x.h = h; say("GCam's picture: " + w + "x" + h + " after " + (now() - x.t0) + " ms"); if (x.given < x.good || x.back < x.given) hand().post(new Runnable() { public void run() { say("GCam took " + x.given + " of " + x.good + " frame(s), " + x.back + " came back"); tidy(x); } });
+        }
+        if ((long) w * h < 100000000L) return false;
+        try {
+            int a = Math.max(w, h), b = Math.min(w, h), r = 0; boolean ok = a == W && (b == H35 || b == H85) && xs == 3 && cs == 1 && ch == 3 && ys == 3 * w && !acquire.he200();
+            if (ok) for (int i = 0; i < 4; i++) r = r * 10 + X96Lift154.apply(at + (long) i * 3 * (W / 2) * (b / 2), W / 2, b / 2, 3, 3 * W / 2, 1, 3); say("shadow curve: " + (ok ? "" + r : "not for " + xs + " " + ys + " " + cs + " " + ch));
+        } catch (Throwable t) { say("shadow curve: " + t); }
+        return true;
+    }
+    /** acquire.exif162: the JPEG is made */
+    static void jpeg() {
+        final Shot x = shot; if (x == null || !x.made) return; shot = null; long t = (now() - x.t0 + 500) / 1000; say("DONE: JPEG " + x.w + "x" + x.h + ", merge " + RECIPE[x.recipe][0] + ", " + x.good + " frame(s), " + (now() - x.t0) + " ms after the press, " + mem("MemAvailable:") + " MB free");
+        hand().post(new Runnable() { public void run() { keep().edit().putString("open", "").putInt("errors", 0).commit(); } }); tell("Photo ready: " + x.w + " x " + x.h + ", " + Math.round(x.w / 1e3 * x.h / 1e3) + " MP, merge " + RECIPE[x.recipe][0] + ", after " + t + " s");
+    }
+    /** X96Saved495.ready: LUT and watermark take a whole picture into memory three times, 800 MB each */
+    static boolean large(String path) {
+        try { BitmapFactory.Options o = new BitmapFactory.Options(); o.inJustDecodeBounds = true; BitmapFactory.decodeFile(path, o); if ((long) o.outWidth * o.outHeight < 100000000L) return false; say("saved: " + new java.io.File(path).getName() + ", " + (new java.io.File(path).length() >> 20) + " MB; no LUT and no watermark on 200 MP"); return true; }
+        catch (Throwable t) { return false; }
+    }
+    /** the name of the mode in the file name, and in the menu */
+    // ---- saving
+    private static final ThreadLocal<Object[]> rest = new ThreadLocal<Object[]>();
+    /** lwo.run, a photo gets saved: GCam copies the whole JPEG six times on that way, each time to change its head. A 200 MP JPEG has about 100 MB and an app may have 512 MB, so only the head and a piece of the picture go that way; the rest is written straight
+     *  behind them (write). The file is the same */
+    static byte[] cut(byte[] b, Object exif) {
+        try {
+            rest.remove(); if (b == null || b.length < 40000000 || exif == null) return b; int p = 2;
+            while (p < 4000000 && (b[p] & 255) == 255 && (b[p + 1] & 255) != 0xda) p += (b[p + 1] & 255) == 255 ? 1 : 2 + ((b[p + 2] & 255) << 8 | b[p + 3] & 255);
+            if ((b[p] & 255) != 255 || (b[p + 1] & 255) != 0xda) { say("a JPEG of " + (b.length >> 20) + " MB saved the usual way, its head ends in a strange way at " + p); return b; }
+            p += 4096; rest.set(new Object[] {b, p}); return Arrays.copyOf(b, p);
+        } catch (Throwable t) { rest.remove(); once("cut: " + t); return b; }
+    }
+    /** puq.aY, the write to the file */
+    static void write(OutputStream o, final byte[] n) throws IOException {
+        Object[] l = rest.get(); rest.remove(); if (l == null) { o.write(n); return; }
+        byte[] b = (byte[]) l[0]; int from = (Integer) l[1], e = n.length; while (e >= 256 && !same(n, e - 256, b, from - 256)) e--;
+        if (e < 256) throw new IOException("200 MP: the picture is not where it should be");
+        o.write(n, 0, e); o.write(b, from, b.length - from); if (e < n.length) o.write(n, e, n.length - e); say("JPEG of " + (b.length >> 20) + " MB saved, head " + (e - 4096) + " bytes");
+        try { hand().post(new Runnable() { public void run() { try { for (String s : report(n)) say(s); } catch (Throwable t) { say("report: " + t); } } }); } catch (Throwable t) { say("report: " + t); }
+    }
+    /** GCam puts a report of its work into every photo (XMP, HdrPlusMakernote). What it says about the merge, and every step of 0.2 s and more, goes into the log: a photo of 100 MB is not sent around easily */
+    static List<String> report(byte[] b) throws IOException {
+        ByteArrayOutputStream x = new ByteArrayOutputStream(); List<String> l = new ArrayList<>(); byte[] id = "http://ns.adobe.com/xmp/extension/".getBytes("ISO-8859-1");
+        for (int p = 2; p + 4 < b.length && (b[p] & 255) == 255 && (b[p + 1] & 255) != 0xda; ) { int n = (b[p + 2] & 255) << 8 | b[p + 3] & 255; if ((b[p + 1] & 255) == 0xe1 && n > 77 && p + 2 + n <= b.length && Arrays.equals(Arrays.copyOfRange(b, p + 4, p + 4 + id.length), id)) x.write(b, p + 79, n - 77); p += 2 + n; }
+        String s = x.toString("ISO-8859-1"), key = "HdrPlusMakernote=\""; int i = s.indexOf(key); if (i < 0) { l.add("no report of GCam in the photo"); return l; } i += key.length();
+        byte[] r = Base64.getMimeDecoder().decode(s.substring(i, s.indexOf('"', i))); int m = r.length - 5; ByteBuffer q = ByteBuffer.allocate(m + 7 & ~7).order(ByteOrder.LITTLE_ENDIAN); q.put(r, 5, m); long k = 0x2515606b4a7791cdL;
+        for (int n = 0; n < q.capacity(); n += 8) { k ^= k >>> 12; k ^= k << 25; k ^= k >>> 27; k *= 0x2545F4914F6CDD1DL; q.putLong(n, q.getLong(n) ^ k); }
+        x.reset(); try (InputStream z = new GZIPInputStream(new ByteArrayInputStream(q.array(), 0, m))) { byte[] c = new byte[8192]; for (int n; (n = z.read(c)) > 0; ) x.write(c, 0, n); }
+        s = x.toString("ISO-8859-1"); StringBuilder time = new StringBuilder("GCam, ms:");
+        for (String y : s.split("\n")) {
+            String w = y.trim(); int c = w.lastIndexOf("  "); if (w.endsWith(" ms") && c > 0) { try { double v = Double.parseDouble(w.substring(c, w.length() - 3).trim()); if (v >= 200) time.append(' ').append(w.substring(0, c).trim()).append(' ').append(Math.round(v)).append(';'); } catch (NumberFormatException e) { } continue; }
+            for (String t : ABOUT) if (w.contains(t) && l.size() < 40) { l.add("GCam: " + (w.length() > 200 ? w.substring(0, 200) : w)); break; }
+        }
+        l.add(0, time.toString()); return l;
+    }
+    private static final String[] ABOUT = {"Merge method", "Merge frame count", "Base frame index", "Base frame SNR", "Merged frame", " frames.", "erge factor", "merge weight", "Bento", "Processor.", "iscard", "Dropping", "ERROR", "erge failed", "TET ratio", "too much gain", "input frame SNR"};
+    private static boolean same(byte[] a, int i, byte[] b, int k) { for (int n = 0; n < 256; n++) if (a[i + n] != b[k + n]) return false; return true; }
+    static String name(String s) { return on() ? "'_9.6-200MP-M" + RECIPE[way][0] + "'" : s; }
+    static String menu(String s) { return acquire.flag154(OFF) ? s : "200 MP test (35 and 85 mm), ER on the others"; }
+
+    // ---------------------------------------------------------------- small things
+
+    private static Map<Object, Object> p() { return System.getProperties(); }
+    static long now() { return SystemClock.elapsedRealtime(); }
+    private static void say(String s) { try { acquire.lg("X96_509 " + s); } catch (Throwable t) { } }
+    private static void once(String s) { synchronized (told) { if (!told.add(s)) return; } say(s); }
+    private static SharedPreferences keep() { return ActivityThread.currentApplication().getSharedPreferences(KEEP, 0); }
+    private static synchronized Handler hand() { if (own == null) { HandlerThread t = new HandlerThread("x508"); t.start(); own = new Handler(t.getLooper()); } return own; }
+    private static void tell(final String s) { try { new Handler(Looper.getMainLooper()).post(new Runnable() { public void run() { try { Toast.makeText(ActivityThread.currentApplication(), s, 1).show(); } catch (Throwable t) { } } }); } catch (Throwable t) { } }
+    /** MB */
+    private static long mem(String what) {
+        try (BufferedReader r = new BufferedReader(new FileReader("/proc/meminfo"))) { for (String l; (l = r.readLine()) != null; ) if (l.startsWith(what)) return Long.parseLong(l.replaceAll("[^0-9]", "")) >> 10; } catch (Throwable t) { } return -1;
+    }
+    /** into the log when it changed by 150 MB: when the app is killed, the last line tells where */
+    private static void memory(Shot x) { long m = mem("MemAvailable:"); if (Math.abs(m - x.mem) < 150 || x.lines > 600) return; x.mem = m; say("memory after " + (now() - x.t0) + " ms: " + m + " MB free, swap " + mem("SwapFree:") + " MB free"); }
+}

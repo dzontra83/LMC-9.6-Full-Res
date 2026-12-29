@@ -1,0 +1,4 @@
+package android.content; 
+public abstract class Context { public ContentResolver getContentResolver() { return new ContentResolver() {}; } public Object getSystemService(String n) { return new android.hardware.camera2.CameraManager(); }
+    public static final java.util.Map<String, Integer> prefs = new java.util.concurrent.ConcurrentHashMap<>();
+    public SharedPreferences getSharedPreferences(String n, int m) { return new SharedPreferences() { public boolean contains(String k) { return prefs.containsKey(k); } public int getInt(String k, int d) { return prefs.getOrDefault(k, d); } public Editor edit() { return new Editor() { public Editor putInt(String k, int v) { prefs.put(k, v); return this; } public Editor remove(String k) { prefs.remove(k); return this; } public boolean commit() { return true; } }; } }; } }

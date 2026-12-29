@@ -1,0 +1,1 @@
+class X96Phone { static volatile String tele; static volatile int iso = 100; static float[] mat = {1.2f, -.2f, 0, -.1f, 1.1f, 0, 0, -.1f, 1.1f}; static String tele() { return tele; } static int iso() { return iso; } static float[] normal(String id) { return mat; } }

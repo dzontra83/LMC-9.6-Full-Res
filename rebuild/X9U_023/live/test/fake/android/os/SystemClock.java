@@ -1,0 +1,1 @@
+package android.os; public final class SystemClock { public static double speed = 1; static final long t0 = System.nanoTime(); public static long elapsedRealtimeNanos() { return 1000000000L + (long) ((System.nanoTime() - t0) * speed); } public static long elapsedRealtime() { return elapsedRealtimeNanos() / 1000000; } }

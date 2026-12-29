@@ -1,0 +1,1 @@
+public class X96Phone { static int kind; static void kind(int k) { kind = k; } static int type(String cam) { return kind = X96Kind025.want(cam); } }

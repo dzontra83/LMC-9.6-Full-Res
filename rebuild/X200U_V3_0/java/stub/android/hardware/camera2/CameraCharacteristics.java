@@ -1,0 +1,1 @@
+package android.hardware.camera2; public final class CameraCharacteristics { public static final class Key<T> { } public static final Key<android.graphics.Rect> SENSOR_INFO_ACTIVE_ARRAY_SIZE = null; public <T> T get(Key<T> k) { return null; } }

@@ -1,0 +1,2 @@
+package android.os; public class SystemClock { public static long ns = 1000000000L; public static long elapsedRealtime() { return ns / 1000000; } public static long elapsedRealtimeNanos() { return ns; }
+  public static void pass(long ms) { long e = ns + ms * 1000000; while (!Handler.q.isEmpty() && Handler.q.firstKey() <= e) { java.util.Map.Entry<Long, Runnable> x = Handler.q.pollFirstEntry(); ns = Math.max(ns, x.getKey()); x.getValue().run(); } ns = e; } }

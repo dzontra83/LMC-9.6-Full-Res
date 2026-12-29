@@ -1,0 +1,3 @@
+package android.hardware.camera2;
+public class CameraCaptureSession { public int type;
+    public static abstract class StateCallback { public abstract void onConfigured(CameraCaptureSession s); public abstract void onConfigureFailed(CameraCaptureSession s); public void onReady(CameraCaptureSession s) { } public void onActive(CameraCaptureSession s) { } public void onCaptureQueueEmpty(CameraCaptureSession s) { } public void onClosed(CameraCaptureSession s) { } public void onSurfacePrepared(CameraCaptureSession s, android.view.Surface f) { } } }

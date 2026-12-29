@@ -1,0 +1,267 @@
+"""Host check for X96_508 on the phone model of ../X96_505/verify505.py, with a camera that also has vivo's 200 MP mode, as RawR's notes and the project's own app P29 describe it: the keys on every request, the decision frame into the
+small YUV stream (ISO 500 at most: full size; the choice stays), first picture 1.25 s after the burst, 0.6 s for each further one, small pictures in the corner of the large buffer when it did not choose the full mode.
+python3 verify508.py SMALI5_507 SMALI5_508 GCAM_SMALI...        (java Asm d classes5.dex DIR; GCAM_SMALI: classes2, classes, classes3, classes4 as smali)"""
+import math, random, sys
+from pathlib import Path
+R = Path(__file__).resolve().parent.parent; sys.dont_write_bytecode = True; sys.path.insert(0, str(R / 'X96_505'))
+from verify505 import *
+import verify500 as V5, smalivm
+B = 'LX96Big508;->'; OBJ = 'Ljava/lang/Object;'; AP = 'Lacquire;->apply(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;'; W, H = 16320, {'3': 12256, '5': 12288}
+OFF, THREE = 'x96_200mp508_off.txt', 'x96_200merge3_on.txt'; RD, YU, SURF = 'Landroid/media/ImageReader;', 'Lyuv;', 'Lsurf;'; DEV = 'Landroid/hardware/camera2/CameraDevice;'; ABI = 'Ljava/nio/ByteBuffer;'; IMG = 'Lcom/google/googlex/gcam/InterleavedImageU8;'
+VIEW = {'vivo.control.ultra_highresolution': 1, 'vivo.control.is_ProRaw_on': 2, 'vivo.control.echo.mode': 2, 'vivo.control.scenery.subfunction': 5, 'vivo.control.session.uiSwitch_state': 2}
+PRO = {'vivo.control.is_pro_mode': 1, 'vivo.control.camera_scenery_pro': 1, 'com.vivo.current_ui_module': 74}
+STILL = dict(VIEW, **PRO, **{'vivo.control.onlyDng': 1, 'vivo.control.isCapture': 0, 'vivo.control.sensorMode': 0, 'vivo.control.isUpscale': 1, 'vivo.control.isPAPNeeded': 1}); IDS = ['vivo.control.requestId', 'vivo.control.frameFlag', 'vivo.control.globalCaptureId']
+num = lambda x: getattr(x, 'v', x); RES = 'Landroid/hardware/camera2/CaptureResult;'
+BARE = {'COLOR_CORRECTION_GAINS': lambda s: 'zeros', 'COLOR_CORRECTION_TRANSFORM': lambda s: 'zeros', 'STATISTICS_LENS_SHADING_CORRECTION_MAP': lambda s: None, 'SENSOR_DYNAMIC_BLACK_LEVEL': lambda s: s.arr('F', [0] * 4),
+        'CONTROL_POST_RAW_SENSITIVITY_BOOST': lambda s: Box('Integer', 0), 'SENSOR_NOISE_PROFILE': lambda s: s.arr('L', [Obj('Landroid/util/Pair;', first=Box('Double', 0.), second=Box('Double', 0.))] * 4)}
+
+
+def big(d, gcam):
+    K = day(d, gcam)
+
+    class Z(K):
+        def __init__(s, lens='3', keep=None, reason=0, free=4200, files=(), mode='0', he=0, **k):
+            s.store, s.reason, s.free_, s.faults2, s.toast_, s.prefs = keep if keep is not None else {}, reason, free, [], [], []; s.big_ = False; s.full = False; s.first, s.each, s.choice = 1250, 600, 600; s.deaf_ = s.nodec = s.small_ = 0; s.lost_ = set(); s.never = False; s.done_ = []; s.lift, s.jni, s.restarts = [], [], 0; s.need_both = False; s.reject_both = False; s.lag = 0; s.losing = {}; s.sentbig = []; s.discard = 0
+            super().__init__(lens=lens, files=files, **k); s.pref.update(quick_save=mode) if mode != '' else s.pref.pop('quick_save'); s.big_ = True; s.p['X96_388_device'] = lens; s.p['X96CAM'] = lens; s.p['X96ID'] = '5' if lens == '9' else lens
+            for c in [c for c in s.m if c.startswith('LX96Big508') and '<clinit>' in c]: s.call(c)
+            s.toasts.clear(); s.static[B + 'mode:I'] = 0
+        def b(s, name, *a): k = [k for k in s.m if k.startswith(B + name + '(')]; assert len(k) == 1, (name, k); return s.call(k[0], *a)
+        def on(s): return bool(s.b('mode'))
+        def reader200(s, h): return Obj(RD, w=W, h=h, f=32, n=4)
+        def opened(s):
+            """GCam opens the camera: its own readers, our streams, the first request, the session"""
+            s.p['X96_388_device'] = s.lens; h = 3064 if s.lens == '3' else 3072; s.small = Obj(RD, w=4080, h=h, f=32, n=20)
+            if B + 'seen(Ljava/lang/Object;)V' in s.m: s.b('seen', Obj(RD, w=1440, h=1080, f=34, n=4)); s.b('seen', s.small)
+            o = s.call(AP, s.new('Lacquire;'), Obj(DEV, id=s.lens), s.lst([Obj('Lout;', r='preview'), Obj('Lout;', r='small')])); s.streams = o; s.reader.clear()
+            q = Obj('Lpic;', a=Obj('Landroid/hardware/camera2/CaptureRequest$Builder;', keys={'CONTROL_CAPTURE_INTENT': Box('Integer', 1)}, tg=[]), keys={}); s.p['X96T'] = Box('Long', 1); s.call(AP, s.new('Lacquire;'), Obj(DEV, id=s.lens), q); s.p.pop('X96T'); s.first_ = q
+            r = s.p.get('X96R'); s.newsession(); s.p['X96R'] = r; s.b('ready', s.ses) if B + 'ready(Ljava/lang/Object;)V' in s.m else 0; s.p['X96_388_device'] = s.lens; s.viewfinder(); s.advance(900); return s
+        # ---- Android
+        def isa(s, x, t, cast):
+            c = getattr(x, 'cls', '')
+            if c == YU and t == RD or c == 'Lprvx;' and t == 'Lprv;' or t == 'Ljava/util/Queue;' and 'Queue' in c: return True
+            if t == 'Landroid/hardware/camera2/CaptureRequest;' and c == t: return True
+            return super().isa(x, t, cast)
+        def sget(s, ref):
+            if ref.startswith('Landroid/hardware/camera2/CameraCharacteristics;'): return ref.split('->')[1].split(':')[0]
+            return super().sget(ref)
+        def invoke(s, kind, cls, sig, name, params, ret, v):
+            c = getattr(v[0], 'cls', '') if v else ''
+            if cls == 'Lmod/add;' and name == 'onRestart': s.restarts += 1; return 0
+            if cls == 'Lmod/lens/LensValue;' and name == 'CurrentLensID': return s.lens
+            if cls == 'LX96Lift154;' and name == 'apply': s.lift.append(tuple(v)); return 1
+            if cls == 'LX96Big508;' and name == 'light': return 'darkest and noise'          # 400000 pixels: checked in a JVM
+            if cls.endswith('GcamModuleJNI;') and name.startswith('ShotParams_'): s.jni.append((name, v[2])); return
+            if cls.endswith('GcamModuleJNI;') and name.startswith('InterleavedReadViewU8_'): return dict(zip(('data', 'width', 'height', 'x_stride', 'y_stride', 'c_stride', 'channels'), s.pic_))[name.split('U8_')[1]]
+            if cls.endswith('GcamModuleJNI;') and name.startswith('Interleaved'): return 5
+            if cls == IMG: return 5
+            if c == 'Lpic;' and name == 'q': v[0].f['keys'][jstr(v[1])] = v[2]; return
+            if cls == 'Lpic;' and name == '<init>': v[0].f['a'] = v[1]; return
+            if cls == 'Lpng;' and name == 'g': return s.lst([Obj('Lprvx;', img=v[0].f['g'])])
+            if c == 'Lprvx;': return Obj(ABI, img=v[0].f['img']) if name == 'getBuffer' else 2 * W if v[0].f['img'].f.get('big') else 16384
+            if c == ABI:
+                i = v[0].f.get('img')
+                if name in ('duplicate', 'order', 'clear', 'limit', 'slice'): return v[0]
+                if name == 'capacity': return 2 * W * H[s.lens]
+                if name == 'getShort': y, x = divmod(v[1], 2 * W); x //= 2; assert 0 <= y < H[s.lens] and x < W; return s.pixel(i.f['big'], x, y)
+            if cls == 'Ljava/lang/Math;' and name == 'round' and params == ['D']: return math.floor(smalivm.b2d(v[0]) + .5)
+            if cls == 'Ljava/lang/Class;' and name == 'forName' and v[0] == 'x96zoom': raise JThrow('Ljava/lang/ClassNotFoundException;', v[0])
+            if c == 'Ljava/util/HashSet;' and name == 'add': d = v[0].f['d']; new = v[1] not in d; new and d.append(v[1]); return int(new)
+            if cls == 'Ljava/util/HashSet;' and name == '<init>': v[0].f['d'] = []; return
+            return super().invoke(kind, cls, sig, name, params, ret, v)
+        @staticmethod
+        def pixel(kind, x, y):
+            v = 64 + (((240, 420), (420, 180))[y & 1][x & 1]) + (x * 31 + y * 17) % 9
+            return v if kind == 'full' or kind == 'corner' and x < 4080 and y < 3064 else 0
+        def android(s, c, name, params, ret, v, sig):
+            k = c.split('/')[-1] + '.' + name; o = v[0] if v else None; oc = getattr(o, 'cls', '')
+            if k == 'Handler.<init>': o.f['looper'] = v[1].f.get('n', 'main') if len(v) > 1 and v[1] else 'main'; return
+            if k in ('Handler.post', 'Handler.postDelayed') and getattr(v[1], 'cls', '').startswith('LX96Big508'): s.later(o, v[1], v[2] if len(v) > 2 else 0); return 1
+            if c == 'java/io/File' and name in ('getName', 'getPath', 'length'): return 80 << 20 if name == 'length' else o.f['n']
+            if k == 'Byte.valueOf': return Box('Byte', v[0])
+            if k == 'Field.get' and not v[1]: return next(y for x, y in s.static.items() if x.startswith('%s->%s:' % (o.f['c'], o.f['n'])))
+            if k == 'Field.setLong': v[1].f[o.f['n']] = v[2]; return
+            if k == 'HandlerThread.<init>': o.f['n'] = v[1]; return
+            if k == 'HandlerThread.getLooper': return s.looper_obj(o.f['n'])
+            if k == 'HandlerThread.start' or k == 'Thread.start' and 'n' in o.f: return
+            if oc == 'Landroid/app/Application;' and name == 'getSharedPreferences': return Obj('Lkeep;')
+            if oc == 'Landroid/app/Application;' and name == 'getSystemService': return Obj('L%ssrv;' % v[1])
+            if oc == 'Landroid/app/Application;' and name == 'getPackageName': return 'x'
+            if oc == 'Lkeep;':
+                if name in ('getInt', 'getString'): return s.store.get(v[1], v[2])
+                if name == 'edit': return Obj('Lkeeped;', d_={})
+            if oc == 'Lkeeped;':
+                if name.startswith('put'): o.f['d_'][v[1]] = v[2]; return o
+                if name in ('commit', 'apply'): s.store.update(o.f['d_']); return 1
+            if oc == 'Lactivitysrv;': return s.lst([Obj('Lexit;')] if s.reason else [])
+            if oc == 'Lexit;': return s.reason
+            if oc == 'Lcamerasrv;': return Obj('Lchars;')
+            if oc == 'Lchars;': return Obj('Landroid/util/Range;', r=(50, 12800)) if v[1] == 'SENSOR_INFO_SENSITIVITY_RANGE' else s.arr('L', [Obj('Landroid/util/Range;', r=x) for x in ((15, 15), (5, 30), (7, 30), (30, 30))])
+            if c == 'android/util/Range': return Box('Integer', o.f['r'][name == 'getUpper'])
+            if k in ('CaptureResult$Key.<init>',): o.f['msg'] = v[1]; return
+            if k == 'ImageReader.newInstance': r = Obj(RD, w=v[0], h=v[1], f=v[2], n=v[3]); return r
+            if oc in (RD, YU) and c == 'android/media/ImageReader':
+                if name in ('getWidth', 'getHeight', 'getImageFormat'): return o.f.get({'getWidth': 'w', 'getHeight': 'h', 'getImageFormat': 'f'}[name], 0)
+                if name == 'getSurface': return o.f.setdefault('surf', Obj('Lysurf;' if oc == YU or o.f.get('w') == 320 else SURF, of=o))
+                if name == 'setOnImageAvailableListener': o.f['listen'] = v[1]; return
+                if name == 'acquireLatestImage': return None
+                if name == 'discardFreeBuffers': s.discard += 1; return
+            if c == 'android/hardware/camera2/CaptureRequest$Builder':
+                if name == 'removeTarget': o.f['tg'] = [x for x in o.f['tg'] if x is not v[1]]; return
+                if name == 'addTarget': o.f['tg'] += [] if any(x is v[1] for x in o.f['tg']) else [v[1]]; return
+                if name == 'build': q = super().android(c, name, params, ret, v, sig); q.f['tg'] = list(o.f['tg']); return q
+            if c == 'android/media/Image' and 'big' in o.f:
+                if name == 'getWidth': return W
+                if name == 'getHeight': return H[s.lens]
+                if name == 'getPlanes': return s.arr('L', [Obj('Lprvx;', img=o)])
+                if name == 'close': assert o.f['open'], 'closed twice'
+            if c == 'android/media/Image$Plane' and oc == 'Lprvx;': return Obj(ABI, img=o.f['img']) if name == 'getBuffer' else 2 * W
+            if k in ('CaptureResult.get', 'TotalCaptureResult.get') and v[1].f['msg'] == 'vcf.parameter.seamlessMode': return Box('Integer', o.f.get('seam', 0))
+            if k in ('CaptureResult.get', 'TotalCaptureResult.get') and o.f.get('seam') and v[1].f['msg'] in BARE: return BARE[v[1].f['msg']](s)                  # a 200 MP frame has no white balance and no black level
+            if k == 'BufferedReader.<init>' and 'meminfo' in str(getattr(v[1], 'f', {}).get('n')): o.f['l'] = ['MemTotal: 1 kB', 'MemAvailable:   %d kB' % (s.free_ * 1024), 'SwapFree:   %d kB' % (4000 * 1024)]; return
+            if k == 'Toast.makeText': s.toast_.append((round(s.t), v[1]))
+            if k == 'BitmapFactory.decodeFile': v[1].f['outWidth'], v[1].f['outHeight'] = s.jpg_; return
+            if k == 'CameraDevice.getId': return o.f.get('id', s.lens)
+            if k == 'Queue.poll': return o.f['d'].pop(0) if o.f['d'] else None
+            return super().android(c, name, params, ret, v, sig)
+        # ---- the camera in its 200 MP session
+        def session(s, name, o, v):
+            if name == 'captureBurst' and s.reject_both and len({id(x) for q in v[1].f['d'] for x in q.f.get('tg', [])}) > 1: raise JThrow('Ljava/lang/IllegalArgumentException;', 'surface not in session')
+            return super().session(name, o, v)
+        def submit(s, reqs, cb, h, rep=False):
+            k = s.kind(reqs[0]) if reqs else ''
+            if not (s.big_ and k in 'SD' and s.on() and s.lens in '35'): return super().submit(reqs, cb, h, rep)
+            t0, ses = s.t, s.ses; keys = lambda q: {a: num(x) for a, x in q.f['keys'].items()}
+            if k == 'D':
+                q = reqs[0]; f = keys(q); s.rep = (q, cb, h); s.calls.append((round(s.t), 'decision', rep)); want = dict(VIEW, **PRO); miss = {a: b for a, b in want.items() if f.get(a) != b}
+                if miss or f.get('CONTROL_AE_MODE') != 0 or [x.cls for x in q.f['tg']] != ['Lysurf;'] or 'vivo.control.ai_highresolution' in f: s.faults2.append('decision frame: %s' % (miss or f))
+                if s.nodec: return
+                def look(first=True):
+                    if s.gone(ses) or not s.rep or s.rep[0] is not q: return
+                    s.full = not s.small_ and f['SENSOR_SENSITIVITY'] <= 500; r = s.tcr(int(s.t * 1e6), 7, f['SENSOR_EXPOSURE_TIME'], f['SENSOR_SENSITIVITY'], 'D'); r.f['seam'] = 768; s.onh(h, lambda: s.call(cb.cls + '->onCaptureCompleted(%s%s%s)V' % (SES, REQ, TCR), cb, ses, q, r)); s.at(33, lambda: look(False))
+                s.at(s.choice, look); return
+            both = [sum(x is s.small.f.get('surf') for x in q.f['tg']) for q in reqs]; s.sentbig.append((round(s.t), len(reqs), both[0], [keys(q) for q in reqs])); s.calls.append((round(s.t), '200 MP', len(reqs)))
+            if s.rep: s.faults2.append('something repeats during the burst')
+            ids = []
+            for q in reqs:
+                f = keys(q); miss = {a: b for a, b in STILL.items() if f.get(a) != b}; bad = [a for a in ('vivo.control.ai_highresolution', 'vivo.control.forceSensorMode') if a in f]; ids += [f.get(a) for a in IDS]
+                if miss or bad or f.get(IDS[0]) != f.get(IDS[1]) or f.get(IDS[2]) != f.get(IDS[0], 0) + 5: s.faults2.append('still: %s %s' % (miss, bad))
+                if not any(x is s.p['X96R'].f.get('surf') for x in q.f['tg']): s.faults2.append('still without our stream')
+            if len(set(ids)) != 2 * len(reqs): s.faults2.append('numbers of the stills are not their own')
+            if s.never or s.need_both and not both[0]: return
+            full = s.full and not s.small_
+            for i, q in enumerate(reqs):
+                s.nS += 1; begun = s.t + 700 + 133 * i
+                if cb.cls + '->onCaptureStarted(%s%sJJ)V' % (SES, REQ) in s.m: s.at(begun - s.t + 5, lambda q=q, b=begun, n=200 + i: s.gone(ses) or (s.exposed.append(b + num(q.f['keys']['SENSOR_EXPOSURE_TIME']) / 1e6), s.call(cb.cls + '->onCaptureStarted(%s%sJJ)V' % (SES, REQ), cb, ses, q, int(b * 1e6), n)))
+                if s.nS in s.losing: s.at(s.first + s.each * i, lambda q=q, n=200 + i, u=s.small.f.get('surf') if s.losing[s.nS] == 'small' else s.p['X96R'].f['surf']: s.call(cb.cls + '->onCaptureBufferLost(%s%sLandroid/view/Surface;J)V' % (SES, REQ), cb, ses, q, u, n))
+                if s.nS in s.lost_ or s.losing.get(s.nS) == 'ours': continue
+                def out(q=q, ts=int(begun * 1e6), n=200 + i):
+                    if s.gone(ses): return
+                    f = keys(q); r = s.tcr(ts, n, f['SENSOR_EXPOSURE_TIME'], f['SENSOR_SENSITIVITY'], 'S'); r.f['seam'] = 768 if full else 259
+                    def result(): s.live.append((ts, q)); s.call(cb.cls + '->onCaptureCompleted(%s%s%s)V' % (SES, REQ, TCR), cb, ses, q, r)
+                    if not s.lag: result()
+                    m = Obj('Landroid/media/Image;', ts=ts, open=1, big='full' if full else 'corner'); s.simg.append(m); s.reader.append(m); s.arrived.append(s.t); s.call('Lacquire;->onImageAvailable(Landroid/media/ImageReader;)V', s.listener, s.p['X96R'])
+                    if s.lag: s.at(s.lag, lambda: s.gone(ses) or result())
+                s.at(s.first + s.each * i, out)
+        def photo200(s, he=0, vf=(29999993, 640), plan=None, wait=9000, **k):
+            """a photo as GCam takes it, with the real way of the frames into the library: held until GCam has merged, then the picture, then the JPEG"""
+            s.he_ = he; s.t0_ = s.t; n = len(s.lines); m = len(s.toast_); c = len(s.calls); s.p['X96VET'], s.p['X96VISO'] = Box('Long', vf[0]), Box('Integer', vf[1]); s.sentbig = []; s.exposed = []; s.lift, s.discard = [], 0; r = s.photo(he=he, plan=plan or ([(29999993, 640)] * (3 if he else 2)), vf=vf, zsl=3, limit=wait, hang=wait, **k)
+            r['big'] = s.sentbig; r['log'] = s.lines[n:]; r['say'] = [(t - s.t0_, x) for t, x in s.toast_[m:]]; r['did'] = [(t - round(s.t0_), a, b) for t, a, b in s.calls[c:]]; return r
+        def gcam_(s, r, ok=True, size=None, wait=9000):
+            """GCam's side after the frames: wrapped, merged and let go, the picture, the JPEG"""
+            fr = [s.call('Lacquire;->mg160(Ljava/lang/Object;)Ljava/lang/Object;', s.last_[i]) for i in range(len(s.last_))]; s.wrapped = fr; s.advance(1500)
+            for f in fr: s.call(f.cls + '->close()V', f)
+            s.advance(wait - 1500)
+            if ok: w, h = size or (W, H[s.lens]); s.pic_ = (0x7000000000, w, h, 3, 3 * w, 1, 3); s.call('Lacquire;->rg(%s)V' % IMG, Obj(IMG)); s.advance(900); s.b('jpeg'); s.advance(300)
+        def call(s, k, *a):
+            x = super().call(k, *a)
+            if k.startswith('Lacquire;->next150(') and x: s.last_.append(x)
+            if k.startswith('Lacquire;->boundary150('): s.last_ = []
+            return x
+    return Z
+
+
+if __name__ == '__main__':
+    gcam = sys.argv[3:]; A, Z = (big(d, gcam) for d in sys.argv[1:3]); ok = V5.ok; own = lambda p, n=0: [l[8:] for l in p.lines[n:] if l.startswith('X96_508') and 'exact 308' not in l]
+    allin = lambda p: int([x for x in own(p) if 'are in after' in x][-1].split('after ')[1].split()[0])
+    def good(p, r, n=3, lens='3'):
+        """what must hold for every 200 MP photo"""
+        t = list(p.faults) + p.faults2 + ['crash %s' % (c,) for c in p.crash] + ['log: ' + l[:140] for l in r['log'] if ' EX ' in l or 'xception' in l and "not with GCam's small stream" not in l]
+        if r['frames'] != n or p.b_open(): t.append('%d frames, %d pictures still open' % (r['frames'], p.b_open()))
+        if any(x.f.get('big') != 'full' for x in [i.f['g'] for i in p.last_]): t.append('GCam got a small picture')
+        return t
+    Z.b_open = lambda s: sum(x.f['open'] for x in s.simg if 'big' in x.f)
+    # ---- when
+    p = Z(); ok('ER chosen in the menu: 200 MP', p.on() and p.store.get('starts') == 1 and p.store.get('open') == '')
+    ok('   size for GCam', [(p.b('wide', i, 8160), p.b('high', i, 6144)) for i in ('3', '4', '5', '9', '1', None)] == [(W, 12256), (8160, 6144), (W, 12288), (8160, 6144), (8160, 6144), (8160, 6144)])
+    ok('   viewfinder frames in a photo: 3, on the 14 and 200 mm as set', [(setattr(p, 'lens', l), p.b('few', 15))[1] for l in '3594'] == [3, 3, 15, 15])
+    for what, k in (('GR1', dict(mode='3')), ('GR3', dict(mode='2')), ('SR', dict(mode='1')), ('never chosen', dict(mode='')), ('off file', dict(files=(OFF,)))): p = Z(**k); ok('%s: not' % what, not p.on() and not p.store and not own(p))
+    p = Z(res=12); ok('12 MP: not', not p.on() and not p.store); p = Z(files=(THREE,)); ok('merge 3 with its file', p.on() and p.b('three') and p.static[B + 'recipe:I'] == 1)
+    # ---- the photo
+    for lens in '35':
+        for he in 0, 1:
+            p = Z(lens=lens).opened(); d = {k: num(v) for k, v in p.first_.f['keys'].items()}; ok('%s, session: 200 MP keys on it, nothing else' % NAME[lens], d == VIEW and (p.p['X96R'].f['w'], p.p['X96R'].f['h'], p.p['X96R'].f['n']) == (W, H[lens], 4) and len(p.streams.f['d']) == 4 and 'X96WARM253' not in p.p, d)
+            r = p.photo200(he=he, plan=[(29999993, 640)] + [(59999986, 640)] * 2 if he else None); t = good(p, r, 3, lens); ok('%s%s: 3 frames of 200 MP' % (NAME[lens], ', HDR+E' if he else ''), not t and [x[1:3] for x in r['big']] == [(3, 1)] and 250 < r['say'][0][0] - p.exposed[-1] + p.t0_ < 400, '; '.join(t) or 'you can move after %d ms, last picture there after %d ms' % (r['say'][0][0], allin(p)))
+            back = [t for t, a, b in r['did'] if a == 'repeat' and b == 'P']; in_ = allin(p); ok('   viewfinder stands still until the last frame, then runs', back and back[0] >= in_ - 60 and back[0] < in_ + 300 and p.store['open'].startswith('GCam'), (back[:1], p.store.get('open')))
+            n = len(p.lines); p.gcam_(r); l = own(p, n); w = p.wrapped; ok('   GCam gets them as they are: size, row, RAW16', all((f.f['geomW306'], f.f['geomH306'], f.f['geomStride306']) == (W, H[lens], 2 * W) for f in w) and len(w) == 3)
+            ok('   memory of the frames given back once, shadow curve in four pieces, state cleared, name', p.discard == 1 and p.lift == ([] if he else [(0x7000000000 + i * 3 * (W // 2) * (H[lens] // 2), W // 2, H[lens] // 2, 3, 3 * W // 2, 1, 3) for i in range(4)]) and p.store['open'] == '' and p.b('name', 'x') == "'_9.6-200MP'" and p.toast_[-1][1].startswith('Photo ready: 16320 x %d, 20' % H[lens]), (p.discard, p.toast_[-1][1]))
+            r = p.photo200(he=he); t = good(p, r, 3, lens); p.gcam_(r); ok('   a second one right after it', not t and p.discard == 1 and p.store['open'] == '', '; '.join(t))
+    p = Z().opened(); r = p.photo200(); p.b('merge', Obj(SHOT, a=7)); ok('GCam is told merge 0, no Bento', p.jni == [('ShotParams_merge_method_override_set', 0), ('ShotParams_bento_enabled_set', 0), ('ShotParams_bento_force_apply_set', 0)], p.jni)
+    ok('a press while it is made: not now', p.b('busy') == 1 and 'still being made' in (p.advance(5), p.toast_[-1][1])[1]); p.gcam_(r); ok('   and after it: go', p.b('busy') == 0)
+    # ---- the camera is difficult
+    p = Z().opened(); p.nodec = 1; p.full = True; r = p.photo200(); t = good(p, r); ok('no answer to the decision frame: the stills go after 2 s', not t and r['big'][0][0] - round(p.t0_) in range(2000, 2100), '; '.join(t))
+    p = Z().opened(); p.small_ = 1; r = p.photo200(); back = [t for t, a, b in r['did'] if a == 'repeat' and b == 'P']; ok('only small pictures: tried both ways, then given up, all closed, viewfinder back', r['frames'] == 0 and [x[2] for x in r['big']] == [1, 0] and not p.b_open() and 'small pictures' in r['say'][-1][1] and back[0] < r['say'][-1][0] + 400 and p.b('busy') == 0 and p.store['open'] == '', (r['say'], back[:1]))
+    p.small_ = 0; r = p.photo200(); t = good(p, r); ok('   the next photo works', not t, '; '.join(t) or r['big'][0][2])
+    p = Z().opened(); p.need_both = True; p.store['keys'] = 1; r = p.photo200(); t = good(p, r); ok('camera answers only when both RAW streams are asked for: second try', not t and [x[2] for x in r['big']] == [0, 1] and p.store['keys'] == 0, '; '.join(t) or r['say'][0]); r = p.photo200() if p.gcam_(r) is None else 0; ok('   remembered', [x[2] for x in r['big']] == [1])
+    p = Z().opened(); p.reject_both = True; r = p.photo200(); t = good(p, r); ok("GCam's small stream is not in the session: at once without it", not t and [x[2] for x in r['big']] == [0], '; '.join(t))
+    p = Z().opened(); p.never = True; r = p.photo200(wait=30000); ok('no picture at all: twice, then given up', r['frames'] == 0 and len(r['big']) == 2 and 'no picture from the camera' in r['say'][-1][1] and 20000 < r['say'][-1][0] < 25000 and p.b('busy') == 0, r['say'])
+    for k in 1, 2, 3: p = Z().opened(); p.lost_ = {k}; r = p.photo200(); t = good(p, r, 2); p.gcam_(r); ok('frame %d lost: GCam goes on with 2' % k, not t and p.store['open'] == '' and p.toast_[-1][1].startswith('Photo ready'), '; '.join(t) or r['say'][0])
+    p = Z().opened(); p.first, p.each = 2300, 2500; r = p.photo200(); t = good(p, r); ok('a slow camera (2.3 s, 2.5 s for each further one)', not t, '; '.join(t) or r['say'][0])
+    p = Z().opened(); p.first, p.each = 4500, 4300; r = p.photo200(wait=20000); t = good(p, r); a = p.exposed[-1] - p.t0_; ok('the 35 mm as RawR saw it: 4.5 s for a frame. "You can move" comes when the last one is exposed', not t and a + 250 < r['say'][0][0] < a + 400 and len(r['say']) == 1, '; '.join(t) or (r['say'][0], 'all in after', [x for x in own(p) if 'are in after' in x][-1]))
+    for lag in 40, 900, 3500: p = Z().opened(); p.lag = lag; r = p.photo200(wait=20000); t = good(p, r); ok('the results %d ms after the pictures' % lag, not t, '; '.join(t))
+    p = Z().opened(); p.losing = {2: 'small'}; r = p.photo200(); t = good(p, r); ok("a picture lost for GCam's small stream: nothing happens", not t and len(r['big']) == 1 and any('never mind' in x for x in own(p)), '; '.join(t))
+    p = Z().opened(); p.losing = {2: 'ours'}; r = p.photo200(); t = good(p, r); ok('a 200 MP picture lost: asked for again', not t and len(r['big']) == 2, '; '.join(t) or r['big'][1][:3])
+    for free, n in (4200, 3), (2300, 2), (1900, 1), (700, 1): p = Z(free=free).opened(); r = p.photo200(); t = good(p, r, n); ok('%d MB free: %d frame(s)' % (free, n), not t and r['big'][0][1] == n, '; '.join(t))
+    # ---- GCam is difficult
+    p = Z().opened(); r = p.photo200(); p.gcam_(r, ok=False, wait=95000); ok('GCam makes no photo: after 90 s the next one goes with merge 3', p.b('busy') == 0 and p.store['bad'] == 1 and p.static[B + 'recipe:I'] == 1 and 'merge 3, 3 frame' in p.toast_[-1][1] and p.store['open'] == '', p.toast_[-1][1])
+    r = p.photo200(); p.gcam_(r, ok=False, wait=95000); r = p.photo200(); ok('   then with 1 frame', p.store['bad'] == 3 and r['big'][0][1] == 1); p.gcam_(r, ok=False, wait=95000); ok('   then the app starts anew with the old ER', p.restarts == 1 and p.store['why'] == 'every way to merge was tried' and not p.on())
+    p = Z(keep=p.store); ok('   there: off, with a message; ER in the menu starts over', not p.on() and 'normal 50 MP ER' in (p.advance(5), p.toast_[-1][1])[1]); p.b('chosen', 0); p = Z(keep=p.store); ok('   over', p.on() and p.store['bad'] == 0)
+    p = Z().opened(); r = p.photo200(); p.gcam_(r, size=(4080, 3064)); ok('GCam makes a small picture of it: our steps run, state cleared', [x[1:3] for x in p.lift] == [(4080, 3064)] and p.store['open'] == '' and '4080 x 3064, 13 MP' in p.toast_[-1][1], p.toast_[-1][1])
+    # ---- the app ends
+    for why, reason, bad in ('killed for memory', 3, 3), ('killed by a signal', 2, 3), ('native crash', 5, 1), ('crash', 4, 1), ('closed by hand', 10, 0), ('stopped', 11, 0), ('nothing known', 0, 1):
+        p = Z().opened(); p.photo200(); q = Z(keep=dict(p.store), reason=reason); ok('%s while GCam works: %s' % (why, {0: 'the same again', 1: 'merge 3 next', 3: '1 frame next'}[bad]), q.on() and q.store['bad'] == bad and q.static[B + 'recipe:I'] == {0: 0, 1: 1, 3: 2}[bad] and q.store['open'] == '', own(q)[0][:90])
+    k = {}; l = [Z(keep=k).on() for _ in range(5)]; ok('ends 3 times right after its start: off at the 4th', l == [True, True, True, False, False] and '3 times' in k['why'], l); p = Z().opened(); p.advance(1000); ok('a session that stands: counter back to 0', p.store['starts'] == 0)
+    p = Z().opened(); p.advance(7000); ok('viewfinder runs: stays on', p.on() and not p.restarts and any('viewfinder runs' in x for x in own(p)))
+    p = Z(); p.stalled = 1; p.p.pop('X96HB366', None); p.opened(); p.advance(7000); ok('no viewfinder for 6 s: the app starts anew with the old ER', p.restarts == 1 and 'viewfinder' in p.store['why'] and not p.on())
+    p = Z().opened(); p.b('failed', p.ses); p.advance(400); ok('the camera refuses the session: the same', p.restarts == 1 and 'did not take' in p.store['why'])
+    p = Z().opened(); [(p.b('error', Obj(DEV, id='3'), 4), p.advance(400)) for _ in range(3)]; ok('3 camera errors: the same', p.restarts == 1 and 'camera error 4' in p.store['why']); p = Z().opened(); p.b('error', Obj(DEV, id='4'), 4); ok('   one on the 14 mm does not count', 'errors' not in p.store)
+    p = Z().opened(); p.never = True; p.at(3000, lambda: p.b('error', Obj(DEV, id='3'), 4)); r = p.photo200(); ok('camera error during the photo: given up, the next one asks the other way', r['frames'] == 0 and 'camera error 4' in r['say'][-1][1] and p.store['keys'] == 1 and p.b('busy') == 0, r['say'])
+    def other(s): s.call('Lacquire;->reset150()V')
+    p = Z().opened(); p.at(1500, lambda: other(p)); r = p.photo200(); ok('other lens while the frames come: over, nothing stays open', p.b('busy') == 0 and not p.b_open() and p.store['open'] == '' and not p.crash, own(p)[-1])
+    p = Z().opened(); r = p.photo200(); other(p); p.gcam_(r); ok('other lens while GCam works: the photo still gets done', p.toast_[-1][1].startswith('Photo ready') and p.store['open'] == '')
+    # ---- black level
+    p = Z().opened(); lv = lambda q, a, b: [round(smalivm.b2f(x), 2) for x in q.call(AP, q.new('Lacquire;'), *(q.arr('F', [smalivm.f2b(x) for x in y]) for y in (a, b))).a]
+    ok('black level: 0 of the camera becomes 64, 64 stays what it is', (lv(p, [0.] * 4, [0.] * 4), lv(p, [0.] * 4, [64.] * 4), lv(p, [64.] * 4, [63.86, 63.93, 63.93, 64.14])) == ([64.] * 4, [64.] * 4, [63.86, 63.93, 63.93, 64.14]))
+    p = Z(mode='3'); ok('   not in the other modes', lv(p, [0.] * 4, [0.] * 4) == [0.] * 4)
+    # ---- a frame's figures: what GCam reads of it in Java (a), and the whole result, out of which its library takes the lens shading (j)
+    def figures(p):
+        a, b = p.tcr(1, 1, 33333333, 640, 'P'), p.tcr(2, 2, 29999993, 400, 'S'); b.f['seam'] = 768 if p.big_ else 0; o = p.new('LX96Pro471;'); i = next(k for k in p.m if k.startswith('LX96Pro471;-><init>')); v = p.mk('pnq'); p.call('Lpnq;-><init>(Landroid/hardware/camera2/TotalCaptureResult;)V', v, a); p.call(i, o, v, b, Obj(REQ, keys={}), None, 5)
+        w = p.new('LX96Meta153;'); p.call(next(k for k in p.m if k.startswith('LX96Meta153;-><init>')), w, o, b); f = lambda x, k: p.call(x.cls + '->a(Landroid/hardware/camera2/CaptureResult$Key;)Ljava/lang/Object;', x, p.sget(RES + '->' + k + ':Landroid/hardware/camera2/CaptureResult$Key;'))
+        return [[str(num(f(x, k))) for k in ('COLOR_CORRECTION_GAINS', 'STATISTICS_LENS_SHADING_CORRECTION_MAP', 'SENSOR_NOISE_PROFILE', 'SENSOR_SENSITIVITY', 'SENSOR_EXPOSURE_TIME')] + [p.call(x.cls + '->j()Lpic;', x).f['a'] is a] for x in (o, w)]
+    l = figures(Z().opened()); ok('colours, lens shading, noise from the viewfinder, ISO and time from the frame', all(x == ['COLOR_CORRECTION_GAINS of P', 'STATISTICS_LENS_SHADING_CORRECTION_MAP of P', 'SENSOR_NOISE_PROFILE of P', '400', '29999993', True] for x in l), l)
+    l = []
+    for K in A, Z: p = K(mode='3'); p.big_ = False; l.append(figures(p))
+    ok('   in the other modes everything from the frame, as in 507', l[0] == l[1] and l[1][0][0] == 'COLOR_CORRECTION_GAINS of S' and not l[1][0][-1], l[1])
+    # ---- the saved file, names
+    p = Z().opened(); p.jpg_ = (W, 12256); a = p.b('large', 'a.jpg'); p.jpg_ = (8160, 6128); ok('no LUT, no watermark on 200 MP; on 50 MP as ever', (a, p.b('large', 'a.jpg')) == (1, 0)); ok('menu', p.b('menu', 'ER') == '200 MP test (35 and 85 mm), ER on the others' and Z(files=(OFF,)).b('menu', 'ER') == 'ER')
+    # ---- pictures: what the check sees
+    p = Z().opened(); p.photo200(); ok('what the log says about a frame', 'middle R 307 G 488 G 487 B 248, beside 1: 180 2: 1 4: 3' in ' '.join(own(p)), [x for x in own(p) if 'beside' in x][:1])
+    # ---- all the rest: as in 507, frame for frame
+    def pair(what, lens, he, mode, files=(), **k):
+        o = []
+        for K in A, Z: p = K(lens=lens, mode=mode, files=files, **k); p.big_ = False; r = p.photo(he=he); o.append((r, [round(p.keyms(q), 3) for _, q in p.live], p.faults + p.crash))
+        (x, a, e), (y, b, f) = o; return same(x, y) and a == b and e == f and x['frames'] == y['frames'] > 0
+    for m, name in ('0', 'ER'), ('1', 'SR'), ('2', 'GR3'), ('3', 'GR1'):
+        for lens in '3459':
+            if m == '0' and lens in '35': g = [pair('', lens, he, m, (OFF,)) for he in (0, 1)]; ok('ER %s with the off file: as in 507' % NAME[lens], all(g))
+            else: g = [pair('', lens, he, m) for he in (0, 1)]; ok('%s %s: as in 507' % (name, NAME[lens]), all(g))
+    print('ALL OK' if not V5.bad else 'WRONG: %d' % V5.bad); sys.exit(V5.bad != 0)

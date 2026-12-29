@@ -1,0 +1,1 @@
+package android.hardware.camera2; public abstract class CameraDevice { public abstract String getId(); public abstract CaptureRequest.Builder createCaptureRequest(int t) throws CameraAccessException;  public abstract void createCaptureSession(android.hardware.camera2.params.SessionConfiguration c) throws CameraAccessException; }

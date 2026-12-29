@@ -1,0 +1,1 @@
+package mod; public class add { public static int hdr_processing, camera_fast_restart, restarts; public static int onRestart() { restarts++; return 0; } }

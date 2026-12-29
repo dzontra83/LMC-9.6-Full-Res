@@ -1,0 +1,5 @@
+package android.hardware.camera2; 
+public abstract class CameraCaptureSession implements AutoCloseable {
+    public abstract int captureBurst(java.util.List<CaptureRequest> l, CaptureCallback c, android.os.Handler h) throws CameraAccessException; public abstract int setRepeatingRequest(CaptureRequest q, CaptureCallback c, android.os.Handler h) throws CameraAccessException; public abstract void stopRepeating() throws CameraAccessException; public abstract void close();
+    public abstract static class StateCallback { public abstract void onConfigured(CameraCaptureSession s); public abstract void onConfigureFailed(CameraCaptureSession s); }
+    public abstract static class CaptureCallback { public void onCaptureCompleted(CameraCaptureSession s, CaptureRequest q, TotalCaptureResult r) {} public void onCaptureFailed(CameraCaptureSession s, CaptureRequest q, CaptureFailure f) {} public void onCaptureBufferLost(CameraCaptureSession s, CaptureRequest q, android.view.Surface u, long frame) {} } }

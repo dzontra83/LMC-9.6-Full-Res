@@ -1,0 +1,1 @@
+package android.app; public class Application { public java.io.File getFilesDir() { return null; } }

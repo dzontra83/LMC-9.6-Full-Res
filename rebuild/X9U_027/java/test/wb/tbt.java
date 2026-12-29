@@ -1,0 +1,3 @@
+import android.hardware.camera2.CaptureResult; import android.hardware.camera2.params.*; import com.google.googlex.gcam.AwbInfo;
+/** as in GCam: the data of the camera with this id when there are several, then gains and matrix */
+public class tbt { static boolean fail; public static AwbInfo k(pro p, pnu c) { pro q = (pro) p.i().getOrDefault("3", p); if (fail && p instanceof X96Wb487) throw new IllegalStateException("made up"); AwbInfo a = new AwbInfo(); RggbChannelVector g = (RggbChannelVector) q.a(CaptureResult.COLOR_CORRECTION_GAINS); a.from = p; if (g == null) { a.r = a.b = 1; return a; } a.r = g.getRed(); a.b = g.getBlue(); a.m = String.valueOf(q.a(CaptureResult.COLOR_CORRECTION_TRANSFORM)); q.a(CaptureResult.SENSOR_SENSITIVITY).hashCode(); return a; } }
