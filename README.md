@@ -1,16 +1,16 @@
 # Xenius Full-Res — LMC 9.6 GCam with full-resolution RAW
 
 GCam **LMC 9.6** patched for phones whose stock driver hides the full sensor from third-party apps: 50 MP quad-sensor
-RAW through GCam's HDR+ on every rear lens, plus the 12 MP **DCG** (14-bit) path and a 200 MP mode, with stability,
-exposure and capture fixes on top.
+RAW through GCam's HDR+ on every rear lens, plus the 12 MP **DCG** (14-bit) path, with stability, exposure and capture
+fixes on top.
 
-**[All releases](docs/RELEASES.md)** · **[Handoff](docs/X96_515_HANDOFF.md)** · [Switch files](docs/OFF_FILES.md) · [Building](docs/BUILDING.md)
+**[All releases](docs/RELEASES.md)** · **[Handoff](docs/X96_517_HANDOFF.md)** · [Switch files](docs/OFF_FILES.md) · [Building](docs/BUILDING.md)
 
 ## Current builds
 
 | Phone | Build | State | Handoff |
 |---|---|---|---|
-| **vivo X300 Ultra** (owner's phone) | [**X96_515**](rebuild/X96_515/READMEX96_515.md), 29 Dec 2026 | new, waits for the owner's test at sunset | **[X96_515](docs/X96_515_HANDOFF.md)**; 200 MP mode: [X96_513](docs/X96_513_HANDOFF.md) |
+| **vivo X300 Ultra** (owner's phone) | [**X96_517**](rebuild/X96_517/READMEX96_517.md), 29 Dec 2026 | on his phone, "All is good". Outdoors at dusk (515) still waits for a sunset | **[X96_517](docs/X96_517_HANDOFF.md)** |
 | **OPPO Find X9 Ultra** | [**X9U_029**](rebuild/X9U_029/READMEX9U_029.md), 28 Dec 2026 | works up to 025 ("Works fine, great"); 028 and 029 wait for the tester. 50 MP only | [X9U](docs/X9U_HANDOFF.md) |
 | **vivo X200 Ultra** | [**X200U V3.0**](rebuild/X200U_V3_0/README_X200U_V3_0.md), 27 Dec 2026 | not run on a phone yet. 50 MP only, three lenses. Before it: [V2.6](rebuild/X200U_V2_1/README_X200U_V21.md) | [X200U](docs/X200U_HANDOFF.md) |
 
@@ -20,8 +20,9 @@ APKs are not stored here: each build folder has a script that patches the exact 
 
 | Date | Phone | Release | What is new |
 |---|---|---|---|
+| 29 Dec | X300 Ultra | [**X96_517**](rebuild/X96_517/READMEX96_517.md) | GR1: a room with lamps is planned not so far over them, so that they keep more of their shape and colour. SR and GR3 leave blurred frames out in little light too |
+| 29 Dec | X300 Ultra | [**X96_516**](rebuild/X96_516/READMEX96_516.md) | **200 MP mode and ER are gone**: SR, GR3 and GR1 are left. GR1 leaves blurred frames out in little light too |
 | 29 Dec | X300 Ultra | [**X96_515**](rebuild/X96_515/READMEX96_515.md) | **Outdoors at dusk** told by the distance in focus: trees and houses under an evening sky get brighter, the sky stays. Replaces [514](rebuild/X96_514/READMEX96_514.md), which took sunsets for rooms |
-| 29 Dec | X300 Ultra | [**X96_513**](rebuild/X96_513/READMEX96_513.md) | **200 MP mode** from raw sensor frames, 35 and 85 mm, tile "200MP" ([508](rebuild/X96_508/READMEX96_508.md) to 513). Runs, but its pictures are not good yet |
 | 29 Dec | X300 Ultra | [**X96_507**](rebuild/X96_507/READMEX96_507.md) | more real detail on the 85 and 14 mm, natural bright clouds, UHDR glow in its place on the 14 mm |
 | 28 Dec | OPPO | [**X9U_029**](rebuild/X9U_029/READMEX9U_029.md) | no spots of grain in the darkest places at night |
 | 28 Dec | X300 Ultra, OPPO | [**X96_506**](rebuild/X96_506/READMEX96_506.md), [**X9U_028**](rebuild/X9U_028/READMEX9U_028.md) | photos with a LUT stay UHDR |
@@ -41,7 +42,6 @@ Everything before: [all releases](docs/RELEASES.md). **Do not use** X96_474, 477
 
 | Mode | What it is |
 |---|---|
-| **200MP** (old **ER**) | 35 and 85 mm: up to 3 raw frames of 200 MP, put in order by us, merge 3. 14 and 200 mm: 50 MP as ER was |
 | **SR** | quad RAW remosaiced to Bayer before GCam |
 | **GR3** | quad RAW to GCam, merge 3 |
 | **GR1** | quad RAW to GCam's Sabre merge (merge 1) with quad-corrected shaders |
@@ -50,13 +50,13 @@ Everything before: [all releases](docs/RELEASES.md). **Do not use** X96_474, 477
 - GCam plans the exposure; on top of it darker frames for lamps and burnt skies, brighter shadows outdoors by day and at
   dusk, and its own offset for rooms and lamps on every lens. How it all works together:
   [handoff, section 3](docs/X96_515_HANDOFF.md#3-how-bright-a-50-mp-photo-gets).
-- Shutter follows movement, blurred frames stay out, 50 MP and DCG share the white balance.
+- Shutter follows movement, blurred frames stay out (in little light too), 50 MP and DCG share the white balance.
 - Finished picture: highlights with a soft end, warm lamps, natural clouds, even colour in dark skies, lens blur taken out on
   the 85 and 14 mm, 14 mm lens correction, UHDR.
 - **LUTs** live in the viewfinder with LMC's FILTERS button and in every saved photo.
 
 ### Capture
-- **50 MP quad RAW on every rear lens** (UW 14 mm, main 35 mm, tele 85 mm, 200 mm) through GCam's HDR+, in four modes
+- **50 MP quad RAW on every rear lens** (UW 14 mm, main 35 mm, tele 85 mm, 200 mm) through GCam's HDR+, in three modes
   (table above). The owner shoots **GR1**: quad RAW to GCam's Sabre merge with quad-corrected shaders.
 - **12 MP DCG** (dual conversion gain, 14-bit) on main / tele / UW, with ISO from the measured sensor gains (422).
 - **Night:** DCG night ZSL with 6 fresh frames on main and UW (339); tele and 200 mm use GCam's own count (448,
@@ -110,8 +110,8 @@ Every step can be switched off with an empty file in `Download/`: [switch files]
 
 | Path | Contents |
 |---|---|
-| [`docs/`](docs/) | **[RELEASES](docs/RELEASES.md)**, **[X96_515 handoff](docs/X96_515_HANDOFF.md)**, [200 MP](docs/X96_513_HANDOFF.md), [X9U](docs/X9U_HANDOFF.md), [X200U](docs/X200U_HANDOFF.md), [switch files](docs/OFF_FILES.md), [building](docs/BUILDING.md); older handoffs X96 423 to 451, DCG findings, noise plan (parked), vivo camera keys |
-| `rebuild/` | the builds and the parents their scripts need: `X96_404` to `X96_515` (`X96_382`, `X96_383`: helpers), `X9U_006` to `X9U_029`, `X200U_V2_1`, `X200U_V3_0`; `PROBE200`: a small app of its own for questions about vivo's 200 MP frames |
+| [`docs/`](docs/) | **[RELEASES](docs/RELEASES.md)**, **[X96_517 handoff](docs/X96_517_HANDOFF.md)**, [515](docs/X96_515_HANDOFF.md) (brightness, dusk), [200 MP](docs/X96_513_HANDOFF.md) (dropped), [X9U](docs/X9U_HANDOFF.md), [X200U](docs/X200U_HANDOFF.md), [switch files](docs/OFF_FILES.md), [building](docs/BUILDING.md); older handoffs X96 423 to 451, DCG findings, noise plan (parked), vivo camera keys |
+| `rebuild/` | the builds and the parents their scripts need: `X96_404` to `X96_517` (`X96_382`, `X96_383`: helpers), `X9U_006` to `X9U_029`, `X200U_V2_1`, `X200U_V3_0`; `PROBE200`: a small app of its own for questions about vivo's 200 MP frames |
 | `research/` | `x300u_200mp`: measurements behind the 200 MP plan; `x300u_isz_450`: in-sensor zoom (dead end); `probes`: root-only, read-only tools (gain, DCG, crash watcher); `traces_2026-12-18`: raw DCG gain traces |
-| `tools/` | dex reader and checkers, reader for GCam's report in a photo (`gcam_shotlog`), noise analysis, settings file porter |
+| `tools/` | dex reader, writer (`pysmali.py`: builds without apktool and JDK) and checkers, reader for GCam's report in a photo (`gcam_shotlog`), noise analysis, settings file porter |
 | `archive/` | everything superseded: old builds and handoffs, source zips, old probes, history. The full layout before the first cleanup is in the branch `archive-2026-12-18` |

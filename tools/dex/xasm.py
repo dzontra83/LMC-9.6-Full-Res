@@ -280,7 +280,7 @@ def find(c, pat, start=0, n=1):
     assert len(r) == n, (pat, r); return r
 
 
-def rebuild_apk(src, dst, repl, add):
+def rebuild_apk(src, dst, repl, add, drop=()):
     zi = zipfile.ZipFile(src)
     with open(src, 'rb') as f: blob = f.read()
     out = bytearray(); central = bytearray(); n = 0
@@ -301,6 +301,7 @@ def rebuild_apk(src, dst, repl, add):
     for info in zi.infolist():
         name = info.filename
         if name.startswith('META-INF/') and name.rsplit('.', 1)[-1] in ('SF', 'RSA', 'DSA', 'EC', 'MF'): continue
+        if name in drop: continue
         lh = info.header_offset
         sig, ver, flag, meth, mt, md, crc, csz, usz, nl, el = struct.unpack_from('<IHHHHHIIIHH', blob, lh)
         assert meth == 8 or not name.endswith('.so') or True

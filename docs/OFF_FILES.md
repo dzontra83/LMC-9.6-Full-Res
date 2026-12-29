@@ -2,7 +2,7 @@
 
 For tests: an **empty file** with one of these names in `Download/`, then close the app fully and open it again. Delete the file to get the normal behaviour back. Nothing here is needed in daily use. All of them are for the vivo X300 Ultra (X96); the files of the OPPO (`x9u_…`) are in its [handoff](X9U_HANDOFF.md).
 
-This list was taken from the code of X96_515: 219 names are asked for. The ones of the current look are explained here; the rest is old.
+This list was taken from the code of X96_515: 219 names are asked for, 214 since X96_517. The ones of the current look are explained here; the rest is old.
 
 ## How bright, highlights, shadows
 
@@ -16,6 +16,7 @@ This list was taken from the code of X96_515: 219 names are asked for. The ones 
 | `x96_dark483_off.txt` | no dark frames for lamps in GR1 | [483](../rebuild/X96_483/READMEX96_483.md) |
 | `x96_dark485_off.txt` | dark frames only in dark places (as 484), not in lit rooms | [485](../rebuild/X96_485/READMEX96_485.md) |
 | `x96_dark486_off.txt` | dark frames as in 485 (dots in dark walls, only bursts of 12 and more) | [486](../rebuild/X96_486/READMEX96_486.md) |
+| `x96_lamproom517_off.txt` | GR1 with a lamp in the picture: the room as bright as in 516 | [517](../rebuild/X96_517/READMEX96_517.md) |
 | `x96_few496_off.txt` | GR1 is darkened for lamps however little is blown | [496](../rebuild/X96_496/READMEX96_496.md) |
 | `x96_motion490_off.txt` | the 50 MP shutter does not follow movement | [490](../rebuild/X96_490/READMEX96_490.md) |
 | `x96_mainev381_off.txt` | 35 mm in HDR+ Enhanced without its -0.3 EV | archive (381) |
@@ -45,6 +46,8 @@ This list was taken from the code of X96_515: 219 names are asked for. The ones 
 | `x96_uwca497_off.txt` | 14 mm: colour edges stay, lens correction of 445 | [497](../rebuild/X96_497/READMEX96_497.md) |
 | `x96_uwldc445_off.txt` | 14 mm without lens correction | archive (445) |
 | `x96_clean490_off.txt` | noise reduction also on clean photos (1.2 s more) | [490](../rebuild/X96_490/READMEX96_490.md) |
+| `x96_dimblur517_off.txt` | SR and GR3 in little light: blurred frames told as in 516 | [517](../rebuild/X96_517/READMEX96_517.md) |
+| `x96_dimblur516_off.txt` | GR1 in little light: blurred frames stay in the photo, as in 515 | [516](../rebuild/X96_516/READMEX96_516.md) |
 | `x96_blur490_off.txt` | blurred frames stay in the photo | [490](../rebuild/X96_490/READMEX96_490.md) |
 | `x96_wb487_off.txt`, `x96_wb488_off.txt` | 50 MP and DCG do not share the white balance / without the factors of the 85 mm | [488](../rebuild/X96_488/READMEX96_488.md) |
 | `x96_wb505_off.txt` | 85 mm, 50 MP by day without the colour of DCG | [505](../rebuild/X96_505/READMEX96_505.md) |
@@ -53,18 +56,7 @@ This list was taken from the code of X96_515: 219 names are asked for. The ones 
 
 ## 200 MP mode
 
-All about it: [handoff](X96_513_HANDOFF.md).
-
-| File | What it does | Build |
-|---|---|---|
-| `x96_200raw513_off.txt` | vivo puts the frames in order, as in 512 | [513](../rebuild/X96_513/READMEX96_513.md) |
-| `x96_200detail511_off.txt` | no detail step | [511](../rebuild/X96_511/READMEX96_511.md) |
-| `x96_200shutter511_off.txt` | no longer shutter in dim light | [511](../rebuild/X96_511/READMEX96_511.md) |
-| `x96_200frames511_off.txt` | 3 frames at most | [511](../rebuild/X96_511/READMEX96_511.md) |
-| `x96_200more_on.txt` | as many frames as fit by day too | [511](../rebuild/X96_511/READMEX96_511.md) |
-| `x96_200light510_off.txt` | no extra light | [510](../rebuild/X96_510/READMEX96_510.md) |
-| `x96_200merge0_on.txt` | GCam's merge 0 in place of merge 3 | [509](../rebuild/X96_509/READMEX96_509.md) |
-| `x96_200mp508_off.txt` | the slot is the old 50 MP ER | [508](../rebuild/X96_508/READMEX96_508.md) |
+Gone since [516](../rebuild/X96_516/READMEX96_516.md), and its files `x96_200..` with it.
 
 ## Viewfinder, lenses, speed
 
