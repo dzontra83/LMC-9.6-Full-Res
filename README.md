@@ -4,13 +4,13 @@ GCam **LMC 9.6** patched for phones whose stock driver hides the full sensor fro
 RAW through GCam's HDR+ on every rear lens, plus the 12 MP **DCG** (14-bit) path, with stability, exposure and capture
 fixes on top.
 
-**[All releases](docs/RELEASES.md)** · **[Handoff](docs/X96_517_HANDOFF.md)** · [Switch files](docs/OFF_FILES.md) · [Building](docs/BUILDING.md)
+**[All releases](docs/RELEASES.md)** · **[Handoff](docs/X96_518_HANDOFF.md)** · [Switch files](docs/OFF_FILES.md) · [Building](docs/BUILDING.md)
 
 ## Current builds
 
 | Phone | Build | State | Handoff |
 |---|---|---|---|
-| **vivo X300 Ultra** (owner's phone) | [**X96_517**](rebuild/X96_517/READMEX96_517.md), 29 Dec 2026 | on his phone, "All is good". Outdoors at dusk (515) still waits for a sunset | **[X96_517](docs/X96_517_HANDOFF.md)** |
+| **vivo X300 Ultra** (owner's phone) | [**X96_518**](rebuild/X96_518/READMEX96_518.md), 29 Dec 2026 | on his phone, "All is good". Outdoors at dusk (515) still waits for a sunset | **[X96_518](docs/X96_518_HANDOFF.md)** |
 | **OPPO Find X9 Ultra** | [**X9U_029**](rebuild/X9U_029/READMEX9U_029.md), 28 Dec 2026 | works up to 025 ("Works fine, great"); 028 and 029 wait for the tester. 50 MP only | [X9U](docs/X9U_HANDOFF.md) |
 | **vivo X200 Ultra** | [**X200U V3.0**](rebuild/X200U_V3_0/README_X200U_V3_0.md), 27 Dec 2026 | not run on a phone yet. 50 MP only, three lenses. Before it: [V2.6](rebuild/X200U_V2_1/README_X200U_V21.md) | [X200U](docs/X200U_HANDOFF.md) |
 
@@ -20,6 +20,7 @@ APKs are not stored here: each build folder has a script that patches the exact 
 
 | Date | Phone | Release | What is new |
 |---|---|---|---|
+| 29 Dec | X300 Ultra | [**X96_518**](rebuild/X96_518/READMEX96_518.md) | the lamp limit of 517 also works with faces in the picture, a television for one |
 | 29 Dec | X300 Ultra | [**X96_517**](rebuild/X96_517/READMEX96_517.md) | GR1: a room with lamps is planned not so far over them, so that they keep more of their shape and colour. SR and GR3 leave blurred frames out in little light too |
 | 29 Dec | X300 Ultra | [**X96_516**](rebuild/X96_516/READMEX96_516.md) | **200 MP mode and ER are gone**: SR, GR3 and GR1 are left. GR1 leaves blurred frames out in little light too |
 | 29 Dec | X300 Ultra | [**X96_515**](rebuild/X96_515/READMEX96_515.md) | **Outdoors at dusk** told by the distance in focus: trees and houses under an evening sky get brighter, the sky stays. Replaces [514](rebuild/X96_514/READMEX96_514.md), which took sunsets for rooms |
@@ -110,8 +111,8 @@ Every step can be switched off with an empty file in `Download/`: [switch files]
 
 | Path | Contents |
 |---|---|
-| [`docs/`](docs/) | **[RELEASES](docs/RELEASES.md)**, **[X96_517 handoff](docs/X96_517_HANDOFF.md)**, [515](docs/X96_515_HANDOFF.md) (brightness, dusk), [200 MP](docs/X96_513_HANDOFF.md) (dropped), [X9U](docs/X9U_HANDOFF.md), [X200U](docs/X200U_HANDOFF.md), [switch files](docs/OFF_FILES.md), [building](docs/BUILDING.md); older handoffs X96 423 to 451, DCG findings, noise plan (parked), vivo camera keys |
-| `rebuild/` | the builds and the parents their scripts need: `X96_404` to `X96_517` (`X96_382`, `X96_383`: helpers), `X9U_006` to `X9U_029`, `X200U_V2_1`, `X200U_V3_0`; `PROBE200`: a small app of its own for questions about vivo's 200 MP frames |
+| [`docs/`](docs/) | **[RELEASES](docs/RELEASES.md)**, **[X96_518 handoff](docs/X96_518_HANDOFF.md)**, [515](docs/X96_515_HANDOFF.md) (brightness, dusk), [200 MP](docs/X96_513_HANDOFF.md) (dropped), [X9U](docs/X9U_HANDOFF.md), [X200U](docs/X200U_HANDOFF.md), [switch files](docs/OFF_FILES.md), [building](docs/BUILDING.md); older handoffs X96 423 to 451, DCG findings, noise plan (parked), vivo camera keys |
+| `rebuild/` | the builds and the parents their scripts need: `X96_404` to `X96_518` (`X96_382`, `X96_383`: helpers), `X9U_006` to `X9U_029`, `X200U_V2_1`, `X200U_V3_0`; `PROBE200`: a small app of its own for questions about vivo's 200 MP frames |
 | `research/` | `x300u_200mp`: measurements behind the 200 MP plan; `x300u_isz_450`: in-sensor zoom (dead end); `probes`: root-only, read-only tools (gain, DCG, crash watcher); `traces_2026-12-18`: raw DCG gain traces |
 | `tools/` | dex reader, writer (`pysmali.py`: builds without apktool and JDK) and checkers, reader for GCam's report in a photo (`gcam_shotlog`), noise analysis, settings file porter |
 | `archive/` | everything superseded: old builds and handoffs, source zips, old probes, history. The full layout before the first cleanup is in the branch `archive-2026-12-18` |

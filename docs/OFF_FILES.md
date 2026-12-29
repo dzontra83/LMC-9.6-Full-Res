@@ -2,7 +2,7 @@
 
 For tests: an **empty file** with one of these names in `Download/`, then close the app fully and open it again. Delete the file to get the normal behaviour back. Nothing here is needed in daily use. All of them are for the vivo X300 Ultra (X96); the files of the OPPO (`x9u_…`) are in its [handoff](X9U_HANDOFF.md).
 
-This list was taken from the code of X96_515: 219 names are asked for, 214 since X96_517. The ones of the current look are explained here; the rest is old.
+This list was taken from the code of X96_515: 219 names are asked for, 215 since X96_518. The ones of the current look are explained here; the rest is old.
 
 ## How bright, highlights, shadows
 
@@ -16,6 +16,7 @@ This list was taken from the code of X96_515: 219 names are asked for, 214 since
 | `x96_dark483_off.txt` | no dark frames for lamps in GR1 | [483](../rebuild/X96_483/READMEX96_483.md) |
 | `x96_dark485_off.txt` | dark frames only in dark places (as 484), not in lit rooms | [485](../rebuild/X96_485/READMEX96_485.md) |
 | `x96_dark486_off.txt` | dark frames as in 485 (dots in dark walls, only bursts of 12 and more) | [486](../rebuild/X96_486/READMEX96_486.md) |
+| `x96_bento10ms518_on.txt` | a test, off without the file: GR3's dark frame for lamps is 10 ms long in place of 8, same light | [518](../rebuild/X96_518/READMEX96_518.md) |
 | `x96_lamproom517_off.txt` | GR1 with a lamp in the picture: the room as bright as in 516 | [517](../rebuild/X96_517/READMEX96_517.md) |
 | `x96_few496_off.txt` | GR1 is darkened for lamps however little is blown | [496](../rebuild/X96_496/READMEX96_496.md) |
 | `x96_motion490_off.txt` | the 50 MP shutter does not follow movement | [490](../rebuild/X96_490/READMEX96_490.md) |

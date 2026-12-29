@@ -1,6 +1,6 @@
 # Handoff: X300 Ultra line at X96_515 (29 Dec 2026, evening)
 
-**Newer: [handoff of X96_517](X96_517_HANDOFF.md).** The 200 MP mode and its next builds in section 6 are dropped.
+**Newer: [handoff of X96_518](X96_518_HANDOFF.md).** The 200 MP mode and its next builds in section 6 are dropped.
 
 This one covers the state of all lines, how a 50 MP photo gets its brightness, the new sense for outdoors at dusk, what to test, and what is next.
 More: [every release](RELEASES.md) · [switch files](OFF_FILES.md) · [building](BUILDING.md) · [200 MP mode](X96_513_HANDOFF.md) · [OPPO](X9U_HANDOFF.md) · [X200 Ultra](X200U_HANDOFF.md) · basics of the line: [451](X96_451_HANDOFF.md), [DCG](X96_DCG_FINDINGS.md)
