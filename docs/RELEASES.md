@@ -1,7 +1,7 @@
 # All releases, newest first
 
 The homepage shows only the newest ones. Every number leads to the notes of that build: what was wrong, what changed, how it was checked. APKs are not stored here; how to make one: [BUILDING](BUILDING.md). All off files: [OFF_FILES](OFF_FILES.md).
-Dates are 2026. For X96_458 to 491 it is the day of the push, not of the build.
+Dates are 2026; 1 Jan is 2027. For X96_458 to 491 it is the day of the push, not of the build.
 
 - [vivo X300 Ultra (X96)](#vivo-x300-ultra-x96)
 - [OPPO Find X9 Ultra (X9U)](#oppo-find-x9-ultra-x9u)
@@ -13,7 +13,21 @@ Each build holds everything of the ones below it.
 
 | Release | Date | What is new | State |
 |---|---|---|---|
-| [518](../rebuild/X96_518/READMEX96_518.md) | 29 Dec | the lamp limit of 517 **also with faces** in the picture. Test switch for GR3's dark frame, 10 ms in place of 8 (`x96_bento10ms518_on.txt`) | **current**. Owner, 29 Dec 22:26: "All is good" |
+| [532](../rebuild/X96_532/READMEX96_532.md) | 1 Jan | **Rooms under lamps: bright highlights are not lifted** any more by our own last step; it had pushed a white beard to white. Darker photos keep their lift (`x96_lift532_off.txt`) | **current**. On the phone 1 Jan: the beard keeps its hairs, no crash. Other rooms under lamps not seen yet |
+| [531](../rebuild/X96_531/READMEX96_531.md) | 1 Jan | the darker reference frame of 530 runs now. New checker for access rights, `tools/dex/accck.py` | on the phone 1 Jan, runs; does little by itself |
+| [530](../rebuild/X96_530/READMEX96_530.md) | 1 Jan | rooms under lamps: highlights are lifted less; bright hair from a frame with half the light, planned as bright as before (`x96_bright530_off.txt`) | replaced: the part with the darker frame failed at every photo (photo as in 529) |
+| [529](../rebuild/X96_529/READMEX96_529.md) | 1 Jan | GR1: when the light changes during the burst (a TV), whites are counted with the light the reference frame really has; softer edges for things only a little over white (`x96_burnt529_off.txt`) | on the phone 1 Jan: no hard edges any more |
+| [528](../rebuild/X96_528/READMEX96_528.md) | 1 Jan | **rooms under lamps look calmer**: glitter and bright hair are not taken for a lamp, light and dark less evened out, no extra sharpening on the 85 mm (`x96_calm528_off.txt`) | on the phone 1 Jan |
+| [527](../rebuild/X96_527/READMEX96_527.md) | 31 Dec | a room by day is not taken for outdoors at dusk: the height of the sun is asked too, from clock and time zone (`x96_day527_off.txt`) | on the phone; rooms by day not seen yet |
+| [526](../rebuild/X96_526/READMEX96_526.md) | 31 Dec | GR1: near things are lined up too, no blotches on them (`x96_near526_off.txt`). 35 mm: no green corners, no pink middle (`x96_tint526_off.txt`). What the lamp photos taught counts under lamps only | on the phone 31 Dec |
+| [525](../rebuild/X96_525/READMEX96_525.md) | 31 Dec | **GR1: last step of merge 1 made for quad frames**: moving things sharper and without false colours (`x96_res525_off.txt`). Repairs 524 | on the phone 31 Dec |
+| [524](../rebuild/X96_524/READMEX96_524.md) | 30 Dec | GCam's example scenes for the exposure, taught with the owner's good lamp photos (`x96_learn524_off.txt`, from 525 on) | **do not use**: closes the app at the shutter, fixed in 525 |
+| [523](../rebuild/X96_523/READMEX96_523.md) | 30 Dec | **the tone curve reaches white without a jump**: no hard borders around sun, lamps and clouds (`x96_top523_off.txt`). The sun with a small core and a soft glow | on the phone 30 Dec |
+| [522](../rebuild/X96_522/READMEX96_522.md) | 30 Dec | lamps in GR3 too, one even colour across a lamp, no colour stains on a black screen (`x96_dark522_off.txt`) | on the phone 30 Dec |
+| [521](../rebuild/X96_521/READMEX96_521.md) | 30 Dec | **lamps, sun and bright windows without burnt patches**: GCam cut red, green and blue at white one by one (`x96_light521_off.txt`) | on the phone 30 Dec, 16 photos |
+| [520](../rebuild/X96_520/READMEX96_520.md) | 30 Dec | the 85 mm by day is no longer flat (`x96_tone520_off.txt`) | on the phone 30 Dec |
+| [519](../rebuild/X96_519/READMEX96_519.md) | 30 Dec | haze of the lens is taken off by day (`x96_haze519_off.txt`); enough light for people by day (`x96_dayface519_off.txt`) | on the phone 30 Dec; 85 mm still flat, see 520 |
+| [518](../rebuild/X96_518/READMEX96_518.md) | 29 Dec | the lamp limit of 517 **also with faces** in the picture. Test switch for GR3's dark frame, 10 ms in place of 8 (`x96_bento10ms518_on.txt`) | owner, 29 Dec 22:26: "All is good" |
 | [517](../rebuild/X96_517/READMEX96_517.md) | 29 Dec | **Lamps in GR1** keep more of their shape and colour: the room is planned not so far over them (`x96_lamproom517_off.txt`). SR and GR3 leave blurred frames out in little light too (`x96_dimblur517_off.txt`) | on the phone 29 Dec. The lamp limit did not run there: a face on the television switched it off, put right in 518 |
 | [516](../rebuild/X96_516/READMEX96_516.md) | 29 Dec | **200 MP mode and ER are gone**: SR, GR3 and GR1 are left. GR1 leaves blurred frames out in little light too (`x96_dimblur516_off.txt`) | seen on the phone 29 Dec: SR, GR3 and GR1 save, blurred frames are found |
 | [515](../rebuild/X96_515/READMEX96_515.md) | 29 Dec | **Outdoors at dusk** is told by the distance in focus and the colour of the light, no longer by the colour alone. There the ground is planned about as bright as in daylight photos, the EV offsets for rooms stay out, and the ground keeps the brightness GCam planned on the viewfinder; the sky keeps its exposure. 35, 85, 200 mm. Off: `x96_dusk514_off.txt` | waits for the owner's test at sunset |

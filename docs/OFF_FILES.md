@@ -2,12 +2,18 @@
 
 For tests: an **empty file** with one of these names in `Download/`, then close the app fully and open it again. Delete the file to get the normal behaviour back. Nothing here is needed in daily use. All of them are for the vivo X300 Ultra (X96); the files of the OPPO (`x9u_…`) are in its [handoff](X9U_HANDOFF.md).
 
-This list was taken from the code of X96_515: 219 names are asked for, 215 since X96_518. The ones of the current look are explained here; the rest is old.
+This list was taken from the code of X96_515: 219 names are asked for, 215 since X96_518, 230 since X96_532. The ones of the current look are explained here; the rest is old.
 
 ## How bright, highlights, shadows
 
 | File | What it does | Build |
 |---|---|---|
+| `x96_bright530_off.txt` | rooms under lamps: bright hair from a regular frame, highlights lifted as in 529 | [530](../rebuild/X96_530/READMEX96_530.md) |
+| `x96_burnt529_off.txt` | the reference frame does not go by a light that changed during the burst; hard edges as in 528 | [529](../rebuild/X96_529/READMEX96_529.md) |
+| `x96_calm528_off.txt` | rooms under lamps evened out and sharpened as in 527 | [528](../rebuild/X96_528/READMEX96_528.md) |
+| `x96_day527_off.txt` | a room by day can be taken for outdoors at dusk | [527](../rebuild/X96_527/READMEX96_527.md) |
+| `x96_learn524_off.txt` | the exposure goes by GCam's own examples only; start the app again | [524](../rebuild/X96_524/READMEX96_524.md) |
+| `x96_dayface519_off.txt` | people by day get no more light than GCam plans | [519](../rebuild/X96_519/READMEX96_519.md) |
 | `x96_dusk514_off.txt` | outdoors at dusk as in 513: no brighter ground, EV offsets for rooms also there | [515](../rebuild/X96_515/READMEX96_515.md) |
 | `x96_shade503_off.txt` | no brighter shadows at all, neither by day nor at dusk | [503](../rebuild/X96_503/READMEX96_503.md) |
 | `x96_sky505_off.txt` | no dark frames for the sun behind branches | [505](../rebuild/X96_505/READMEX96_505.md) |
@@ -37,6 +43,15 @@ This list was taken from the code of X96_515: 219 names are asked for, 215 since
 
 | File | What it does | Build |
 |---|---|---|
+| `x96_lift532_off.txt` | rooms under lamps: bright highlights are lifted as in 531 | [532](../rebuild/X96_532/READMEX96_532.md) |
+| `x96_light521_off.txt` | lamps, sun and windows cut at white as GCam does it; the sun without its soft glow | [523](../rebuild/X96_523/READMEX96_523.md) |
+| `x96_dark522_off.txt` | colour noise in nearly black places stays | [522](../rebuild/X96_522/READMEX96_522.md) |
+| `x96_top523_off.txt` | the last point of the tone curve jumps to white; start the app again | [523](../rebuild/X96_523/READMEX96_523.md) |
+| `x96_res525_off.txt` | GR1: GCam's own last step of the merge (moving things soft, false colours) | [525](../rebuild/X96_525/READMEX96_525.md) |
+| `x96_near526_off.txt` | GR1: near things lined up as GCam does it | [526](../rebuild/X96_526/READMEX96_526.md) |
+| `x96_tint526_off.txt` | 35 mm: green corners, pink middle | [526](../rebuild/X96_526/READMEX96_526.md) |
+| `x96_tone520_off.txt` | 85 mm by day flat as in 519 | [520](../rebuild/X96_520/READMEX96_520.md) |
+| `x96_haze519_off.txt` | haze of the lens stays | [519](../rebuild/X96_519/READMEX96_519.md) |
 | `x96_soft496_off.txt` | highlights end hard, as before 496 | [496](../rebuild/X96_496/READMEX96_496.md) |
 | `x96_glow497_off.txt` | warm lamps turn yellow, then white | [497](../rebuild/X96_497/READMEX96_497.md) |
 | `x96_cloud507_off.txt` | bright clouds as GCam makes them | [507](../rebuild/X96_507/READMEX96_507.md) |

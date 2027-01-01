@@ -1,0 +1,7 @@
+// call tree with instruction counts
+extern void (*prof_call)(cpu *, u64), (*prof_ret)(cpu *, u64);
+typedef struct { u64 fn, lr, st; int id; } pfr; static pfr PS[4096]; static int pn; typedef struct { u64 fn, from, steps; int depth; u64 x[8]; float s0, s1, s2, s3; } pev; static pev *PE; static int pe, pcap, pon;
+static void pcall_(cpu *p, u64 a) { if (!pon) return; if (pn >= 4095) return; int id = -1; if (pn < 40) { if (pe == pcap) PE = realloc(PE, (pcap = pcap * 2 + 65536) * sizeof *PE); id = pe; PE[pe] = (pev){a, p->pc, 0, pn}; memcpy(PE[pe].x, p->x, 64); PE[pe].s0 = p->v[0].fs[0]; PE[pe].s1 = p->v[1].fs[0]; PE[pe].s2 = p->v[2].fs[0]; PE[pe].s3 = p->v[3].fs[0]; pe++; } PS[pn++] = (pfr){a, p->pc + 4, p->steps, id}; }
+static void pret_(cpu *p, u64 a) { if (!pon) return; int i = pn - 1; while (i >= 0 && PS[i].lr != a) i--; if (i < 0) return; for (int k = pn - 1; k >= i; k--) if (PS[k].id >= 0) PE[PS[k].id].steps = p->steps - PS[k].st; pn = i; }
+static void prof_on(void) { prof_call = pcall_; prof_ret = pret_; pon = 1; }
+static void prof_print(FILE *o, double min) { for (int i = 0; i < pe; i++) if (PE[i].steps / 1e6 >= min) fprintf(o, "%*s%llx from %llx  %.2fM  x %llx %llx %llx %llx  s %g %g %g %g\n", PE[i].depth, "", (unsigned long long)(PE[i].fn - BASE), (unsigned long long)(PE[i].from - BASE), PE[i].steps / 1e6, (unsigned long long)PE[i].x[0], (unsigned long long)PE[i].x[1], (unsigned long long)PE[i].x[2], (unsigned long long)PE[i].x[3], PE[i].s0, PE[i].s1, PE[i].s2, PE[i].s3); }
