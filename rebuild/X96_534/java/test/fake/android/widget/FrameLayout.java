@@ -1,0 +1,3 @@
+package android.widget; import android.view.*;
+public class FrameLayout extends ViewGroup { public FrameLayout(android.content.Context c) { super(c); } public static class LayoutParams extends ViewGroup.MarginLayoutParams { public int gravity = 51; public LayoutParams(int w, int h) { super(w, h); } public LayoutParams(int w, int h, int g) { super(w, h); gravity = g; } }
+ @Override protected void lay(View v) { LayoutParams l = (LayoutParams) v.lp; int a = l.width < 0 ? w - l.leftMargin - l.rightMargin : l.width, b = l.height < 0 ? h - l.topMargin - l.bottomMargin : l.height; v.place((l.gravity & 7) == 5 ? w - a - l.rightMargin : l.leftMargin, (l.gravity & 112) == 80 ? h - b - l.bottomMargin : l.topMargin, a, b); } }

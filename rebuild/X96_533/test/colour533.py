@@ -1,0 +1,35 @@
+"""What a slider does must be the same wherever it is seen. All colours in steps of 5 and random ones, many settings, through: native/look533.h on this computer; the finished ARM code of the APK; the viewfinder's shader on Mesa; X96Look533.edit (the still between two lenses).
+python3 colour533.py XENIUS_X96_533_UNSIGNED.apk      (gcc, javac, Mesa, numpy)"""
+import re, struct, subprocess, sys, tempfile
+from pathlib import Path
+from zipfile import ZipFile
+import numpy as np
+ME = Path(__file__).resolve().parent; R = ME.parent; FIN = R.parent / 'X96_523/test/finish'; T = Path(tempfile.mkdtemp()); bad = 0
+def ok(n, y, got=''):
+    global bad; print('ok    ' if y else 'WRONG ', n, '' if y else got); bad += not y
+def run(*a, **k): r = subprocess.run([str(x) for x in a], capture_output=True, **k); assert r.returncode == 0, (a[0], r.returncode, r.stdout[-500:], r.stderr[-800:]); return r
+run('gcc', '-O2', '-w', '-o', T / 'host', ME / 'host533.c'); run('gcc', '-O2', '-w', '-o', T / 'hostfast', '-O3', '-ffast-math', ME / 'host533.c'); run('gcc', '-O2', '-w', '-I', FIN, '-o', T / 'arm', ME / 'arm533.c', FIN / 'a64.c', FIN / 'elf.c', '-lm'); run('gcc', '-O2', '-w', '-o', T / 'gl', ME / 'gl533.c', *('-l:%s' % n for n in ('libEGL.so.1', 'libGLESv2.so.2')))
+run('gcc', '-O1', '-g', '-w', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-o', T / 'san', ME / 'host533.c')
+run('javac', '-nowarn', '-d', T, *(R / 'java/test/fake').rglob('*.java'), *(R / 'java/src').glob('*.java'), ME / 'Edit533.java')
+so = ZipFile(sys.argv[1]).read('lib/arm64-v8a/libx96look533.so'); (T / 'so').write_bytes(so)
+at = re.search(r'\s([0-9a-f]{16})\s.*Java_X96Look533_part', run('readelf', '--dyn-syms', '-W', T / 'so').stdout.decode())[1]
+src = (R / 'java/src/X96Look533.java').read_text(); fs = ''.join(re.findall(r'"((?:[^"\\]|\\.)*)"', src[src.index('String FS ='):src.index(';\n', src.index('void main()'))])).replace('\\n', '\n')
+vs = re.search(r'VS = "(.*?)";\n', (R.parent / 'X96_492/java/src/X96Lut492.java').read_text())[1].replace('\\n', '\n'); (T / 'vs.txt').write_text(vs); (T / 'fs_orig.txt').write_text(fs); (T / 'fs.txt').write_text(fs.replace('#extension GL_OES_EGL_image_external_essl3 : require\n', '').replace('samplerExternalOES', 'sampler2D'))
+rnd = np.random.default_rng(533); g = np.arange(0, 256, 5, np.uint8); C = np.stack(np.meshgrid(g, g, g), -1).reshape(-1, 3); W, H = 512, 300; P = np.concatenate([C, np.repeat(np.arange(256, dtype=np.uint8), 3).reshape(-1, 3), (rnd.random((W * H - len(C) - 256, 3)) ** 2 * 255).astype(np.uint8)]).reshape(H, W, 3)
+V = [(0, 0, 0, 0, 0)] + [tuple(20 * s if i == j else 0 for j in range(5)) for i in range(5) for s in (1, -1)] + [(4, -2, 0, 0, 0), (20, 20, 20, 20, 20), (-20, -20, -20, -20, -20), (20, -20, 20, -20, 20), (-20, 20, -20, 20, -20), (1, 1, 1, 1, 1)] + [tuple(int(x) for x in rnd.integers(-20, 21, 5)) for _ in range(23)]; A = [x for v in V for x in v]
+pic = lambda b: np.frombuffer(b, np.uint8).reshape(len(V), H, W, 3).astype(int)
+host = pic(run(T / 'host', W, H, 3 * W, *A, input=P.tobytes()).stdout); ok('all at 0: every colour stays, bit for bit', (host[0] == P).all()); ok('   the %d other settings: %d changed the picture' % (len(V) - 1, sum((h != P).any() for h in host)), sum((h != P).any() for h in host) == len(V) - 1)
+fast = pic(run(T / 'hostfast', W, H, 3 * W, *A, input=P.tobytes()).stdout); r = run(T / 'arm', T / 'so', '0x' + at, W, H, 3 * W, *A, input=P.tobytes()); arm = pic(r.stdout); d = np.abs(arm - host); ok('the finished ARM code: at most %d of 255 from the plain one, %.4f %% of the values differ; registers, stack, surroundings; five wrong pictures refused (%s)' % (d.max(), 100 * (d > 0).mean(), r.stderr.decode().strip()), d.max() <= 1 and (d > 0).mean() < 2e-4, d.max())
+q = np.concatenate([P, np.full((H, W, 1), 255, np.uint8)], -1); q.tofile(T / 'i'); tab = rnd.integers(0, 256, (64, 64, 64, 4), np.uint8); tab.tofile(T / 't'); E = [x for c, s, a, v, t in V for x in (t * .05, s * .05, c * .05, a * .05, v * .05, int(any((c, s, a, v, t))))]
+run(T / 'gl', W, H, 'i', 't', 0, 'o', len(V), *E, cwd=T); gl = np.fromfile(T / 'o', np.uint8).reshape(len(V), H, W, 4)[..., :3].astype(int); d = np.abs(gl - host); ok('the viewfinder: at most %d of 255 from the photo, %.3f %% of the values by more than 1' % (d.max(), 100 * (d > 1).mean()), d.max() <= 2 and (d > 1).mean() < 1e-4 and (gl[0] == P).all(), [(V[i], int(x.max())) for i, x in enumerate(d) if x.max() > 2][:5])
+run(T / 'gl', W, H, 'i', 't', 1, 'o', len(V), *E, cwd=T); both = np.fromfile(T / 'o', np.uint8).reshape(len(V), H, W, 4)[..., :3].astype(int); old = T / 'old'; old.mkdir(); s = (R.parent / 'X96_492/java/src/X96Lut492.java').read_text(); f = re.search(r'FS = "(.*?)"\n\s*\+ "(.*?)";\n', s, re.S); o = (f[1] + f[2]).replace('\\n', '\n'); (old / 'vs.txt').write_text(vs); (old / 'fs_orig.txt').write_text(o); (old / 'fs.txt').write_text(o.replace('#extension GL_OES_EGL_image_external_essl3 : require\n', '').replace('samplerExternalOES', 'sampler2D')); q.tofile(old / 'i'); tab.tofile(old / 't')
+run(T / 'gl', W, H, 'i', 't', 1, 'o', 1, *([0] * 6), cwd=old); ok('a LUT and all sliders at 0: the viewfinder of 492, bit for bit', (np.fromfile(old / 'o', np.uint8).reshape(H, W, 4)[..., :3] == both[0]).all())
+P.tofile(T / 'j'); run('java', '-cp', T, 'Edit533', T / 'j', T / 'k', *A); ja = pic((T / 'k').read_bytes()); d = np.abs(ja - host); ok('the still between two lenses: at most %d of 255 from the photo' % d.max(), d.max() <= 1)
+# ---- what a picture must not do
+grey = host[:, :, :][:, C.shape[0] // W:, :][:, :1]; i0 = len(C); G = host.reshape(len(V), -1, 3)[:, i0:i0 + 256]; notint = [i for i, v in enumerate(V) if v[4] == 0]; ok('grey stays grey without tint, darker never gets brighter than lighter, black stays black, white white', all((G[i].max(1) - G[i].min(1)).max() == 0 and (np.diff(G[i][:, 0]) >= 0).all() and G[i][0].max() == 0 and G[i][255].min() == 255 for i in notint) and all(G[i][255].min() == 255 for i in range(len(V))))
+def hue(a): a = a.astype(float); m, n = a.max(-1), a.min(-1); c = np.maximum(m - n, 1e-9); return np.select([a[..., 0] == m, a[..., 1] == m], [(a[..., 1] - a[..., 2]) / c % 6, (a[..., 2] - a[..., 0]) / c + 2], (a[..., 0] - a[..., 1]) / c + 4)
+s = (P.max(-1).astype(int) - P.min(-1) > 60); w = []
+for i in notint: k = s & (host[i].max(-1) - host[i].min(-1) > 40); x = np.abs(hue(host[i])[k] - hue(P)[k]); x = np.minimum(x, 6 - x); w.append(np.percentile(x, 99.9) * 60 if k.sum() > 500 else 0)
+ok('no slider but tint turns a colour: at most %.1f degrees (rounding)' % max(w), max(w) < 2.5)
+n = np.concatenate([P.reshape(-1)[:100 * 77 * 3].reshape(77, -1), np.full((77, 20), 9, np.uint8)], 1); r = run(T / 'host', 100, 77, 320, 7, -7, 5, 5, -5, input=n.tobytes()).stdout; r = np.frombuffer(r, np.uint8).reshape(77, 320); ok('a picture with a gap behind its rows: the gap stays', (r[:, 300:] == 9).all() and (r[:, :300] != n[:, :300]).any()); run(T / 'san', 100, 77, 320, *A, input=n.tobytes()); ok('memory check (address, undefined) on all settings: nothing', True)
+print('ALL OK' if not bad else '%d WRONG' % bad); sys.exit(bad)

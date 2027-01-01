@@ -1,4 +1,4 @@
-# Handoff: X300 Ultra line at X96_532 (1 Jan 2027, morning)
+# Handoff: X300 Ultra line at X96_534 (1 Jan 2027, noon)
 
 Start here when you go on with the vivo X300 Ultra. How a 50 MP photo gets its brightness, outdoors at dusk and how to work on a build are in the [handoff of 515](X96_515_HANDOFF.md), sections 3, 4 and 8, and still hold.
 More: [every release](RELEASES.md) · [switch files](OFF_FILES.md) · [building](BUILDING.md) · [OPPO](X9U_HANDOFF.md) · [X200 Ultra](X200U_HANDOFF.md)
@@ -7,14 +7,14 @@ More: [every release](RELEASES.md) · [switch files](OFF_FILES.md) · [building]
 
 | Line | Newest build | State |
 |---|---|---|
-| X300 Ultra | **[X96_532](../rebuild/X96_532/READMEX96_532.md)** | on the owner's phone, three photos and a log of 1 Jan 09:11 looked at: does what it should, no crash |
+| X300 Ultra | **[X96_534](../rebuild/X96_534/READMEX96_534.md)** | live sliders. Those of 533 work on the owner's phone; 534 (exposure, WB, a crash fixed) is checked on the desk, nothing heard from the phone yet. The pictures with all sliders at 0 are those of 532, seen on 1 Jan 09:11: does what it should |
 | its 200 MP mode | gone since [516](../rebuild/X96_516/READMEX96_516.md) | his decision, [513](X96_513_HANDOFF.md) is history |
-| Find X9 Ultra, X200 Ultra | X9U_029, V3.0 | as in the handoff of 515. Nothing of 519 to 532 is in them |
+| Find X9 Ultra, X200 Ultra | X9U_029, V3.0 | as in the handoff of 515. Nothing of 519 to 534 is in them |
 
-APKs, unsigned: the SHA-256 of each is the last line of `SHA256SUMS.txt` in its folder; 532 is `2cac7beb7b82e256b3367d9f888f571657134d63c9e0768ca4407a5b72f8ac39`.
-**Do not use 524**: it closes the app at the shutter, its off file does not help.
+APKs, unsigned: the SHA-256 of each is in `SHA256SUMS.txt` in its folder; 534 is `cb02e77cfeae3810b2b4ab05e90e6b9fba4f367321ff7ef02c329cc9dd9b0147`.
+**Do not use 524**: it closes the app at the shutter, its off file does not help. **Nor 533**: it closes the app when the lens changes, or another app comes, with the sliders open.
 
-## 2. What 519 to 532 changed
+## 2. What 519 to 534 changed
 
 | | Where | Off |
 |---|---|---|
@@ -32,6 +32,9 @@ APKs, unsigned: the SHA-256 of each is the last line of `SHA256SUMS.txt` in its 
 | 529: the light changed during the burst | `X96Base529`, in `X96Dark483.release` | `x96_burnt529_off.txt` |
 | 530, 531: bright hair from a frame with half the light | `X96Bright530.base`, `.half`, `.keep`; `native/ae530.c` plans the photo as on the regular frame | `x96_bright530_off.txt` |
 | 532: bright highlights not lifted under lamps | `X96Bright530.stretch`, asked in `X96Soft496.y` | `x96_lift532_off.txt` |
+| 533, 534: live sliders | `X96Look533` (values, shader text, still, photo), `X96Panel533` (button and card), `X96Back533`, `libx96look533.so`; called in `X96Lut492.next` and `.draw`, `acquire.apply` and `.rg`, `AuxButtonsLayout.onLayout` (classes4) | `x96_look533_off.txt`, restart |
+
+How the sliders work: the same formula stands in three places, the viewfinder's shader, `X96Look533.edit` for the still between two lenses, and `X96_534/native/look533.h` for the photo. Change all three together; `X96_534/test/colour534.py` holds them against each other (at most 1 of 255 apart). A photo gets the values of the moment its shutter was pressed. All at 0: neither the viewfinder step nor the library runs.
 
 ## 3. What was learned
 
@@ -39,9 +42,12 @@ APKs, unsigned: the SHA-256 of each is the last line of `SHA256SUMS.txt` in its 
 - **GCam plans the exposure by examples** (28847 scenes), not with a network. So it can be taught with more examples.
 - **The white beard under lamps** (528 to 532), in the order found: glitter taken for a lamp; a television that changed the light during the burst; and the larger part, our own lift of the finished picture.
 - **A step can fail on the phone without a trace in the picture.** 530 called a private method of another class. Android looks at that only when the line runs, and our own `try` hid it. Since then `tools/dex/accck.py` stops the build, and the phone model throws the same error. Look in every log for `photo as in`.
+- **Never take a view out of the screen while Android walks through the views** (`onDetachedFromWindow`, `onWindowVisibilityChanged`): it counts the children first and then meets a hole. 533 did; the desk test could not see it, because its made-up phone walked over a copy. Post the removal instead.
 
 ## 4. Open
 
+- **534 on the phone:** all lenses changed with the card open, another app in front and back, smoothness with seven values, a photo with WB set against one with all at 0.
+- **Sliders not built:** clarity and dehaze (Ray has them). They need the neighbourhood of a pixel, so more work in the viewfinder; only with his yes.
 - **532:** other rooms under lamps (too dull without the lift?), a darker photo that keeps it.
 - **527:** rooms by day, living room and kitchen.
 - **528:** the gnome in GR3, the living room with the 35 mm in GR1, a photo with a lamp in the picture.

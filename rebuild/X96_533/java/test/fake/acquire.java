@@ -1,0 +1,1 @@
+public class acquire { public static java.util.ArrayList<String> said = new java.util.ArrayList<>(); public static boolean off; public static boolean flag154(String n) { if (!n.equals("x96_look533_off.txt")) throw new IllegalStateException(n); return off; } public static void lg(String s) { said.add(s); } }

@@ -2,7 +2,7 @@
 
 For tests: an **empty file** with one of these names in `Download/`, then close the app fully and open it again. Delete the file to get the normal behaviour back. Nothing here is needed in daily use. All of them are for the vivo X300 Ultra (X96); the files of the OPPO (`x9u_…`) are in its [handoff](X9U_HANDOFF.md).
 
-This list was taken from the code of X96_515: 219 names are asked for, 215 since X96_518, 230 since X96_532. The ones of the current look are explained here; the rest is old.
+This list was taken from the code of X96_515: 219 names are asked for, 215 since X96_518, 230 since X96_532, 231 since X96_533. The ones of the current look are explained here; the rest is old.
 
 ## How bright, highlights, shadows
 
@@ -43,6 +43,7 @@ This list was taken from the code of X96_515: 219 names are asked for, 215 since
 
 | File | What it does | Build |
 |---|---|---|
+| `x96_look533_off.txt` | the sliders: no button, nothing set; start the app again | [533](../rebuild/X96_533/READMEX96_533.md) |
 | `x96_lift532_off.txt` | rooms under lamps: bright highlights are lifted as in 531 | [532](../rebuild/X96_532/READMEX96_532.md) |
 | `x96_light521_off.txt` | lamps, sun and windows cut at white as GCam does it; the sun without its soft glow | [523](../rebuild/X96_523/READMEX96_523.md) |
 | `x96_dark522_off.txt` | colour noise in nearly black places stays | [522](../rebuild/X96_522/READMEX96_522.md) |

@@ -1,7 +1,7 @@
 # Building
 
 APKs are not stored here. Each build folder has a script that patches the **exact parent APK** (it checks the hashes), prints the SHA-256 of the result and gives the same file every time; the owner signs it.
-Needs Python 3, a JDK 17 or newer, `apktool.jar` 2.12.1 (it brings smali / baksmali), and clang with ld.lld (LLVM 18) for the builds with native code. `sh java/build.sh d8.jar apktool.jar` in a build folder turns its `java/src` into `smali/` again; the smali is in the repository, so this is only needed after a change.
+Needs Python 3, a JDK 17 or newer, `apktool.jar` 2.12.1 (it brings smali / baksmali), and clang with ld.lld (LLVM 18) for the builds with native code. `sh java/build.sh d8.jar apktool.jar` in a build folder turns its `java/src` into `smali/` again; the smali is in the repository, so this is only needed after a change. From 533 on `sh java/build.sh` needs only a JDK: `tools/dex/java2smali.py` turns the class files into smali.
 
 From the repository root, with the exact unsigned 446c APK (each script checks its parent's hashes):
 
@@ -86,8 +86,10 @@ python3 rebuild/X96_527/build527.py  XENIUS_X96_526_UNSIGNED.apk XENIUS_X96_527_
 python3 rebuild/X96_528/build528.py  XENIUS_X96_527_UNSIGNED.apk XENIUS_X96_528_UNSIGNED.apk
 python3 rebuild/X96_529/build529.py  XENIUS_X96_528_UNSIGNED.apk XENIUS_X96_529_UNSIGNED.apk
 python3 rebuild/X96_530/build530.py  XENIUS_X96_529_UNSIGNED.apk XENIUS_X96_530_UNSIGNED.apk
-python3 rebuild/X96_531/build531.py  XENIUS_X96_530_UNSIGNED.apk XENIUS_X96_531_UNSIGNED.apk   # no native code from here on
+python3 rebuild/X96_531/build531.py  XENIUS_X96_530_UNSIGNED.apk XENIUS_X96_531_UNSIGNED.apk   # 531 and 532: no native code
 python3 rebuild/X96_532/build532.py  XENIUS_X96_531_UNSIGNED.apk XENIUS_X96_532_UNSIGNED.apk
+python3 rebuild/X96_533/build533.py  XENIUS_X96_532_UNSIGNED.apk XENIUS_X96_533_UNSIGNED.apk   # clang and ld.lld again; only the parent of 534
+python3 rebuild/X96_534/build534.py  XENIUS_X96_533_UNSIGNED.apk XENIUS_X96_534_UNSIGNED.apk
 # OPPO Find X9 Ultra: from X96_499, then each on the one before, 017 to 029
 python3 rebuild/X9U_016/build016.py  XENIUS_X96_499_UNSIGNED.apk XENIUS_X9U_016_UNSIGNED.apk apktool.jar
 python3 rebuild/X9U_017/build017.py  XENIUS_X9U_016_UNSIGNED.apk XENIUS_X9U_017_UNSIGNED.apk apktool.jar
@@ -98,7 +100,7 @@ python3 rebuild/X200U_V3_0/build200.py  XENIUS_X96_499_UNSIGNED.apk XENIUS_X200U
 474 (from 473) is not a parent of any later build, but the scripts of 478 and 479 read its shader text.
 
 - Parent chain for X96: 404 → … → 423 → 424–442 (soft lens switch) → 443 → 444 → 445d → 446c → 448b → 448d → 449 →
-  449c → 451 → 452 → 455 → 458 → … → 473 → 475 → … → 515 → … → 518 → … → **532**. Each folder: build script(s), `SHA256SUMS.txt`, patch sources.
+  449c → 451 → 452 → 455 → 458 → … → 473 → 475 → … → 515 → … → 518 → … → **534**. Each folder: build script(s), `SHA256SUMS.txt`, patch sources.
 - Scripts assert the parent dex hashes, compare every unchanged method with the parent, and repack with all other APK
   entries byte-identical. Existing code is patched with `reloc306.py` (insert / replace bytecode blocks); new classes
   (`classes8.dex`: zoom chain) are generated with `tools/dex/xasm.py`. Checkers: `tools/dex/` (`tyck`, `outsck`,

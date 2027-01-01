@@ -1,0 +1,10 @@
+package android.graphics; import java.awt.*; import java.awt.geom.*; import java.util.*;
+/** draws with AWT, and writes down what it was asked for */
+public class Canvas { public Graphics2D g; public float ox, oy; public ArrayList<String> log = new ArrayList<>();
+ private void say(String n, Paint p, Object... a) { StringBuilder b = new StringBuilder(n); for (Object x : a) b.append(' ').append(x instanceof Float ? String.format(Locale.US, "%.3f", x) : x); log.add(b + " #" + Integer.toHexString(p.c) + (p.s == Paint.Style.STROKE ? String.format(Locale.US, " line %.3f", p.w) : "")); }
+ private void ink(Paint p, Shape s) { if (g == null) return; g.setColor(new Color(p.c, true)); if (p.s == Paint.Style.STROKE) { g.setStroke(new BasicStroke(p.w)); g.draw(s); } else g.fill(s); }
+ public void drawRect(float l, float t, float r, float b, Paint p) { say("rect", p, l, t, r, b); ink(p, new Rectangle2D.Float(l + ox, t + oy, r - l, b - t)); }
+ public void drawRoundRect(RectF q, float x, float y, Paint p) { say("round", p, q.left, q.top, q.right, q.bottom, x, y); ink(p, new RoundRectangle2D.Float(q.left + ox, q.top + oy, q.right - q.left, q.bottom - q.top, 2 * x, 2 * y)); }
+ public void drawCircle(float x, float y, float r, Paint p) { say("circle", p, x, y, r); ink(p, new Ellipse2D.Float(x - r + ox, y - r + oy, 2 * r, 2 * r)); }
+ public void drawArc(RectF q, float a, float s, boolean c, Paint p) { say("arc", p, q.left, q.top, q.right, q.bottom, a, s, c); ink(p, new Arc2D.Float(q.left + ox, q.top + oy, q.right - q.left, q.bottom - q.top, -a, -s, c ? Arc2D.PIE : Arc2D.OPEN)); }
+ public void drawText(String s, float x, float y, Paint p) { say("text", p, s, x, y, p.size, p.a, p.f == Typeface.DEFAULT_BOLD); if (g == null) return; g.setFont(new Font("SansSerif", p.f == Typeface.DEFAULT_BOLD ? Font.BOLD : Font.PLAIN, 10).deriveFont(p.size)); float w = (float) g.getFontMetrics().getStringBounds(s, g).getWidth(); g.setColor(new Color(p.c, true)); g.drawString(s, x + ox - (p.a == Paint.Align.CENTER ? w / 2 : 0), y + oy); } }

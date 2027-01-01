@@ -1,0 +1,3 @@
+package android.app; import android.content.*; import java.util.*;
+public class Application extends Context { public static HashMap<String, Integer> kept = new HashMap<>();
+ @Override public SharedPreferences getSharedPreferences(String n, int m) { if (!n.equals("x96look533")) throw new IllegalStateException(n); return new SharedPreferences() { public int getInt(String k, int d) { return kept.getOrDefault(k, d); } public Editor edit() { final HashMap<String, Integer> e = new HashMap<>(); return new Editor() { public Editor putInt(String k, int v) { e.put(k, v); return this; } public void apply() { kept.putAll(e); } }; } }; } }

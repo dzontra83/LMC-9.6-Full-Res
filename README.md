@@ -1,25 +1,38 @@
 # Xenius Full-Res — LMC 9.6 GCam with full-resolution RAW
 
 GCam **LMC 9.6** patched for phones whose stock driver hides the full sensor from third-party apps: 50 MP quad-sensor
-RAW through GCam's HDR+ on every rear lens, plus the 12 MP **DCG** (14-bit) path, with stability, exposure and capture
-fixes on top.
+RAW through GCam's HDR+ on every rear lens, plus the 12 MP **DCG** (14-bit) path, with live sliders for the look, and
+stability, exposure and capture fixes on top.
 
-**[All releases](docs/RELEASES.md)** · **[Handoff](docs/X96_532_HANDOFF.md)** · [Switch files](docs/OFF_FILES.md) · [Building](docs/BUILDING.md)
+**[All releases](docs/RELEASES.md)** · **[Handoff](docs/X96_534_HANDOFF.md)** · [Switch files](docs/OFF_FILES.md) · [Building](docs/BUILDING.md)
 
 ## Current builds
 
 | Phone | Build | State | Handoff |
 |---|---|---|---|
-| **vivo X300 Ultra** (owner's phone) | [**X96_532**](rebuild/X96_532/READMEX96_532.md), 1 Jan 2027 | on his phone, no crash. Other rooms under lamps (532) and rooms by day (527) still to be seen | **[X96_532](docs/X96_532_HANDOFF.md)** |
+| **vivo X300 Ultra** (owner's phone) | [**X96_534**](rebuild/X96_534/READMEX96_534.md), 1 Jan 2027 | the sliders work on his phone (533). Exposure, WB and the crash fix of 534 are checked on the desk, not seen on the phone yet | **[X96_534](docs/X96_534_HANDOFF.md)** |
 | **OPPO Find X9 Ultra** | [**X9U_029**](rebuild/X9U_029/READMEX9U_029.md), 28 Dec 2026 | works up to 025 ("Works fine, great"); 028 and 029 wait for the tester. 50 MP only | [X9U](docs/X9U_HANDOFF.md) |
 | **vivo X200 Ultra** | [**X200U V3.0**](rebuild/X200U_V3_0/README_X200U_V3_0.md), 27 Dec 2026 | not run on a phone yet. 50 MP only, three lenses. Before it: [V2.6](rebuild/X200U_V2_1/README_X200U_V21.md) | [X200U](docs/X200U_HANDOFF.md) |
 
 APKs are not stored here: each build folder has a script that patches the exact parent APK, the owner signs the result ([how](docs/BUILDING.md)).
 
+## New: live sliders
+
+<img src="docs/img/sliders_534.svg" width="420" alt="The card with seven sliders and Reset">
+
+A round button at the bottom left of the viewfinder opens this card under the shutter. The picture stays free, and photos can be taken with the card open.
+
+- **Seven values**, -10 to +10: exposure, white balance, tint, shadows, contrast, saturation, vibrance. Two quick taps on the slider: 0. Reset: all 0.
+- **Live, and the same change in the photo**, in SR, GR1 and GR3. The values stay until they are changed.
+- Brighter does not burn, colours do not turn, a white lamp stays white. All at 0: the photo is not touched.
+
+The idea comes from **Ray**, the camera app by **Jacob** ([credits](#credits)). Notes: [533](rebuild/X96_533/READMEX96_533.md), [534](rebuild/X96_534/READMEX96_534.md).
+
 ## Newest releases
 
 | Date | Phone | Release | What is new |
 |---|---|---|---|
+| 1 Jan | X300 Ultra | [**X96_534**](rebuild/X96_534/READMEX96_534.md) | **live sliders** for exposure, white balance, tint, shadows, contrast, saturation and vibrance (with [533](rebuild/X96_533/READMEX96_533.md), do not use that one itself) |
 | 1 Jan | X300 Ultra | [**X96_532**](rebuild/X96_532/READMEX96_532.md) | **rooms under lamps**: bright hair, a white beard for one, is not pushed to white any more (with [529](rebuild/X96_529/READMEX96_529.md), [530](rebuild/X96_530/READMEX96_530.md) and [531](rebuild/X96_531/READMEX96_531.md)) |
 | 1 Jan | X300 Ultra | [**X96_528**](rebuild/X96_528/READMEX96_528.md) | rooms under lamps look calmer: less evened out, no extra sharpening on the 85 mm |
 | 31 Dec | X300 Ultra | [**X96_527**](rebuild/X96_527/READMEX96_527.md) | a room by day is not taken for outdoors at dusk |
@@ -27,22 +40,11 @@ APKs are not stored here: each build folder has a script that patches the exact 
 | 31 Dec | X300 Ultra | [**X96_525**](rebuild/X96_525/READMEX96_525.md) | GR1: moving things sharper, without false colours. The exposure has learned from the owner's good lamp photos ([524](rebuild/X96_524/READMEX96_524.md), do not use that one itself) |
 | 30 Dec | X300 Ultra | [**X96_523**](rebuild/X96_523/READMEX96_523.md) | **lamps, sun and bright windows without burnt patches and hard borders** ([521](rebuild/X96_521/READMEX96_521.md) to 523) |
 | 30 Dec | X300 Ultra | [**X96_520**](rebuild/X96_520/READMEX96_520.md) | 85 mm by day no longer flat; haze of the lens taken off, more light for people by day ([519](rebuild/X96_519/READMEX96_519.md)) |
-| 29 Dec | X300 Ultra | [**X96_518**](rebuild/X96_518/READMEX96_518.md) | the lamp limit of 517 also works with faces in the picture, a television for one |
-| 29 Dec | X300 Ultra | [**X96_517**](rebuild/X96_517/READMEX96_517.md) | GR1: a room with lamps is planned not so far over them, so that they keep more of their shape and colour. SR and GR3 leave blurred frames out in little light too |
 | 29 Dec | X300 Ultra | [**X96_516**](rebuild/X96_516/READMEX96_516.md) | **200 MP mode and ER are gone**: SR, GR3 and GR1 are left. GR1 leaves blurred frames out in little light too |
-| 29 Dec | X300 Ultra | [**X96_515**](rebuild/X96_515/READMEX96_515.md) | **Outdoors at dusk** told by the distance in focus: trees and houses under an evening sky get brighter, the sky stays. Replaces [514](rebuild/X96_514/READMEX96_514.md), which took sunsets for rooms |
-| 29 Dec | X300 Ultra | [**X96_507**](rebuild/X96_507/READMEX96_507.md) | more real detail on the 85 and 14 mm, natural bright clouds, UHDR glow in its place on the 14 mm |
 | 28 Dec | OPPO | [**X9U_029**](rebuild/X9U_029/READMEX9U_029.md) | no spots of grain in the darkest places at night |
-| 28 Dec | X300 Ultra, OPPO | [**X96_506**](rebuild/X96_506/READMEX96_506.md), [**X9U_028**](rebuild/X9U_028/READMEX9U_028.md) | photos with a LUT stay UHDR |
-| 28 Dec | OPPO | [**X9U_027**](rebuild/X9U_027/READMEX9U_027.md) | ultrawide: no blue night sky |
-| 28 Dec | X300 Ultra | [**X96_505**](rebuild/X96_505/READMEX96_505.md) | the sky keeps its clouds with the sun behind branches; 85 mm: 50 MP with the colour of DCG by day |
-| 28 Dec | X300 Ultra, OPPO | [**X96_504**](rebuild/X96_504/READMEX96_504.md), [**X9U_026**](rebuild/X9U_026/READMEX9U_026.md) | exposure bar on the screen after a tap to focus |
-| 28 Dec | OPPO | [**X9U_025**](rebuild/X9U_025/READMEX9U_025.md) | 3x and 10x viewfinder steady and clear ([019](rebuild/X9U_019/READMEX9U_019.md) to 025: 10x colours, no grid, 12 MP works) |
-| 28 Dec | X300 Ultra | [**X96_503**](rebuild/X96_503/READMEX96_503.md) | brighter shadows by day, no dark corners in little light |
 | 27 Dec | X200 Ultra, OPPO | [**X200U V3.0**](rebuild/X200U_V3_0/README_X200U_V3_0.md), [**X9U_016**](rebuild/X9U_016/READMEX9U_016.md) | both phones on the X300 Ultra build 499 |
-| 27 Dec | X300 Ultra | [**X96_501**](rebuild/X96_501/READMEX96_501.md) | clean dark skies; the photo is not darker than the viewfinder after a tap (500); sharper viewfinder (499); warm lamps and clean 14 mm corners (497); soft highlights (496) |
 
-Everything before: [all releases](docs/RELEASES.md). **Do not use** X96_474, 477, 483, 490, 498, 524 and X9U_013.
+Everything else: [all releases](docs/RELEASES.md). **Do not use** X96_474, 477, 483, 490, 498, 524, 533 and X9U_013.
 
 ## What the X300 Ultra build does
 
@@ -64,6 +66,7 @@ Everything before: [all releases](docs/RELEASES.md). **Do not use** X96_474, 477
 - GR1: near and moving things are lined up and merged for quad frames.
 - Finished picture: highlights with a soft end, warm lamps, natural clouds, even colour in dark skies, lens blur taken out on
   the 85 and 14 mm, 14 mm lens correction, UHDR.
+- **Live sliders** for the look ([above](#new-live-sliders)); a LUT comes after them.
 - **LUTs** live in the viewfinder with LMC's FILTERS button and in every saved photo.
 
 ### Capture
@@ -116,13 +119,15 @@ Every step can be switched off with an empty file in `Download/`: [switch files]
 - **MSL** GCam mod by **Juhana**: its "lens restart mode" (re-initialising the running camera activity after clearing
   GCam's cached back-camera choice) is the idea behind X96's soft lens switch (builds 430–442), which changes lenses
   without killing the app, even while a photo is still processing. Thank you, Juhana.
+- **Ray**, the camera app by **Jacob**: settings that change the picture live in the viewfinder are his idea. Our sliders
+  (builds 533 and 534) follow Ray in the choice of the values, their order and the scale; the code is our own. Thank you, Jacob.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| [`docs/`](docs/) | **[RELEASES](docs/RELEASES.md)**, **[X96_532 handoff](docs/X96_532_HANDOFF.md)**, [515](docs/X96_515_HANDOFF.md) (brightness, dusk), [200 MP](docs/X96_513_HANDOFF.md) (dropped), [X9U](docs/X9U_HANDOFF.md), [X200U](docs/X200U_HANDOFF.md), [switch files](docs/OFF_FILES.md), [building](docs/BUILDING.md); older handoffs X96 423 to 451, DCG findings, noise plan (parked), vivo camera keys |
-| `rebuild/` | the builds and the parents their scripts need: `X96_404` to `X96_532` (`X96_382`, `X96_383`: helpers), `X9U_006` to `X9U_029`, `X200U_V2_1`, `X200U_V3_0`; `PROBE200`: a small app of its own for questions about vivo's 200 MP frames |
+| [`docs/`](docs/) | **[RELEASES](docs/RELEASES.md)**, **[X96_534 handoff](docs/X96_534_HANDOFF.md)**, [515](docs/X96_515_HANDOFF.md) (brightness, dusk), [200 MP](docs/X96_513_HANDOFF.md) (dropped), [X9U](docs/X9U_HANDOFF.md), [X200U](docs/X200U_HANDOFF.md), [switch files](docs/OFF_FILES.md), [building](docs/BUILDING.md); older handoffs X96 423 to 451, DCG findings, noise plan (parked), vivo camera keys |
+| `rebuild/` | the builds and the parents their scripts need: `X96_404` to `X96_534` (`X96_382`, `X96_383`: helpers), `X9U_006` to `X9U_029`, `X200U_V2_1`, `X200U_V3_0`; `PROBE200`: a small app of its own for questions about vivo's 200 MP frames |
 | `research/` | `x300u_200mp`: measurements behind the 200 MP plan; `x300u_isz_450`: in-sensor zoom (dead end); `probes`: root-only, read-only tools (gain, DCG, crash watcher); `traces_2026-12-18`: raw DCG gain traces |
-| `tools/` | dex reader, writer (`pysmali.py`: builds without apktool and JDK) and checkers, reader for GCam's report in a photo (`gcam_shotlog`), noise analysis, settings file porter |
+| `tools/` | dex reader, writer (`pysmali.py`: builds without apktool and JDK), class files to smali (`java2smali.py`) and checkers, reader for GCam's report in a photo (`gcam_shotlog`), noise analysis, settings file porter |
 | `archive/` | everything superseded: old builds and handoffs, source zips, old probes, history. The full layout before the first cleanup is in the branch `archive-2026-12-18` |

@@ -1,0 +1,1 @@
+package android.graphics; public class Canvas { public void drawRect(float l, float t, float r, float b, Paint p) { } public void drawRoundRect(RectF q, float x, float y, Paint p) { } public void drawCircle(float x, float y, float r, Paint p) { } public void drawArc(RectF q, float a, float s, boolean c, Paint p) { } public void drawText(String s, float x, float y, Paint p) { } }
